@@ -1,0 +1,45 @@
+package es.upm.tfg.app.ui;
+
+import android.app.Activity;
+import android.view.MenuItem;
+
+import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.ClienteApi;
+import es.upm.tfg.app.datos.ErrorApi;
+
+/** Opciones del menú común a las pantallas principales. */
+final class Menus {
+
+    private Menus() {
+    }
+
+    static boolean manejar(Activity a, MenuItem item, Runnable actualizar) {
+        int id = item.getItemId();
+        if (id == R.id.actualizar) {
+            actualizar.run();
+            return true;
+        }
+        if (id == R.id.cerrar_sesion) {
+            cerrarSesion(a);
+            return true;
+        }
+        return false;
+    }
+
+    /** Revoca el dispositivo en el servidor (DELETE /sesiones/actual) y borra la sesión local. */
+    private static void cerrarSesion(Activity a) {
+        ClienteApi cliente = Navegacion.app(a).cliente();
+        cliente.enviar(cliente.api().cerrarSesion(), new ClienteApi.Resultado<Void>() {
+            @Override
+            public void ok(Void nada) {
+                Navegacion.volverAlInicio(a, false);
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                // Sin conexión la sesión local se borra igualmente; un adulto puede revocar el dispositivo.
+                Navegacion.volverAlInicio(a, false);
+            }
+        });
+    }
+}
