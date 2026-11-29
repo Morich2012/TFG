@@ -8,11 +8,11 @@ de `docs/diseno/api/openapi.yaml`.
 | Quién | Pantalla | Qué puede hacer |
 |---|---|---|
 | Adulto | Acceso | Entrar con correo y contraseña |
-| Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo |
+| Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil |
 | Hijo | Vincular | Vincular su móvil con el código de un solo uso que genera un adulto |
 | Hijo | Inicio | Ver su saldo y sus tareas de hoy, marcarlas como hechas y ver por qué le han devuelto una |
 
-Las altas de familia, miembros, tareas y los códigos de vinculación aún se hacen desde Swagger
+Las altas de familia, miembros y tareas aún se hacen desde Swagger
 (`http://localhost:8080/swagger-ui.html`); sus pantallas llegan en las siguientes iteraciones.
 
 ## Cómo ejecutarla
@@ -41,7 +41,7 @@ cifrar hacia el emulador (en producción la API iría por HTTPS).
 
 `ClienteApiTest` prueba el cliente HTTP contra un servidor simulado (MockWebServer): login, uso del
 token, renovación automática cuando caduca, sesión revocada, errores de la API con su código,
-clave de idempotencia al aprobar y falta de conexión. El workflow `.github/workflows/android.yml`
+clave de idempotencia al aprobar, código de vinculación y falta de conexión. El workflow `.github/workflows/android.yml`
 las pasa en cada pull request y deja el APK de depuración como artefacto.
 
 ## Estructura
@@ -67,6 +67,9 @@ app/src/main/java/es/upm/tfg/app/
   cifrado con AES-GCM y una clave del Android Keystore que no sale del dispositivo; si se restaura
   una copia en otro móvil no se puede descifrar y hay que volver a entrar. Cada uso del token de
   refresco lo rota, así que la renovación está sincronizada para no gastarlo dos veces.
+- **Pantalla completa (Android 15)**: con targetSdk 36 la app se dibuja detrás de las barras del
+  sistema; `ui/Bordes.java` añade su espacio (y el del teclado) al relleno de cada pantalla, y las
+  pantallas principales usan su propia barra superior (`MaterialToolbar`).
 - **El servidor manda**: la app no calcula saldos; tras cada acción vuelve a pedir los datos.
 - **Idempotencia**: aprobar envía una `Idempotency-Key` que se reutiliza si el adulto repite la
   aprobación tras un fallo de red, para no pagar dos veces la misma tarea.

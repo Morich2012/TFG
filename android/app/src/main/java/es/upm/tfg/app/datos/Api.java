@@ -23,6 +23,10 @@ public interface Api {
     @GET("familias/{familiaId}/miembros")
     Call<List<Dto.Miembro>> listarMiembros(@Path("familiaId") long familiaId);
 
+    /** Código de un solo uso para vincular el móvil de un hijo (lo genera un adulto). */
+    @POST("familias/{familiaId}/miembros/{miembroId}/codigos-vinculacion")
+    Call<Dto.CodigoAcceso> generarCodigoVinculacion(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
     @GET("familias/{familiaId}/cuentas")
     Call<List<Dto.Cuenta>> listarCuentas(@Path("familiaId") long familiaId);
 

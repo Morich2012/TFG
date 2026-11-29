@@ -31,6 +31,12 @@ public final class Dto {
         }
     }
 
+    /** Esquema CodigoAcceso: respuesta al generar un código de vinculación. */
+    public static class CodigoAcceso {
+        public String codigo;
+        public String expiraEn;
+    }
+
     /** Esquema Cuenta. tipo: BANCO, MONEDERO o HUCHA. */
     public static class Cuenta {
         public long id;

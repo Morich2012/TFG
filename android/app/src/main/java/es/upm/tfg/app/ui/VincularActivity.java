@@ -25,6 +25,7 @@ public class VincularActivity extends AppCompatActivity {
         super.onCreate(estado);
         vista = ActivityVincularBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
         vista.vincular.setOnClickListener(v -> vincular());
     }
 

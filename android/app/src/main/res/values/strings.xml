@@ -28,7 +28,11 @@
     <string name="estado_caducada">Se pasó el día</string>
     <string name="devuelta">Te la han devuelto: %1$s</string>
     <string name="titulo_adulto">Familia</string>
-    <string name="monederos">Monederos</string>
+    <string name="monederos">Hijos</string>
+    <string name="vincular_movil">Vincular móvil</string>
+    <string name="codigo_titulo">Código para el móvil de %1$s</string>
+    <string name="codigo_mensaje">En el móvil del hijo, abre la app, pulsa «Vincular el móvil de un hijo» y escribe este código. Caduca a las %1$s y solo sirve una vez.</string>
+    <string name="aceptar">Aceptar</string>
     <string name="por_revisar">Tareas por revisar</string>
     <string name="nada_por_revisar">No hay tareas por revisar</string>
     <string name="tarea_de">%1$s · %2$d monedas</string>

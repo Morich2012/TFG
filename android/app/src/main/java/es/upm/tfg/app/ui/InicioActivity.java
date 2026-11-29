@@ -25,6 +25,7 @@ public class InicioActivity extends AppCompatActivity {
         }
         ActivityInicioBinding vista = ActivityInicioBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
         vista.adulto.setOnClickListener(v -> startActivity(new Intent(this, AccesoAdultoActivity.class)));
         vista.hijo.setOnClickListener(v -> startActivity(new Intent(this, VincularActivity.class)));
     }

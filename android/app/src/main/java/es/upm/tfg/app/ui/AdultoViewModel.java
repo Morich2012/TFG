@@ -59,6 +59,25 @@ public class AdultoViewModel extends AndroidViewModel {
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
             new Estado(false, Collections.emptyList(), Collections.emptyList(), null));
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
+    private final MutableLiveData<CodigoNuevo> codigo = new MutableLiveData<>();
+
+    /** Código recién generado, que se muestra una sola vez en un diálogo. */
+    static final class CodigoNuevo {
+        final String nombreHijo;
+        final Dto.CodigoAcceso codigo;
+        private boolean mostrado;
+
+        CodigoNuevo(String nombreHijo, Dto.CodigoAcceso codigo) {
+            this.nombreHijo = nombreHijo;
+            this.codigo = codigo;
+        }
+
+        boolean tomar() {
+            boolean primera = !mostrado;
+            mostrado = true;
+            return primera;
+        }
+    }
     /**
      * Una Idempotency-Key por asignación aprobada. Si la respuesta se pierde y el adulto vuelve a
      * pulsar, se reenvía la misma clave y el servidor no paga dos veces.
@@ -78,6 +97,26 @@ public class AdultoViewModel extends AndroidViewModel {
 
     LiveData<Aviso> aviso() {
         return aviso;
+    }
+
+    LiveData<CodigoNuevo> codigo() {
+        return codigo;
+    }
+
+    /** Pide al servidor un código de vinculación para el móvil del hijo titular del monedero. */
+    void generarCodigo(Fila<Dto.Cuenta> hijo) {
+        cliente.enviar(cliente.api().generarCodigoVinculacion(familiaId, hijo.dato.titularId),
+                new ClienteApi.Resultado<Dto.CodigoAcceso>() {
+                    @Override
+                    public void ok(Dto.CodigoAcceso c) {
+                        codigo.setValue(new CodigoNuevo(hijo.nombreHijo, c));
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        aviso.setValue(new Aviso(e));
+                    }
+                });
     }
 
     void cargar() {

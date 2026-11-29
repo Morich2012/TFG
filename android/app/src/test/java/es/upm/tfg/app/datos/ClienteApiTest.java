@@ -116,6 +116,18 @@ public class ClienteApiTest {
     }
 
     @Test
+    public void elAdultoGeneraElCodigoDeVinculacionDelHijo() throws Exception {
+        servidor.enqueue(json(201, "{\"codigo\":\"K7M2-9QXP\",\"expiraEn\":\"2026-11-29T18:10:00Z\"}"));
+
+        Dto.CodigoAcceso c = cliente.ejecutar(cliente.api().generarCodigoVinculacion(1, 2));
+
+        assertEquals("K7M2-9QXP", c.codigo);
+        RecordedRequest r = servidor.takeRequest();
+        assertEquals("POST", r.getMethod());
+        assertEquals("/api/v1/familias/1/miembros/2/codigos-vinculacion", r.getPath());
+    }
+
+    @Test
     public void sinServidorElErrorEsSinConexion() throws Exception {
         servidor.shutdown();
         try {

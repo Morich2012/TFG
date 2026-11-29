@@ -34,11 +34,13 @@ public class AdultoActivity extends AppCompatActivity {
         }
         vista = ActivityAdultoBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
+        setSupportActionBar(vista.barra);
         setTitle(R.string.titulo_adulto);
 
         modelo = new ViewModelProvider(this).get(AdultoViewModel.class);
         AdaptadorRevisiones revisiones = new AdaptadorRevisiones(modelo::aprobar, this::pedirMotivo);
-        AdaptadorMonederos monederos = new AdaptadorMonederos();
+        AdaptadorMonederos monederos = new AdaptadorMonederos(modelo::generarCodigo);
         vista.revisiones.setLayoutManager(new LinearLayoutManager(this));
         vista.revisiones.setAdapter(revisiones);
         vista.monederos.setLayoutManager(new LinearLayoutManager(this));
@@ -63,6 +65,11 @@ public class AdultoActivity extends AppCompatActivity {
                 Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
+        modelo.codigo().observe(this, c -> {
+            if (c.tomar()) {
+                mostrarCodigo(c);
+            }
+        });
         if (estado == null) {
             modelo.cargar();
         }
@@ -72,6 +79,14 @@ public class AdultoActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         modelo.cargar();
+    }
+
+    private void mostrarCodigo(AdultoViewModel.CodigoNuevo c) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.codigo_titulo, c.nombreHijo))
+                .setMessage(c.codigo.codigo + "\n\n" + getString(R.string.codigo_mensaje, Textos.hora(c.codigo.expiraEn)))
+                .setPositiveButton(R.string.aceptar, null)
+                .show();
     }
 
     /** Al devolver una tarea el servidor exige un motivo, que el hijo verá en su lista. */

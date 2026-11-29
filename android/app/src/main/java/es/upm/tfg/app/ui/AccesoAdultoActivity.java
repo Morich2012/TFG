@@ -21,6 +21,7 @@ public class AccesoAdultoActivity extends AppCompatActivity {
         super.onCreate(estado);
         vista = ActivityAccesoAdultoBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
         vista.entrar.setOnClickListener(v -> entrar());
     }
 

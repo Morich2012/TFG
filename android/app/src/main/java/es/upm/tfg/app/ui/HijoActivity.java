@@ -32,6 +32,8 @@ public class HijoActivity extends AppCompatActivity {
         }
         vista = ActivityHijoBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
+        setSupportActionBar(vista.barra);
         vista.saludo.setText(getString(R.string.hola, sesion.nombre));
 
         modelo = new ViewModelProvider(this).get(HijoViewModel.class);
