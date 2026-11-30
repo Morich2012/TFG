@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hucha familiar</string>
+    <string name="bienvenida">Aprende a manejar tu dinero haciendo tareas en casa</string>
+    <string name="soy_adulto">Soy madre, padre o tutor</string>
+    <string name="soy_hijo">Vincular el móvil de un hijo</string>
+    <string name="entrar_adulto">Entrar</string>
+    <string name="correo">Correo</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="entrar">Entrar</string>
+    <string name="vincular">Vincular el móvil</string>
+    <string name="vincular_ayuda">Pide a un adulto que genere el código en su app y escríbelo aquí.</string>
+    <string name="codigo">Código</string>
+    <string name="nombre_dispositivo">Móvil del hijo</string>
+    <string name="hola">¡Hola, %1$s!</string>
+    <string name="tienes">Tienes</string>
+    <plurals name="monedas">
+        <item quantity="one">%1$d moneda</item>
+        <item quantity="other">%1$d monedas</item>
+    </plurals>
+    <string name="tareas_hoy">Tus tareas de hoy</string>
+    <string name="sin_tareas">Hoy no tienes tareas</string>
+    <string name="hecha">¡Hecha!</string>
+    <string name="recompensa">+%1$d</string>
+    <string name="estado_pendiente">Por hacer</string>
+    <string name="estado_hecha">Esperando a que la revisen</string>
+    <string name="estado_aprobada">¡Cobrada!</string>
+    <string name="estado_caducada">Se pasó el día</string>
+    <string name="devuelta">Te la han devuelto: %1$s</string>
+    <string name="titulo_adulto">Familia</string>
+    <string name="monederos">Hijos</string>
+    <string name="vincular_movil">Vincular móvil</string>
+    <string name="codigo_titulo">Código para el móvil de %1$s</string>
+    <string name="codigo_mensaje">En el móvil del hijo, abre la app, pulsa «Vincular el móvil de un hijo» y escribe este código. Caduca a las %1$s y solo sirve una vez.</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="por_revisar">Tareas por revisar</string>
+    <string name="nada_por_revisar">No hay tareas por revisar</string>
+    <string name="tarea_de">%1$s · %2$d monedas</string>
+    <string name="aprobar">Aprobar</string>
+    <string name="devolver">Devolver</string>
+    <string name="motivo_titulo">¿Por qué la devuelves?</string>
+    <string name="motivo_pista">Por ejemplo: faltan dos platos</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="cerrar_sesion">Cerrar sesión</string>
+    <string name="sesion_caducada">Tu sesión ha caducado. Vuelve a entrar.</string>
+</resources>
