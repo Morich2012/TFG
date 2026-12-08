@@ -52,7 +52,7 @@ public class HuchasActivity extends AppCompatActivity {
         vista.huchas.setLayoutManager(new LinearLayoutManager(this));
         vista.huchas.setAdapter(huchas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.nueva.setOnClickListener(v -> pedirHucha());
+        vista.nueva.setOnClickListener(v -> pedirHucha(null));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -143,18 +143,24 @@ public class HuchasActivity extends AppCompatActivity {
                     .detalle(detalle.toString())
                     .secundaria(getString(R.string.sacar), () -> pedirRetirada(h))
                     .principal(getString(R.string.meter), () -> pedirAportacion(h, e.saldo), e.saldo > 0)
+                    .alPulsar(() -> pedirHucha(h))
                     .crear());
         }
         return lista;
     }
 
-    private void pedirHucha() {
+    /** Nueva hucha, o cambiar el nombre o la meta de {@code existente}. */
+    private void pedirHucha(Dto.Cuenta existente) {
         DialogoHuchaBinding d = DialogoHuchaBinding.inflate(getLayoutInflater());
+        if (existente != null) {
+            d.nombre.setText(existente.nombre);
+            d.meta.setText(existente.meta == null ? "" : String.valueOf(existente.meta));
+        }
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.nueva_hucha)
+                .setTitle(existente == null ? R.string.nueva_hucha : R.string.editar_hucha)
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.crear, null);
+                .setPositiveButton(existente == null ? R.string.crear : R.string.guardar, null);
         Dialogos.aceptarSiValido(dialogo.show(), () -> {
             String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
             long meta = Dialogos.numero(d.meta.getText());
@@ -162,6 +168,11 @@ public class HuchasActivity extends AppCompatActivity {
             d.campoMeta.setError(meta > 0 ? null : getString(R.string.falta_cantidad));
             if (nombre.isEmpty() || meta <= 0) {
                 return false;
+            }
+            if (existente != null) {
+                modelo.editar(existente, nombre.equals(existente.nombre) ? null : nombre,
+                        existente.meta != null && meta == existente.meta ? null : meta);
+                return true;
             }
             modelo.crear(nombre, meta);
             return true;

@@ -58,7 +58,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         vista.recompensas.setLayoutManager(new LinearLayoutManager(this));
         vista.recompensas.setAdapter(recompensas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.nueva.setOnClickListener(v -> pedirRecompensa(modelo.estado().getValue(), null));
+        vista.nueva.setOnClickListener(v -> pedirRecompensa(modelo.estado().getValue(), null, null));
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         vista.cambiarInteres.setOnClickListener(v -> pedirInteres(modelo.estado().getValue().interes));
 
@@ -152,6 +152,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                     .secundaria(getString(R.string.retirar), () -> Dialogos.confirmar(this,
                             getString(R.string.retirar_titulo, r.nombre), getString(R.string.retirar_mensaje),
                             getString(R.string.retirar), () -> modelo.archivar(r)))
+                    .principal(getString(R.string.editar), () -> pedirRecompensa(e, null, r), true)
                     .crear());
         }
         return lista;
@@ -168,12 +169,18 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.desde_plantilla)
-                .setItems(nombres, (d, i) -> pedirRecompensa(e, e.plantillas.get(i)))
+                .setItems(nombres, (d, i) -> pedirRecompensa(e, e.plantillas.get(i), null))
                 .show();
     }
 
     /** Alta de una recompensa; si viene de una plantilla, con sus datos ya puestos. */
-    private void pedirRecompensa(TiendaAdultoViewModel.Estado e, Dto.PlantillaRecompensa plantilla) {
+    /**
+     * Alta de una recompensa (en blanco o desde una plantilla) o edición de una que ya está a la venta
+     * ({@code existente}). Al editar solo se envían los campos que cambian; un cambio de precio queda
+     * en el historial del servidor y no afecta a las compras ya hechas.
+     */
+    private void pedirRecompensa(TiendaAdultoViewModel.Estado e, Dto.PlantillaRecompensa plantilla,
+            Dto.Recompensa existente) {
         DialogoRecompensaBinding d = DialogoRecompensaBinding.inflate(getLayoutInflater());
         ArrayAdapter<Dto.Categoria> categorias = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
                 e.categorias);
@@ -207,11 +214,22 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                 }
             }
         }
+        if (existente != null) {
+            d.nombre.setText(existente.nombre);
+            d.precio.setText(String.valueOf(existente.precio));
+            d.tipo.check("DINERO_REAL".equals(existente.tipo) ? R.id.tipo_dinero
+                    : "ACTIVIDAD".equals(existente.tipo) ? R.id.tipo_actividad : R.id.tipo_regalo);
+            for (int i = 0; i < e.categorias.size(); i++) {
+                if (existente.categoria != null && e.categorias.get(i).id == existente.categoria.id) {
+                    d.categoria.setSelection(i);
+                }
+            }
+        }
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.nueva_recompensa)
+                .setTitle(existente == null ? R.string.nueva_recompensa : R.string.editar_recompensa)
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.publicar, null);
+                .setPositiveButton(existente == null ? R.string.publicar : R.string.guardar, null);
         Dialogos.aceptarSiValido(dialogo.show(), () -> {
             String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
             long precio = Dialogos.numero(d.precio.getText());
@@ -225,6 +243,16 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                     : eurosExactos ? null : getString(R.string.no_exacto));
             if (nombre.isEmpty() || precio <= 0 || !eurosExactos || categoria == null) {
                 return false;
+            }
+            if (existente != null) {
+                Dto.CambiosRecompensa cambios = new Dto.CambiosRecompensa();
+                cambios.nombre = nombre.equals(existente.nombre) ? null : nombre;
+                cambios.tipo = tipo.equals(existente.tipo) ? null : tipo;
+                cambios.categoriaId = existente.categoria != null && existente.categoria.id == categoria.id
+                        ? null : categoria.id;
+                cambios.precio = precio == existente.precio ? null : precio;
+                modelo.editarRecompensa(existente, cambios);
+                return true;
             }
             modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria.id, precio,
                     plantilla == null ? null : plantilla.id));
