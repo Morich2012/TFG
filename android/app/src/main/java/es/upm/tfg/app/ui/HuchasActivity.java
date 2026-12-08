@@ -150,18 +150,22 @@ public class HuchasActivity extends AppCompatActivity {
 
     private void pedirHucha() {
         DialogoHuchaBinding d = DialogoHuchaBinding.inflate(getLayoutInflater());
-        new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.nueva_hucha)
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.crear, (x, w) -> {
-                    String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
-                    long meta = Dialogos.numero(d.meta.getText());
-                    if (!nombre.isEmpty() && meta > 0) {
-                        modelo.crear(nombre, meta);
-                    }
-                })
-                .show();
+                .setPositiveButton(R.string.crear, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
+            long meta = Dialogos.numero(d.meta.getText());
+            d.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
+            d.campoMeta.setError(meta > 0 ? null : getString(R.string.falta_cantidad));
+            if (nombre.isEmpty() || meta <= 0) {
+                return false;
+            }
+            modelo.crear(nombre, meta);
+            return true;
+        });
     }
 
     private void pedirAportacion(Dto.Cuenta h, long saldo) {

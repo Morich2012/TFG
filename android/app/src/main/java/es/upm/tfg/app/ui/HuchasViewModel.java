@@ -3,7 +3,6 @@ package es.upm.tfg.app.ui;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.UUID;
 
 import android.app.Application;
 
@@ -11,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
@@ -78,7 +79,7 @@ public class HuchasViewModel extends ModeloBase {
                 }
             }
         }));
-        cliente.enviar(cliente.api().obtenerInteres(familiaId), new es.upm.tfg.app.datos.ClienteApi.Resultado<Dto.ReglaInteres>() {
+        cliente.enviar(cliente.api().obtenerInteres(familiaId), new ClienteApi.Resultado<Dto.ReglaInteres>() {
             @Override
             public void ok(Dto.ReglaInteres r) {
                 interes[0] = r;
@@ -105,17 +106,19 @@ public class HuchasViewModel extends ModeloBase {
     void aportar(Dto.Cuenta hucha, long cantidad) {
         estado.setValue(estado.getValue().conCarga(true, null));
         long antes = hucha.saldo;
-        accion(cliente.api().aportarHucha(familiaId, hucha.id, UUID.randomUUID().toString(), new Dto.Cantidad(cantidad)),
+        String operacion = "aportar " + cantidad + " a " + hucha.id;
+        accion(cliente.api().aportarHucha(familiaId, hucha.id, clave(operacion), new Dto.Cantidad(cantidad)), operacion,
                 m -> {
                     if (hucha.meta != null && antes < hucha.meta && antes + cantidad >= hucha.meta) {
-                        mostrarMensaje(getApplication().getString(es.upm.tfg.app.R.string.meta_cumplida, hucha.nombre));
+                        mostrarMensaje(getApplication().getString(R.string.meta_cumplida, hucha.nombre));
                     }
                 });
     }
 
     void retirar(Dto.Cuenta hucha, long cantidad) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        accion(cliente.api().retirarHucha(familiaId, hucha.id, UUID.randomUUID().toString(), new Dto.Cantidad(cantidad)),
+        String operacion = "retirar " + cantidad + " de " + hucha.id;
+        accion(cliente.api().retirarHucha(familiaId, hucha.id, clave(operacion), new Dto.Cantidad(cantidad)), operacion,
                 null);
     }
 

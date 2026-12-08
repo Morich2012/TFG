@@ -1,6 +1,7 @@
 package es.upm.tfg.tienda;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -64,7 +65,12 @@ class TiendaTest extends PruebaIntegracion {
         Sesion lucia = vincularHijo(adulto, hijo);
         mvc.perform(con(adulto, get("/api/v1/plantillas-recompensa")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(6)));
+                .andExpect(jsonPath("$", hasSize(6)))
+                // Cada plantilla dice su categoría; solo la de dinero real trae su importe en euros.
+                .andExpect(jsonPath("$[?(@.nombre == 'Sobre de cromos')].categoriaId")
+                        .value(contains((int) categoria("Juguetes y juegos"))))
+                .andExpect(jsonPath("$[?(@.tipo == 'DINERO_REAL')].precioEuros").value(contains(5.0)))
+                .andExpect(jsonPath("$[?(@.tipo != 'DINERO_REAL' && @.precioEuros)]").isEmpty());
         mvc.perform(con(lucia, get("/api/v1/plantillas-recompensa"))).andExpect(status().isForbidden());
 
         // Con la plantilla del cine, en euros: 12 € con 10 monedas por euro son 120 monedas.

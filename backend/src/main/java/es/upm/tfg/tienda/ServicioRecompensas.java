@@ -34,10 +34,12 @@ public class ServicioRecompensas {
 
     @Transactional(readOnly = true)
     public List<PlantillaRecompensaDto> plantillas() {
-        return jdbc.sql("SELECT id, nombre, tipo, precio_sugerido, icono FROM plantilla_recompensa ORDER BY precio_sugerido, id")
+        return jdbc.sql("""
+                SELECT id, nombre, tipo, categoria_id, precio_sugerido, precio_euros, icono
+                FROM plantilla_recompensa ORDER BY precio_sugerido, id""")
                 .query((rs, i) -> new PlantillaRecompensaDto(rs.getLong("id"), rs.getString("nombre"),
-                        TipoRecompensa.valueOf(rs.getString("tipo")), rs.getLong("precio_sugerido"),
-                        rs.getString("icono")))
+                        TipoRecompensa.valueOf(rs.getString("tipo")), rs.getLong("categoria_id"),
+                        rs.getLong("precio_sugerido"), rs.getBigDecimal("precio_euros"), rs.getString("icono")))
                 .list();
     }
 

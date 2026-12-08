@@ -161,12 +161,14 @@ ALTER TABLE miembro ADD CONSTRAINT miembro_etapa_fijada_fk
 -- Categorías de gasto (RF-16). familia_id NULL = categoría común a todas.
 CREATE TABLE categoria (
     id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    codigo                  VARCHAR(20)  UNIQUE,  -- (V5) solo las comunes: DINERO_REAL, OCIO...
     familia_id              BIGINT       REFERENCES familia(id) ON DELETE CASCADE,
     nombre                  VARCHAR(40)  NOT NULL,
     icono                   VARCHAR(40)  NOT NULL DEFAULT 'categoria',
     -- NULLS NOT DISTINCT: dos categorías comunes (familia_id NULL) tampoco
     -- pueden llamarse igual.
-    CONSTRAINT categoria_nombre_uq UNIQUE NULLS NOT DISTINCT (familia_id, nombre)
+    CONSTRAINT categoria_nombre_uq UNIQUE NULLS NOT DISTINCT (familia_id, nombre),
+    CONSTRAINT codigo_solo_comunes CHECK (codigo IS NULL OR familia_id IS NULL)  -- (V5)
 );
 
 -- Cada monedero, hucha o fondo es una cuenta. La cuenta BANCO de la familia
@@ -499,8 +501,11 @@ CREATE TABLE plantilla_recompensa (
     id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre                  VARCHAR(80)  NOT NULL,
     tipo                    VARCHAR(12)  NOT NULL CHECK (tipo IN ('REGALO', 'DINERO_REAL', 'ACTIVIDAD')),
+    categoria_id            BIGINT       NOT NULL REFERENCES categoria(id),  -- (V5)
     precio_sugerido         BIGINT       NOT NULL CHECK (precio_sugerido > 0),
-    icono                   VARCHAR(40)  NOT NULL DEFAULT 'recompensa'
+    precio_euros            NUMERIC(8,2) CHECK (precio_euros > 0),            -- (V5) solo DINERO_REAL
+    icono                   VARCHAR(40)  NOT NULL DEFAULT 'recompensa',
+    CONSTRAINT euros_solo_dinero_real CHECK ((tipo = 'DINERO_REAL') = (precio_euros IS NOT NULL))
 );
 
 CREATE TABLE recompensa (
@@ -740,15 +745,15 @@ INSERT INTO mecanica (codigo, nombre, concepto, area_pisa, etapa, nivel_minimo, 
     ('SERVICIOS',         'Mis servicios',                'Emprendimiento',           'DT', 3, 13, FALSE),
     ('SUSCRIPCIONES',     'Suscripciones',                'Gasto recurrente',         'PG', 3, 14, FALSE);
 
-INSERT INTO categoria (familia_id, nombre, icono) VALUES
-    (NULL, 'Chuches y caprichos', 'caramelo'),
-    (NULL, 'Juguetes y juegos',   'mando'),
-    (NULL, 'Ocio y actividades',  'entrada'),
-    (NULL, 'Tecnología',          'movil'),
-    (NULL, 'Ropa',                'camiseta'),
-    (NULL, 'Regalos para otros',  'regalo'),
-    (NULL, 'Dinero real',         'euro'),
-    (NULL, 'Otros',               'categoria');
+INSERT INTO categoria (familia_id, codigo, nombre, icono) VALUES
+    (NULL, 'CAPRICHOS',   'Chuches y caprichos', 'caramelo'),
+    (NULL, 'JUGUETES',    'Juguetes y juegos',   'mando'),
+    (NULL, 'OCIO',        'Ocio y actividades',  'entrada'),
+    (NULL, 'TECNOLOGIA',  'Tecnología',          'movil'),
+    (NULL, 'ROPA',        'Ropa',                'camiseta'),
+    (NULL, 'REGALOS',     'Regalos para otros',  'regalo'),
+    (NULL, 'DINERO_REAL', 'Dinero real',         'euro'),
+    (NULL, 'OTROS',       'Otros',               'categoria');
 
 INSERT INTO plantilla_tarea (titulo, grupo, recompensa_sugerida, icono) VALUES
     ('Hacer la cama',            'recoger',   5,  'cama'),
@@ -762,13 +767,17 @@ INSERT INTO plantilla_tarea (titulo, grupo, recompensa_sugerida, icono) VALUES
     ('Sacar la basura',          'recados',   5,  'basura'),
     ('Cortar el césped',         'jardin',    25, 'planta');
 
-INSERT INTO plantilla_recompensa (nombre, tipo, precio_sugerido, icono) VALUES
-    ('Helado',                          'REGALO',      20,  'helado'),
-    ('Sobre de cromos',                 'REGALO',      15,  'cromos'),
-    ('30 minutos extra de consola',     'ACTIVIDAD',   25,  'mando'),
-    ('Elegir la cena del viernes',      'ACTIVIDAD',   30,  'pizza'),
-    ('Ir al cine',                      'ACTIVIDAD',   120, 'entrada'),
-    ('5 € en mano',                     'DINERO_REAL', 50,  'euro');
+INSERT INTO plantilla_recompensa (nombre, tipo, categoria_id, precio_sugerido, precio_euros, icono)
+SELECT v.nombre, v.tipo, c.id, v.precio, v.euros, v.icono
+FROM (VALUES
+    ('Helado',                          'REGALO',      'CAPRICHOS',   20,  NULL::NUMERIC, 'helado'),
+    ('Sobre de cromos',                 'REGALO',      'JUGUETES',    15,  NULL,          'cromos'),
+    ('30 minutos extra de consola',     'ACTIVIDAD',   'OCIO',        25,  NULL,          'mando'),
+    ('Elegir la cena del viernes',      'ACTIVIDAD',   'OCIO',        30,  NULL,          'pizza'),
+    ('Ir al cine',                      'ACTIVIDAD',   'OCIO',        120, NULL,          'entrada'),
+    ('5 € en mano',                     'DINERO_REAL', 'DINERO_REAL', 50,  5.00,          'euro'))
+    AS v(nombre, tipo, codigo, precio, euros, icono)
+JOIN categoria c ON c.codigo = v.codigo;
 
 INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
     ('PRIMERA_TAREA',          'Primer sueldo',          'Cobra tu primera tarea',                           'Ingreso por trabajo',    'DT', 10, 'moneda'),

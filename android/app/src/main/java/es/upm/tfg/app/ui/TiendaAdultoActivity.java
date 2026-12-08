@@ -195,34 +195,41 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         });
         if (plantilla != null) {
             d.nombre.setText(plantilla.nombre);
-            d.precio.setText(String.valueOf(plantilla.precioSugerido));
+            // Las de dinero real traen su importe en euros: en monedas depende del cambio de la familia.
+            long precio = plantilla.precioEuros != null
+                    ? Math.round(plantilla.precioEuros * e.monedasPorEuro) : plantilla.precioSugerido;
+            d.precio.setText(String.valueOf(precio));
             d.tipo.check("DINERO_REAL".equals(plantilla.tipo) ? R.id.tipo_dinero
                     : "ACTIVIDAD".equals(plantilla.tipo) ? R.id.tipo_actividad : R.id.tipo_regalo);
-            String categoria = "DINERO_REAL".equals(plantilla.tipo) ? "Dinero real"
-                    : "ACTIVIDAD".equals(plantilla.tipo) ? "Ocio y actividades" : "Chuches y caprichos";
             for (int i = 0; i < e.categorias.size(); i++) {
-                if (categoria.equals(e.categorias.get(i).nombre)) {
+                if (e.categorias.get(i).id == plantilla.categoriaId) {
                     d.categoria.setSelection(i);
                 }
             }
         }
-        new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.nueva_recompensa)
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.publicar, (x, w) -> {
-                    String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
-                    long precio = Dialogos.numero(d.precio.getText());
-                    Dto.Categoria categoria = (Dto.Categoria) d.categoria.getSelectedItem();
-                    int marcado = d.tipo.getCheckedRadioButtonId();
-                    String tipo = marcado == R.id.tipo_dinero ? "DINERO_REAL"
-                            : marcado == R.id.tipo_actividad ? "ACTIVIDAD" : "REGALO";
-                    if (!nombre.isEmpty() && precio > 0 && categoria != null) {
-                        modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria.id, precio,
-                                plantilla == null ? null : plantilla.id));
-                    }
-                })
-                .show();
+                .setPositiveButton(R.string.publicar, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
+            long precio = Dialogos.numero(d.precio.getText());
+            Dto.Categoria categoria = (Dto.Categoria) d.categoria.getSelectedItem();
+            int marcado = d.tipo.getCheckedRadioButtonId();
+            String tipo = marcado == R.id.tipo_dinero ? "DINERO_REAL"
+                    : marcado == R.id.tipo_actividad ? "ACTIVIDAD" : "REGALO";
+            boolean eurosExactos = !"DINERO_REAL".equals(tipo) || Finanzas.centimos(precio, e.monedasPorEuro) >= 0;
+            d.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
+            d.campoPrecio.setError(precio <= 0 ? getString(R.string.falta_cantidad)
+                    : eurosExactos ? null : getString(R.string.no_exacto));
+            if (nombre.isEmpty() || precio <= 0 || !eurosExactos || categoria == null) {
+                return false;
+            }
+            modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria.id, precio,
+                    plantilla == null ? null : plantilla.id));
+            return true;
+        });
     }
 
     /** Tipo, periodicidad y modalidad, con un ejemplo en vivo de lo que ganaría una hucha de 100. */
@@ -266,19 +273,22 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         });
         d.periodicidad.setOnCheckedChangeListener((g, id) -> ejemplo.run());
         d.modalidad.setOnCheckedChangeListener((g, id) -> ejemplo.run());
-        new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.interes_huchas)
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.guardar, (x, w) -> {
-                    int pb = Finanzas.puntosBasicos(AccesoAdultoActivity.texto(d.tipo.getText()));
-                    if (pb > 0) {
-                        modelo.configurarInteres(new Dto.ReglaInteres(pb,
-                                d.modalidad.getCheckedRadioButtonId() == R.id.compuesto ? "COMPUESTO" : "SIMPLE",
-                                d.periodicidad.getCheckedRadioButtonId() == R.id.mensual ? "MENSUAL" : "SEMANAL",
-                                d.activa.isChecked()));
-                    }
-                })
-                .show();
+                .setPositiveButton(R.string.guardar, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            int pb = Finanzas.puntosBasicos(AccesoAdultoActivity.texto(d.tipo.getText()));
+            d.campoTipo.setError(pb > 0 ? null : getString(R.string.interes_tipo_invalido));
+            if (pb <= 0) {
+                return false;
+            }
+            modelo.configurarInteres(new Dto.ReglaInteres(pb,
+                    d.modalidad.getCheckedRadioButtonId() == R.id.compuesto ? "COMPUESTO" : "SIMPLE",
+                    d.periodicidad.getCheckedRadioButtonId() == R.id.mensual ? "MENSUAL" : "SEMANAL",
+                    d.activa.isChecked()));
+            return true;
+        });
     }
 }

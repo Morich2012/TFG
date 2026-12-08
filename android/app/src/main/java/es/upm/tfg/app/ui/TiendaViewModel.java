@@ -2,10 +2,7 @@ package es.upm.tfg.app.ui;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 import android.app.Application;
 
@@ -61,9 +58,6 @@ public class TiendaViewModel extends ModeloBase {
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, 0, 10,
             Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null));
-    /** Una clave por recompensa: si se repite la compra tras un fallo de red, no se cobra dos veces. */
-    private final Map<Long, String> claves = new HashMap<>();
-    private String claveCanje;
 
     public TiendaViewModel(@NonNull Application app) {
         super(app);
@@ -105,18 +99,14 @@ public class TiendaViewModel extends ModeloBase {
     /** Compra al precio que el hijo ha visto; si ha cambiado, el servidor responde PRECIO_CAMBIADO. */
     void comprar(Dto.Recompensa r) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        String clave = claves.computeIfAbsent(r.id, id -> UUID.randomUUID().toString());
-        accion(cliente.api().comprarRecompensa(familiaId, clave, new Dto.NuevaCompra(r.id, r.precio)), compra -> {
-            claves.remove(r.id);
-            mostrarMensaje(compra.mensajeCosteOportunidad);
-        });
+        String operacion = "comprar " + r.id + " a " + r.precio;
+        accion(cliente.api().comprarRecompensa(familiaId, clave(operacion), new Dto.NuevaCompra(r.id, r.precio)),
+                operacion, compra -> mostrarMensaje(compra.mensajeCosteOportunidad));
     }
 
     void canjear(long monedas) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        if (claveCanje == null) {
-            claveCanje = UUID.randomUUID().toString();
-        }
-        accion(cliente.api().canjearEuros(familiaId, claveCanje, new Dto.Cantidad(monedas)), pago -> claveCanje = null);
+        String operacion = "canjear " + monedas;
+        accion(cliente.api().canjearEuros(familiaId, clave(operacion), new Dto.Cantidad(monedas)), operacion, null);
     }
 }

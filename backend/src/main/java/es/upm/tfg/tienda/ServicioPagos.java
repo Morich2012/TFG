@@ -56,7 +56,7 @@ public class ServicioPagos {
         }
         long centimos = TipoDeCambio.aCentimos(cantidad, mpe);
         long monedero = libro.monedero(u.familiaId(), u.miembroId()).orElseThrow(ErrorApi::noEncontrado);
-        Long categoria = jdbc.sql("SELECT id FROM categoria WHERE familia_id IS NULL AND nombre = 'Dinero real'")
+        Long categoria = jdbc.sql("SELECT id FROM categoria WHERE codigo = 'DINERO_REAL'")
                 .query(Long.class).optional().orElse(null);
         long pagoId = jdbc.sql("SELECT nextval(pg_get_serial_sequence('pago_pendiente', 'id'))")
                 .query(Long.class).single();

@@ -1,5 +1,8 @@
 package es.upm.tfg.app.ui;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import android.app.Application;
@@ -27,6 +30,8 @@ abstract class ModeloBase extends AndroidViewModel {
     protected final long miembroId;
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
     private final MutableLiveData<UnaVez<String>> mensaje = new MutableLiveData<>();
+    /** Idempotency-Key de cada operación que aún no ha recibido respuesta del servidor. */
+    private final Map<String, String> claves = new HashMap<>();
 
     ModeloBase(@NonNull Application app) {
         super(app);
@@ -58,11 +63,27 @@ abstract class ModeloBase extends AndroidViewModel {
         }
     }
 
+    /**
+     * Clave de idempotencia para una operación concreta (p. ej. "aportar 20 a la hucha 3"). Se
+     * repite mientras el servidor no haya respondido: si se cortó la red, el reintento lleva la misma
+     * clave y el servidor no la ejecuta dos veces. En cuanto responde (bien o con un error), se olvida,
+     * para que la siguiente operación igual sea una nueva.
+     */
+    protected String clave(String operacion) {
+        return claves.computeIfAbsent(operacion, o -> UUID.randomUUID().toString());
+    }
+
     /** Lanza la acción y recarga al terminar. {@code alTerminar} puede ser null. */
     protected <T> void accion(Call<T> llamada, Consumer<T> alTerminar) {
+        accion(llamada, null, alTerminar);
+    }
+
+    /** Igual, olvidando la clave de {@code operacion} cuando el servidor responde. */
+    protected <T> void accion(Call<T> llamada, String operacion, Consumer<T> alTerminar) {
         cliente.enviar(llamada, new ClienteApi.Resultado<T>() {
             @Override
             public void ok(T valor) {
+                claves.remove(operacion);
                 if (alTerminar != null) {
                     alTerminar.accept(valor);
                 }
@@ -71,6 +92,9 @@ abstract class ModeloBase extends AndroidViewModel {
 
             @Override
             public void error(ErrorApi e) {
+                if (!ErrorApi.SIN_CONEXION.equals(e.codigo())) {
+                    claves.remove(operacion);
+                }
                 avisar(e);
                 cargar();
             }
