@@ -85,12 +85,14 @@ public final class Dto {
         public String icono;
     }
 
-    /** Esquema PlantillaRecompensa (RF-37). */
+    /** Esquema PlantillaRecompensa (RF-37). precioEuros solo viene en las de dinero real. */
     public static class PlantillaRecompensa {
         public long id;
         public String nombre;
         public String tipo;
+        public long categoriaId;
         public long precioSugerido;
+        public Double precioEuros;
         public String icono;
     }
 

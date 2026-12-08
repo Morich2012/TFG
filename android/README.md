@@ -83,9 +83,12 @@ app/src/main/java/es/upm/tfg/app/
   pantallas principales usan su propia barra superior (`MaterialToolbar`).
 - **El servidor manda**: la app no calcula saldos; tras cada acción vuelve a pedir los datos.
 - **Idempotencia**: aprobar envía una `Idempotency-Key` que se reutiliza si el adulto repite la
-  aprobación tras un fallo de red, para no pagar dos veces la misma tarea. Comprar y cambiar por
-  euros hacen lo mismo (una clave por recompensa y otra para el canje, que se descartan al
-  acabar bien), y las aportaciones y retiradas de hucha llevan su propia clave.
+  aprobación tras un fallo de red, para no pagar dos veces la misma tarea. Comprar, cambiar por
+  euros, meter y sacar de una hucha hacen lo mismo (`ModeloBase.clave`): la clave es de la
+  operación concreta ("meter 20 en la hucha 3") y se olvida en cuanto el servidor responde, bien
+  o con error; solo se reutiliza si no hubo conexión.
+- **Formularios**: los diálogos no se cierran si falta un dato o no es válido; marcan el campo
+  con el error (`Dialogos.aceptarSiValido`).
 - **Educación financiera antes que puntos**: la app no se limita a restar monedas. Antes de
   comprar enseña cuánto quedaría y qué parte de la hucha más cercana supone; después muestra el
   coste de oportunidad que calcula el servidor; las huchas proyectan el saldo a 10 periodos y

@@ -70,6 +70,8 @@
     <string name="canjear_explicacion">Cada euro cuesta %1$s. Tus padres te darán el dinero en mano.</string>
     <string name="canjear">Cambiar</string>
     <string name="no_exacto">Esa cantidad no da euros exactos</string>
+    <string name="falta_cantidad">Escribe una cantidad mayor que 0</string>
+    <string name="falta_nombre">Escribe un nombre</string>
     <string name="cuantas_monedas">¿Cuántas monedas?</string>
     <string name="tus_huchas">Tus huchas</string>
     <string name="sin_huchas">Aún no tienes huchas. Crea una para ahorrar para algo que quieras.</string>

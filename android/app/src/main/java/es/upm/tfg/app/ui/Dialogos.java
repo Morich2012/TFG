@@ -1,5 +1,6 @@
 package es.upm.tfg.app.ui;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -7,6 +8,8 @@ import android.app.Activity;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -59,16 +62,30 @@ final class Dialogos {
         }
         MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(a).setTitle(titulo).setView(vista.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(textoSi, (d, w) -> {
-                    long n = numero(vista.cantidad.getText());
-                    if (n > 0) {
-                        si.accept(n);
-                    }
-                });
+                .setPositiveButton(textoSi, null);
         if (textoNeutro != null) {
             b.setNeutralButton(textoNeutro, (d, w) -> neutro.run());
         }
-        b.show();
+        aceptarSiValido(b.show(), () -> {
+            long n = numero(vista.cantidad.getText());
+            vista.campo.setError(n > 0 ? null : a.getString(R.string.falta_cantidad));
+            if (n > 0) {
+                si.accept(n);
+            }
+            return n > 0;
+        });
+    }
+
+    /**
+     * Sustituye el botón Aceptar de un diálogo ya mostrado para que no se cierre si los datos no son
+     * válidos: {@code aceptar} marca los campos con error y devuelve false, y el diálogo sigue abierto.
+     */
+    static void aceptarSiValido(AlertDialog dialogo, BooleanSupplier aceptar) {
+        dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (aceptar.getAsBoolean()) {
+                dialogo.dismiss();
+            }
+        });
     }
 
     static long numero(CharSequence texto) {

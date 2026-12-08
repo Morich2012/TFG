@@ -91,7 +91,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -105,7 +105,7 @@ backend/
 
 Las migraciones crecen con las iteraciones: `V2__correcciones_modelo.sql` aplica la revisión del modelo de
 datos a las tablas de V1, `V3__tareas.sql` crea las de tareas y limita `borrar_familia` a la familia marcada,
-y `V4__tienda_ahorro_interes.sql` crea las de la tienda, la regla de interés y las liquidaciones. Una migración ya aplicada no se edita; los cambios van en una nueva.
+y `V4__tienda_ahorro_interes.sql` crea las de la tienda, la regla de interés y las liquidaciones. `V5__plantillas_con_categoria.sql` da a cada plantilla de recompensa su categoría (y su importe en euros a las de dinero real, que en monedas depende del cambio de cada familia) y a las categorías comunes un `codigo` estable, para no buscarlas por su nombre. Una migración ya aplicada no se edita; los cambios van en una nueva.
 
 ## Diseño de las rutas
 

@@ -2180,7 +2180,11 @@ components:
         id: { $ref: '#/components/schemas/Id' }
         nombre: { type: string }
         tipo: { $ref: '#/components/schemas/TipoRecompensa' }
+        categoriaId: { $ref: '#/components/schemas/Id' }
         precioSugerido: { $ref: '#/components/schemas/Monedas' }
+        precioEuros:
+          type: number
+          description: Solo en las de dinero real. Su precio en monedas depende del tipo de cambio de la familia.
         icono: { type: string }
     RecompensaPeticion:
       type: object
