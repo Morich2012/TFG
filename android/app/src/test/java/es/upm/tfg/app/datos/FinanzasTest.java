@@ -1,0 +1,50 @@
+package es.upm.tfg.app.datos;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+/** Las explicaciones de la app usan las mismas reglas que el servidor. */
+public class FinanzasTest {
+
+    @Test
+    public void elInteresRedondeaHaciaAbajoComoElServidor() {
+        assertEquals(3, Finanzas.interes(150, 200));
+        assertEquals(0, Finanzas.interes(49, 200));
+    }
+
+    @Test
+    public void simpleFrenteACompuesto() {
+        // 1000 monedas al 10 %: simple suma siempre 100; compuesto, cada vez más.
+        assertEquals(1300, Finanzas.saldoTras(1000, 0, 1000, false, 3));
+        assertEquals(1331, Finanzas.saldoTras(1000, 0, 1000, true, 3));
+        // En simple, los intereses ya cobrados no generan interés.
+        assertEquals(1200, Finanzas.saldoTras(1100, 100, 1000, false, 1));
+    }
+
+    @Test
+    public void periodosHastaLaMeta() {
+        assertEquals(0, Finanzas.periodosHastaMeta(100, 0, 100, 200, false));
+        assertEquals(5, Finanzas.periodosHastaMeta(100, 0, 110, 200, false));   // +2 cada semana
+        assertEquals(-1, Finanzas.periodosHastaMeta(40, 0, 100, 200, true));    // 2 % de 40 es 0
+        assertEquals(-1, Finanzas.periodosHastaMeta(0, 0, 100, 200, true));
+    }
+
+    @Test
+    public void formatos() {
+        assertEquals("2 %", Finanzas.tipo(200));
+        assertEquals("1,5 %", Finanzas.tipo(150));
+        assertEquals("0,25 %", Finanzas.tipo(25));
+        assertEquals(150, Finanzas.puntosBasicos("1,5"));
+        assertEquals(200, Finanzas.puntosBasicos("2"));
+        assertEquals(-1, Finanzas.puntosBasicos("0"));
+        assertEquals(-1, Finanzas.puntosBasicos("abc"));
+        assertEquals(-1, Finanzas.puntosBasicos("1,234"));
+        assertEquals("5,00 €", Finanzas.euros(500));
+        assertEquals("0,05 €", Finanzas.euros(5));
+        assertEquals(500, Finanzas.centimos(50, 10));
+        assertEquals(-1, Finanzas.centimos(10, 3));
+        assertEquals(50, Finanzas.porcentaje(40, 80));
+        assertEquals(100, Finanzas.porcentaje(90, 80));
+    }
+}

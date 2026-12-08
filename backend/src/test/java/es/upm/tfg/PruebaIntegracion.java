@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import com.jayway.jsonpath.JsonPath;
 
 /** Base de las pruebas de integración: aplicación completa + PostgreSQL en Testcontainers. */
-@SpringBootTest
+@SpringBootTest(properties = "app.intereses.activo=false")
 @AutoConfigureMockMvc
 @Import(ContenedoresPrueba.class)
 public abstract class PruebaIntegracion {
@@ -90,6 +90,17 @@ public abstract class PruebaIntegracion {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return Sesion.de(res);
+    }
+
+    /** Un adulto ingresa monedas en el monedero de un hijo con un ajuste manual. */
+    protected void ingresar(Sesion adulto, long hijoId, long cantidad) throws Exception {
+        mvc.perform(con(adulto, json(post(fam(adulto) + "/ajustes"),
+                "{\"hijoId\":%d,\"cantidad\":%d,\"concepto\":\"Paga de prueba\"}".formatted(hijoId, cantidad))))
+                .andExpect(status().isCreated());
+    }
+
+    protected static long id(String json, String ruta) {
+        return ((Number) JsonPath.read(json, ruta)).longValue();
     }
 
     protected String familiaJson(Sesion s) throws Exception {

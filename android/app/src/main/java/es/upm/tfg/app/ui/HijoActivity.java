@@ -1,5 +1,6 @@
 package es.upm.tfg.app.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -41,6 +42,8 @@ public class HijoActivity extends AppCompatActivity {
         vista.tareas.setLayoutManager(new LinearLayoutManager(this));
         vista.tareas.setAdapter(adaptador);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
+        vista.irTienda.setOnClickListener(v -> startActivity(new Intent(this, TiendaActivity.class)));
+        vista.irHuchas.setOnClickListener(v -> startActivity(new Intent(this, HuchasActivity.class)));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {

@@ -1,6 +1,8 @@
 package es.upm.tfg.app.ui;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Locale;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
@@ -26,6 +28,15 @@ final class Textos {
             return DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(Instant.parse(instante));
         } catch (RuntimeException e) {
             return "—";
+        }
+    }
+
+    /** "lunes 15/12" a partir de una fecha ISO (AAAA-MM-DD) del servidor. */
+    static String dia(String fecha) {
+        try {
+            return DateTimeFormatter.ofPattern("EEEE d/M", Locale.forLanguageTag("es-ES")).format(LocalDate.parse(fecha));
+        } catch (RuntimeException e) {
+            return fecha;
         }
     }
 }

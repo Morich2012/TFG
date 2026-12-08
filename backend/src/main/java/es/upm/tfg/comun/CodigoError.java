@@ -16,7 +16,10 @@ public enum CodigoError {
     DEMASIADOS_INTENTOS(HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos"),
     SALDO_INSUFICIENTE(HttpStatus.CONFLICT, "Saldo insuficiente"),
     ESTADO_INVALIDO(HttpStatus.CONFLICT, "La operación no es válida en el estado actual"),
-    YA_CORREGIDO(HttpStatus.CONFLICT, "El movimiento ya está corregido");
+    YA_CORREGIDO(HttpStatus.CONFLICT, "El movimiento ya está corregido"),
+    AGOTADA(HttpStatus.CONFLICT, "No quedan existencias"),
+    PRECIO_CAMBIADO(HttpStatus.CONFLICT, "El precio ha cambiado"),
+    HUCHA_BLOQUEADA(HttpStatus.CONFLICT, "La hucha está bloqueada");
 
     private final HttpStatus estado;
     private final String titulo;

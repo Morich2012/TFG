@@ -1,0 +1,152 @@
+package es.upm.tfg.app.ui;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
+import es.upm.tfg.app.datos.ClienteApi;
+import es.upm.tfg.app.datos.Dto;
+import es.upm.tfg.app.datos.ErrorApi;
+
+/**
+ * Tienda y ahorro vistos por el adulto: compras por entregar, euros que debe, recompensas a la
+ * venta (RF-14, RF-15, RF-36) y la regla de interés de las huchas (RF-19).
+ */
+public class TiendaAdultoViewModel extends ModeloBase {
+
+    static final class Estado {
+        final boolean cargando;
+        final Map<Long, String> nombres;
+        final List<Dto.Compra> porEntregar;
+        final List<Dto.PagoPendiente> pagos;
+        final List<Dto.Recompensa> recompensas;
+        final List<Dto.Categoria> categorias;
+        final List<Dto.PlantillaRecompensa> plantillas;
+        final Dto.ReglaInteres interes;
+        final int monedasPorEuro;
+        final ErrorApi error;
+
+        Estado(boolean cargando, Map<Long, String> nombres, List<Dto.Compra> porEntregar, List<Dto.PagoPendiente> pagos,
+                List<Dto.Recompensa> recompensas, List<Dto.Categoria> categorias,
+                List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, int monedasPorEuro, ErrorApi error) {
+            this.cargando = cargando;
+            this.nombres = Collections.unmodifiableMap(new HashMap<>(nombres));
+            this.porEntregar = Collections.unmodifiableList(new ArrayList<>(porEntregar));
+            this.pagos = Collections.unmodifiableList(new ArrayList<>(pagos));
+            this.recompensas = Collections.unmodifiableList(new ArrayList<>(recompensas));
+            this.categorias = Collections.unmodifiableList(new ArrayList<>(categorias));
+            this.plantillas = Collections.unmodifiableList(new ArrayList<>(plantillas));
+            this.interes = interes;
+            this.monedasPorEuro = monedasPorEuro;
+            this.error = error;
+        }
+
+        Estado conCarga(boolean cargando, ErrorApi error) {
+            return new Estado(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes,
+                    monedasPorEuro, error);
+        }
+
+        String nombre(long id) {
+            String n = nombres.get(id);
+            return n != null ? n : "#" + id;
+        }
+    }
+
+    private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, Collections.emptyMap(),
+            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
+            Collections.emptyList(), null, 10, null));
+
+    public TiendaAdultoViewModel(@NonNull Application app) {
+        super(app);
+    }
+
+    LiveData<Estado> estado() {
+        return estado;
+    }
+
+    @Override
+    void cargar() {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        Map<Long, String> nombres = new HashMap<>();
+        List<Dto.Compra> compras = new ArrayList<>();
+        List<Dto.PagoPendiente> pagos = new ArrayList<>();
+        List<Dto.Recompensa> recompensas = new ArrayList<>();
+        List<Dto.Categoria> categorias = new ArrayList<>();
+        List<Dto.PlantillaRecompensa> plantillas = new ArrayList<>();
+        Dto.ReglaInteres[] interes = {null};
+        int[] cambio = {10};
+        Espera espera = new Espera(8, error -> {
+            if (error != null) {
+                estado.setValue(estado.getValue().conCarga(false, error));
+            } else {
+                estado.setValue(new Estado(false, nombres, compras, pagos, recompensas, categorias, plantillas,
+                        interes[0], cambio[0], null));
+            }
+        });
+        cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, lista -> {
+            for (Dto.Miembro m : lista) {
+                nombres.put(m.id, m.nombre);
+            }
+        }));
+        cliente.enviar(cliente.api().listarCompras(familiaId, "PEDIDA"), new Recoger<>(espera, compras::addAll));
+        cliente.enviar(cliente.api().listarPagosPendientes(familiaId), new Recoger<>(espera, pagos::addAll));
+        cliente.enviar(cliente.api().listarRecompensas(familiaId), new Recoger<>(espera, recompensas::addAll));
+        cliente.enviar(cliente.api().listarCategorias(familiaId), new Recoger<>(espera, categorias::addAll));
+        cliente.enviar(cliente.api().plantillasRecompensas(), new Recoger<>(espera, plantillas::addAll));
+        cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> cambio[0] = f.monedasPorEuro));
+        cliente.enviar(cliente.api().obtenerInteres(familiaId), new ClienteApi.Resultado<Dto.ReglaInteres>() {
+            @Override
+            public void ok(Dto.ReglaInteres r) {
+                interes[0] = r;
+                espera.ok();
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                if ("NO_ENCONTRADO".equals(e.codigo())) {
+                    espera.ok(); // aún no hay regla de interés
+                } else {
+                    espera.error(e);
+                }
+            }
+        });
+    }
+
+    void entregar(Dto.Compra c) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().entregarCompra(familiaId, c.id), null);
+    }
+
+    void cancelar(Dto.Compra c) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().cancelarCompra(familiaId, c.id), null);
+    }
+
+    void marcarPagado(Dto.PagoPendiente p) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().marcarPagado(familiaId, p.id), null);
+    }
+
+    void crearRecompensa(Dto.NuevaRecompensa r) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().crearRecompensa(familiaId, r), null);
+    }
+
+    void archivar(Dto.Recompensa r) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().archivarRecompensa(familiaId, r.id), null);
+    }
+
+    void configurarInteres(Dto.ReglaInteres regla) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().configurarInteres(familiaId, regla), null);
+    }
+}

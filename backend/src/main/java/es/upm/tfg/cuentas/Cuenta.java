@@ -1,6 +1,7 @@
 package es.upm.tfg.cuentas;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,7 +15,7 @@ import jakarta.persistence.Table;
 /**
  * Monedero, hucha o banco de la familia. El saldo es de solo lectura para Java: lo mantiene el
  * disparador {@code movimiento_saldos} de la base de datos al insertar cada movimiento.
- * Los campos de las huchas se añadirán en la iteración 3.
+ * Las huchas (RF-18) usan además meta, fecha objetivo, bloqueo e icono.
  */
 @Entity
 @Table(name = "cuenta")
@@ -39,6 +40,14 @@ public class Cuenta {
     @Column(insertable = false, updatable = false)
     private Long saldo;
 
+    private Long meta;
+
+    private LocalDate fechaObjetivo;
+
+    private LocalDate bloqueadaHasta;
+
+    private String icono;
+
     @Column(updatable = false)
     private Instant creadaEn = Instant.now();
 
@@ -52,6 +61,39 @@ public class Cuenta {
         this.tipo = tipo;
         this.titularId = titularId;
         this.nombre = nombre;
+    }
+
+    static Cuenta hucha(long familiaId, long titularId, String nombre, long meta, LocalDate fechaObjetivo,
+            String icono) {
+        Cuenta c = new Cuenta(familiaId, TipoCuenta.HUCHA, titularId, nombre);
+        c.meta = meta;
+        c.fechaObjetivo = fechaObjetivo;
+        c.icono = icono;
+        return c;
+    }
+
+    void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    void setMeta(Long meta) {
+        this.meta = meta;
+    }
+
+    void setFechaObjetivo(LocalDate fechaObjetivo) {
+        this.fechaObjetivo = fechaObjetivo;
+    }
+
+    void setIcono(String icono) {
+        this.icono = icono;
+    }
+
+    void desbloquear() {
+        this.bloqueadaHasta = null;
+    }
+
+    void cerrar() {
+        this.cerradaEn = Instant.now();
     }
 
     public Long getId() {
@@ -76,6 +118,14 @@ public class Cuenta {
 
     public Long getSaldo() {
         return saldo;
+    }
+
+    public Long getMeta() {
+        return meta;
+    }
+
+    public LocalDate getBloqueadaHasta() {
+        return bloqueadaHasta;
     }
 
     public Instant getCerradaEn() {

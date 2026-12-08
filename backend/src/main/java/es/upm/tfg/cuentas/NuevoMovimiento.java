@@ -20,6 +20,11 @@ public record NuevoMovimiento(long familiaId, long cuentaOrigenId, long cuentaDe
                 categoriaId, tipoOperacion, idOperacion, corrigeAId, claveIdempotencia);
     }
 
+    public NuevoMovimiento conCategoria(Long categoria) {
+        return new NuevoMovimiento(familiaId, cuentaOrigenId, cuentaDestinoId, cantidad, tipo, concepto, autorId,
+                categoria, origenTipo, origenId, corrigeAId, claveIdempotencia);
+    }
+
     public NuevoMovimiento corrigiendo(long movimientoId) {
         return new NuevoMovimiento(familiaId, cuentaOrigenId, cuentaDestinoId, cantidad, tipo, concepto, autorId,
                 categoriaId, origenTipo, origenId, movimientoId, claveIdempotencia);

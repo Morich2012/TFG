@@ -160,8 +160,9 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Etapa | La mayor etapa cuya edad mínima cumple el hijo (por año de nacimiento) **y** cuyo nivel mínimo ha alcanzado, salvo que los padres la fijen (`etapa_fijada`). Sin año de nacimiento, etapa 1 |
 | Mecánica desbloqueada | Su etapa ≤ etapa del hijo y su nivel mínimo ≤ nivel del hijo, salvo ajuste de los padres (`ACTIVADA` o `DESACTIVADA`) y siempre que esté implementada |
 | Nivel | A partir de la experiencia con una curva creciente, por ejemplo XP necesaria para el nivel n = 50·(n−1)·n/2. Se fija en el backend y se puede recalcular desde `evento_experiencia` |
-| Interés simple | `floor(aportado_neto × tipo_pb / 10000)`, donde aportado_neto = saldo − intereses ya recibidos |
-| Interés compuesto | `floor(saldo × tipo_pb / 10000)` |
+| Interés simple | `floor(base × tipo_pb / 10000)`, donde base = saldo mínimo del periodo − intereses ya recibidos |
+| Interés compuesto | `floor(saldo mínimo del periodo × tipo_pb / 10000)` |
+| Saldo mínimo del periodo | El menor saldo que ha tenido la hucha entre el inicio y el fin del periodo (V4): solo gana interés el dinero que ha estado ahorrado todo el periodo. Solo se liquidan periodos que empiezan después de `regla_interes.activa_desde` |
 | Inflación | Cada mes, precio nuevo = `ceil(precio × (10000 + tipo_mensual_pb) / 10000)`, guardado en `precio_recompensa` |
 | Conversión a euros | céntimos = monedas × 100 / monedas_por_euro; solo se aceptan cantidades que den céntimos exactos |
 

@@ -915,9 +915,11 @@ paths:
       operationId: configurarInteres
       summary: Tipo, modalidad y periodicidad del interés de las huchas (RF-19)
       description: |
-        Se liquida al cierre de cada periodo sobre el saldo de cada hucha de los hijos que
-        tengan desbloqueada la mecánica. En modalidad SIMPLE la base es lo aportado (sin los
-        intereses anteriores); en COMPUESTO, el saldo completo. Se redondea hacia abajo.
+        Se liquida al empezar cada periodo, por el periodo anterior, en cada hucha de los hijos que
+        tengan desbloqueada la mecánica. La base es el saldo mínimo que ha tenido la hucha durante
+        el periodo: en modalidad SIMPLE, sin los intereses anteriores; en COMPUESTO, con ellos. Se
+        redondea hacia abajo. Al crear o activar la regla, el primer periodo que se paga es el
+        primero completo.
       x-roles: [ADULTO_ADMIN, ADULTO]
       requestBody:
         required: true
@@ -2072,6 +2074,11 @@ components:
         modalidad: { type: string, enum: [SIMPLE, COMPUESTO] }
         periodicidad: { $ref: '#/components/schemas/Periodicidad' }
         activa: { type: boolean, default: true }
+        proximaLiquidacion:
+          type: string
+          format: date
+          readOnly: true
+          description: Día en que las huchas cobrarán el próximo interés (solo si está activa).
     ReglaInflacion:
       type: object
       required: [tipoMensualPb]

@@ -392,7 +392,11 @@ CREATE TABLE regla_interes (
     tipo_pb                 INTEGER      NOT NULL CHECK (tipo_pb BETWEEN 1 AND 10000),
     modalidad               VARCHAR(10)  NOT NULL CHECK (modalidad IN ('SIMPLE', 'COMPUESTO')),
     periodicidad            periodicidad NOT NULL,
-    activa                  BOOLEAN      NOT NULL DEFAULT TRUE
+    activa                  BOOLEAN      NOT NULL DEFAULT TRUE,
+    -- Desde cuándo está activa (V4): solo se liquidan los
+    -- periodos que empiezan después, para no pagar una semana ya pasada en la
+    -- que la regla no existía.
+    activa_desde            TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
 -- Registro de cada ejecución periódica. La restricción UNIQUE impide pagar dos

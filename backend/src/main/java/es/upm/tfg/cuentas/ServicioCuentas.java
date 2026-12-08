@@ -9,7 +9,7 @@ import es.upm.tfg.seguridad.UsuarioActual;
 
 /**
  * Apertura de cuentas y operaciones de los adultos sobre el libro: ajustes manuales (RF-12) y
- * correcciones (RNF-09). Las huchas llegan en la iteración 3.
+ * correcciones (RNF-09). Las huchas están en {@link ServicioHuchas}.
  */
 @Service
 @Transactional

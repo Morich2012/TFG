@@ -8,6 +8,7 @@ import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -42,4 +43,71 @@ public interface Api {
     @POST("familias/{familiaId}/asignaciones/{asignacionId}/revisiones")
     Call<Dto.Asignacion> revisarTarea(@Path("familiaId") long familiaId, @Path("asignacionId") long asignacionId,
             @Header("Idempotency-Key") String clave, @Body Dto.Revision revision);
+
+    @GET("familias/{familiaId}")
+    Call<Dto.Familia> obtenerFamilia(@Path("familiaId") long familiaId);
+
+    @GET("familias/{familiaId}/categorias")
+    Call<List<Dto.Categoria>> listarCategorias(@Path("familiaId") long familiaId);
+
+    // ---- Tienda
+
+    @GET("plantillas-recompensa")
+    Call<List<Dto.PlantillaRecompensa>> plantillasRecompensas();
+
+    @GET("familias/{familiaId}/recompensas")
+    Call<List<Dto.Recompensa>> listarRecompensas(@Path("familiaId") long familiaId);
+
+    @POST("familias/{familiaId}/recompensas")
+    Call<Dto.Recompensa> crearRecompensa(@Path("familiaId") long familiaId, @Body Dto.NuevaRecompensa recompensa);
+
+    @DELETE("familias/{familiaId}/recompensas/{recompensaId}")
+    Call<Void> archivarRecompensa(@Path("familiaId") long familiaId, @Path("recompensaId") long recompensaId);
+
+    @POST("familias/{familiaId}/compras")
+    Call<Dto.Compra> comprarRecompensa(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.NuevaCompra compra);
+
+    /** estado null: todas. Un hijo solo recibe las suyas. */
+    @GET("familias/{familiaId}/compras")
+    Call<List<Dto.Compra>> listarCompras(@Path("familiaId") long familiaId, @Query("estado") String estado);
+
+    @PUT("familias/{familiaId}/compras/{compraId}/entrega")
+    Call<Dto.Compra> entregarCompra(@Path("familiaId") long familiaId, @Path("compraId") long compraId);
+
+    @PUT("familias/{familiaId}/compras/{compraId}/cancelacion")
+    Call<Dto.Compra> cancelarCompra(@Path("familiaId") long familiaId, @Path("compraId") long compraId);
+
+    @POST("familias/{familiaId}/canjes")
+    Call<Dto.PagoPendiente> canjearEuros(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.Cantidad cantidad);
+
+    @GET("familias/{familiaId}/pagos-pendientes")
+    Call<List<Dto.PagoPendiente>> listarPagosPendientes(@Path("familiaId") long familiaId);
+
+    @PUT("familias/{familiaId}/pagos-pendientes/{pagoId}/pago")
+    Call<Dto.PagoPendiente> marcarPagado(@Path("familiaId") long familiaId, @Path("pagoId") long pagoId);
+
+    // ---- Huchas e interés
+
+    @POST("familias/{familiaId}/huchas")
+    Call<Dto.Cuenta> crearHucha(@Path("familiaId") long familiaId, @Body Dto.NuevaHucha hucha);
+
+    @DELETE("familias/{familiaId}/huchas/{huchaId}")
+    Call<Void> cerrarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId);
+
+    @POST("familias/{familiaId}/huchas/{huchaId}/aportaciones")
+    Call<Dto.Movimiento> aportarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
+            @Header("Idempotency-Key") String clave, @Body Dto.Cantidad cantidad);
+
+    @POST("familias/{familiaId}/huchas/{huchaId}/retiradas")
+    Call<Dto.Movimiento> retirarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
+            @Header("Idempotency-Key") String clave, @Body Dto.Cantidad cantidad);
+
+    /** 404 (NO_ENCONTRADO) si la familia aún no tiene regla de interés. */
+    @GET("familias/{familiaId}/reglas/interes")
+    Call<Dto.ReglaInteres> obtenerInteres(@Path("familiaId") long familiaId);
+
+    @PUT("familias/{familiaId}/reglas/interes")
+    Call<Dto.ReglaInteres> configurarInteres(@Path("familiaId") long familiaId, @Body Dto.ReglaInteres regla);
 }

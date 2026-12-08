@@ -3,7 +3,7 @@
 App de la familia en Java con vistas XML. Habla con el backend (`../backend`) por la API REST
 de `docs/diseno/api/openapi.yaml`.
 
-## Qué hace (iteración 2)
+## Qué hace (iteración 3)
 
 | Quién | Pantalla | Qué puede hacer |
 |---|---|---|
@@ -11,6 +11,9 @@ de `docs/diseno/api/openapi.yaml`.
 | Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil |
 | Hijo | Vincular | Vincular su móvil con el código de un solo uso que genera un adulto |
 | Hijo | Inicio | Ver su saldo y sus tareas de hoy, marcarlas como hechas y ver por qué le han devuelto una |
+| Hijo | Tienda | Comprar recompensas con su saldo viendo cuánto le quedaría o le falta y qué parte de su hucha supone; leer el coste de oportunidad tras comprar; seguir sus compras; cambiar monedas por euros |
+| Hijo | Mis huchas | Crear huchas con una meta (máximo 5), meter y sacar monedas, cerrarlas; ver el interés que ha ganado, cuánto tendría en 10 periodos si no la toca (y con interés compuesto, si la regla es simple) y cuánto tardaría en llegar a la meta solo con el interés |
+| Adulto | Tienda y ahorro | Entregar o cancelar las compras pedidas; ver el dinero real que debe y marcarlo como pagado; publicar recompensas (o partir de una plantilla) y retirarlas; fijar el interés de las huchas con un ejemplo en vivo |
 
 Las altas de familia, miembros y tareas aún se hacen desde Swagger
 (`http://localhost:8080/swagger-ui.html`); sus pantallas llegan en las siguientes iteraciones.
@@ -41,7 +44,9 @@ cifrar hacia el emulador (en producción la API iría por HTTPS).
 
 `ClienteApiTest` prueba el cliente HTTP contra un servidor simulado (MockWebServer): login, uso del
 token, renovación automática cuando caduca, sesión revocada, errores de la API con su código,
-clave de idempotencia al aprobar, código de vinculación y falta de conexión. El workflow `.github/workflows/android.yml`
+clave de idempotencia al aprobar, código de vinculación y falta de conexión. `FinanzasTest` prueba
+los cálculos que la app enseña al niño (interés simple y compuesto, periodos hasta la meta, paso
+de monedas a euros), que siguen la misma fórmula que el servidor: `floor(base × tipo / 10000)`. El workflow `.github/workflows/android.yml`
 las pasa en cada pull request y deja el APK de depuración como artefacto.
 
 ## Estructura
@@ -52,10 +57,16 @@ app/src/main/java/es/upm/tfg/app/
 ├── datos/                 Acceso a la API, sin dependencias de pantallas
 │   ├── Api.java           Rutas del contrato (Retrofit)
 │   ├── Dto.java           Objetos JSON del contrato
+│   ├── Finanzas.java      Cálculos de interés y euros para las explicaciones (Java puro, probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
 └── ui/                    Actividades, ViewModels y adaptadores de listas
+    ├── ModeloBase.java    Base de los ViewModels de la iteración 3: acción + recarga + avisos
+    ├── Tarjeta.java       Fila genérica (título, cifra, detalle, barra de progreso, dos botones)
+    ├── Dialogos.java      Confirmar, informar y pedir una cantidad con ayuda en vivo
+    ├── TiendaActivity / HuchasActivity            Pantallas del hijo
+    └── TiendaAdultoActivity                       Tienda y ahorro del adulto
 ```
 
 ## Decisiones
@@ -72,11 +83,24 @@ app/src/main/java/es/upm/tfg/app/
   pantallas principales usan su propia barra superior (`MaterialToolbar`).
 - **El servidor manda**: la app no calcula saldos; tras cada acción vuelve a pedir los datos.
 - **Idempotencia**: aprobar envía una `Idempotency-Key` que se reutiliza si el adulto repite la
-  aprobación tras un fallo de red, para no pagar dos veces la misma tarea.
+  aprobación tras un fallo de red, para no pagar dos veces la misma tarea. Comprar y cambiar por
+  euros hacen lo mismo (una clave por recompensa y otra para el canje, que se descartan al
+  acabar bien), y las aportaciones y retiradas de hucha llevan su propia clave.
+- **Educación financiera antes que puntos**: la app no se limita a restar monedas. Antes de
+  comprar enseña cuánto quedaría y qué parte de la hucha más cercana supone; después muestra el
+  coste de oportunidad que calcula el servidor; las huchas proyectan el saldo a 10 periodos y
+  comparan interés simple con compuesto; el adulto ve un ejemplo de lo que daría el tipo que
+  elige antes de guardarlo.
+- **Listas genéricas**: las tres pantallas nuevas usan una sola fila (`Tarjeta` +
+  `item_tarjeta.xml`) en lugar de un adaptador por tipo de dato.
 
 ## Limitaciones conocidas
 
 - No hay pantallas de alta de tareas ni de miembros (se hacen en Swagger).
+- Las recompensas no se editan desde la app (sí en la API: `PATCH`); se retiran y se crean de
+  nuevo. Tampoco hay historial de precios ni edición de huchas en la app.
+- La retirada de una hucha bloqueada (con bonificación) aún no se ofrece: las huchas que crea la
+  app no tienen bloqueo.
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
 - Sin icono propio todavía.
