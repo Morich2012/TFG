@@ -7,16 +7,18 @@ de `docs/diseno/api/openapi.yaml`.
 
 | Quién | Pantalla | Qué puede hacer |
 |---|---|---|
+| Adulto | Crear familia | Registrar la familia y su adulto administrador, aceptando la privacidad; entra directamente |
 | Adulto | Acceso | Entrar con correo y contraseña |
-| Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil |
+| Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil; añadir hijos (nombre, año de nacimiento opcional y consentimiento) |
+| Adulto | Tareas | Ver las tareas, crearlas en blanco o desde una plantilla (una vez, cada día o algunos días de la semana, para uno o varios hijos) y archivarlas |
 | Hijo | Vincular | Vincular su móvil con el código de un solo uso que genera un adulto |
 | Hijo | Inicio | Ver su saldo y sus tareas de hoy, marcarlas como hechas y ver por qué le han devuelto una |
 | Hijo | Tienda | Comprar recompensas con su saldo viendo cuánto le quedaría o le falta y qué parte de su hucha supone; leer el coste de oportunidad tras comprar; seguir sus compras; cambiar monedas por euros |
-| Hijo | Mis huchas | Crear huchas con una meta (máximo 5), meter y sacar monedas, cerrarlas; ver el interés que ha ganado, cuánto tendría en 10 periodos si no la toca (y con interés compuesto, si la regla es simple) y cuánto tardaría en llegar a la meta solo con el interés |
-| Adulto | Tienda y ahorro | Entregar o cancelar las compras pedidas; ver el dinero real que debe y marcarlo como pagado; publicar recompensas (o partir de una plantilla) y retirarlas; fijar el interés de las huchas con un ejemplo en vivo |
+| Hijo | Mis huchas | Crear huchas con una meta (máximo 5), meter y sacar monedas, cerrarlas; ver el interés que ha ganado, cuánto tendría en 10 periodos si no la toca (y con interés compuesto, si la regla es simple) y cuánto tardaría en llegar a la meta solo con el interés; tocar una hucha para cambiar su nombre o su meta |
+| Adulto | Tienda y ahorro | Entregar o cancelar las compras pedidas; ver el dinero real que debe y marcarlo como pagado; publicar recompensas (o partir de una plantilla), editarlas y retirarlas; fijar el interés de las huchas con un ejemplo en vivo |
 
-Las altas de familia, miembros y tareas aún se hacen desde Swagger
-(`http://localhost:8080/swagger-ui.html`); sus pantallas llegan en las siguientes iteraciones.
+Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
+vincular sus móviles, crear tareas y recompensas y fijar el interés.
 
 ## Cómo ejecutarla
 
@@ -99,9 +101,8 @@ app/src/main/java/es/upm/tfg/app/
 
 ## Limitaciones conocidas
 
-- No hay pantallas de alta de tareas ni de miembros (se hacen en Swagger).
-- Las recompensas no se editan desde la app (sí en la API: `PATCH`); se retiran y se crean de
-  nuevo. Tampoco hay historial de precios ni edición de huchas en la app.
+- Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.
+  Tampoco hay en la app historial de precios, invitación de otros adultos ni baja de miembros.
 - La retirada de una hucha bloqueada (con bonificación) aún no se ofrece: las huchas que crea la
   app no tienen bloqueo.
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con

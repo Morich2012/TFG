@@ -27,6 +27,7 @@ public class InicioActivity extends AppCompatActivity {
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         vista.adulto.setOnClickListener(v -> startActivity(new Intent(this, AccesoAdultoActivity.class)));
+        vista.registro.setOnClickListener(v -> startActivity(new Intent(this, RegistroActivity.class)));
         vista.hijo.setOnClickListener(v -> startActivity(new Intent(this, VincularActivity.class)));
     }
 }

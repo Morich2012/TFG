@@ -224,8 +224,12 @@ desactivar los disparadores (cerrarlo pide un segundo usuario sin ese permiso).
   (`x-mecanica`), que se desbloquea por etapa y nivel; como la experiencia y los niveles llegan en la
   iteración 4, de momento todo está abierto para todos los hijos, igual que las tareas en la iteración 2.
 
-**Limitaciones de la iteración 3:** si el servidor está apagado más de un periodo, solo se liquida el
-último; `PATCH` no puede quitar la fecha objetivo de una hucha ni volver a poner existencias ilimitadas;
+**Periodos atrasados:** si el servidor estuvo apagado varios periodos, la siguiente liquidación los paga
+todos, en orden y como mucho 52, desde que se activó la regla. El interés de un periodo atrasado cuenta
+para el siguiente como si se hubiera pagado a su hora (el compuesto calcula sobre él y el simple lo
+descuenta), aunque el movimiento lleve la fecha del día en que se paga.
+
+**Limitaciones de la iteración 3:** `PATCH` no puede quitar la fecha objetivo de una hucha ni volver a poner existencias ilimitadas;
 el bloqueo de huchas con bonificación (RF-20), la paga periódica (RF-11) y la inflación (RF-17) quedan para
 la iteración 4.
 

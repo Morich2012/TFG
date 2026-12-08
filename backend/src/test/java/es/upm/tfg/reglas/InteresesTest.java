@@ -143,6 +143,32 @@ class InteresesTest extends PruebaIntegracion {
     }
 
     @Test
+    void siElServidorEstuvoParadoSeRecuperanLosPeriodosAtrasadosEnOrden() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        Sesion lucia = vincularHijo(adulto, hijo);
+        long hucha = huchaCon(adulto, hijo, lucia, 1000);
+        configurar(adulto, "{\"tipoPb\":1000,\"modalidad\":\"COMPUESTO\",\"periodicidad\":\"SEMANAL\"}");
+        // Nadie liquidó en tres semanas: una sola pasada paga las tres, cada una sobre el saldo con
+        // el interés de las anteriores, aunque ese interés se haya pagado hoy.
+        LocalDate dia = hoy().plusWeeks(4);
+        assertThat(intereses.liquidarFamilia(adulto.familiaId(), dia)).isEqualTo(3);
+        assertThat(saldo(hucha)).isEqualTo(1331); // 1000 -> 1100 -> 1210 -> 1331
+        assertThat(intereses.liquidarFamilia(adulto.familiaId(), dia)).isZero();
+    }
+
+    @Test
+    void enSimpleLosPeriodosAtrasadosNoGeneranInteresEntreSi() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        Sesion lucia = vincularHijo(adulto, hijo);
+        long hucha = huchaCon(adulto, hijo, lucia, 1000);
+        configurar(adulto, "{\"tipoPb\":1000,\"modalidad\":\"SIMPLE\",\"periodicidad\":\"SEMANAL\"}");
+        assertThat(intereses.liquidarFamilia(adulto.familiaId(), hoy().plusWeeks(4))).isEqualTo(3);
+        assertThat(saldo(hucha)).isEqualTo(1300);
+    }
+
+    @Test
     void soloGanaInteresElDineroQueHaEstadoTodoElPeriodo() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);

@@ -7,6 +7,7 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
@@ -17,6 +18,27 @@ public interface Api {
 
     @POST("sesiones")
     Call<Dto.Sesion> crearSesion(@Body Dto.PeticionSesion peticion);
+
+    /** Crea la familia con su adulto administrador y devuelve ya la sesión abierta. */
+    @POST("familias")
+    Call<Dto.Sesion> registrarFamilia(@Body Dto.Registro registro);
+
+    @POST("familias/{familiaId}/miembros")
+    Call<Dto.Miembro> altaHijo(@Path("familiaId") long familiaId, @Body Dto.AltaHijo hijo);
+
+    // ---- Tareas (adulto)
+
+    @GET("plantillas-tarea")
+    Call<List<Dto.PlantillaTarea>> plantillasTareas();
+
+    @GET("familias/{familiaId}/tareas")
+    Call<List<Dto.Tarea>> listarTareas(@Path("familiaId") long familiaId);
+
+    @POST("familias/{familiaId}/tareas")
+    Call<Dto.Tarea> crearTarea(@Path("familiaId") long familiaId, @Body Dto.NuevaTarea tarea);
+
+    @DELETE("familias/{familiaId}/tareas/{tareaId}")
+    Call<Void> archivarTarea(@Path("familiaId") long familiaId, @Path("tareaId") long tareaId);
 
     @DELETE("sesiones/actual")
     Call<Void> cerrarSesion();
@@ -110,4 +132,12 @@ public interface Api {
 
     @PUT("familias/{familiaId}/reglas/interes")
     Call<Dto.ReglaInteres> configurarInteres(@Path("familiaId") long familiaId, @Body Dto.ReglaInteres regla);
+
+    @PATCH("familias/{familiaId}/recompensas/{recompensaId}")
+    Call<Dto.Recompensa> editarRecompensa(@Path("familiaId") long familiaId, @Path("recompensaId") long recompensaId,
+            @Body Dto.CambiosRecompensa cambios);
+
+    @PATCH("familias/{familiaId}/huchas/{huchaId}")
+    Call<Dto.Cuenta> editarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
+            @Body Dto.CambiosHucha cambios);
 }

@@ -1,5 +1,7 @@
 package es.upm.tfg.app.datos;
 
+import java.util.List;
+
 /**
  * Objetos que viajan por la API, con los nombres de campo del contrato
  * (docs/diseno/api/openapi.yaml). Son clases con campos públicos porque Gson las rellena por
@@ -268,5 +270,99 @@ public final class Dto {
         public String title;
         public String detail;
         public int status;
+    }
+
+    // ---- Registro, hijos y tareas (para no depender de Swagger)
+
+    /** Esquema RegistroPeticion: crea la familia y su adulto administrador, y abre sesión. */
+    public static class Registro {
+        public final String nombreFamilia;
+        public final String nombre;
+        public final String email;
+        public final String contrasena;
+        public final boolean aceptaPrivacidad;
+
+        public Registro(String nombreFamilia, String nombre, String email, String contrasena, boolean aceptaPrivacidad) {
+            this.nombreFamilia = nombreFamilia;
+            this.nombre = nombre;
+            this.email = email;
+            this.contrasena = contrasena;
+            this.aceptaPrivacidad = aceptaPrivacidad;
+        }
+    }
+
+    /** Esquema AltaHijoPeticion. Del hijo solo se guarda el año de nacimiento. */
+    public static class AltaHijo {
+        public final String nombre;
+        public final String avatar;
+        public final Integer anioNacimiento;
+        public final boolean consentimiento;
+
+        public AltaHijo(String nombre, String avatar, Integer anioNacimiento, boolean consentimiento) {
+            this.nombre = nombre;
+            this.avatar = avatar;
+            this.anioNacimiento = anioNacimiento;
+            this.consentimiento = consentimiento;
+        }
+    }
+
+    /** Esquema PlantillaTarea. */
+    public static class PlantillaTarea {
+        public long id;
+        public String titulo;
+        public String grupo;
+        public long recompensaSugerida;
+        public String icono;
+    }
+
+    /** Esquema Tarea. periodicidad: UNICA, DIARIA o SEMANAL (con diasSemana). */
+    public static class Tarea {
+        public long id;
+        public String titulo;
+        public long recompensa;
+        public String periodicidad;
+        public List<String> diasSemana;
+        public String fechaLimite;
+        public List<Long> hijos;
+        public boolean archivada;
+    }
+
+    /** Esquema TareaPeticion. */
+    public static class NuevaTarea {
+        public final String titulo;
+        public final long recompensa;
+        public final String periodicidad;
+        public final List<String> diasSemana;
+        public final List<Long> hijos;
+        public final Long plantillaId;
+
+        public NuevaTarea(String titulo, long recompensa, String periodicidad, List<String> diasSemana, List<Long> hijos,
+                Long plantillaId) {
+            this.titulo = titulo;
+            this.recompensa = recompensa;
+            this.periodicidad = periodicidad;
+            this.diasSemana = diasSemana;
+            this.hijos = hijos;
+            this.plantillaId = plantillaId;
+        }
+    }
+
+    /** Esquema RecompensaCambios: solo se envían los campos que no son null. */
+    public static class CambiosRecompensa {
+        public String nombre;
+        public String tipo;
+        public Long categoriaId;
+        public Long precio;
+    }
+
+    /** Esquema HuchaCambios: solo se envían los campos que no son null. */
+    public static class CambiosHucha {
+        public final String nombre;
+        public final Long meta;
+
+        public CambiosHucha(String nombre, Long meta) {
+            this.nombre = nombre;
+            this.meta = meta;
+        }
     }
 }
