@@ -1,5 +1,6 @@
 package es.upm.tfg.app.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -46,6 +47,7 @@ public class AdultoActivity extends AppCompatActivity {
         vista.monederos.setLayoutManager(new LinearLayoutManager(this));
         vista.monederos.setAdapter(monederos);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
+        vista.irTienda.setOnClickListener(v -> startActivity(new Intent(this, TiendaAdultoActivity.class)));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {

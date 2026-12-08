@@ -1,0 +1,284 @@
+package es.upm.tfg.app.ui;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.Dto;
+import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Finanzas;
+import es.upm.tfg.app.databinding.ActivityTiendaAdultoBinding;
+import es.upm.tfg.app.databinding.DialogoInteresBinding;
+import es.upm.tfg.app.databinding.DialogoRecompensaBinding;
+
+/**
+ * Tienda y ahorro para el adulto: entregar o cancelar compras, marcar lo que ha pagado en mano,
+ * publicar o retirar recompensas y fijar el interés de las huchas.
+ */
+public class TiendaAdultoActivity extends AppCompatActivity {
+
+    private ActivityTiendaAdultoBinding vista;
+    private TiendaAdultoViewModel modelo;
+
+    @Override
+    protected void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        if (Navegacion.app(this).almacen().sesion() == null) {
+            Navegacion.volverAlInicio(this, false);
+            return;
+        }
+        vista = ActivityTiendaAdultoBinding.inflate(getLayoutInflater());
+        setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
+        setSupportActionBar(vista.barra);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+
+        modelo = new ViewModelProvider(this).get(TiendaAdultoViewModel.class);
+        AdaptadorTarjetas porEntregar = new AdaptadorTarjetas();
+        AdaptadorTarjetas pagos = new AdaptadorTarjetas();
+        AdaptadorTarjetas recompensas = new AdaptadorTarjetas();
+        vista.porEntregar.setLayoutManager(new LinearLayoutManager(this));
+        vista.porEntregar.setAdapter(porEntregar);
+        vista.pagos.setLayoutManager(new LinearLayoutManager(this));
+        vista.pagos.setAdapter(pagos);
+        vista.recompensas.setLayoutManager(new LinearLayoutManager(this));
+        vista.recompensas.setAdapter(recompensas);
+        vista.refrescar.setOnRefreshListener(modelo::cargar);
+        vista.nueva.setOnClickListener(v -> pedirRecompensa(modelo.estado().getValue(), null));
+        vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
+        vista.cambiarInteres.setOnClickListener(v -> pedirInteres(modelo.estado().getValue().interes));
+
+        modelo.estado().observe(this, e -> {
+            if (e.error != null && e.error.sesionCaducada()) {
+                Navegacion.volverAlInicio(this, true);
+                return;
+            }
+            vista.refrescar.setRefreshing(e.cargando);
+            vista.interes.setText(textoInteres(e.interes));
+            porEntregar.submitList(tarjetasCompras(e));
+            pagos.submitList(tarjetasPagos(e));
+            recompensas.submitList(tarjetasRecompensas(e));
+            boolean listo = !e.cargando && e.error == null;
+            vista.nadaPorEntregar.setVisibility(listo && e.porEntregar.isEmpty() ? View.VISIBLE : View.GONE);
+            vista.nadaDebes.setVisibility(listo && e.pagos.isEmpty() ? View.VISIBLE : View.GONE);
+            vista.sinRecompensas.setVisibility(listo && e.recompensas.isEmpty() ? View.VISIBLE : View.GONE);
+            vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
+            vista.error.setText(e.error == null ? null : e.error.getMessage());
+        });
+        modelo.aviso().observe(this, a -> {
+            ErrorApi e = a.tomar();
+            if (e != null && !e.sesionCaducada()) {
+                Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+        if (estado == null) {
+            modelo.cargar();
+        }
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        modelo.cargar();
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+
+    private String textoInteres(Dto.ReglaInteres r) {
+        if (r == null || !Boolean.TRUE.equals(r.activa)) {
+            return getString(R.string.interes_desactivado);
+        }
+        return getString(R.string.interes_resumen, Finanzas.tipo(r.tipoPb),
+                getString("MENSUAL".equals(r.periodicidad) ? R.string.cada_mes : R.string.cada_semana).toLowerCase(Locale.ROOT),
+                getString("COMPUESTO".equals(r.modalidad) ? R.string.interes_compuesto : R.string.interes_simple).toLowerCase(Locale.ROOT),
+                r.proximaLiquidacion == null ? "—" : Textos.dia(r.proximaLiquidacion));
+    }
+
+    private List<Tarjeta> tarjetasCompras(TiendaAdultoViewModel.Estado e) {
+        List<Tarjeta> lista = new ArrayList<>();
+        for (Dto.Compra c : e.porEntregar) {
+            lista.add(Tarjeta.de("c" + c.id, c.nombreRecompensa)
+                    .cifra(Textos.monedas(this, c.precioPagado))
+                    .detalle(getString(R.string.pedida_por, e.nombre(c.hijoId)))
+                    .secundaria(getString(R.string.cancelar_compra), () -> Dialogos.confirmar(this,
+                            getString(R.string.cancelar_compra_titulo, c.nombreRecompensa),
+                            getString(R.string.cancelar_compra_mensaje, e.nombre(c.hijoId), Textos.monedas(this, c.precioPagado)),
+                            getString(R.string.cancelar_compra), () -> modelo.cancelar(c)))
+                    .principal(getString(R.string.entregar), () -> modelo.entregar(c), true)
+                    .crear());
+        }
+        return lista;
+    }
+
+    private List<Tarjeta> tarjetasPagos(TiendaAdultoViewModel.Estado e) {
+        List<Tarjeta> lista = new ArrayList<>();
+        for (Dto.PagoPendiente p : e.pagos) {
+            lista.add(Tarjeta.de("p" + p.id, getString(R.string.debes_a, e.nombre(p.hijoId)))
+                    .cifra(Finanzas.euros(p.importeCentimos))
+                    .detalle(getString("COMPRA".equals(p.origen) ? R.string.origen_compra : R.string.origen_canje))
+                    .principal(getString(R.string.ya_pagado), () -> modelo.marcarPagado(p), true)
+                    .crear());
+        }
+        return lista;
+    }
+
+    private List<Tarjeta> tarjetasRecompensas(TiendaAdultoViewModel.Estado e) {
+        List<Tarjeta> lista = new ArrayList<>();
+        for (Dto.Recompensa r : e.recompensas) {
+            String detalle = (r.categoria == null ? "" : r.categoria.nombre)
+                    + (r.precioEuros == null ? "" : " · " + Finanzas.euros(Math.round(r.precioEuros * 100)))
+                    + (r.existencias == null ? "" : " · " + getString(R.string.quedan, r.existencias));
+            lista.add(Tarjeta.de("r" + r.id, r.nombre)
+                    .cifra(Textos.monedas(this, r.precio))
+                    .detalle(detalle)
+                    .secundaria(getString(R.string.retirar), () -> Dialogos.confirmar(this,
+                            getString(R.string.retirar_titulo, r.nombre), getString(R.string.retirar_mensaje),
+                            getString(R.string.retirar), () -> modelo.archivar(r)))
+                    .crear());
+        }
+        return lista;
+    }
+
+    private void elegirPlantilla(TiendaAdultoViewModel.Estado e) {
+        if (e.plantillas.isEmpty()) {
+            return;
+        }
+        String[] nombres = new String[e.plantillas.size()];
+        for (int i = 0; i < nombres.length; i++) {
+            Dto.PlantillaRecompensa p = e.plantillas.get(i);
+            nombres[i] = p.nombre + " · " + Textos.monedas(this, p.precioSugerido);
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.desde_plantilla)
+                .setItems(nombres, (d, i) -> pedirRecompensa(e, e.plantillas.get(i)))
+                .show();
+    }
+
+    /** Alta de una recompensa; si viene de una plantilla, con sus datos ya puestos. */
+    private void pedirRecompensa(TiendaAdultoViewModel.Estado e, Dto.PlantillaRecompensa plantilla) {
+        DialogoRecompensaBinding d = DialogoRecompensaBinding.inflate(getLayoutInflater());
+        ArrayAdapter<Dto.Categoria> categorias = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                e.categorias);
+        d.categoria.setAdapter(categorias);
+        d.precio.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                long c = Finanzas.centimos(Dialogos.numero(s), e.monedasPorEuro);
+                d.campoPrecio.setHelperText(c > 0 ? getString(R.string.equivale_a, Finanzas.euros(c)) : null);
+            }
+        });
+        if (plantilla != null) {
+            d.nombre.setText(plantilla.nombre);
+            d.precio.setText(String.valueOf(plantilla.precioSugerido));
+            d.tipo.check("DINERO_REAL".equals(plantilla.tipo) ? R.id.tipo_dinero
+                    : "ACTIVIDAD".equals(plantilla.tipo) ? R.id.tipo_actividad : R.id.tipo_regalo);
+            String categoria = "DINERO_REAL".equals(plantilla.tipo) ? "Dinero real"
+                    : "ACTIVIDAD".equals(plantilla.tipo) ? "Ocio y actividades" : "Chuches y caprichos";
+            for (int i = 0; i < e.categorias.size(); i++) {
+                if (categoria.equals(e.categorias.get(i).nombre)) {
+                    d.categoria.setSelection(i);
+                }
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.nueva_recompensa)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.publicar, (x, w) -> {
+                    String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
+                    long precio = Dialogos.numero(d.precio.getText());
+                    Dto.Categoria categoria = (Dto.Categoria) d.categoria.getSelectedItem();
+                    int marcado = d.tipo.getCheckedRadioButtonId();
+                    String tipo = marcado == R.id.tipo_dinero ? "DINERO_REAL"
+                            : marcado == R.id.tipo_actividad ? "ACTIVIDAD" : "REGALO";
+                    if (!nombre.isEmpty() && precio > 0 && categoria != null) {
+                        modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria.id, precio,
+                                plantilla == null ? null : plantilla.id));
+                    }
+                })
+                .show();
+    }
+
+    /** Tipo, periodicidad y modalidad, con un ejemplo en vivo de lo que ganaría una hucha de 100. */
+    private void pedirInteres(Dto.ReglaInteres actual) {
+        DialogoInteresBinding d = DialogoInteresBinding.inflate(getLayoutInflater());
+        if (actual != null) {
+            d.tipo.setText(Finanzas.tipo(actual.tipoPb).replace(" %", ""));
+            d.periodicidad.check("MENSUAL".equals(actual.periodicidad) ? R.id.mensual : R.id.semanal);
+            d.modalidad.check("COMPUESTO".equals(actual.modalidad) ? R.id.compuesto : R.id.simple);
+            d.activa.setChecked(Boolean.TRUE.equals(actual.activa));
+        } else {
+            d.tipo.setText("2");
+        }
+        Runnable ejemplo = () -> {
+            int pb = Finanzas.puntosBasicos(AccesoAdultoActivity.texto(d.tipo.getText()));
+            if (pb < 0) {
+                d.ejemplo.setText(R.string.interes_tipo_invalido);
+                return;
+            }
+            boolean mensual = d.periodicidad.getCheckedRadioButtonId() == R.id.mensual;
+            boolean compuesto = d.modalidad.getCheckedRadioButtonId() == R.id.compuesto;
+            d.ejemplo.setText(getString(R.string.interes_ejemplo,
+                    Finanzas.interes(100, pb),
+                    getResources().getQuantityString(mensual ? R.plurals.meses : R.plurals.semanas, 10, 10),
+                    Finanzas.saldoTras(100, 0, pb, compuesto, 10)));
+        };
+        ejemplo.run();
+        d.tipo.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                ejemplo.run();
+            }
+        });
+        d.periodicidad.setOnCheckedChangeListener((g, id) -> ejemplo.run());
+        d.modalidad.setOnCheckedChangeListener((g, id) -> ejemplo.run());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.interes_huchas)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, (x, w) -> {
+                    int pb = Finanzas.puntosBasicos(AccesoAdultoActivity.texto(d.tipo.getText()));
+                    if (pb > 0) {
+                        modelo.configurarInteres(new Dto.ReglaInteres(pb,
+                                d.modalidad.getCheckedRadioButtonId() == R.id.compuesto ? "COMPUESTO" : "SIMPLE",
+                                d.periodicidad.getCheckedRadioButtonId() == R.id.mensual ? "MENSUAL" : "SEMANAL",
+                                d.activa.isChecked()));
+                    }
+                })
+                .show();
+    }
+}

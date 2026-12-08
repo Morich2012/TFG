@@ -37,13 +37,166 @@ public final class Dto {
         public String expiraEn;
     }
 
-    /** Esquema Cuenta. tipo: BANCO, MONEDERO o HUCHA. */
+    /** Esquema Familia: el tipo de cambio sirve para enseñar cuánto valen las monedas en euros. */
+    public static class Familia {
+        public long id;
+        public String nombre;
+        public String nombreMoneda;
+        public int monedasPorEuro;
+    }
+
+    /** Esquema Cuenta. tipo: BANCO, MONEDERO o HUCHA. Meta, fecha e interés solo en las huchas. */
     public static class Cuenta {
         public long id;
         public String tipo;
         public String nombre;
         public long saldo;
         public Long titularId;
+        public String icono;
+        public Long meta;
+        public Double progresoMeta;
+        public String fechaObjetivo;
+        public String bloqueadaHasta;
+        public long interesGenerado;
+    }
+
+    /** Esquema Categoria (RF-16). */
+    public static class Categoria {
+        public long id;
+        public String nombre;
+        public String icono;
+
+        @Override
+        public String toString() {
+            return nombre; // lo usa el desplegable
+        }
+    }
+
+    /** Esquema Recompensa. tipo: REGALO, ACTIVIDAD o DINERO_REAL. existencias null = ilimitadas. */
+    public static class Recompensa {
+        public long id;
+        public String nombre;
+        public String descripcion;
+        public String tipo;
+        public Categoria categoria;
+        public long precio;
+        public Double precioEuros;
+        public Integer existencias;
+        public String icono;
+    }
+
+    /** Esquema PlantillaRecompensa (RF-37). */
+    public static class PlantillaRecompensa {
+        public long id;
+        public String nombre;
+        public String tipo;
+        public long precioSugerido;
+        public String icono;
+    }
+
+    /** Esquema Compra. estado: PEDIDA, ENTREGADA o CANCELADA. */
+    public static class Compra {
+        public long id;
+        public long recompensaId;
+        public String nombreRecompensa;
+        public long hijoId;
+        public long precioPagado;
+        public String estado;
+        public String pedidaEn;
+        public Long pagoPendienteId;
+        public Long saldoRestante;
+        public String mensajeCosteOportunidad;
+    }
+
+    /** Esquema PagoPendiente: euros que un adulto debe dar en mano a un hijo. */
+    public static class PagoPendiente {
+        public long id;
+        public long hijoId;
+        public long importeCentimos;
+        public String origen;
+        public Long compraId;
+        public String estado;
+    }
+
+    /** Esquema ReglaInteres. tipoPb en puntos básicos por periodo: 200 = 2 %. */
+    public static class ReglaInteres {
+        public int tipoPb;
+        public String modalidad;
+        public String periodicidad;
+        public Boolean activa;
+        public String proximaLiquidacion;
+
+        public ReglaInteres() {
+        }
+
+        public ReglaInteres(int tipoPb, String modalidad, String periodicidad, boolean activa) {
+            this.tipoPb = tipoPb;
+            this.modalidad = modalidad;
+            this.periodicidad = periodicidad;
+            this.activa = activa;
+        }
+    }
+
+    /** Esquema Movimiento (solo lo que la app muestra). */
+    public static class Movimiento {
+        public long id;
+        public String tipo;
+        public long cantidad;
+        public String concepto;
+    }
+
+    /** Cuerpo de POST /recompensas. Se envía el precio en monedas. */
+    public static class NuevaRecompensa {
+        public final String nombre;
+        public final String tipo;
+        public final long categoriaId;
+        public final long precio;
+        public final Long plantillaId;
+
+        public NuevaRecompensa(String nombre, String tipo, long categoriaId, long precio, Long plantillaId) {
+            this.nombre = nombre;
+            this.tipo = tipo;
+            this.categoriaId = categoriaId;
+            this.precio = precio;
+            this.plantillaId = plantillaId;
+        }
+    }
+
+    /** Cuerpo de POST /compras: el precio que vio el hijo, para no cobrarle otro distinto. */
+    public static class NuevaCompra {
+        public final long recompensaId;
+        public final long precioEsperado;
+
+        public NuevaCompra(long recompensaId, long precioEsperado) {
+            this.recompensaId = recompensaId;
+            this.precioEsperado = precioEsperado;
+        }
+    }
+
+    /** Cuerpo de POST /huchas. */
+    public static class NuevaHucha {
+        public final String nombre;
+        public final long meta;
+
+        public NuevaHucha(String nombre, long meta) {
+            this.nombre = nombre;
+            this.meta = meta;
+        }
+    }
+
+    /** Cuerpo de aportaciones, retiradas y canjes. */
+    public static class Cantidad {
+        public final long cantidad;
+        public final Boolean renunciarBonificacion;
+
+        public Cantidad(long cantidad) {
+            this(cantidad, null);
+        }
+
+        public Cantidad(long cantidad, Boolean renunciarBonificacion) {
+            this.cantidad = cantidad;
+            this.renunciarBonificacion = renunciarBonificacion;
+        }
     }
 
     /** Esquema Asignacion. estado: PENDIENTE, HECHA, APROBADA, RECHAZADA o CADUCADA. */
