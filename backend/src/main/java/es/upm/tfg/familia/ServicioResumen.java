@@ -12,9 +12,8 @@ import es.upm.tfg.seguridad.UsuarioActual;
 /**
  * Resumen de cada hijo para el adulto (RF-27), leído directamente del libro y de las asignaciones.
  * "Esta semana" empieza el lunes en la zona horaria de la familia.
- *
- * <p>{@code comprasPorEntregar} y {@code totalDebidoCentimos} valen 0 hasta la iteración 3, que
- * crea las tablas compra y pago_pendiente.</p>
+ * Incluye lo que los adultos tienen pendiente: tareas por revisar, compras por entregar y euros que
+ * deben a los hijos (RF-36).
  */
 @Service
 @Transactional(readOnly = true)
@@ -35,12 +34,20 @@ public class ServicioResumen {
                 SELECT count(*) FROM asignacion_tarea a JOIN miembro h ON h.id = a.hijo_id
                  WHERE a.familia_id = ? AND a.estado = 'HECHA' AND h.dado_de_baja_en IS NULL""")
                 .param(u.familiaId()).query(Integer.class).single();
+        int porEntregar = jdbc.sql("""
+                SELECT count(*) FROM compra c JOIN miembro h ON h.id = c.hijo_id
+                 WHERE c.familia_id = ? AND c.estado = 'PEDIDA' AND h.dado_de_baja_en IS NULL""")
+                .param(u.familiaId()).query(Integer.class).single();
+        long debido = jdbc.sql("""
+                SELECT COALESCE(sum(importe_centimos), 0) FROM pago_pendiente
+                 WHERE familia_id = ? AND estado = 'PENDIENTE'""")
+                .param(u.familiaId()).query(Long.class).single();
         LocalDate lunes = calendario.inicioSemana(u.familiaId());
         List<ResumenFamilia.Hijo> hijos = familia.listar(u).stream()
                 .filter(m -> m.rol() == Rol.HIJO)
                 .map(m -> hijo(u.familiaId(), m, lunes))
                 .toList();
-        return new ResumenFamilia(porRevisar, 0, 0, hijos);
+        return new ResumenFamilia(porRevisar, porEntregar, debido, hijos);
     }
 
     /**

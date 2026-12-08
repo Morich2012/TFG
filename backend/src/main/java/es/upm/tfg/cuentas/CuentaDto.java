@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 /**
  * Esquema {@code Cuenta}. {@code saldoEuros} es solo informativo: se calcula con el tipo de cambio
- * de la familia y nunca se usa para operar (RNF-07). Los campos de hucha llegan en la iteración 3.
+ * de la familia y nunca se usa para operar (RNF-07). Meta, fecha, bloqueo e interés solo valen para huchas.
  */
 public record CuentaDto(long id, TipoCuenta tipo, String nombre, long saldo, Long titularId, String icono,
         Long meta, LocalDate fechaObjetivo, LocalDate bloqueadaHasta, Long bonificacionPrometida,

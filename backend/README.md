@@ -12,6 +12,12 @@ con su historial, los ajustes manuales, las correcciones, las categorías y el r
 Suma 15 operaciones: hay **31 de las 70** del contrato. Las transferencias entre hermanos (RF-13) quedan
 para cuando estén las mecánicas por nivel.
 
+**Iteración 3 (7-20 dic):** tienda, ahorro e intereses. Los adultos publican recompensas (desde plantillas
+y con precio en monedas o en euros), los hijos las compran con su monedero y los adultos las entregan o las
+cancelan; los hijos canjean monedas por euros y los adultos marcan lo que han pagado en mano. Los hijos
+crean huchas con meta, aportan y retiran, y cada semana o cada mes cobran el interés que fijan los padres
+(simple o compuesto). Suma 20 operaciones: hay **51 de las 70** del contrato.
+
 ## Cómo ejecutarlo
 
 Necesitas **Java 21** y **Docker** (Docker Desktop en Windows/macOS). No hace falta instalar Maven ni
@@ -72,6 +78,9 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `LibroContableTest` | Reglas del dinero en la base de datos: saldos por disparador, sin saldo negativo, libro de solo inserción, saldo protegido, sentido de cada tipo, correcciones completas, titular de la misma familia, borrado de una familia entera y solo de la marcada |
 | `CuentasTest` | Quién ve qué cuentas, ajustes que ingresan o retiran sin dejar saldo negativo, `Idempotency-Key`, historial paginado con saldo tras cada movimiento, correcciones una sola vez, categorías |
 | `TareasTest` | Plantillas, asignaciones creadas al consultar el día (diarias, semanales, únicas), entrega, aprobación que paga una sola vez, rechazo con motivo, caducidad, edición sin cambiar lo pactado, archivado, permisos, resumen, borrar una familia con tareas pagadas |
+| `TiendaTest` | Plantillas, precio en euros convertido y exacto, catálogo, compra que cobra con la categoría y resta existencias, coste de oportunidad, sin saldo, agotada, precio cambiado, historial de precios, archivar, `Idempotency-Key`, entregar y cancelar (devuelve monedas y existencia), canje por euros con céntimos exactos, compras en dinero real y su pago, borrar una familia con compras |
+| `HuchasTest` | Crear con meta y fecha, aportar hasta la meta, retirar, cerrar (devuelve el saldo), hucha bloqueada, hermanos aislados, edición, máximo de huchas abiertas, `Idempotency-Key` |
+| `InteresesTest` | Redondeo hacia abajo, quién configura y quién ve la regla, próxima liquidación, ningún pago por un periodo en que la regla no existía, simple (los intereses no generan interés) y compuesto, una sola vez por periodo, base = saldo mínimo del periodo, regla inactiva |
 | `ContratoApiTest` | Cada operación implementada existe en `openapi.yaml` con la misma ruta, método y `operationId` |
 
 ## Dónde está cada cosa
@@ -82,19 +91,21 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas (de docs/diseno/esquema.sql)
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
     ├── familia/                  familia, miembros, etapas  (ControladorFamilia)
     ├── acceso/                   registro, sesiones (contraseña, refresco, QR, invitación), dispositivos
-    ├── cuentas/                  cuentas, libro (ServicioLibro), historial, ajustes, correcciones
-    └── tareas/                   tareas, plantillas, asignaciones, entregas y revisiones
+    ├── cuentas/                  cuentas, libro (ServicioLibro), historial, ajustes, correcciones, huchas
+    ├── tareas/                   tareas, plantillas, asignaciones, entregas y revisiones
+    ├── tienda/                   recompensas, compras, canjes por euros y pagos pendientes
+    └── reglas/                   regla de interés y su liquidación periódica
 ```
 
 Las migraciones crecen con las iteraciones: `V2__correcciones_modelo.sql` aplica la revisión del modelo de
 datos a las tablas de V1, `V3__tareas.sql` crea las de tareas y limita `borrar_familia` a la familia marcada,
-y después vendrá `V4__tienda.sql`. Una migración ya aplicada no se edita; los cambios van en una nueva.
+y `V4__tienda_ahorro_interes.sql` crea las de la tienda, la regla de interés y las liquidaciones. Una migración ya aplicada no se edita; los cambios van en una nueva.
 
 ## Diseño de las rutas
 
@@ -174,6 +185,64 @@ inactividad; la clave JWT de `application.yaml` es solo de desarrollo (en produc
   las tablas nuevas son diferibles, porque si no la cascada fallaba con tareas ya revisadas.
 
 **Limitaciones de la iteración 2:** corregir el pago de una tarea no la desaprueba (queda APROBADA con su
-corrección en el historial); `comprasPorEntregar` y `totalDebidoCentimos` del resumen valen 0 hasta la
-iteración 3; la aplicación usa un único usuario de base de datos, dueño de las tablas, que podría
+corrección en el historial); la aplicación usa un único usuario de base de datos, dueño de las tablas, que podría
 desactivar los disparadores (cerrarlo pide un segundo usuario sin ese permiso).
+
+## Decisiones de la iteración 3
+
+- **Comprar es una transacción.** Se bloquea la fila de la recompensa (`SELECT ... FOR UPDATE`) para que
+  dos hermanos no se lleven la última unidad, se cobra con un movimiento `COMPRA` monedero → banco que
+  lleva la categoría de la recompensa (base del presupuesto de la iteración 4), se resta una existencia y
+  se crea la compra. Si la recompensa es de dinero real, también el pago pendiente. El id de la compra se
+  pide a la secuencia antes del cobro, para que el movimiento apunte a la compra y la compra al movimiento.
+- **El hijo no paga más de lo que vio.** La compra puede llevar `precioEsperado`; si el precio ha cambiado,
+  la API responde `409 PRECIO_CAMBIADO` con el precio nuevo. Cada precio queda en `precio_recompensa`.
+- **Coste de oportunidad.** La respuesta de la compra trae `mensajeCosteOportunidad`, el mensaje educativo
+  de CU-16: lo que habría avanzado la hucha más cercana a su meta ("Si hubieras ahorrado estas 20 monedas,
+  te faltarían 30 en vez de 50 para tu hucha «Bici nueva»") o, si no tiene huchas, cuántas de sus tareas
+  vale esa compra.
+- **Cancelar no borra el cobro.** Se devuelve el dinero con un movimiento `DEVOLUCION_COMPRA` (el libro
+  sigue siendo de solo inserción), se repone la existencia y se borra el pago pendiente aún no pagado. En
+  dinero real, entregar la compra y marcar el pago son lo mismo: cualquiera de los dos cierra el otro.
+- **Euros exactos.** El precio en euros se convierte con `monedasPorEuro` y se rechaza si no sale un número
+  entero de monedas; un canje o una recompensa en dinero real tiene que dar céntimos exactos, y si no, el
+  error propone la cantidad válida más cercana (con 3 monedas por euro, 9 en vez de 10).
+- **Una hucha es una cuenta.** Aportar y retirar son movimientos `AHORRO` y `RETIRADA_HUCHA` entre dos
+  cuentas del mismo titular (el disparador lo exige). Cerrarla devuelve el saldo al monedero. Como mucho
+  5 abiertas por hijo, para que cada una sea una meta clara. Al llegar a la meta se publica `MetaCumplida`.
+- **Interés sobre el saldo mínimo del periodo.** Solo gana interés el dinero que ha estado en la hucha todo
+  el periodo, como en muchas cuentas de ahorro reales; así no sirve meter monedas el domingo y sacarlas el
+  lunes, y el hijo aprende que el interés premia el tiempo. En simple, los intereses ya cobrados no generan
+  más interés; en compuesto, sí. Se redondea hacia abajo y el concepto del movimiento explica la cuenta
+  ("Interés simple 2 % sobre 150 monedas (semana del 7/12)").
+- **Liquidación periódica e idempotente.** `reglas/LiquidadorIntereses` se ejecuta al arrancar y cada hora
+  (`app.intereses.cron`), porque cada familia tiene su zona horaria. Cada hucha y periodo tienen su fila en
+  `liquidacion` con clave única, así que repetir la ejecución no paga dos veces. Cada hucha va en su propia
+  transacción. La regla guarda desde cuándo está activa (`activa_desde`, columna nueva respecto al diseño):
+  solo se pagan los periodos que empiezan después, para no pagar una semana en la que no existía.
+- **Las mecánicas aún no se comprueban.** El contrato marca tienda, huchas e interés con su mecánica
+  (`x-mecanica`), que se desbloquea por etapa y nivel; como la experiencia y los niveles llegan en la
+  iteración 4, de momento todo está abierto para todos los hijos, igual que las tareas en la iteración 2.
+
+**Limitaciones de la iteración 3:** si el servidor está apagado más de un periodo, solo se liquida el
+último; `PATCH` no puede quitar la fecha objetivo de una hucha ni volver a poner existencias ilimitadas;
+el bloqueo de huchas con bonificación (RF-20), la paga periódica (RF-11) y la inflación (RF-17) quedan para
+la iteración 4.
+
+### Probar el interés en local
+
+El interés se paga al empezar cada periodo por el periodo anterior completo, así que en una prueba manual
+hay que esperar dos lunes. Para verlo antes, sin tocar el código, se puede adelantar la fecha de activación
+de la regla y la de la hucha en la base de datos de desarrollo y reiniciar el backend:
+
+```sql
+-- docker compose exec postgres psql -U tfg tfg
+UPDATE regla_interes SET activa_desde = now() - interval '15 days';
+-- y para que haya saldo "de toda la semana pasada", una aportación con fecha antigua:
+INSERT INTO movimiento (familia_id, cuenta_origen_id, cuenta_destino_id, cantidad, tipo, concepto, creado_en)
+VALUES (1, <monedero>, <hucha>, 100, 'AHORRO', 'Ahorro de prueba', now() - interval '10 days');
+UPDATE cuenta SET creada_en = now() - interval '15 days' WHERE id = <hucha>;
+```
+
+Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. Las pruebas automáticas
+(`InteresesTest`) lo comprueban sin tocar fechas, llamando a la liquidación con un "hoy" futuro.
