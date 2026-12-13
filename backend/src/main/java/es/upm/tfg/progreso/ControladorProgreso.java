@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -20,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Progreso de un miembro y sus mecánicas: {@code /familias/{familiaId}/miembros/{miembroId}/progreso},
- * {@code .../mecanicas} y {@code .../etapa} (etiqueta Progreso).
+ * {@code .../eventos-experiencia}, {@code .../mecanicas} y {@code .../etapa} (etiqueta Progreso).
  */
 @RestController
 @RequestMapping("/api/v1/familias/{familiaId}/miembros/{miembroId}")
@@ -47,6 +48,14 @@ public class ControladorProgreso {
     public ProgresoDto obtenerProgreso(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @PathVariable long miembroId) {
         return progreso.obtener(UsuarioActual.de(jwt, familiaId), miembroId);
+    }
+
+    @GetMapping("/eventos-experiencia")
+    public EventoExperienciaDto.Pagina historialExperiencia(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable long familiaId, @PathVariable long miembroId,
+            @RequestParam(defaultValue = "0") @Min(0) int pagina,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int tamano) {
+        return progreso.historial(UsuarioActual.de(jwt, familiaId), miembroId, pagina, tamano);
     }
 
     @GetMapping("/mecanicas")

@@ -1941,6 +1941,7 @@ components:
       properties:
         puntos: { type: integer }
         motivo: { type: string, examples: [META_CUMPLIDA] }
+        descripcion: { type: string, examples: ['Meta cumplida: Bici nueva'] }
         creadoEn: { type: string, format: date-time }
     PaginaEventosExperiencia:
       type: object
