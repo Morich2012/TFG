@@ -20,6 +20,8 @@ final class Tarjeta {
     final String textoPrincipal;
     final Runnable principal;
     final boolean principalActivo;
+    /** Al pulsar la tarjeta entera (p. ej. para editar), o null. */
+    final Runnable alPulsar;
 
     private Tarjeta(Builder b) {
         clave = b.clave;
@@ -32,6 +34,7 @@ final class Tarjeta {
         textoPrincipal = b.textoPrincipal;
         principal = b.principal;
         principalActivo = b.principalActivo;
+        alPulsar = b.alPulsar;
     }
 
     static Builder de(String clave, String titulo) {
@@ -56,6 +59,7 @@ final class Tarjeta {
         private String textoPrincipal;
         private Runnable principal;
         private boolean principalActivo = true;
+        private Runnable alPulsar;
 
         private Builder(String clave, String titulo) {
             this.clave = clave;
@@ -87,6 +91,11 @@ final class Tarjeta {
             textoPrincipal = texto;
             principal = accion;
             principalActivo = activo;
+            return this;
+        }
+
+        Builder alPulsar(Runnable accion) {
+            alPulsar = accion;
             return this;
         }
 

@@ -29,6 +29,14 @@
         android:text="@string/soy_adulto" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/registro"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/crear_familia_nueva" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/hijo"
         style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="match_parent"

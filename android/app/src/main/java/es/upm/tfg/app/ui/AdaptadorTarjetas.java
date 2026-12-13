@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -52,10 +53,12 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.principal.setText(t.textoPrincipal);
         b.principal.setEnabled(t.principalActivo);
         b.principal.setOnClickListener(t.principal == null ? null : x -> t.principal.run());
+        b.getRoot().setClickable(t.alPulsar != null);
+        b.getRoot().setOnClickListener(t.alPulsar == null ? null : x -> t.alPulsar.run());
         b.botones.setVisibility(t.textoPrincipal == null && t.textoSecundario == null ? View.GONE : View.VISIBLE);
     }
 
-    private static void mostrar(android.widget.TextView vista, String texto) {
+    private static void mostrar(TextView vista, String texto) {
         vista.setVisibility(texto == null ? View.GONE : View.VISIBLE);
         vista.setText(texto);
     }

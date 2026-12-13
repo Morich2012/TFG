@@ -18,10 +18,15 @@ import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
+import es.upm.tfg.app.databinding.DialogoHijoBinding;
 import es.upm.tfg.app.databinding.DialogoMotivoBinding;
 
 /** Pantalla del adulto: revisar las tareas entregadas y ver los monederos de los hijos. */
 public class AdultoActivity extends AppCompatActivity {
+
+    /** Los mismos límites que valida el servidor (AltaHijoPeticion). */
+    private static final int ANIO_MINIMO = 2005;
+    private static final int ANIO_MAXIMO = 2022;
 
     private ActivityAdultoBinding vista;
     private AdultoViewModel modelo;
@@ -48,6 +53,8 @@ public class AdultoActivity extends AppCompatActivity {
         vista.monederos.setAdapter(monederos);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.irTienda.setOnClickListener(v -> startActivity(new Intent(this, TiendaAdultoActivity.class)));
+        vista.irTareas.setOnClickListener(v -> startActivity(new Intent(this, TareasActivity.class)));
+        vista.anadirHijo.setOnClickListener(v -> pedirHijo());
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -91,20 +98,50 @@ public class AdultoActivity extends AppCompatActivity {
                 .show();
     }
 
+    /**
+     * Alta de un hijo: nombre, año de nacimiento (opcional; no se guarda la fecha completa) y el
+     * consentimiento del adulto para tratar los datos del menor, que el servidor exige.
+     */
+    private void pedirHijo() {
+        DialogoHijoBinding d = DialogoHijoBinding.inflate(getLayoutInflater());
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.anadir_hijo)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.anadir, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
+            String textoAnio = AccesoAdultoActivity.texto(d.anio.getText());
+            Integer anio = textoAnio.isEmpty() ? null : (int) Dialogos.numero(textoAnio);
+            boolean anioValido = anio == null || (anio >= ANIO_MINIMO && anio <= ANIO_MAXIMO);
+            d.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
+            d.campoAnio.setError(anioValido ? null : getString(R.string.anio_nacimiento_ayuda));
+            d.consentimiento.setError(d.consentimiento.isChecked() ? null : getString(R.string.falta_consentimiento));
+            if (nombre.isEmpty() || !anioValido || !d.consentimiento.isChecked()) {
+                return false;
+            }
+            modelo.altaHijo(nombre, anio);
+            return true;
+        });
+    }
+
     /** Al devolver una tarea el servidor exige un motivo, que el hijo verá en su lista. */
     private void pedirMotivo(Dto.Asignacion a) {
         DialogoMotivoBinding dialogo = DialogoMotivoBinding.inflate(getLayoutInflater());
-        new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder constructor = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.motivo_titulo)
                 .setView(dialogo.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.devolver, (d, w) -> {
-                    String motivo = AccesoAdultoActivity.texto(dialogo.motivo.getText());
-                    if (!motivo.isEmpty()) {
-                        modelo.devolver(a, motivo);
-                    }
-                })
-                .show();
+                .setPositiveButton(R.string.devolver, null);
+        Dialogos.aceptarSiValido(constructor.show(), () -> {
+            String motivo = AccesoAdultoActivity.texto(dialogo.motivo.getText());
+            dialogo.motivo.setError(motivo.isEmpty() ? getString(R.string.falta_motivo) : null);
+            if (motivo.isEmpty()) {
+                return false;
+            }
+            modelo.devolver(a, motivo);
+            return true;
+        });
     }
 
     @Override

@@ -119,6 +119,22 @@ public class AdultoViewModel extends AndroidViewModel {
                 });
     }
 
+    /** Da de alta a un hijo; el servidor le crea su monedero, que aparece al recargar. */
+    void altaHijo(String nombre, Integer anioNacimiento) {
+        cliente.enviar(cliente.api().altaHijo(familiaId, new Dto.AltaHijo(nombre, "avatar-1", anioNacimiento, true)),
+                new ClienteApi.Resultado<Dto.Miembro>() {
+                    @Override
+                    public void ok(Dto.Miembro m) {
+                        cargar();
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        aviso.setValue(new Aviso(e));
+                    }
+                });
+    }
+
     void cargar() {
         estado.setValue(estado.getValue().conCarga(true, null));
         Map<Long, String> nombres = new HashMap<>();

@@ -122,6 +122,15 @@ public class HuchasViewModel extends ModeloBase {
                 null);
     }
 
+    /** Cambia el nombre o la meta (null = no cambia). Sin cambios no se llama al servidor. */
+    void editar(Dto.Cuenta hucha, String nombre, Long meta) {
+        if (nombre == null && meta == null) {
+            return;
+        }
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarHucha(familiaId, hucha.id, new Dto.CambiosHucha(nombre, meta)), null);
+    }
+
     void cerrar(Dto.Cuenta hucha) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().cerrarHucha(familiaId, hucha.id), null);

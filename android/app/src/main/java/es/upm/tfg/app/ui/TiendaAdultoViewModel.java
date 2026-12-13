@@ -140,6 +140,15 @@ public class TiendaAdultoViewModel extends ModeloBase {
         accion(cliente.api().crearRecompensa(familiaId, r), null);
     }
 
+    /** Sin cambios no se llama al servidor (PATCH exige al menos un campo). */
+    void editarRecompensa(Dto.Recompensa r, Dto.CambiosRecompensa cambios) {
+        if (cambios.nombre == null && cambios.tipo == null && cambios.categoriaId == null && cambios.precio == null) {
+            return;
+        }
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarRecompensa(familiaId, r.id, cambios), null);
+    }
+
     void archivar(Dto.Recompensa r) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().archivarRecompensa(familiaId, r.id), null);

@@ -98,7 +98,7 @@ public class ServicioIntereses {
         return dto(u.familiaId(), regla(u.familiaId()));
     }
 
-    /** Liquida el último periodo cerrado de todas las familias con una regla activa. */
+    /** Liquida los periodos cerrados pendientes de todas las familias con una regla activa. */
     public int liquidarPendientes() {
         List<Long> familias = jdbc.sql("SELECT familia_id FROM regla_interes WHERE activa ORDER BY familia_id")
                 .query(Long.class).list();
@@ -109,9 +109,14 @@ public class ServicioIntereses {
         return pagos;
     }
 
+    /** Como mucho se recuperan estos periodos atrasados (un año de semanas) en una sola pasada. */
+    static final int MAXIMO_PERIODOS_ATRASADOS = 52;
+
     /**
-     * Liquida en cada hucha abierta el periodo cerrado anterior a {@code hoy} (en la zona de la
-     * familia). Devuelve cuántas huchas han cobrado interés.
+     * Liquida en cada hucha abierta los periodos cerrados antes de {@code hoy} (en la zona de la
+     * familia) que estén pendientes: normalmente solo el anterior, pero si el servidor estuvo parado
+     * se recuperan los que falten desde que se activó la regla, en orden, hasta
+     * {@link #MAXIMO_PERIODOS_ATRASADOS}. Devuelve cuántos pagos se han hecho.
      */
     public int liquidarFamilia(long familiaId, LocalDate hoy) {
         Regla r = regla(familiaId);
@@ -119,13 +124,30 @@ public class ServicioIntereses {
             return 0;
         }
         ZoneId zona = calendario.zona(familiaId);
-        LocalDate fin = r.periodicidad().inicio(hoy);
-        LocalDate inicio = r.periodicidad().anterior(fin);
-        OffsetDateTime desde = inicio.atStartOfDay(zona).toOffsetDateTime();
-        OffsetDateTime hasta = fin.atStartOfDay(zona).toOffsetDateTime();
-        if (desde.isBefore(r.activaDesde())) {
-            return 0; // la regla no estaba activa todo el periodo
+        PeriodicidadRegla p = r.periodicidad();
+        LocalDate ultimo = p.anterior(p.inicio(hoy));
+        // El primer periodo completo con la regla activa.
+        LocalDate primero = p.inicio(r.activaDesde().atZoneSameInstant(zona).toLocalDate());
+        if (primero.atStartOfDay(zona).toOffsetDateTime().isBefore(r.activaDesde())) {
+            primero = p.siguiente(primero);
         }
+        LocalDate limite = ultimo;
+        for (int i = 1; i < MAXIMO_PERIODOS_ATRASADOS; i++) {
+            limite = p.anterior(limite);
+        }
+        if (primero.isBefore(limite)) {
+            primero = limite;
+        }
+        int pagos = 0;
+        for (LocalDate inicio = primero; !inicio.isAfter(ultimo); inicio = p.siguiente(inicio)) {
+            pagos += liquidarPeriodo(familiaId, r, zona, inicio);
+        }
+        return pagos;
+    }
+
+    private int liquidarPeriodo(long familiaId, Regla r, ZoneId zona, LocalDate inicio) {
+        OffsetDateTime desde = inicio.atStartOfDay(zona).toOffsetDateTime();
+        OffsetDateTime hasta = r.periodicidad().siguiente(inicio).atStartOfDay(zona).toOffsetDateTime();
         List<Long> huchas = jdbc.sql("""
                 SELECT c.id FROM cuenta c JOIN miembro m ON m.id = c.titular_id
                  WHERE c.familia_id = ? AND c.tipo = 'HUCHA' AND c.cerrada_en IS NULL
@@ -155,7 +177,7 @@ public class ServicioIntereses {
         if (liquidacion == null) {
             return false; // ya liquidada
         }
-        long[] base = base(hucha, desde, hasta);
+        long[] base = base(hucha, periodo, desde, hasta);
         long minimo = base[0];
         long baseCalculo = r.modalidad() == Modalidad.SIMPLE ? Math.max(0, minimo - base[1]) : minimo;
         long interes = calcular(baseCalculo, r.tipoPb());
@@ -180,9 +202,13 @@ public class ServicioIntereses {
     /**
      * [0] saldo mínimo de la hucha durante [desde, hasta): el que tenía al empezar o el menor tras
      * cada movimiento del periodo. [1] intereses cobrados antes de {@code hasta}.
+     * <p>
+     * Si se están recuperando periodos atrasados, el interés de los periodos anteriores se ha pagado
+     * hoy, después de {@code hasta}, aunque le correspondía estar en la hucha todo este periodo. Por
+     * eso se suma a las dos cifras: así el compuesto calcula sobre él y el simple lo descuenta igual.
      */
-    private long[] base(long hucha, OffsetDateTime desde, OffsetDateTime hasta) {
-        return jdbc.sql("""
+    private long[] base(long hucha, LocalDate periodo, OffsetDateTime desde, OffsetDateTime hasta) {
+        long[] b = jdbc.sql("""
                 WITH d AS (
                     SELECT creado_en, id, CASE WHEN cuenta_destino_id = :h THEN cantidad ELSE -cantidad END AS delta
                       FROM movimiento
@@ -195,6 +221,14 @@ public class ServicioIntereses {
                                   WHERE m.tipo = 'INTERES' AND m.cuenta_destino_id = :h), 0) AS intereses""")
                 .param("h", hucha).param("desde", desde).param("hasta", hasta)
                 .query((rs, i) -> new long[] {rs.getLong("minimo"), rs.getLong("intereses")}).single();
+        long atrasado = jdbc.sql("""
+                SELECT COALESCE(sum(m.cantidad), 0) FROM movimiento m
+                  JOIN liquidacion l ON l.id = m.origen_id AND m.origen_tipo = :origen
+                 WHERE m.tipo = 'INTERES' AND m.cuenta_destino_id = :h AND m.creado_en >= :hasta
+                   AND l.periodo < :periodo""")
+                .param("origen", ORIGEN).param("h", hucha).param("hasta", hasta).param("periodo", periodo)
+                .query(Long.class).single();
+        return new long[] {b[0] + atrasado, b[1] + atrasado};
     }
 
     private Regla regla(long familiaId) {
