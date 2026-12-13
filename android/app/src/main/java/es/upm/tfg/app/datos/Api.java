@@ -156,4 +156,16 @@ public interface Api {
     @PUT("familias/{familiaId}/miembros/{miembroId}/etapa")
     Call<Dto.Progreso> fijarEtapa(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
             @Body Dto.EtapaFijada etapa);
+
+    @GET("familias/{familiaId}/miembros/{miembroId}/eventos-experiencia")
+    Call<Dto.PaginaEventos> historialExperiencia(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Query("pagina") int pagina, @Query("tamano") int tamano);
+
+    @GET("familias/{familiaId}/hitos")
+    Call<List<Dto.HitoFamiliar>> hitosFamilia(@Path("familiaId") long familiaId);
+
+    /** agrupacion: DIA, SEMANA o MES; sin fechas, los últimos periodos. */
+    @GET("familias/{familiaId}/miembros/{miembroId}/estadisticas")
+    Call<Dto.Estadisticas> estadisticasMiembro(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Query("agrupacion") String agrupacion);
 }

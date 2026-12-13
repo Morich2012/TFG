@@ -235,4 +235,62 @@
         <item>4 · Riesgo y recompensa</item>
         <item>5 · Hacia la vida adulta</item>
     </string-array>
+
+    <!-- Iteración 4: logros, novedades y estadísticas -->
+    <string name="titulo_logros">Mis logros</string>
+    <string name="logros_de">Logros de %1$s</string>
+    <string name="titulo_numeros">Mis números</string>
+    <string name="numeros_de">Números de %1$s</string>
+    <plurals name="falta_para_nivel">
+        <item quantity="one">Te falta %1$d punto para el nivel %2$d</item>
+        <item quantity="other">Te faltan %1$d puntos para el nivel %2$d</item>
+    </plurals>
+    <string name="etapa_actual">Etapa %1$d: %2$s</string>
+    <string name="mis_logros">Logros</string>
+    <string name="logro_conseguido">Conseguido el %1$s</string>
+    <string name="logro_pendiente">Aún no</string>
+    <string name="logro_detalle">%1$s\nEnseña: %2$s</string>
+    <string name="de_donde_salen_los_puntos">De dónde salen tus puntos</string>
+    <string name="sin_puntos_aun">Todavía no hay puntos. Haz tareas y ahorra para ganarlos.</string>
+    <string name="mas_puntos">+%1$d</string>
+    <string name="en_la_familia">En la familia</string>
+    <string name="en_la_familia_explicacion">Quién ha conseguido cada logro. No hay clasificación: cada uno va a su ritmo.</string>
+    <string name="hito_lo_tienen">Lo tienen: %1$s</string>
+    <string name="hito_falta">Le falta a: %1$s</string>
+    <string name="subes_de_nivel">¡Nivel %1$d!</string>
+    <string name="novedades">¡Novedades!</string>
+    <string name="novedad_mecanica">🔓 %1$s: aprenderás %2$s.</string>
+    <string name="novedad_logro">★ %1$s: %2$s.</string>
+    <string name="genial">¡Genial!</string>
+    <string name="ver_logros">Logros</string>
+    <string name="sus_numeros">Sus números</string>
+    <string name="sus_numeros_explicacion">Cómo cambia su dinero, cuánto ahorra y en qué gasta.</string>
+    <string name="por_dias">Días</string>
+    <string name="por_semanas">Semanas</string>
+    <string name="por_meses">Meses</string>
+    <string name="lo_que_tienes">Lo que tienes</string>
+    <string name="monedero">Monedero</string>
+    <string name="huchas">Huchas</string>
+    <string name="periodo_dia">El %1$s</string>
+    <string name="periodo_semana">La semana del %1$s</string>
+    <string name="periodo_mes">En %1$s</string>
+    <string name="periodo_saldo">%1$s: %2$s en el monedero y %3$s en las huchas</string>
+    <string name="grafica_descripcion">Gráfica de saldo: empezaste con %1$s en total y ahora tienes %2$s</string>
+    <string name="tasa_ahorro">Tasa de ahorro</string>
+    <string name="porcentaje">%1$d %%</string>
+    <string name="tasa_ahorro_explicacion">De cada 10 monedas que has ganado, no has gastado %1$d.</string>
+    <string name="interes_generado">Interés ganado</string>
+    <string name="interes_generado_explicacion">Lo que te han dado tus huchas por tener el dinero guardado.</string>
+    <string name="de_donde_viene">De dónde viene tu dinero</string>
+    <string name="en_que_se_va">En qué se va</string>
+    <string name="nada_en_este_tiempo">Nada en este tiempo.</string>
+    <string name="sin_categoria">Sin categoría</string>
+    <string name="ingreso_tareas">Tareas</string>
+    <string name="ingreso_paga">Paga</string>
+    <string name="ingreso_interes">Interés</string>
+    <string name="ingreso_bonificacion">Premio por esperar</string>
+    <string name="ingreso_transferencia">De tus hermanos</string>
+    <string name="ingreso_reto">Retos</string>
+    <string name="ingreso_ajuste">De tus padres</string>
+    <string name="ingreso_otros">Otros</string>
 </resources>

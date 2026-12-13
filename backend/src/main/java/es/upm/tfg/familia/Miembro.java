@@ -43,8 +43,11 @@ public class Miembro {
 
     private String hashPin;
 
+    /** Caché del libro de experiencia: la mantienen el disparador y ServicioExperiencia, nunca JPA. */
+    @Column(insertable = false, updatable = false)
     private Integer experiencia = 0;
 
+    @Column(insertable = false, updatable = false)
     private Short nivel = 1;
 
     private Short etapaFijada;

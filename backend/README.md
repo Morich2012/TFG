@@ -21,7 +21,9 @@ crean huchas con meta, aportan y retiran, y cada semana o cada mes cobran el int
 **Iteración 4 (21 dic-3 ene), en curso.** Bloque 1: la migración `V6` con todas las tablas de la iteración
 y las mecánicas por etapa y nivel. Cada hijo solo usa lo que tiene desbloqueado (`x-mecanica`), y los
 padres pueden fijar su etapa o adelantar y desactivar mecánicas. Suma 4 operaciones (`obtenerProgreso`,
-`listarMecanicas`, `ajustarMecanica`, `fijarEtapa`): hay **55 de las 70**.
+`listarMecanicas`, `ajustarMecanica`, `fijarEtapa`): hay **55 de las 70**. Bloque 2: experiencia, niveles
+y logros, que se ganan solos con lo que hace cada hijo, los hitos de la familia y las estadísticas. Suma 3
+operaciones (`historialExperiencia`, `hitosFamilia`, `estadisticasMiembro`): hay **58 de las 70**.
 
 ## Cómo ejecutarlo
 
@@ -89,6 +91,8 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `ContratoApiTest` | Cada operación implementada existe en `openapi.yaml` con la misma ruta, método y `operationId`, y pide en `@RequiereMecanica` la misma mecánica que su `x-mecanica` |
 | `MecanicasTest` | Mecánicas según etapa y nivel con su texto de desbloqueo, 403 `MECANICA_BLOQUEADA`, ajustes de los padres (adelantar, desactivar, automática), etapa fijada, permisos (un hijo solo ve lo suyo), progreso, interés solo con su mecánica |
 | `CurvaNivelesTest` | Experiencia de cada nivel (50·n·(n−1)) y nivel de una experiencia |
+| `ExperienciaTest` | Experiencia por tareas (poca, tres al día), por ahorrar (una vez por semana) y por interés; logros al primer comportamiento, «Ahorrador constante» tras 10 semanas, meta solo si la hucha lleva una semana, subida de nivel, historial con su explicación, editar al hijo no pisa su experiencia, hitos sin puntos, permisos |
+| `EstadisticasTest` / `CalculoEstadisticasTest` | Serie de saldo por periodo, ingresos por tipo, gastos por categoría (las devoluciones restan, las correcciones anulan el original), tasa de ahorro, intervalos y permisos |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -109,7 +113,8 @@ backend/
     ├── tareas/                   tareas, plantillas, asignaciones, entregas y revisiones
     ├── tienda/                   recompensas, compras, canjes por euros y pagos pendientes
     ├── reglas/                   regla de interés y su liquidación periódica
-    └── progreso/                 mecánicas por etapa y nivel (x-mecanica), etapa, nivel y logros
+    ├── progreso/                 mecánicas por etapa y nivel (x-mecanica), experiencia, niveles, logros e hitos
+    └── estadisticas/             datos de las gráficas de un hijo
 ```
 
 Las migraciones crecen con las iteraciones: `V2__correcciones_modelo.sql` aplica la revisión del modelo de
@@ -286,4 +291,24 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
 - **No quitar nada al actualizar.** Con las reglas nuevas, un hijo de nivel 1 no puede crear huchas (nivel
   2) ni cobrar interés (nivel 5). La V6 deja activadas a mano las mecánicas que cada hijo ya usaba.
 - **Niveles.** Para llegar al nivel n hacen falta 50·n·(n−1) puntos de experiencia (`CurvaNiveles`): 100
-  para el 2, 1.000 para el 5 y 4.500 para el 10. La experiencia y los logros se ganan en el bloque 2.
+  para el 2, 1.000 para el 5 y 4.500 para el 10.
+- **La experiencia, como el dinero.** `ServicioExperiencia` es el único que la da: un apunte en
+  `evento_experiencia` (de solo inserción, con clave única por motivo y origen, así que repetir un evento
+  no da puntos dos veces), el disparador suma y el servicio sube el nivel. JPA no escribe nunca
+  `experiencia` ni `nivel` (`insertable`/`updatable = false`), para que editar a un hijo no pise lo ganado.
+- **Un motor que escucha.** `MotorExperiencia` escucha los eventos que ya publicaban tareas, tienda,
+  huchas e interés (y dos nuevos: `HuchaCreada` y `AhorroRealizado`) en la misma transacción, así que esos
+  módulos no saben nada de la experiencia. Si un pago se deshace, sus puntos también.
+- **Pocos puntos por tareas, muchos por decisiones financieras** (regla de CU-26). Tarea aprobada: 5, y
+  solo las tres primeras del día. Ahorrar algo en la semana: 40, una vez por semana. Llenar una hucha: 100,
+  solo si lleva una semana abierta (si no, bastaría con una meta de 1 moneda). Cada interés cobrado: 20.
+  Cada logro suma sus puntos del catálogo. Con una semana normal se llega al nivel 2 en unos días y al 5 en
+  unas cuatro, contando el presupuesto y los retos de los bloques siguientes. Los valores están juntos en
+  `MotorExperiencia` para ajustarlos tras las pruebas con familias.
+- **Hitos sin ranking.** `hitosFamilia` dice quién tiene cada logro y a quién le falta, sin puntos ni
+  orden, para que la familia celebre los logros sin comparar a los hermanos (RF-43).
+- **Estadísticas desde el libro.** Se calculan con los movimientos del hijo en la zona horaria de la
+  familia (`CalculoEstadisticas`, probado sin base de datos). Meter o sacar de una hucha no es ingreso ni
+  gasto; una devolución resta del gasto de su categoría, y una corrección anula el ingreso o gasto
+  original. La tasa de ahorro es (ingresos − gastos) / ingresos, entre 0 y 1: la parte de lo ganado que no
+  se ha gastado. Como mucho 366 periodos por consulta.

@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -33,6 +34,8 @@ public class FichaHijoActivity extends AppCompatActivity {
 
     private ActivityFichaHijoBinding vista;
     private FichaHijoViewModel modelo;
+    private long hijoId;
+    private String nombre;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -47,7 +50,9 @@ public class FichaHijoActivity extends AppCompatActivity {
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        setTitle(getIntent().getStringExtra(EXTRA_NOMBRE));
+        nombre = getIntent().getStringExtra(EXTRA_NOMBRE);
+        hijoId = hijo;
+        setTitle(nombre);
 
         modelo = new ViewModelProvider(this).get(FichaHijoViewModel.class);
         modelo.hijo(hijo);
@@ -68,6 +73,7 @@ public class FichaHijoActivity extends AppCompatActivity {
             List<Tarjeta> cabecera = new ArrayList<>();
             if (e.progreso != null) {
                 cabecera.add(tarjetaProgreso(e.progreso));
+                cabecera.add(tarjetaNumeros());
             }
             progreso.submitList(cabecera);
             mecanicas.submitList(tarjetasMecanicas(e.mecanicas));
@@ -105,6 +111,18 @@ public class FichaHijoActivity extends AppCompatActivity {
                 .detalle(etapa)
                 .progreso(p.porcentajeNivel())
                 .principal(getString(R.string.cambiar_etapa), () -> pedirEtapa(p), true)
+                .secundaria(getString(R.string.ver_logros), () -> startActivity(new Intent(this, LogrosActivity.class)
+                        .putExtra(LogrosActivity.EXTRA_HIJO, hijoId)
+                        .putExtra(LogrosActivity.EXTRA_NOMBRE, nombre)))
+                .crear();
+    }
+
+    private Tarjeta tarjetaNumeros() {
+        return Tarjeta.de("numeros", getString(R.string.sus_numeros))
+                .detalle(getString(R.string.sus_numeros_explicacion))
+                .alPulsar(() -> startActivity(new Intent(this, EstadisticasActivity.class)
+                        .putExtra(EstadisticasActivity.EXTRA_HIJO, hijoId)
+                        .putExtra(EstadisticasActivity.EXTRA_NOMBRE, nombre)))
                 .crear();
     }
 

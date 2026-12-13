@@ -1,6 +1,7 @@
 package es.upm.tfg.app.ui;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -8,6 +9,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,6 +21,7 @@ import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Desbloqueos;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Novedades;
 import es.upm.tfg.app.databinding.ActivityHijoBinding;
 
 /**
@@ -28,7 +31,12 @@ import es.upm.tfg.app.databinding.ActivityHijoBinding;
  */
 public class HijoActivity extends AppCompatActivity {
 
+    /** Dónde se guarda la última foto del progreso, para avisar de lo nuevo (CU-26). */
+    private static final String PREFERENCIAS = "progreso";
+
     private ActivityHijoBinding vista;
+    private SharedPreferences preferencias;
+    private String claveFoto;
     private HijoViewModel modelo;
 
     @Override
@@ -50,6 +58,11 @@ public class HijoActivity extends AppCompatActivity {
         vista.tareas.setLayoutManager(new LinearLayoutManager(this));
         vista.tareas.setAdapter(adaptador);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
+        vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
+        vista.nivel.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
+        vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
+        preferencias = getSharedPreferences(PREFERENCIAS, MODE_PRIVATE);
+        claveFoto = "foto-" + sesion.familiaId + "-" + sesion.miembroId;
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -59,6 +72,7 @@ public class HijoActivity extends AppCompatActivity {
             vista.refrescar.setRefreshing(e.cargando);
             vista.saldo.setText(e.saldo == null ? "—" : Textos.monedas(this, e.saldo));
             pintarProgreso(e);
+            celebrarNovedades(e);
             adaptador.submitList(e.tareas);
             vista.vacio.setVisibility(!e.cargando && e.error == null && e.tareas.isEmpty() ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -102,6 +116,39 @@ public class HijoActivity extends AppCompatActivity {
         vista.tituloProximos.setVisibility(visible);
         vista.proximos.setVisibility(visible);
         vista.proximos.setText(texto);
+    }
+
+    /**
+     * Si desde la última vez ha subido de nivel, se le ha abierto algo o ha conseguido un logro,
+     * se lo cuenta en un diálogo con lo que enseña cada cosa nueva.
+     */
+    private void celebrarNovedades(HijoViewModel.Estado e) {
+        if (e.progreso == null || e.mecanicas == null) {
+            return;
+        }
+        Novedades.Foto ahora = Novedades.Foto.de(e.progreso, e.mecanicas);
+        Novedades n = Novedades.entre(Novedades.Foto.leer(preferencias.getString(claveFoto, null)), ahora);
+        preferencias.edit().putString(claveFoto, ahora.texto()).apply();
+        if (!n.hay()) {
+            return;
+        }
+        StringBuilder texto = new StringBuilder();
+        for (String codigo : n.desbloqueadas) {
+            Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, codigo);
+            if (m != null) {
+                texto.append(getString(R.string.novedad_mecanica, m.nombre, m.concepto)).append('\n');
+            }
+        }
+        for (Dto.LogroConseguido l : e.progreso.logros) {
+            if (n.logros.contains(l.codigo)) {
+                texto.append(getString(R.string.novedad_logro, l.nombre, l.descripcion)).append('\n');
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(n.subioDeNivel() ? getString(R.string.subes_de_nivel, n.nivel) : getString(R.string.novedades))
+                .setMessage(texto.toString().trim())
+                .setPositiveButton(R.string.genial, null)
+                .show();
     }
 
     /**

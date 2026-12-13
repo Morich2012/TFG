@@ -17,6 +17,8 @@ de `docs/diseno/api/openapi.yaml`.
 | Hijo | Mis huchas | Crear huchas con una meta (máximo 5), meter y sacar monedas, cerrarlas; ver el interés que ha ganado, cuánto tendría en 10 periodos si no la toca (y con interés compuesto, si la regla es simple) y cuánto tardaría en llegar a la meta solo con el interés; tocar una hucha para cambiar su nombre o su meta |
 | Adulto | Tienda y ahorro | Entregar o cancelar las compras pedidas; ver el dinero real que debe y marcarlo como pagado; publicar recompensas (o partir de una plantilla), editarlas y retirarlas; fijar el interés de las huchas con un ejemplo en vivo |
 | Adulto | Ficha del hijo (iteración 4) | Tocando a un hijo: ver su nivel, su experiencia y su etapa; fijar la etapa o dejarla automática; ver qué mecánicas puede usar y adelantar o desactivar cada una |
+| Hijo | Mis logros (iteración 4) | Su nivel y lo que le falta; cada logro con el concepto que enseña (conseguidos y pendientes); de dónde salen sus últimos puntos; quién tiene cada logro en la familia, sin clasificación |
+| Hijo | Mis números (iteración 4) | Gráfica de su saldo (monedero y huchas) por días, semanas o meses, tasa de ahorro, interés ganado, de dónde viene su dinero y en qué se va; el adulto la abre desde la ficha del hijo |
 | Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
@@ -63,6 +65,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Dto.java           Objetos JSON del contrato
 │   ├── Finanzas.java      Cálculos de interés y euros para las explicaciones (Java puro, probado)
 │   ├── Desbloqueos.java   Qué mecánicas bloqueadas se enseñan con candado (Java puro, probado)
+│   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, desbloqueos y logros (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -72,7 +75,9 @@ app/src/main/java/es/upm/tfg/app/
     ├── Dialogos.java      Confirmar, informar y pedir una cantidad con ayuda en vivo
     ├── TiendaActivity / HuchasActivity            Pantallas del hijo
     ├── TiendaAdultoActivity                       Tienda y ahorro del adulto
-    └── FichaHijoActivity                          Nivel, etapa y mecánicas de un hijo (adulto)
+    ├── FichaHijoActivity                          Nivel, etapa y mecánicas de un hijo (adulto)
+    ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
+    └── GraficaSaldo.java                          Gráfica de barras apiladas dibujada con Canvas
 ```
 
 ## Decisiones
@@ -107,6 +112,14 @@ app/src/main/java/es/upm/tfg/app/
   está más lejos o la han desactivado los padres, no aparece, porque una lista larga de cosas que
   no puede usar abruma más que motiva (`Desbloqueos`). El servidor sigue siendo quien decide: si
   la app no sabe aún qué está desbloqueado, no bloquea nada y el servidor responde con el error.
+- **Novedades** (iteración 4): la app guarda una foto del progreso (nivel, mecánicas abiertas y
+  logros) y, al volver, celebra lo nuevo en un diálogo que explica qué enseña cada mecánica. La
+  primera vez en un móvil solo guarda la foto, para no celebrar todo de golpe.
+- **Gráfica accesible** (iteración 4): sin librerías, dibujada con `Canvas`. Barras finas apiladas
+  (monedero abajo, huchas arriba) con un hueco entre tramos; azul y naranja, dos tonos que se
+  distinguen con los tipos de daltonismo más comunes (comprobado con un validador de paleta), con
+  pasos propios para el modo oscuro (`values-night`). El color nunca va solo: hay leyenda, al tocar
+  una barra se leen sus cifras y la gráfica tiene una descripción para TalkBack.
 
 ## Limitaciones conocidas
 

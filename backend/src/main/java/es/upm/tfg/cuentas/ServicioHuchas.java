@@ -51,7 +51,9 @@ public class ServicioHuchas {
         }
         Cuenta c = Cuenta.hucha(u.familiaId(), u.miembroId(), p.nombre().strip(), p.meta(), p.fechaObjetivo(),
                 p.icono() != null ? p.icono() : ICONO_POR_DEFECTO);
-        return consultas.obtener(u, cuentas.saveAndFlush(c).getId());
+        long id = cuentas.saveAndFlush(c).getId();
+        eventos.publishEvent(new HuchaCreada(u.familiaId(), id, u.miembroId()));
+        return consultas.obtener(u, id);
     }
 
     public CuentaDto editar(UsuarioActual u, long huchaId, HuchaCambios c) {
@@ -76,7 +78,10 @@ public class ServicioHuchas {
         return consultas.obtener(u, huchaId);
     }
 
-    /** Mueve monedas del monedero a la hucha. Si con ella llega a la meta, publica {@link MetaCumplida}. */
+    /**
+     * Mueve monedas del monedero a la hucha y publica {@link AhorroRealizado}; si con ella llega a la
+     * meta, también {@link MetaCumplida}.
+     */
     public MovimientoDto aportar(UsuarioActual u, long huchaId, long cantidad, String clave) {
         var repetido = repetido(u, huchaId, clave);
         if (repetido != null) {
@@ -88,6 +93,7 @@ public class ServicioHuchas {
         Movimiento m = libro.registrar(NuevoMovimiento.de(u.familiaId(), monedero, h.getId(), cantidad,
                 TipoMovimiento.AHORRO, "Ahorro para «" + h.getNombre() + "»", u.miembroId())
                 .originadoPor(ORIGEN, h.getId()).conClave(clave));
+        eventos.publishEvent(new AhorroRealizado(u.familiaId(), h.getId(), u.miembroId(), cantidad, m.getId()));
         if (h.getMeta() != null && antes < h.getMeta() && antes + cantidad >= h.getMeta()) {
             eventos.publishEvent(new MetaCumplida(u.familiaId(), h.getId(), u.miembroId(), h.getMeta()));
         }

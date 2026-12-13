@@ -1,6 +1,7 @@
 package es.upm.tfg.app.datos;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Objetos que viajan por la API, con los nombres de campo del contrato
@@ -441,5 +442,51 @@ public final class Dto {
         public EtapaFijada(Integer etapaFijada) {
             this.etapaFijada = etapaFijada;
         }
+    }
+
+    /** Esquema EventoExperiencia: de dónde sale cada punto. */
+    public static class EventoExperiencia {
+        public int puntos;
+        public String motivo;
+        public String descripcion;
+        public String creadoEn;
+    }
+
+    /** Esquema PaginaEventosExperiencia. */
+    public static class PaginaEventos {
+        public List<EventoExperiencia> contenido;
+        public int pagina;
+        public long totalElementos;
+    }
+
+    /** Esquema HitoFamiliar: quién tiene un logro y a quién le falta (sin puntos). */
+    public static class HitoFamiliar {
+        public LogroConseguido logro;
+        public List<Long> conseguidoPor;
+        public List<Long> faltan;
+    }
+
+    /** Esquema Estadisticas de un hijo. */
+    public static class Estadisticas {
+        public String desde;
+        public String hasta;
+        public String agrupacion;
+        public List<PuntoSaldo> serieSaldo;
+        public Map<String, Long> ingresosPorTipo;
+        public List<GastoCategoria> gastosPorCategoria;
+        public long interesGenerado;
+        public double tasaAhorro;
+    }
+
+    public static class PuntoSaldo {
+        public String periodo;
+        public long monedero;
+        public long huchas;
+    }
+
+    public static class GastoCategoria {
+        /** null en lo que sale sin categoría (un ajuste, una transferencia). */
+        public Categoria categoria;
+        public long total;
     }
 }
