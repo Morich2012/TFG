@@ -15,12 +15,13 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.databinding.ItemMonederoBinding;
 import es.upm.tfg.app.ui.AdultoViewModel.Fila;
 
-/** Cada hijo con el saldo de su monedero y el botón para vincular su móvil. */
+/** Cada hijo con el saldo de su monedero y el botón para vincular su móvil. Al tocarlo se abre su ficha. */
 class AdaptadorMonederos extends ListAdapter<Fila<Dto.Cuenta>, AdaptadorMonederos.Vista> {
 
     private final Consumer<Fila<Dto.Cuenta>> alVincular;
+    private final Consumer<Fila<Dto.Cuenta>> alAbrir;
 
-    AdaptadorMonederos(Consumer<Fila<Dto.Cuenta>> alVincular) {
+    AdaptadorMonederos(Consumer<Fila<Dto.Cuenta>> alVincular, Consumer<Fila<Dto.Cuenta>> alAbrir) {
         super(new DiffUtil.ItemCallback<Fila<Dto.Cuenta>>() {
             @Override
             public boolean areItemsTheSame(@NonNull Fila<Dto.Cuenta> a, @NonNull Fila<Dto.Cuenta> b) {
@@ -33,6 +34,7 @@ class AdaptadorMonederos extends ListAdapter<Fila<Dto.Cuenta>, AdaptadorMonedero
             }
         });
         this.alVincular = alVincular;
+        this.alAbrir = alAbrir;
     }
 
     @NonNull
@@ -47,6 +49,7 @@ class AdaptadorMonederos extends ListAdapter<Fila<Dto.Cuenta>, AdaptadorMonedero
         v.vista.nombre.setText(f.nombreHijo);
         v.vista.saldo.setText(Textos.monedas(v.vista.getRoot().getContext(), f.dato.saldo));
         v.vista.vincular.setOnClickListener(x -> alVincular.accept(f));
+        v.vista.getRoot().setOnClickListener(x -> alAbrir.accept(f));
     }
 
     static final class Vista extends RecyclerView.ViewHolder {

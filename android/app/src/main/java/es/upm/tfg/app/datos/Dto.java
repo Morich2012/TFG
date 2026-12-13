@@ -27,6 +27,9 @@ public final class Dto {
         public String rol;
         public String nombre;
         public String avatar;
+        /** Solo los hijos tienen etapa (1 a 5). */
+        public Integer nivel;
+        public Integer etapa;
 
         public boolean esAdulto() {
             return !"HIJO".equals(rol);
@@ -363,6 +366,80 @@ public final class Dto {
         public CambiosHucha(String nombre, Long meta) {
             this.nombre = nombre;
             this.meta = meta;
+        }
+    }
+
+    // ---- Progreso y mecánicas (iteración 4)
+
+    /**
+     * Esquema MecanicaMiembro. estado: DESBLOQUEADA, BLOQUEADA o NO_DISPONIBLE; ajuste: ACTIVADA,
+     * DESACTIVADA o AUTOMATICA. desbloqueo explica al niño cuándo podrá usarla.
+     */
+    public static class MecanicaMiembro {
+        public String codigo;
+        public String nombre;
+        public String concepto;
+        public String areaPisa;
+        public int etapa;
+        public int nivelMinimo;
+        public String estado;
+        public String ajuste;
+        public String desbloqueo;
+
+        public boolean desbloqueada() {
+            return "DESBLOQUEADA".equals(estado);
+        }
+
+        public boolean disponible() {
+            return !"NO_DISPONIBLE".equals(estado);
+        }
+    }
+
+    /** Esquema LogroConseguido. conseguidoEn es null si aún no lo tiene. */
+    public static class LogroConseguido {
+        public String codigo;
+        public String nombre;
+        public String descripcion;
+        public String concepto;
+        public String areaPisa;
+        public String icono;
+        public String conseguidoEn;
+    }
+
+    /** Esquema Progreso: nivel, experiencia, etapa y logros de un miembro. */
+    public static class Progreso {
+        public long miembroId;
+        public int nivel;
+        public int experiencia;
+        public int experienciaNivelActual;
+        public int experienciaSiguienteNivel;
+        public Integer etapa;
+        public Integer etapaFijada;
+        public String nombreEtapa;
+        public List<LogroConseguido> logros;
+
+        /** 0-100: cuánto lleva del nivel actual. */
+        public int porcentajeNivel() {
+            int total = experienciaSiguienteNivel - experienciaNivelActual;
+            return total <= 0 ? 100 : Math.min(100, Math.max(0, (experiencia - experienciaNivelActual) * 100 / total));
+        }
+    }
+
+    /** Cuerpo de PUT .../mecanicas/{codigo}: ACTIVADA, DESACTIVADA o AUTOMATICA. */
+    public static class AjusteMecanica {
+        public final String ajuste;
+
+        public AjusteMecanica(String ajuste) {
+            this.ajuste = ajuste;
+        }
+    }
+
+    /** Cuerpo de PUT .../etapa. null (no se envía) = etapa automática. */
+    public static class EtapaFijada {
+        public final Integer etapaFijada;
+
+        public EtapaFijada(Integer etapaFijada) {
+            this.etapaFijada = etapaFijada;
         }
     }
 }

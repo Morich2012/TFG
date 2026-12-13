@@ -10,6 +10,7 @@ public enum CodigoError {
     DATOS_INVALIDOS(HttpStatus.BAD_REQUEST, "Datos no válidos"),
     NO_AUTENTICADO(HttpStatus.UNAUTHORIZED, "No autenticado"),
     PROHIBIDO(HttpStatus.FORBIDDEN, "Operación no permitida"),
+    MECANICA_BLOQUEADA(HttpStatus.FORBIDDEN, "Todavía no está desbloqueado"),
     NO_ENCONTRADO(HttpStatus.NOT_FOUND, "No encontrado"),
     CORREO_EN_USO(HttpStatus.CONFLICT, "El correo ya está registrado"),
     CODIGO_CADUCADO(HttpStatus.GONE, "Código caducado o ya usado"),

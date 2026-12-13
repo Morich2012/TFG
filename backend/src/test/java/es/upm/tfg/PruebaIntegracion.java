@@ -2,6 +2,7 @@ package es.upm.tfg;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
@@ -97,6 +98,18 @@ public abstract class PruebaIntegracion {
         mvc.perform(con(adulto, json(post(fam(adulto) + "/ajustes"),
                 "{\"hijoId\":%d,\"cantidad\":%d,\"concepto\":\"Paga de prueba\"}".formatted(hijoId, cantidad))))
                 .andExpect(status().isCreated());
+    }
+
+    /**
+     * Un adulto activa a mano mecánicas para un hijo (RF-34). Un hijo recién creado está en el
+     * nivel 1 y solo tiene las de la etapa 1 hasta ese nivel: tienda sí, huchas con meta no.
+     */
+    protected void activarMecanica(Sesion adulto, long hijoId, String... codigos) throws Exception {
+        for (String codigo : codigos) {
+            mvc.perform(con(adulto, json(put(fam(adulto) + "/miembros/{id}/mecanicas/{codigo}", hijoId, codigo),
+                    "{\"ajuste\":\"ACTIVADA\"}")))
+                    .andExpect(status().isOk());
+        }
     }
 
     protected static long id(String json, String ruta) {

@@ -16,6 +16,8 @@ de `docs/diseno/api/openapi.yaml`.
 | Hijo | Tienda | Comprar recompensas con su saldo viendo cuánto le quedaría o le falta y qué parte de su hucha supone; leer el coste de oportunidad tras comprar; seguir sus compras; cambiar monedas por euros |
 | Hijo | Mis huchas | Crear huchas con una meta (máximo 5), meter y sacar monedas, cerrarlas; ver el interés que ha ganado, cuánto tendría en 10 periodos si no la toca (y con interés compuesto, si la regla es simple) y cuánto tardaría en llegar a la meta solo con el interés; tocar una hucha para cambiar su nombre o su meta |
 | Adulto | Tienda y ahorro | Entregar o cancelar las compras pedidas; ver el dinero real que debe y marcarlo como pagado; publicar recompensas (o partir de una plantilla), editarlas y retirarlas; fijar el interés de las huchas con un ejemplo en vivo |
+| Adulto | Ficha del hijo (iteración 4) | Tocando a un hijo: ver su nivel, su experiencia y su etapa; fijar la etapa o dejarla automática; ver qué mecánicas puede usar y adelantar o desactivar cada una |
+| Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
 vincular sus móviles, crear tareas y recompensas y fijar el interés.
@@ -60,6 +62,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Api.java           Rutas del contrato (Retrofit)
 │   ├── Dto.java           Objetos JSON del contrato
 │   ├── Finanzas.java      Cálculos de interés y euros para las explicaciones (Java puro, probado)
+│   ├── Desbloqueos.java   Qué mecánicas bloqueadas se enseñan con candado (Java puro, probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -68,7 +71,8 @@ app/src/main/java/es/upm/tfg/app/
     ├── Tarjeta.java       Fila genérica (título, cifra, detalle, barra de progreso, dos botones)
     ├── Dialogos.java      Confirmar, informar y pedir una cantidad con ayuda en vivo
     ├── TiendaActivity / HuchasActivity            Pantallas del hijo
-    └── TiendaAdultoActivity                       Tienda y ahorro del adulto
+    ├── TiendaAdultoActivity                       Tienda y ahorro del adulto
+    └── FichaHijoActivity                          Nivel, etapa y mecánicas de un hijo (adulto)
 ```
 
 ## Decisiones
@@ -98,6 +102,11 @@ app/src/main/java/es/upm/tfg/app/
   elige antes de guardarlo.
 - **Listas genéricas**: las tres pantallas nuevas usan una sola fila (`Tarjeta` +
   `item_tarjeta.xml`) en lugar de un adaptador por tipo de dato.
+- **Mecánicas cercanas y lejanas** (iteración 4): una mecánica bloqueada se enseña con candado si
+  se abre como mucho tres niveles por encima del actual, en la etapa del hijo o la siguiente; si
+  está más lejos o la han desactivado los padres, no aparece, porque una lista larga de cosas que
+  no puede usar abruma más que motiva (`Desbloqueos`). El servidor sigue siendo quien decide: si
+  la app no sabe aún qué está desbloqueado, no bloquea nada y el servidor responde con el error.
 
 ## Limitaciones conocidas
 

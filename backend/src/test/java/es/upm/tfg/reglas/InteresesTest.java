@@ -47,6 +47,7 @@ class InteresesTest extends PruebaIntegracion {
     }
 
     private long huchaCon(Sesion adulto, long hijo, Sesion sesionHijo, long cantidad) throws Exception {
+        activarMecanica(adulto, hijo, "HUCHA_META", "INTERES_SIMPLE", "INTERES_COMPUESTO");
         ingresar(adulto, hijo, cantidad);
         long hucha = id(mvc.perform(con(sesionHijo, json(post(fam(sesionHijo) + "/huchas"), "{\"nombre\":\"Bici\",\"meta\":1000}")))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");

@@ -152,6 +152,7 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Presupuesto | `presupuesto`, `partida_presupuesto` | La semana se identifica por su lunes (restricción). Las marcas de aviso evitan repetir el del 80 % y el del 100 % |
 | Progreso | `evento_experiencia`, `logro`, `logro_miembro` | `evento_experiencia` también es de solo inserción y tiene clave única por origen: la misma tarea no da experiencia dos veces |
 | Evaluación | `cuestionario`, `pregunta`, `intento_cuestionario`, `respuesta_cuestionario` | Un intento INICIAL y uno FINAL por persona y cuestionario, para medir la mejora (objetivo 6) |
+| Retos (V6) | `reto` | Un reto por hijo y semana con tipo cerrado, objetivo y categoría según el tipo (restricciones `reto_con_objetivo` y `reto_con_categoria`). Un reto SUPERADO siempre tiene su movimiento `RECOMPENSA_RETO` |
 
 ## 4. Reglas de cálculo
 
@@ -165,6 +166,20 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Saldo mínimo del periodo | El menor saldo que ha tenido la hucha entre el inicio y el fin del periodo (V4): solo gana interés el dinero que ha estado ahorrado todo el periodo. Solo se liquidan periodos que empiezan después de `regla_interes.activa_desde` |
 | Inflación | Cada mes, precio nuevo = `ceil(precio × (10000 + tipo_mensual_pb) / 10000)`, guardado en `precio_recompensa` |
 | Conversión a euros | céntimos = monedas × 100 / monedas_por_euro; solo se aceptan cantidades que den céntimos exactos |
+
+### 4.1 Cambios de la iteración 4 (V6)
+
+Al implementar las reglas anteriores se han concretado estas, que mandan sobre la tabla:
+
+| Regla | Definición en V6 |
+|---|---|
+| Mecánica desbloqueada | Desbloqueada si su etapa es **menor** que la del hijo, o si es **igual** y el hijo tiene su nivel mínimo. Con la etapa automática equivale a la regla anterior; la diferencia es que, si los padres fijan la etapa, se abren todas las mecánicas de las etapas anteriores y las de la suya van por nivel. El ajuste `ACTIVADA`/`DESACTIVADA` sigue mandando sobre todo |
+| Nivel | XP total para llegar al nivel n = 50·n·(n−1): 100 para el nivel 2, 1.000 para el 5 y 4.500 para el 10 (`CurvaNiveles`) |
+| Interés y mecánicas | Solo cobra interés el hijo con `INTERES_SIMPLE` o `INTERES_COMPUESTO` (según la modalidad) desbloqueada; si no, el periodo se cierra sin pago y no se recupera después |
+| Inflación | Se guarda el precio teórico con decimales (`recompensa.precio_exacto`) y cada mes se multiplica por (10000 + tipo_mensual_pb) / 10000; el precio que se cobra es su redondeo. Así las subidas pequeñas se acumulan en vez de perderse o de inflarse con cada redondeo hacia arriba |
+| Hucha bloqueada | Premio = `floor(saldo × familia.bloqueo_pb_semanal × semanas completas / 10000)`, que se paga al llegar la fecha |
+| Paga, inflación | Como el interés, llevan `activa_desde`: solo se aplican los periodos posteriores, y la paga recupera las atrasadas (hasta 52) |
+| Datos existentes | La V6 deja activadas a mano las mecánicas que cada hijo ya usaba (huchas, interés, bloqueo), para no quitarle nada al actualizar |
 
 ## 5. Lo que se añadirá después
 

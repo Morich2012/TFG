@@ -140,4 +140,20 @@ public interface Api {
     @PATCH("familias/{familiaId}/huchas/{huchaId}")
     Call<Dto.Cuenta> editarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
             @Body Dto.CambiosHucha cambios);
+
+    // ---- Progreso y mecánicas
+
+    @GET("familias/{familiaId}/miembros/{miembroId}/progreso")
+    Call<Dto.Progreso> obtenerProgreso(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
+    @GET("familias/{familiaId}/miembros/{miembroId}/mecanicas")
+    Call<List<Dto.MecanicaMiembro>> listarMecanicas(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
+    @PUT("familias/{familiaId}/miembros/{miembroId}/mecanicas/{codigo}")
+    Call<Dto.MecanicaMiembro> ajustarMecanica(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Path("codigo") String codigo, @Body Dto.AjusteMecanica ajuste);
+
+    @PUT("familias/{familiaId}/miembros/{miembroId}/etapa")
+    Call<Dto.Progreso> fijarEtapa(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Body Dto.EtapaFijada etapa);
 }

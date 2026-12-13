@@ -1,0 +1,71 @@
+package es.upm.tfg.progreso;
+
+import es.upm.tfg.progreso.MecanicaMiembroDto.AjusteMecanica;
+import es.upm.tfg.seguridad.UsuarioActual;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Progreso de un miembro y sus mecánicas: {@code /familias/{familiaId}/miembros/{miembroId}/progreso},
+ * {@code .../mecanicas} y {@code .../etapa} (etiqueta Progreso).
+ */
+@RestController
+@RequestMapping("/api/v1/familias/{familiaId}/miembros/{miembroId}")
+@Tag(name = "Progreso")
+public class ControladorProgreso {
+
+    private final ServicioProgreso progreso;
+    private final ServicioMecanicas mecanicas;
+
+    public ControladorProgreso(ServicioProgreso progreso, ServicioMecanicas mecanicas) {
+        this.progreso = progreso;
+        this.mecanicas = mecanicas;
+    }
+
+    /** Cuerpo de {@code PUT .../mecanicas/{codigo}}. */
+    public record AjustePeticion(@NotNull AjusteMecanica ajuste) {
+    }
+
+    /** Cuerpo de {@code PUT .../etapa}: {@code null} = automática por edad y nivel. */
+    public record EtapaPeticion(@Min(1) @Max(5) Integer etapaFijada) {
+    }
+
+    @GetMapping("/progreso")
+    public ProgresoDto obtenerProgreso(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId) {
+        return progreso.obtener(UsuarioActual.de(jwt, familiaId), miembroId);
+    }
+
+    @GetMapping("/mecanicas")
+    public List<MecanicaMiembroDto> listarMecanicas(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId) {
+        return mecanicas.listar(UsuarioActual.de(jwt, familiaId), miembroId);
+    }
+
+    @PutMapping("/mecanicas/{codigo}")
+    @PreAuthorize("hasAnyRole('ADULTO_ADMIN', 'ADULTO')")
+    public MecanicaMiembroDto ajustarMecanica(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId, @PathVariable String codigo, @Valid @RequestBody AjustePeticion peticion) {
+        return mecanicas.ajustar(UsuarioActual.de(jwt, familiaId), miembroId, codigo, peticion.ajuste());
+    }
+
+    @PutMapping("/etapa")
+    @PreAuthorize("hasAnyRole('ADULTO_ADMIN', 'ADULTO')")
+    public ProgresoDto fijarEtapa(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId, @Valid @RequestBody EtapaPeticion peticion) {
+        return progreso.fijarEtapa(UsuarioActual.de(jwt, familiaId), miembroId, peticion.etapaFijada());
+    }
+}
