@@ -54,6 +54,25 @@ final class Textos {
         }
     }
 
+    /** Nombre de cada área de contenido de PISA (DT, PG, RR, PF). */
+    static String areaPisa(Context c, String area) {
+        if (area == null) {
+            return "";
+        }
+        switch (area) {
+            case "DT":
+                return c.getString(R.string.area_DT);
+            case "PG":
+                return c.getString(R.string.area_PG);
+            case "RR":
+                return c.getString(R.string.area_RR);
+            case "PF":
+                return c.getString(R.string.area_PF);
+            default:
+                return area;
+        }
+    }
+
     /** Un número con separador de miles: 1.250. */
     static String numero(long n) {
         return String.format(Locale.forLanguageTag("es-ES"), "%,d", n);

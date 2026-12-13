@@ -1577,7 +1577,8 @@ paths:
       tags: [Cuestionarios]
       operationId: resultadosCuestionarios
       summary: Resultado inicial y final de cada miembro, por área PISA (evaluación)
-      x-roles: [ADULTO_ADMIN, ADULTO]
+      description: Un hijo solo recibe los suyos, para saber qué cuestionario le toca.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
       responses:
         '200':
           description: Resultados de la familia
@@ -2320,6 +2321,10 @@ components:
               id: { $ref: '#/components/schemas/Id' }
               enunciado: { type: string }
               areaPisa: { $ref: '#/components/schemas/AreaPisa' }
+              tipo:
+                type: string
+                enum: [CONOCIMIENTO, HABITO]
+                description: Las de hábito no tienen respuesta correcta; sus opciones van de la peor costumbre a la mejor.
               opciones:
                 type: array
                 items: { type: string }
@@ -2344,8 +2349,8 @@ components:
         miembroId: { $ref: '#/components/schemas/Id' }
         cuestionario: { type: string }
         momento: { type: string, enum: [INICIAL, FINAL] }
-        aciertos: { type: integer }
-        total: { type: integer }
+        aciertos: { type: integer, description: Aciertos en las preguntas de conocimiento }
+        total: { type: integer, description: Número de preguntas de conocimiento }
         porArea:
           type: object
           additionalProperties:
@@ -2353,4 +2358,10 @@ components:
             properties:
               aciertos: { type: integer }
               total: { type: integer }
+        habitos:
+          type: object
+          description: Suma de las preguntas de hábito (cada opción vale su posición, de 0 a la mejor) sobre el máximo posible
+          properties:
+            puntos: { type: integer }
+            maximo: { type: integer }
         respondidoEn: { type: string, format: date-time }

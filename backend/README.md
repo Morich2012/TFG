@@ -23,7 +23,9 @@ y las mecánicas por etapa y nivel. Cada hijo solo usa lo que tiene desbloqueado
 padres pueden fijar su etapa o adelantar y desactivar mecánicas. Suma 4 operaciones (`obtenerProgreso`,
 `listarMecanicas`, `ajustarMecanica`, `fijarEtapa`): hay **55 de las 70**. Bloque 2: experiencia, niveles
 y logros, que se ganan solos con lo que hace cada hijo, los hitos de la familia y las estadísticas. Suma 3
-operaciones (`historialExperiencia`, `hitosFamilia`, `estadisticasMiembro`): hay **58 de las 70**.
+operaciones (`historialExperiencia`, `hitosFamilia`, `estadisticasMiembro`): hay **58 de las 70**. Bloque 3:
+el cuestionario de conocimientos y hábitos inicial y final, con sus preguntas en `V7`. Suma 3 operaciones
+(`obtenerCuestionario`, `responderCuestionario`, `resultadosCuestionarios`): hay **61 de las 70**.
 
 ## Cómo ejecutarlo
 
@@ -93,6 +95,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `CurvaNivelesTest` | Experiencia de cada nivel (50·n·(n−1)) y nivel de una experiencia |
 | `ExperienciaTest` | Experiencia por tareas (poca, tres al día), por ahorrar (una vez por semana) y por interés; logros al primer comportamiento, «Ahorrador constante» tras 10 semanas, meta solo si la hucha lleva una semana, subida de nivel, historial con su explicación, editar al hijo no pisa su experiencia, hitos sin puntos, permisos |
 | `EstadisticasTest` / `CalculoEstadisticasTest` | Serie de saldo por periodo, ingresos por tipo, gastos por categoría (las devoluciones restan, las correcciones anulan el original), tasa de ahorro, intervalos y permisos |
+| `CuestionariosTest` | Preguntas sin la respuesta correcta, corrección por área PISA, puntuación de hábitos aparte, una vez por momento (409 `YA_RESPONDIDO`), el final una semana después del inicial, respuestas incompletas, repetidas, fuera de rango o de otro cuestionario, cada uno responde el suyo, un hijo solo ve sus resultados |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -103,7 +106,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -114,7 +117,8 @@ backend/
     ├── tienda/                   recompensas, compras, canjes por euros y pagos pendientes
     ├── reglas/                   regla de interés y su liquidación periódica
     ├── progreso/                 mecánicas por etapa y nivel (x-mecanica), experiencia, niveles, logros e hitos
-    └── estadisticas/             datos de las gráficas de un hijo
+    ├── estadisticas/             datos de las gráficas de un hijo
+    └── cuestionarios/            cuestionario de conocimientos inicial y final
 ```
 
 Las migraciones crecen con las iteraciones: `V2__correcciones_modelo.sql` aplica la revisión del modelo de
@@ -312,3 +316,23 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   gasto; una devolución resta del gasto de su categoría, y una corrección anula el ingreso o gasto
   original. La tasa de ahorro es (ingresos − gastos) / ingresos, entre 0 y 1: la parte de lo ganado que no
   se ha gastado. Como mucho 366 periodos por consulta.
+- **Cuestionario de conocimientos y hábitos (RF-44).** Mide si la app enseña algo: cada miembro responde
+  el de su rol al empezar (`INICIAL`) y al final (`FINAL`). Hay preguntas de conocimiento, con una
+  respuesta correcta y aciertos por área de PISA, y de hábito (comportamientos y actitudes), sin respuesta
+  correcta: sus opciones van de la peor costumbre a la mejor y cada una vale su posición, de modo que
+  suman una puntuación de hábitos aparte. Adultos: las 7 de conocimiento de la encuesta OCDE/INFE
+  (inflación, interés simple y compuesto, riesgo y rentabilidad, diversificación), traducidas y en euros,
+  sus preguntas de comportamiento y actitud (las de actitud puntúan más cuanto más en desacuerdo, como en
+  la OCDE) y una propia: cuánto hablan de dinero con sus hijos. Hijos: 16 propias y sencillas, cuatro por
+  cada área de PISA 2022, y 6 de hábitos como las del cuestionario de PISA 2022. `V7` añade a `pregunta`
+  la columna `tipo` y deja `opcion_correcta` vacía en las de hábito. Fuentes: OECD/INFE *Toolkit for
+  Measuring Financial Literacy and Financial Inclusion* (2022) y OECD *PISA 2022 Assessment and Analytical
+  Framework* (2023).
+- **La respuesta correcta no sale del servidor.** `obtenerCuestionario` no la devuelve y el resultado solo
+  dice cuántas se aciertan por área, para que el cuestionario final siga midiendo. Hay que responder todas
+  las preguntas, una vez cada una; cada miembro responde solo el suyo (un adulto no puede contestar por su
+  hijo); el final necesita el inicial hecho hace al menos 7 días (`ESPERA_FINAL`). No da experiencia, para
+  que nadie lo haga por los puntos.
+- **Un hijo ve sus propios resultados.** `resultadosCuestionarios` era solo para adultos; ahora un hijo
+  también puede llamarlo y recibe solo los suyos, que la app necesita para saber si le toca el inicial o
+  el final. El contrato está actualizado.

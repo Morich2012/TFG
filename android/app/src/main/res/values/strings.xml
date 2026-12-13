@@ -293,4 +293,48 @@
     <string name="ingreso_reto">Retos</string>
     <string name="ingreso_ajuste">De tus padres</string>
     <string name="ingreso_otros">Otros</string>
+
+    <!-- Iteración 4: cuestionario de conocimientos -->
+    <string name="titulo_cuestionario">Cuestionario</string>
+    <string name="empezar">Empezar</string>
+    <string name="seguir">Seguir</string>
+    <string name="anterior">Anterior</string>
+    <string name="siguiente">Siguiente</string>
+    <string name="enviar">Enviar</string>
+    <plurals name="cuestionario_inicial_hijo">
+        <item quantity="one">Es %1$d pregunta sobre el dinero. No es un examen y no da puntos: sirve para ver lo que sabes ahora y, dentro de unas semanas, lo que has aprendido. Contesta lo que creas, sin pedir ayuda. Al final te preguntamos qué sueles hacer con tu dinero: ahí no hay respuestas buenas ni malas, contesta lo que haces de verdad.</item>
+        <item quantity="other">Son %1$d preguntas sobre el dinero. No es un examen y no da puntos: sirve para ver lo que sabes ahora y, dentro de unas semanas, lo que has aprendido. Contesta lo que creas, sin pedir ayuda. Al final te preguntamos qué sueles hacer con tu dinero: ahí no hay respuestas buenas ni malas, contesta lo que haces de verdad.</item>
+    </plurals>
+    <plurals name="cuestionario_inicial_adulto">
+        <item quantity="one">Es %1$d pregunta sobre conocimientos y hábitos con el dinero. Sirve para comparar cómo estás ahora con cómo estés al terminar la prueba de la app. Contesta sin consultar nada; si no sabes una, elige la que te parezca. En las de hábitos no hay respuestas correctas: contesta lo que haces de verdad.</item>
+        <item quantity="other">Son %1$d preguntas sobre conocimientos y hábitos con el dinero. Sirven para comparar cómo estás ahora con cómo estés al terminar la prueba de la app. Contesta sin consultar nada; si no sabes una, elige la que te parezca. En las de hábitos no hay respuestas correctas: contesta lo que haces de verdad.</item>
+    </plurals>
+    <string name="cuestionario_final">Ya ha pasado una semana desde la primera vez. Repite el cuestionario para ver lo que has aprendido.</string>
+    <string name="cuestionario_esperar">Podrás repetirlo a partir del %1$s para ver lo que has aprendido.</string>
+    <string name="pregunta_n_de">Pregunta %1$d de %2$d · %3$s</string>
+    <string name="elige_una_respuesta">Elige una respuesta</string>
+    <string name="enviar_respuestas">¿Enviar las respuestas?</string>
+    <string name="enviar_respuestas_mensaje">Después no se pueden cambiar.</string>
+    <string name="has_acertado">Has acertado %1$d de %2$d</string>
+    <string name="resultado_inicial_mensaje">Dentro de una semana podrás repetirlo y ver cuánto has aprendido.</string>
+    <string name="resultado_final_mensaje">¡Gracias! Abajo puedes comparar con la primera vez.</string>
+    <string name="mis_resultados">Tus resultados</string>
+    <string name="al_empezar">Al empezar</string>
+    <string name="al_final">Al final</string>
+    <string name="aciertos_de">Aciertos: %1$d de %2$d</string>
+    <string name="aciertos_mejora">Aciertos: %1$d de %2$d (%3$+d)</string>
+    <string name="aciertos_area">%1$s: %2$d de %3$d</string>
+    <string name="aciertos_area_cambio">%1$s: %2$d → %3$d de %4$d</string>
+    <string name="resultados_familia">Resultados de la familia</string>
+    <string name="resultados_familia_explicacion">Aciertos al empezar y al final, por área. Cada uno ve solo los suyos; los adultos veis los de todos.</string>
+    <string name="inicial_y_final">Al empezar %1$d/%2$d · Al final %3$d/%4$d</string>
+    <string name="inicial_sin_final">Al empezar %1$d/%2$d · Falta el final</string>
+    <string name="sin_responder">Aún no lo ha hecho</string>
+    <string name="tus_habitos">Tus hábitos</string>
+    <string name="habitos_puntos">Hábitos: %1$d de %2$d</string>
+    <string name="habitos_cambio">Hábitos: %1$d → %2$d de %3$d</string>
+    <string name="area_DT">Dinero y transacciones</string>
+    <string name="area_PG">Planificación y gestión</string>
+    <string name="area_RR">Riesgo y recompensa</string>
+    <string name="area_PF">Panorama financiero</string>
 </resources>

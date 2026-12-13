@@ -61,6 +61,7 @@ public class HijoActivity extends AppCompatActivity {
         vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.nivel.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
+        vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
         preferencias = getSharedPreferences(PREFERENCIAS, MODE_PRIVATE);
         claveFoto = "foto-" + sesion.familiaId + "-" + sesion.miembroId;
 

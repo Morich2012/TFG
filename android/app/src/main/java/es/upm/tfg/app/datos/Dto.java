@@ -489,4 +489,72 @@ public final class Dto {
         public Categoria categoria;
         public long total;
     }
+
+    /** Esquema Cuestionario: las preguntas sin la respuesta correcta. */
+    public static class Cuestionario {
+        public String codigo;
+        public String titulo;
+        public List<Pregunta> preguntas;
+    }
+
+    public static class Pregunta {
+        public long id;
+        public String enunciado;
+        /** DT, PG, RR o PF. */
+        public String areaPisa;
+        /** CONOCIMIENTO o HABITO (sin respuesta correcta; opciones de la peor costumbre a la mejor). */
+        public String tipo;
+        public List<String> opciones;
+
+        public boolean habito() {
+            return "HABITO".equals(tipo);
+        }
+    }
+
+    /** Cuerpo de POST .../intentos-cuestionario. */
+    public static class IntentoPeticion {
+        public final String cuestionario;
+        public final String momento;
+        public final List<Respuesta> respuestas;
+
+        public IntentoPeticion(String cuestionario, String momento, List<Respuesta> respuestas) {
+            this.cuestionario = cuestionario;
+            this.momento = momento;
+            this.respuestas = respuestas;
+        }
+    }
+
+    public static class Respuesta {
+        public final long preguntaId;
+        public final int opcion;
+
+        public Respuesta(long preguntaId, int opcion) {
+            this.preguntaId = preguntaId;
+            this.opcion = opcion;
+        }
+    }
+
+    /** Esquema IntentoResultado: aciertos de conocimiento en total y por área PISA, y hábitos. */
+    public static class IntentoResultado {
+        public long miembroId;
+        public String cuestionario;
+        /** INICIAL o FINAL. */
+        public String momento;
+        public int aciertos;
+        public int total;
+        public Map<String, AciertosArea> porArea;
+        /** null si el cuestionario no tiene preguntas de hábito. */
+        public Habitos habitos;
+        public String respondidoEn;
+    }
+
+    public static class Habitos {
+        public int puntos;
+        public int maximo;
+    }
+
+    public static class AciertosArea {
+        public int aciertos;
+        public int total;
+    }
 }
