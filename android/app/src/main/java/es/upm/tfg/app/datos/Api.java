@@ -168,4 +168,17 @@ public interface Api {
     @GET("familias/{familiaId}/miembros/{miembroId}/estadisticas")
     Call<Dto.Estadisticas> estadisticasMiembro(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
             @Query("agrupacion") String agrupacion);
+
+    // ---- Cuestionarios
+
+    @GET("cuestionarios/{codigo}")
+    Call<Dto.Cuestionario> obtenerCuestionario(@Path("codigo") String codigo);
+
+    @POST("familias/{familiaId}/miembros/{miembroId}/intentos-cuestionario")
+    Call<Dto.IntentoResultado> responderCuestionario(@Path("familiaId") long familiaId,
+            @Path("miembroId") long miembroId, @Body Dto.IntentoPeticion intento);
+
+    /** Un adulto recibe los de toda la familia; un hijo, solo los suyos. */
+    @GET("familias/{familiaId}/resultados-cuestionarios")
+    Call<List<Dto.IntentoResultado>> resultadosCuestionarios(@Path("familiaId") long familiaId);
 }

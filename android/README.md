@@ -19,6 +19,7 @@ de `docs/diseno/api/openapi.yaml`.
 | Adulto | Ficha del hijo (iteración 4) | Tocando a un hijo: ver su nivel, su experiencia y su etapa; fijar la etapa o dejarla automática; ver qué mecánicas puede usar y adelantar o desactivar cada una |
 | Hijo | Mis logros (iteración 4) | Su nivel y lo que le falta; cada logro con el concepto que enseña (conseguidos y pendientes); de dónde salen sus últimos puntos; quién tiene cada logro en la familia, sin clasificación |
 | Hijo | Mis números (iteración 4) | Gráfica de su saldo (monedero y huchas) por días, semanas o meses, tasa de ahorro, interés ganado, de dónde viene su dinero y en qué se va; el adulto la abre desde la ficha del hijo |
+| Hijo y adulto | Cuestionario (iteración 4) | Responder el cuestionario de conocimientos al empezar y, una semana después, el final, pregunta a pregunta; ver sus aciertos por área y cuánto ha mejorado. El adulto ve también los de cada miembro de la familia |
 | Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
@@ -66,6 +67,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Finanzas.java      Cálculos de interés y euros para las explicaciones (Java puro, probado)
 │   ├── Desbloqueos.java   Qué mecánicas bloqueadas se enseñan con candado (Java puro, probado)
 │   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, desbloqueos y logros (probado)
+│   ├── Cuestionarios.java Qué cuestionario le toca a cada uno: inicial, final o ninguno (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -77,6 +79,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── TiendaAdultoActivity                       Tienda y ahorro del adulto
     ├── FichaHijoActivity                          Nivel, etapa y mecánicas de un hijo (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
+    ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     └── GraficaSaldo.java                          Gráfica de barras apiladas dibujada con Canvas
 ```
 
@@ -120,6 +123,11 @@ app/src/main/java/es/upm/tfg/app/
   distinguen con los tipos de daltonismo más comunes (comprobado con un validador de paleta), con
   pasos propios para el modo oscuro (`values-night`). El color nunca va solo: hay leyenda, al tocar
   una barra se leen sus cifras y la gráfica tiene una descripción para TalkBack.
+- **Cuestionario sin pistas** (iteración 4): una pregunta cada vez, se puede volver atrás y cambiar
+  la respuesta hasta enviar, y nunca dice cuál era la buena, porque el mismo cuestionario se repite
+  al final y la comparación tiene que valer. Lo elegido vive en el ViewModel, así que girar el móvil
+  no lo borra. La app pide los resultados del propio miembro para saber si le toca el inicial, el
+  final (7 días después, como exige el servidor) o ninguno.
 
 ## Limitaciones conocidas
 

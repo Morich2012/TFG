@@ -31,5 +31,6 @@
         <activity android:name=".ui.FichaHijoActivity" />
         <activity android:name=".ui.LogrosActivity" />
         <activity android:name=".ui.EstadisticasActivity" />
+        <activity android:name=".ui.CuestionarioActivity" />
     </application>
 </manifest>

@@ -489,4 +489,59 @@ public final class Dto {
         public Categoria categoria;
         public long total;
     }
+
+    /** Esquema Cuestionario: las preguntas sin la respuesta correcta. */
+    public static class Cuestionario {
+        public String codigo;
+        public String titulo;
+        public List<Pregunta> preguntas;
+    }
+
+    public static class Pregunta {
+        public long id;
+        public String enunciado;
+        /** DT, PG, RR o PF. */
+        public String areaPisa;
+        public List<String> opciones;
+    }
+
+    /** Cuerpo de POST .../intentos-cuestionario. */
+    public static class IntentoPeticion {
+        public final String cuestionario;
+        public final String momento;
+        public final List<Respuesta> respuestas;
+
+        public IntentoPeticion(String cuestionario, String momento, List<Respuesta> respuestas) {
+            this.cuestionario = cuestionario;
+            this.momento = momento;
+            this.respuestas = respuestas;
+        }
+    }
+
+    public static class Respuesta {
+        public final long preguntaId;
+        public final int opcion;
+
+        public Respuesta(long preguntaId, int opcion) {
+            this.preguntaId = preguntaId;
+            this.opcion = opcion;
+        }
+    }
+
+    /** Esquema IntentoResultado: aciertos en total y por área PISA. */
+    public static class IntentoResultado {
+        public long miembroId;
+        public String cuestionario;
+        /** INICIAL o FINAL. */
+        public String momento;
+        public int aciertos;
+        public int total;
+        public Map<String, AciertosArea> porArea;
+        public String respondidoEn;
+    }
+
+    public static class AciertosArea {
+        public int aciertos;
+        public int total;
+    }
 }

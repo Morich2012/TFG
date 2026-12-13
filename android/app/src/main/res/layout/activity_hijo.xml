@@ -118,6 +118,13 @@
                 android:text="@string/titulo_numeros" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ir_cuestionario"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/titulo_cuestionario" />
+
         <TextView
             android:id="@+id/titulo_proximos"
             android:layout_width="wrap_content"
