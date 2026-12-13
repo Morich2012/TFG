@@ -12,14 +12,15 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import es.upm.tfg.app.TfgApp;
+import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
 /**
- * Datos de la pantalla del hijo: el saldo de su monedero y sus tareas de hoy. Vive mientras la
- * pantalla exista (sobrevive a girar el móvil) y siempre recarga del servidor, que es quien lleva
- * los saldos.
+ * Datos de la pantalla del hijo: el saldo de su monedero, sus tareas de hoy, su nivel y qué
+ * mecánicas tiene desbloqueadas (RF-25). Vive mientras la pantalla exista (sobrevive a girar el
+ * móvil) y siempre recarga del servidor, que es quien lleva los saldos.
  */
 public class HijoViewModel extends AndroidViewModel {
 
@@ -27,27 +28,44 @@ public class HijoViewModel extends AndroidViewModel {
     static final class Estado {
         final boolean cargando;
         final Long saldo;
+        final boolean tieneHuchas;
         final List<Dto.Asignacion> tareas;
+        /** null hasta que llega. */
+        final Dto.Progreso progreso;
+        /** null hasta que llega: mientras, la app no bloquea nada (el servidor decide). */
+        final List<Dto.MecanicaMiembro> mecanicas;
         final ErrorApi error;
 
-        Estado(boolean cargando, Long saldo, List<Dto.Asignacion> tareas, ErrorApi error) {
+        Estado(boolean cargando, Long saldo, boolean tieneHuchas, List<Dto.Asignacion> tareas, Dto.Progreso progreso,
+                List<Dto.MecanicaMiembro> mecanicas, ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
+            this.tieneHuchas = tieneHuchas;
             this.tareas = Collections.unmodifiableList(new ArrayList<>(tareas));
+            this.progreso = progreso;
+            this.mecanicas = mecanicas == null ? null : Collections.unmodifiableList(new ArrayList<>(mecanicas));
             this.error = error;
+        }
+
+        Estado conCarga(boolean cargando, ErrorApi error) {
+            return new Estado(cargando, saldo, tieneHuchas, tareas, progreso, mecanicas, error);
         }
     }
 
     private final ClienteApi cliente;
     private final long familiaId;
-    private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, null, Collections.<Dto.Asignacion>emptyList(), null));
+    private final long miembroId;
+    private final MutableLiveData<Estado> estado = new MutableLiveData<>(
+            new Estado(false, null, false, Collections.<Dto.Asignacion>emptyList(), null, null, null));
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
 
     public HijoViewModel(@NonNull Application app) {
         super(app);
         TfgApp tfg = (TfgApp) app;
         cliente = tfg.cliente();
-        familiaId = tfg.almacen().sesion().familiaId;
+        SesionGuardada s = tfg.almacen().sesion();
+        familiaId = s.familiaId;
+        miembroId = s.miembroId;
     }
 
     LiveData<Estado> estado() {
@@ -60,47 +78,43 @@ public class HijoViewModel extends AndroidViewModel {
 
     void cargar() {
         Estado antes = estado.getValue();
-        estado.setValue(new Estado(true, antes.saldo, antes.tareas, null));
+        estado.setValue(antes.conCarga(true, null));
         Long[] saldo = {antes.saldo};
+        boolean[] tieneHuchas = {antes.tieneHuchas};
         List<Dto.Asignacion> tareas = new ArrayList<>(antes.tareas);
-        Espera espera = new Espera(2, error -> estado.setValue(new Estado(false, saldo[0], tareas, error)));
+        Dto.Progreso[] progreso = {antes.progreso};
+        List<Dto.MecanicaMiembro> mecanicas = antes.mecanicas == null ? null : new ArrayList<>(antes.mecanicas);
+        List<Dto.MecanicaMiembro> nuevas = new ArrayList<>();
+        boolean[] llegaronMecanicas = {false};
+        Espera espera = new Espera(4, error -> estado.setValue(new Estado(false, saldo[0], tieneHuchas[0], tareas,
+                progreso[0], llegaronMecanicas[0] ? nuevas : mecanicas, error)));
 
-        cliente.enviar(cliente.api().listarCuentas(familiaId), new ClienteApi.Resultado<List<Dto.Cuenta>>() {
-            @Override
-            public void ok(List<Dto.Cuenta> cuentas) {
-                // El servidor solo devuelve al hijo sus propias cuentas; aquí se usa el monedero.
-                for (Dto.Cuenta c : cuentas) {
-                    if ("MONEDERO".equals(c.tipo)) {
-                        saldo[0] = c.saldo;
-                    }
+        cliente.enviar(cliente.api().listarCuentas(familiaId), new ModeloBase.Recoger<>(espera, cuentas -> {
+            // El servidor solo devuelve al hijo sus propias cuentas.
+            tieneHuchas[0] = false;
+            for (Dto.Cuenta c : cuentas) {
+                if ("MONEDERO".equals(c.tipo)) {
+                    saldo[0] = c.saldo;
+                } else if ("HUCHA".equals(c.tipo)) {
+                    tieneHuchas[0] = true;
                 }
-                espera.ok();
             }
-
-            @Override
-            public void error(ErrorApi e) {
-                espera.error(e);
-            }
-        });
-        cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new ClienteApi.Resultado<List<Dto.Asignacion>>() {
-            @Override
-            public void ok(List<Dto.Asignacion> lista) {
-                tareas.clear();
-                tareas.addAll(lista);
-                espera.ok();
-            }
-
-            @Override
-            public void error(ErrorApi e) {
-                espera.error(e);
-            }
-        });
+        }));
+        cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new ModeloBase.Recoger<>(espera, lista -> {
+            tareas.clear();
+            tareas.addAll(lista);
+        }));
+        cliente.enviar(cliente.api().obtenerProgreso(familiaId, miembroId),
+                new ModeloBase.Recoger<>(espera, p -> progreso[0] = p));
+        cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new ModeloBase.Recoger<>(espera, lista -> {
+            nuevas.addAll(lista);
+            llegaronMecanicas[0] = true;
+        }));
     }
 
     /** El hijo marca la tarea como hecha; queda a la espera de que un adulto la revise. */
     void marcarHecha(Dto.Asignacion a) {
-        Estado antes = estado.getValue();
-        estado.setValue(new Estado(true, antes.saldo, antes.tareas, null));
+        estado.setValue(estado.getValue().conCarga(true, null));
         cliente.enviar(cliente.api().marcarHecha(familiaId, a.id), new ClienteApi.Resultado<Dto.Asignacion>() {
             @Override
             public void ok(Dto.Asignacion actualizada) {

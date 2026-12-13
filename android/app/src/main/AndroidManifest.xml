@@ -28,5 +28,6 @@
         <activity android:name=".ui.TiendaAdultoActivity" android:label="@string/titulo_tienda_adulto" />
         <activity android:name=".ui.RegistroActivity" android:label="@string/crear_familia" />
         <activity android:name=".ui.TareasActivity" android:label="@string/titulo_tareas" />
+        <activity android:name=".ui.FichaHijoActivity" />
     </application>
 </manifest>

@@ -196,4 +196,43 @@
     <string name="editar_recompensa">Editar recompensa</string>
     <string name="editar_hucha">Cambiar hucha</string>
     <string name="toca_para_editar">Toca una hucha para cambiar su nombre o su meta.</string>
+
+    <!-- Iteración 4: progreso y mecánicas -->
+    <plurals name="nivel_y_falta">
+        <item quantity="one">Nivel %1$d · te falta %2$d punto para el nivel %3$d</item>
+        <item quantity="other">Nivel %1$d · te faltan %2$d puntos para el nivel %3$d</item>
+    </plurals>
+    <string name="proximos_desbloqueos">Lo próximo que desbloqueas</string>
+    <string name="proximo_desbloqueo">• %1$s: %2$s</string>
+    <string name="toca_un_hijo">Toca un hijo para ver su nivel y qué puede usar.</string>
+    <string name="nivel_n">Nivel %1$d</string>
+    <plurals name="puntos_xp">
+        <item quantity="one">%1$d punto</item>
+        <item quantity="other">%1$d puntos</item>
+    </plurals>
+    <string name="etapa_automatica">Etapa %1$d: %2$s (por edad y nivel)</string>
+    <string name="etapa_fijada">Etapa %1$d: %2$s (fijada por vosotros)</string>
+    <string name="cambiar_etapa">Cambiar etapa</string>
+    <string name="mecanicas">Qué puede usar</string>
+    <string name="mecanicas_explicacion">Cada parte de la app enseña algo sobre el dinero y se abre sola según la edad y el nivel. Tocad una para adelantarla o desactivarla.</string>
+    <string name="mecanica_desbloqueada">Ya la puede usar</string>
+    <string name="mecanica_bloqueada">Bloqueada. %1$s</string>
+    <string name="mecanica_desactivada">Desactivada por vosotros</string>
+    <string name="ajuste_automatica">Automática</string>
+    <string name="ajuste_activada">Adelantada</string>
+    <string name="ajuste_desactivada">Desactivada</string>
+    <string-array name="opciones_ajuste">
+        <item>Automática (por edad y nivel)</item>
+        <item>Adelantarla: que la pueda usar ya</item>
+        <item>Desactivarla por ahora</item>
+    </string-array>
+    <!-- Mismos nombres que la tabla etapa (migración V1). -->
+    <string-array name="opciones_etapa">
+        <item>Automática (por edad y nivel)</item>
+        <item>1 · Mi primer dinero</item>
+        <item>2 · Aprendo a planificar</item>
+        <item>3 · Mi dinero crece</item>
+        <item>4 · Riesgo y recompensa</item>
+        <item>5 · Hacia la vida adulta</item>
+    </string-array>
 </resources>

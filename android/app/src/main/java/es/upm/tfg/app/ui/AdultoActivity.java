@@ -46,7 +46,7 @@ public class AdultoActivity extends AppCompatActivity {
 
         modelo = new ViewModelProvider(this).get(AdultoViewModel.class);
         AdaptadorRevisiones revisiones = new AdaptadorRevisiones(modelo::aprobar, this::pedirMotivo);
-        AdaptadorMonederos monederos = new AdaptadorMonederos(modelo::generarCodigo);
+        AdaptadorMonederos monederos = new AdaptadorMonederos(modelo::generarCodigo, this::abrirFicha);
         vista.revisiones.setLayoutManager(new LinearLayoutManager(this));
         vista.revisiones.setAdapter(revisiones);
         vista.monederos.setLayoutManager(new LinearLayoutManager(this));
@@ -88,6 +88,12 @@ public class AdultoActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         modelo.cargar();
+    }
+
+    private void abrirFicha(AdultoViewModel.Fila<Dto.Cuenta> hijo) {
+        startActivity(new Intent(this, FichaHijoActivity.class)
+                .putExtra(FichaHijoActivity.EXTRA_HIJO, (long) hijo.dato.titularId)
+                .putExtra(FichaHijoActivity.EXTRA_NOMBRE, hijo.nombreHijo));
     }
 
     private void mostrarCodigo(AdultoViewModel.CodigoNuevo c) {
