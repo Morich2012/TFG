@@ -47,6 +47,8 @@ CREATE TABLE familia (
     monedas_por_euro        INTEGER      NOT NULL DEFAULT 10 CHECK (monedas_por_euro > 0),
     -- Zona IANA en la que empiezan el día, la semana y el mes de la familia.
     zona_horaria            VARCHAR(40)  NOT NULL DEFAULT 'Europe/Madrid',
+    -- (V6) Premio por semana de una hucha bloqueada (RF-20), en pb sobre el saldo.
+    bloqueo_pb_semanal      INTEGER      NOT NULL DEFAULT 0 CHECK (bloqueo_pb_semanal BETWEEN 0 AND 1000),
     creada_en               TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
@@ -217,7 +219,8 @@ CREATE TABLE movimiento (
     tipo                    VARCHAR(24)  NOT NULL CHECK (tipo IN (
                                 'RECOMPENSA_TAREA', 'PAGA', 'COMPRA', 'DEVOLUCION_COMPRA',
                                 'AHORRO', 'RETIRADA_HUCHA', 'INTERES', 'BONIFICACION_BLOQUEO',
-                                'CANJE_EUROS', 'TRANSFERENCIA', 'AJUSTE_MANUAL', 'CORRECCION')),
+                                'CANJE_EUROS', 'TRANSFERENCIA', 'AJUSTE_MANUAL', 'CORRECCION',
+                                'RECOMPENSA_RETO')),   -- (V6) reto semanal superado
     categoria_id            BIGINT       REFERENCES categoria(id),
     concepto                VARCHAR(140) NOT NULL,
     autor_id                BIGINT       REFERENCES miembro(id),  -- NULL = el sistema
@@ -282,6 +285,7 @@ BEGIN
     sentido := origen.tipo || '>' || destino.tipo;
     permitido := CASE NEW.tipo
         WHEN 'RECOMPENSA_TAREA'     THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'RECOMPENSA_RETO'      THEN sentido = 'BANCO>MONEDERO'
         WHEN 'PAGA'                 THEN sentido IN ('BANCO>MONEDERO', 'BANCO>HUCHA')
         WHEN 'COMPRA'               THEN sentido = 'MONEDERO>BANCO'
         WHEN 'DEVOLUCION_COMPRA'    THEN sentido = 'BANCO>MONEDERO'
@@ -380,12 +384,15 @@ CREATE TABLE regla_paga (
     porcentaje_ahorro       SMALLINT     NOT NULL DEFAULT 0 CHECK (porcentaje_ahorro BETWEEN 0 AND 100),
     hucha_destino_id        BIGINT       REFERENCES cuenta(id),
     activa                  BOOLEAN      NOT NULL DEFAULT TRUE,
+    -- (V6) Solo se pagan los días de paga posteriores (se recuperan los atrasados).
+    activa_desde            TIMESTAMPTZ  NOT NULL DEFAULT now(),
     CONSTRAINT ahorro_con_hucha CHECK (porcentaje_ahorro = 0 OR hucha_destino_id IS NOT NULL),
     CONSTRAINT dia_semanal CHECK (periodicidad = 'MENSUAL' OR dia BETWEEN 1 AND 7),
     CONSTRAINT regla_paga_hijo_fk FOREIGN KEY (familia_id, hijo_id)
         REFERENCES miembro(familia_id, id) ON DELETE CASCADE
 );
 CREATE INDEX regla_paga_familia_idx ON regla_paga(familia_id);
+CREATE INDEX regla_paga_hucha_idx ON regla_paga(hucha_destino_id);
 
 -- Una regla de interés por familia. Tipo en puntos básicos por periodo
 -- (200 pb = 2 % semanal). Interés = floor(base * tipo_pb / 10000).
@@ -407,7 +414,8 @@ CREATE TABLE liquidacion (
     id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     familia_id              BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
     tipo                    VARCHAR(20)  NOT NULL CHECK (tipo IN (
-                                'PAGA', 'INTERES', 'CIERRE_PRESUPUESTO', 'DESBLOQUEO_HUCHA')),
+                                'PAGA', 'INTERES', 'CIERRE_PRESUPUESTO', 'DESBLOQUEO_HUCHA',
+                                'INFLACION', 'RETO')),   -- (V6)
     referencia_id           BIGINT       NOT NULL,   -- hijo, hucha o presupuesto
     periodo                 DATE         NOT NULL,   -- inicio de la semana o del mes
     ejecutada_en            TIMESTAMPTZ  NOT NULL DEFAULT now(),
@@ -516,6 +524,9 @@ CREATE TABLE recompensa (
     tipo                    VARCHAR(12)  NOT NULL CHECK (tipo IN ('REGALO', 'DINERO_REAL', 'ACTIVIDAD')),
     categoria_id            BIGINT       NOT NULL REFERENCES categoria(id),
     precio                  BIGINT       NOT NULL CHECK (precio > 0),  -- en monedas
+    -- (V6) Precio teórico con decimales que sube la inflación (RF-17); precio es su
+    -- redondeo. NULL = igual a precio.
+    precio_exacto           NUMERIC(16,4) CHECK (precio_exacto > 0),
     existencias             INTEGER      CHECK (existencias >= 0),    -- NULL = ilimitadas
     icono                   VARCHAR(40)  NOT NULL DEFAULT 'recompensa',
     creada_por              BIGINT       NOT NULL REFERENCES miembro(id) DEFERRABLE INITIALLY DEFERRED,
@@ -586,7 +597,8 @@ CREATE INDEX pago_pendiente_familia_idx ON pago_pendiente(familia_id) WHERE esta
 CREATE TABLE regla_inflacion (
     familia_id              BIGINT       PRIMARY KEY REFERENCES familia(id) ON DELETE CASCADE,
     tipo_mensual_pb         INTEGER      NOT NULL CHECK (tipo_mensual_pb BETWEEN 1 AND 2000),
-    activa                  BOOLEAN      NOT NULL DEFAULT TRUE
+    activa                  BOOLEAN      NOT NULL DEFAULT TRUE,
+    activa_desde            TIMESTAMPTZ  NOT NULL DEFAULT now()   -- (V6)
 );
 
 -- -----------------------------------------------------------------------------
@@ -625,19 +637,36 @@ CREATE INDEX partida_presupuesto_categoria_idx ON partida_presupuesto(categoria_
 -- cada punto y permite recalcular el nivel si cambian las reglas.
 CREATE TABLE evento_experiencia (
     id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    miembro_id              BIGINT       NOT NULL REFERENCES miembro(id) ON DELETE CASCADE,
+    -- (V6) familia_id, como toda tabla con datos de una familia: borrar_familia()
+    -- puede borrar este libro, y solo el de esa familia.
+    familia_id              BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    miembro_id              BIGINT       NOT NULL,
     puntos                  INTEGER      NOT NULL CHECK (puntos > 0),
     motivo                  VARCHAR(40)  NOT NULL,  -- 'TAREA_APROBADA', 'META_CUMPLIDA', 'SEMANA_EN_PRESUPUESTO'...
     origen_tipo             VARCHAR(30),
     origen_id               BIGINT,
     creado_en               TIMESTAMPTZ  NOT NULL DEFAULT now(),
     -- No dar dos veces la misma XP, tampoco si no tiene origen (NULL).
-    CONSTRAINT evento_experiencia_uq UNIQUE NULLS NOT DISTINCT (miembro_id, motivo, origen_tipo, origen_id)
+    CONSTRAINT evento_experiencia_uq UNIQUE NULLS NOT DISTINCT (miembro_id, motivo, origen_tipo, origen_id),
+    CONSTRAINT evento_experiencia_miembro_fk FOREIGN KEY (familia_id, miembro_id)
+        REFERENCES miembro(familia_id, id) ON DELETE CASCADE
 );
+CREATE INDEX evento_experiencia_miembro_idx ON evento_experiencia(miembro_id, creado_en DESC);
+
+-- Igual que el libro contable: solo se borra dentro de borrar_familia().
+CREATE FUNCTION evento_experiencia_inmutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'DELETE'
+       AND current_setting('tfg.borrando_familia', true) = OLD.familia_id::text THEN
+        RETURN OLD;
+    END IF;
+    RAISE EXCEPTION 'La experiencia ganada no se puede modificar ni borrar'
+        USING ERRCODE = 'integrity_constraint_violation';
+END $$;
 
 CREATE TRIGGER evento_experiencia_sin_cambios
     BEFORE UPDATE OR DELETE ON evento_experiencia
-    FOR EACH ROW EXECUTE FUNCTION movimiento_inmutable();
+    FOR EACH ROW EXECUTE FUNCTION evento_experiencia_inmutable();
 
 -- miembro.experiencia es una caché del libro de experiencia, como el saldo:
 -- la mantiene este disparador. El nivel lo calcula el backend.
@@ -668,6 +697,57 @@ CREATE TABLE logro_miembro (
     conseguido_en           TIMESTAMPTZ  NOT NULL DEFAULT now(),
     PRIMARY KEY (miembro_id, logro_codigo)
 );
+CREATE INDEX logro_miembro_logro_idx ON logro_miembro(logro_codigo);
+
+-- -----------------------------------------------------------------------------
+-- 8b. Retos semanales (RF-24, nuevo en V6)
+-- -----------------------------------------------------------------------------
+
+-- Un adulto propone un reto para una semana, el hijo lo acepta y al cerrar la
+-- semana el sistema comprueba con el libro contable si lo ha superado. Superarlo
+-- da experiencia y las monedas que fijó el adulto (movimiento RECOMPENSA_RETO).
+CREATE TABLE reto (
+    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id              BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id                 BIGINT       NOT NULL,
+    tipo                    VARCHAR(30)  NOT NULL CHECK (tipo IN (
+                                'AHORRAR_CANTIDAD',        -- meter al menos objetivo monedas en huchas
+                                'COMPLETAR_TAREAS',        -- al menos objetivo tareas aprobadas
+                                'CUMPLIR_PRESUPUESTO',     -- ninguna partida superada
+                                'NO_GASTAR_EN_CATEGORIA',  -- ninguna compra de categoria_id
+                                'TASA_AHORRO',             -- ahorrar al menos el objetivo % de lo ganado
+                                'NO_TOCAR_HUCHA',          -- ninguna retirada de huchas
+                                'SALDO_MINIMO',            -- el monedero nunca baja de objetivo
+                                'GASTAR_MENOS')),          -- gastar menos que la semana anterior
+    objetivo                BIGINT       CHECK (objetivo > 0),
+    categoria_id            BIGINT       REFERENCES categoria(id),
+    semana                  DATE         NOT NULL,   -- lunes de la semana del reto
+    recompensa              BIGINT       NOT NULL CHECK (recompensa > 0),   -- monedas
+    puntos                  INTEGER      NOT NULL DEFAULT 0 CHECK (puntos >= 0),  -- experiencia
+    estado                  VARCHAR(12)  NOT NULL DEFAULT 'PROPUESTO' CHECK (estado IN (
+                                'PROPUESTO', 'ACEPTADO', 'RETIRADO', 'CADUCADO', 'SUPERADO', 'FALLADO')),
+    propuesto_por           BIGINT       NOT NULL REFERENCES miembro(id) DEFERRABLE INITIALLY DEFERRED,
+    propuesto_en            TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    aceptado_en             TIMESTAMPTZ,
+    resuelto_en             TIMESTAMPTZ,
+    movimiento_id           BIGINT       UNIQUE REFERENCES movimiento(id),
+    version                 INTEGER      NOT NULL DEFAULT 0,   -- bloqueo optimista
+    CONSTRAINT reto_semana_en_lunes CHECK (extract(isodow FROM semana) = 1),
+    CONSTRAINT reto_con_objetivo CHECK (
+        (tipo IN ('AHORRAR_CANTIDAD', 'COMPLETAR_TAREAS', 'TASA_AHORRO', 'SALDO_MINIMO')) = (objetivo IS NOT NULL)),
+    CONSTRAINT reto_tasa_en_porcentaje CHECK (tipo <> 'TASA_AHORRO' OR objetivo <= 100),
+    -- GASTAR_MENOS: en una categoría o, sin ella, en total.
+    CONSTRAINT reto_con_categoria CHECK (CASE tipo
+        WHEN 'NO_GASTAR_EN_CATEGORIA' THEN categoria_id IS NOT NULL
+        WHEN 'GASTAR_MENOS'           THEN TRUE
+        ELSE categoria_id IS NULL END),
+    CONSTRAINT reto_superado_pagado CHECK ((estado = 'SUPERADO') = (movimiento_id IS NOT NULL)),
+    CONSTRAINT reto_hijo_fk FOREIGN KEY (familia_id, hijo_id)
+        REFERENCES miembro(familia_id, id) ON DELETE CASCADE
+);
+CREATE INDEX reto_hijo_idx ON reto(hijo_id, semana DESC);
+CREATE INDEX reto_familia_idx ON reto(familia_id);
+CREATE INDEX reto_categoria_idx ON reto(categoria_id);
 
 -- -----------------------------------------------------------------------------
 -- 9. Cuestionario de conocimientos antes y después (RF-44, evaluación)
@@ -701,7 +781,8 @@ CREATE TABLE intento_cuestionario (
     aciertos                SMALLINT     NOT NULL CHECK (aciertos >= 0),
     total                   SMALLINT     NOT NULL CHECK (total > 0),
     respondido_en           TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    CONSTRAINT intento_momento_uq UNIQUE (cuestionario_id, miembro_id, momento)
+    CONSTRAINT intento_momento_uq UNIQUE (cuestionario_id, miembro_id, momento),
+    CONSTRAINT intento_aciertos_max CHECK (aciertos <= total)   -- (V6)
 );
 CREATE INDEX intento_cuestionario_miembro_idx ON intento_cuestionario(miembro_id);
 
@@ -711,6 +792,7 @@ CREATE TABLE respuesta_cuestionario (
     opcion_elegida          SMALLINT     NOT NULL,
     PRIMARY KEY (intento_id, pregunta_id)
 );
+CREATE INDEX respuesta_cuestionario_pregunta_idx ON respuesta_cuestionario(pregunta_id);
 
 -- -----------------------------------------------------------------------------
 -- 10. Datos iniciales
@@ -789,4 +871,5 @@ INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, ico
     ('INTERES_10',             'Diez de regalo',         'Tus huchas han generado 10 monedas de interés',    'Interés',                'RR', 50, 'grafica'),
     ('ESPERA_CUMPLIDA',        'Paciencia de oro',       'Mantén una hucha bloqueada hasta su fecha',        'Gratificación diferida', 'PG', 50, 'candado'),
     ('SEMANA_EN_PRESUPUESTO',  'Cuentas claras',         'Termina una semana dentro del presupuesto',        'Presupuesto',            'PG', 30, 'lista'),
-    ('CUATRO_SEMANAS_PRESUPUESTO','Planificador',        'Cuatro semanas seguidas dentro del presupuesto',   'Presupuesto',            'PG', 100,'lista');
+    ('CUATRO_SEMANAS_PRESUPUESTO','Planificador',        'Cuatro semanas seguidas dentro del presupuesto',   'Presupuesto',            'PG', 100,'lista'),
+    ('PRIMER_RETO',            'Reto superado',          'Supera tu primer reto semanal',                    'Planificación',          'PG', 30, 'diana');
