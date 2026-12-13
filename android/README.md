@@ -19,7 +19,7 @@ de `docs/diseno/api/openapi.yaml`.
 | Adulto | Ficha del hijo (iteración 4) | Tocando a un hijo: ver su nivel, su experiencia y su etapa; fijar la etapa o dejarla automática; ver qué mecánicas puede usar y adelantar o desactivar cada una |
 | Hijo | Mis logros (iteración 4) | Su nivel y lo que le falta; cada logro con el concepto que enseña (conseguidos y pendientes); de dónde salen sus últimos puntos; quién tiene cada logro en la familia, sin clasificación |
 | Hijo | Mis números (iteración 4) | Gráfica de su saldo (monedero y huchas) por días, semanas o meses, tasa de ahorro, interés ganado, de dónde viene su dinero y en qué se va; el adulto la abre desde la ficha del hijo |
-| Hijo y adulto | Cuestionario (iteración 4) | Responder el cuestionario de conocimientos al empezar y, una semana después, el final, pregunta a pregunta; ver sus aciertos por área y cuánto ha mejorado. El adulto ve también los de cada miembro de la familia |
+| Hijo y adulto | Cuestionario (iteración 4) | Responder el cuestionario de conocimientos al empezar y, una semana después, el final, pregunta a pregunta (primero las de conocimiento y después las de hábitos); ver sus aciertos por área, su puntuación de hábitos y cuánto ha mejorado. El adulto ve también los de cada miembro de la familia |
 | Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,

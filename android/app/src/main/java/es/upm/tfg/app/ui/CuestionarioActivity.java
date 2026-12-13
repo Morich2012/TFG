@@ -1,6 +1,7 @@
 package es.upm.tfg.app.ui;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -169,7 +170,8 @@ public class CuestionarioActivity extends AppCompatActivity {
         int n = e.pregunta;
         int total = e.cuestionario.preguntas.size();
         Dto.Pregunta p = e.cuestionario.preguntas.get(n);
-        vista.contador.setText(getString(R.string.pregunta_n_de, n + 1, total, Textos.areaPisa(this, p.areaPisa)));
+        vista.contador.setText(getString(R.string.pregunta_n_de, n + 1, total,
+                p.habito() ? getString(R.string.tus_habitos) : Textos.areaPisa(this, p.areaPisa)));
         vista.avance.setProgress((n + 1) * 100 / total);
         vista.anterior.setEnabled(n > 0);
         vista.siguiente.setText(n == total - 1 ? R.string.enviar : R.string.siguiente);
@@ -257,14 +259,15 @@ public class CuestionarioActivity extends AppCompatActivity {
         return r != null ? r : Cuestionarios.buscar(lista, miembro, Cuestionarios.ADULTOS, momento);
     }
 
-    /** Una línea por área: «Riesgo y recompensa: 1 de 3», o «1 → 3 de 3» si hay con qué comparar. */
+    /**
+     * Una línea por área: «Riesgo y recompensa: 1 de 3», o «1 → 3 de 3» si hay con qué comparar; y al
+     * final la puntuación de hábitos.
+     */
     private String areas(Dto.IntentoResultado r, Dto.IntentoResultado antes) {
         List<String> lineas = new ArrayList<>();
-        if (r.porArea == null) {
-            return "";
-        }
+        Map<String, Dto.AciertosArea> porArea = r.porArea == null ? Collections.emptyMap() : r.porArea;
         for (String area : new String[] {"DT", "PG", "RR", "PF"}) {
-            Dto.AciertosArea a = r.porArea.get(area);
+            Dto.AciertosArea a = porArea.get(area);
             if (a == null) {
                 continue;
             }
@@ -272,6 +275,11 @@ public class CuestionarioActivity extends AppCompatActivity {
             String nombre = Textos.areaPisa(this, area);
             lineas.add(previo == null ? getString(R.string.aciertos_area, nombre, a.aciertos, a.total)
                     : getString(R.string.aciertos_area_cambio, nombre, previo.aciertos, a.aciertos, a.total));
+        }
+        if (r.habitos != null) {
+            Dto.Habitos previos = antes == null ? null : antes.habitos;
+            lineas.add(previos == null ? getString(R.string.habitos_puntos, r.habitos.puntos, r.habitos.maximo)
+                    : getString(R.string.habitos_cambio, previos.puntos, r.habitos.puntos, r.habitos.maximo));
         }
         return String.join("\n", lineas);
     }

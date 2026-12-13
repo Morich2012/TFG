@@ -32,25 +32,34 @@ class CuestionariosTest extends PruebaIntegracion {
     @Autowired
     JdbcClient jdbc;
 
-    private record Pregunta(long id, int correcta, String area) {
+    /** {@code correcta} es null en las de hábito. */
+    private record Pregunta(long id, Integer correcta, String area) {
     }
 
     private List<Pregunta> preguntas(String codigo) {
         return jdbc.sql("""
                 SELECT p.id, p.opcion_correcta, p.area_pisa FROM pregunta p JOIN cuestionario c ON c.id = p.cuestionario_id
                  WHERE c.codigo = ? ORDER BY p.orden""")
-                .param(codigo).query((rs, i) -> new Pregunta(rs.getLong(1), rs.getInt(2), rs.getString(3))).list();
+                .param(codigo).query((rs, i) -> new Pregunta(rs.getLong(1), rs.getObject(2, Integer.class), rs.getString(3)))
+                .list();
     }
 
-    /** Respuestas que aciertan todas menos las {@code fallos} primeras. */
-    private static String cuerpo(String codigo, String momento, List<Pregunta> preguntas, int fallos) {
+    /**
+     * Respuestas que aciertan todas menos las {@code fallos} primeras; en las de hábito elige siempre
+     * la opción {@code habito}.
+     */
+    private static String cuerpo(String codigo, String momento, List<Pregunta> preguntas, int fallos, int habito) {
         StringJoiner respuestas = new StringJoiner(",");
         for (int i = 0; i < preguntas.size(); i++) {
             Pregunta p = preguntas.get(i);
-            int opcion = i < fallos ? (p.correcta() == 0 ? 1 : 0) : p.correcta();
+            int opcion = p.correcta() == null ? habito : i < fallos ? (p.correcta() == 0 ? 1 : 0) : p.correcta();
             respuestas.add("{\"preguntaId\":%d,\"opcion\":%d}".formatted(p.id(), opcion));
         }
         return "{\"cuestionario\":\"%s\",\"momento\":\"%s\",\"respuestas\":[%s]}".formatted(codigo, momento, respuestas);
+    }
+
+    private static String cuerpo(String codigo, String momento, List<Pregunta> preguntas, int fallos) {
+        return cuerpo(codigo, momento, preguntas, fallos, 0);
     }
 
     private ResultActions responder(Sesion s, long miembro, String cuerpo) throws Exception {
@@ -65,15 +74,16 @@ class CuestionariosTest extends PruebaIntegracion {
         String json = mvc.perform(con(hijo, get("/api/v1/cuestionarios/{codigo}", HIJOS)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.codigo").value(HIJOS))
-                .andExpect(jsonPath("$.preguntas", hasSize(12)))
+                .andExpect(jsonPath("$.preguntas", hasSize(22)))
                 .andExpect(jsonPath("$.preguntas[0].opciones", hasSize(4)))
                 .andReturn().getResponse().getContentAsString();
         assertThat(json).doesNotContain("correcta");
-        List<String> areas = JsonPath.read(json, "$.preguntas[*].areaPisa");
-        assertThat(areas).containsOnly("DT", "PG", "RR", "PF");
+        List<String> areas = JsonPath.read(json, "$.preguntas[?(@.tipo == 'CONOCIMIENTO')].areaPisa");
+        assertThat(areas).hasSize(16).containsOnly("DT", "PG", "RR", "PF");
+        assertThat(JsonPath.<List<String>>read(json, "$.preguntas[?(@.tipo == 'HABITO')].id")).hasSize(6);
 
         mvc.perform(con(adulto, get("/api/v1/cuestionarios/{codigo}", ADULTOS)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.preguntas", hasSize(7)));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.preguntas", hasSize(16)));
         mvc.perform(con(adulto, get("/api/v1/cuestionarios/{codigo}", "NO_EXISTE")))
                 .andExpect(status().isNotFound());
     }
@@ -84,21 +94,24 @@ class CuestionariosTest extends PruebaIntegracion {
         long hijoId = altaHijo(adulto, "Lucía", 2016, "1234");
         Sesion hijo = vincularHijo(adulto, hijoId);
         List<Pregunta> preguntas = preguntas(HIJOS);
-        String inicial = cuerpo(HIJOS, "INICIAL", preguntas, 2);
+        String inicial = cuerpo(HIJOS, "INICIAL", preguntas, 2, 1);
 
         String resultado = responder(hijo, hijoId, inicial)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.miembroId").value(hijoId))
                 .andExpect(jsonPath("$.momento").value("INICIAL"))
-                .andExpect(jsonPath("$.aciertos").value(10))
-                .andExpect(jsonPath("$.total").value(12))
+                .andExpect(jsonPath("$.aciertos").value(14))
+                .andExpect(jsonPath("$.total").value(16))
+                // Seis hábitos de 0 a 3, todos con la opción 1.
+                .andExpect(jsonPath("$.habitos.puntos").value(6))
+                .andExpect(jsonPath("$.habitos.maximo").value(18))
                 .andReturn().getResponse().getContentAsString();
         // Las dos primeras preguntas, las que falla, son de dinero y transacciones.
         assertThat(preguntas.get(0).area()).isEqualTo("DT");
         assertThat(preguntas.get(1).area()).isEqualTo("DT");
-        assertThat((Integer) JsonPath.read(resultado, "$.porArea.DT.aciertos")).isEqualTo(1);
-        assertThat((Integer) JsonPath.read(resultado, "$.porArea.DT.total")).isEqualTo(3);
-        assertThat((Integer) JsonPath.read(resultado, "$.porArea.PG.aciertos")).isEqualTo(3);
+        assertThat((Integer) JsonPath.read(resultado, "$.porArea.DT.aciertos")).isEqualTo(2);
+        assertThat((Integer) JsonPath.read(resultado, "$.porArea.DT.total")).isEqualTo(4);
+        assertThat((Integer) JsonPath.read(resultado, "$.porArea.PG.aciertos")).isEqualTo(4);
 
         responder(hijo, hijoId, inicial)
                 .andExpect(status().isConflict())
@@ -110,21 +123,26 @@ class CuestionariosTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.codigo").value("ESTADO_INVALIDO"));
         jdbc.sql("UPDATE intento_cuestionario SET respondido_en = respondido_en - interval '8 days' WHERE miembro_id = ?")
                 .param(hijoId).update();
-        responder(hijo, hijoId, cuerpo(HIJOS, "FINAL", preguntas, 0))
+        responder(hijo, hijoId, cuerpo(HIJOS, "FINAL", preguntas, 0, 3))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.aciertos").value(12));
+                .andExpect(jsonPath("$.aciertos").value(16))
+                .andExpect(jsonPath("$.habitos.puntos").value(18));
 
         // El hijo ve sus dos intentos, el inicial primero; los adultos, los de toda la familia.
         mvc.perform(con(hijo, get(fam(hijo) + "/resultados-cuestionarios")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].momento").value("INICIAL"))
-                .andExpect(jsonPath("$[0].porArea.DT.aciertos").value(1))
+                .andExpect(jsonPath("$[0].porArea.DT.aciertos").value(2))
+                .andExpect(jsonPath("$[0].habitos.puntos").value(6))
                 .andExpect(jsonPath("$[1].momento").value("FINAL"))
-                .andExpect(jsonPath("$[1].porArea.DT.aciertos").value(3));
+                .andExpect(jsonPath("$[1].porArea.DT.aciertos").value(4))
+                .andExpect(jsonPath("$[1].habitos.puntos").value(18));
         responder(adulto, adulto.miembroId(), cuerpo(ADULTOS, "INICIAL", preguntas(ADULTOS), 0))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.aciertos").value(7));
+                .andExpect(jsonPath("$.aciertos").value(7))
+                .andExpect(jsonPath("$.total").value(7))
+                .andExpect(jsonPath("$.habitos.maximo").value(27));
         mvc.perform(con(adulto, get(fam(adulto) + "/resultados-cuestionarios")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(3)));
         mvc.perform(con(hijo, get(fam(hijo) + "/resultados-cuestionarios")))

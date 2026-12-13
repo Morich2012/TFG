@@ -1,25 +1,41 @@
 -- =============================================================================
--- V7: preguntas de los cuestionarios de conocimientos (RF-44, evaluación)
+-- V7: preguntas de los cuestionarios de conocimientos y hábitos (RF-44, evaluación)
 --
 -- Dos cuestionarios, uno para hijos y otro para adultos. Cada miembro responde el
 -- suyo al empezar (INICIAL) y otra vez al final de la prueba con familias (FINAL);
--- la diferencia de aciertos por área PISA es uno de los resultados del TFG.
+-- la diferencia entre los dos es uno de los resultados del TFG.
+--
+-- Hay dos tipos de pregunta:
+--  - CONOCIMIENTO: tiene una opción correcta; cuenta en los aciertos por área PISA.
+--  - HABITO: comportamientos y actitudes, sin respuesta correcta. Las opciones van
+--    del peor hábito al mejor y cada una vale su posición (0, 1, 2...); suman la
+--    puntuación de hábitos. El área PISA es la del hábito, solo para clasificarlo.
 --
 -- Fuentes (las preguntas están traducidas y adaptadas, no copiadas):
 --  - Adultos: preguntas de conocimiento financiero de la encuesta OCDE/INFE
 --    (OECD/INFE 2022 Toolkit for Measuring Financial Literacy and Financial
 --    Inclusion; OECD/INFE 2023 International Survey of Adult Financial Literacy),
 --    pasadas a euros. Solo esas siete, para poder comparar con la encuesta.
+--    Hábitos y actitudes: las de comportamiento financiero y actitud ante el dinero
+--    de la misma encuesta (las de actitud puntúan más cuanto más en desacuerdo,
+--    como en la OCDE), más una propia: cuánto hablan de dinero con sus hijos.
 --  - Hijos: preguntas propias, sencillas, siguiendo las cuatro áreas de contenido
 --    del marco de competencia financiera de PISA 2022 (DT dinero y transacciones,
---    PG planificación y gestión, RR riesgo y recompensa, PF panorama financiero).
+--    PG planificación y gestión, RR riesgo y recompensa, PF panorama financiero),
+--    cuatro por área, y seis de hábitos como las del cuestionario de PISA 2022.
 --
 -- opcion_correcta cuenta desde 0. La API nunca la devuelve.
 -- =============================================================================
 
+ALTER TABLE pregunta
+    ADD COLUMN tipo VARCHAR(12) NOT NULL DEFAULT 'CONOCIMIENTO'
+        CHECK (tipo IN ('CONOCIMIENTO', 'HABITO')),
+    ALTER COLUMN opcion_correcta DROP NOT NULL,
+    ADD CONSTRAINT correcta_segun_tipo CHECK ((tipo = 'CONOCIMIENTO') = (opcion_correcta IS NOT NULL));
+
 INSERT INTO cuestionario (codigo, titulo, destinatario) VALUES
     ('CONOCIMIENTOS_HIJOS',   '¿Cuánto sabes del dinero?',       'HIJO'),
-    ('CONOCIMIENTOS_ADULTOS', 'Cuestionario de conocimientos financieros', 'ADULTO');
+    ('CONOCIMIENTOS_ADULTOS', 'Conocimientos y hábitos con el dinero', 'ADULTO');
 
 INSERT INTO pregunta (cuestionario_id, orden, enunciado, area_pisa, opciones, opcion_correcta)
 SELECT c.id, p.orden, p.enunciado, p.area_pisa, p.opciones::jsonb, p.opcion_correcta
@@ -52,7 +68,16 @@ SELECT c.id, p.orden, p.enunciado, p.area_pisa, p.opciones::jsonb, p.opcion_corr
     (11, '¿De dónde sale normalmente el dinero que gana una familia?', 'PF',
         '["Del trabajo de los adultos", "Del cajero automático, que lo regala", "Del banco, que lo fabrica para cada familia"]', 0),
     (12, '¿Para qué sirven los impuestos?', 'PF',
-        '["Para que las tiendas ganen más", "Para pagar cosas de todos, como colegios y hospitales", "No sirven para nada"]', 1)
+        '["Para que las tiendas ganen más", "Para pagar cosas de todos, como colegios y hospitales", "No sirven para nada"]', 1),
+    -- Una más por área
+    (13, 'Una camiseta cuesta 12 € y tiene un 50 % de descuento. ¿Cuánto pagas?', 'DT',
+        '["6 €", "12 €", "2 €", "24 €"]', 0),
+    (14, 'Recibes 10 monedas cada semana. Gastas 6 y ahorras el resto. ¿Cuántas monedas ahorras en 3 semanas?', 'PG',
+        '["4", "12", "18", "30"]', 1),
+    (15, 'Compras un cromo pensando venderlo más caro dentro de un tiempo. ¿Qué puede pasar?', 'RR',
+        '["Que lo vendas más caro", "Que lo vendas más barato", "Cualquiera de las dos cosas"]', 2),
+    (16, '¿Qué hace un banco con el dinero que la gente guarda en él?', 'PF',
+        '["Lo guarda en una caja y no lo toca", "Presta una parte a otras personas y empresas", "Lo regala"]', 1)
   ) AS p(orden, enunciado, area_pisa, opciones, opcion_correcta) ON TRUE
  WHERE c.codigo = 'CONOCIMIENTOS_HIJOS';
 
@@ -82,4 +107,47 @@ SELECT c.id, p.orden, p.enunciado, p.area_pisa, p.opciones::jsonb, p.opcion_corr
     (7, '¿Verdadero o falso? Normalmente se puede reducir el riesgo de invertir en bolsa comprando acciones de muchas empresas distintas.', 'RR',
         '["Verdadero", "Falso"]', 0)
   ) AS p(orden, enunciado, area_pisa, opciones, opcion_correcta) ON TRUE
+ WHERE c.codigo = 'CONOCIMIENTOS_ADULTOS';
+
+-- Hábitos de los hijos (del peor al mejor)
+INSERT INTO pregunta (cuestionario_id, orden, enunciado, area_pisa, opciones, opcion_correcta, tipo)
+SELECT c.id, p.orden, p.enunciado, p.area_pisa, '["Nunca", "A veces", "Casi siempre", "Siempre"]'::jsonb, NULL, 'HABITO'
+  FROM cuestionario c
+  JOIN (VALUES
+    (17, 'Cuando me dan dinero, guardo una parte.', 'PG'),
+    (18, 'Antes de comprar algo, comparo precios.', 'DT'),
+    (19, 'Compruebo que me devuelven bien el cambio.', 'DT'),
+    (20, 'Hablo de dinero con mi familia.', 'PF'),
+    (21, 'Cuando quiero algo caro, ahorro hasta tenerlo en vez de pedirlo.', 'PG'),
+    (22, 'Sé cuánto dinero tengo ahora mismo.', 'PG')
+  ) AS p(orden, enunciado, area_pisa) ON TRUE
+ WHERE c.codigo = 'CONOCIMIENTOS_HIJOS';
+
+-- Hábitos y actitudes de los adultos (del peor al mejor)
+INSERT INTO pregunta (cuestionario_id, orden, enunciado, area_pisa, opciones, opcion_correcta, tipo)
+SELECT c.id, p.orden, p.enunciado, p.area_pisa, p.opciones::jsonb, NULL, 'HABITO'
+  FROM cuestionario c
+  JOIN (VALUES
+    -- OCDE/INFE: comportamiento
+    (8, 'Antes de comprar algo, pienso con cuidado si me lo puedo permitir.', 'PG',
+        '["Nunca", "A veces", "Casi siempre", "Siempre"]'),
+    (9, 'Pago mis facturas a tiempo.', 'PG',
+        '["Nunca", "A veces", "Casi siempre", "Siempre"]'),
+    (10, 'Sigo de cerca mis asuntos de dinero.', 'PG',
+        '["Nunca", "A veces", "Casi siempre", "Siempre"]'),
+    (11, 'Me pongo metas de dinero a largo plazo y me esfuerzo por cumplirlas.', 'PG',
+        '["Nunca", "A veces", "Casi siempre", "Siempre"]'),
+    (12, 'Hago un presupuesto de los gastos de casa.', 'PG',
+        '["Nunca", "A veces", "Casi siempre", "Siempre"]'),
+    -- OCDE/INFE: actitudes (puntúa más el desacuerdo)
+    (13, 'Prefiero gastar el dinero a ahorrarlo para el futuro.', 'PG',
+        '["Muy de acuerdo", "De acuerdo", "En desacuerdo", "Muy en desacuerdo"]'),
+    (14, 'El dinero está para gastarlo.', 'PG',
+        '["Muy de acuerdo", "De acuerdo", "En desacuerdo", "Muy en desacuerdo"]'),
+    (15, 'Vivo el día a día y no me preocupo por el mañana.', 'PG',
+        '["Muy de acuerdo", "De acuerdo", "En desacuerdo", "Muy en desacuerdo"]'),
+    -- Propia: educación financiera en casa
+    (16, '¿Con qué frecuencia hablas de dinero con tus hijos?', 'PF',
+        '["Nunca", "Alguna vez al mes", "Cada semana", "Casi todos los días"]')
+  ) AS p(orden, enunciado, area_pisa, opciones) ON TRUE
  WHERE c.codigo = 'CONOCIMIENTOS_ADULTOS';

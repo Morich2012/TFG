@@ -502,7 +502,13 @@ public final class Dto {
         public String enunciado;
         /** DT, PG, RR o PF. */
         public String areaPisa;
+        /** CONOCIMIENTO o HABITO (sin respuesta correcta; opciones de la peor costumbre a la mejor). */
+        public String tipo;
         public List<String> opciones;
+
+        public boolean habito() {
+            return "HABITO".equals(tipo);
+        }
     }
 
     /** Cuerpo de POST .../intentos-cuestionario. */
@@ -528,7 +534,7 @@ public final class Dto {
         }
     }
 
-    /** Esquema IntentoResultado: aciertos en total y por área PISA. */
+    /** Esquema IntentoResultado: aciertos de conocimiento en total y por área PISA, y hábitos. */
     public static class IntentoResultado {
         public long miembroId;
         public String cuestionario;
@@ -537,7 +543,14 @@ public final class Dto {
         public int aciertos;
         public int total;
         public Map<String, AciertosArea> porArea;
+        /** null si el cuestionario no tiene preguntas de hábito. */
+        public Habitos habitos;
         public String respondidoEn;
+    }
+
+    public static class Habitos {
+        public int puntos;
+        public int maximo;
     }
 
     public static class AciertosArea {

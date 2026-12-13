@@ -35,6 +35,7 @@ public class ServicioCuestionarios {
 
     /** Tiempo mínimo entre el cuestionario inicial y el final, para que haya algo que medir. */
     static final Duration ESPERA_FINAL = Duration.ofDays(7);
+    static final String HABITO = "HABITO";
 
     private final JdbcClient jdbc;
     private final ServicioFamilia familia;
@@ -46,7 +47,13 @@ public class ServicioCuestionarios {
         this.reloj = reloj;
     }
 
-    private record Pregunta(long id, String enunciado, String area, List<String> opciones, int correcta) {
+    /** {@code correcta} es null en las de hábito. */
+    private record Pregunta(long id, String enunciado, String area, String tipo, List<String> opciones,
+            Integer correcta) {
+
+        boolean habito() {
+            return HABITO.equals(tipo);
+        }
     }
 
     private record Cuestionario(long id, String codigo, String titulo, String destinatario) {
@@ -56,14 +63,15 @@ public class ServicioCuestionarios {
     public CuestionarioDto obtener(String codigo) {
         Cuestionario c = cuestionario(codigo);
         return new CuestionarioDto(c.codigo(), c.titulo(), preguntas(c.id()).stream()
-                .map(p -> new CuestionarioDto.Pregunta(p.id(), p.enunciado(), p.area(), p.opciones()))
+                .map(p -> new CuestionarioDto.Pregunta(p.id(), p.enunciado(), p.area(), p.tipo(), p.opciones()))
                 .toList());
     }
 
     /**
      * Corrige y guarda las respuestas. Cada uno responde solo el suyo, y el cuestionario tiene que ser
      * el de su rol; hay que contestar todas las preguntas, una vez cada una. El final necesita el inicial
-     * hecho hace al menos {@link #ESPERA_FINAL}.
+     * hecho hace al menos {@link #ESPERA_FINAL}. Las de conocimiento suman aciertos por área; las de
+     * hábito, la posición de la opción elegida (de la peor, 0, a la mejor).
      */
     @Transactional
     public IntentoResultadoDto responder(UsuarioActual u, long miembroId, IntentoPeticion peticion) {
@@ -109,6 +117,8 @@ public class ServicioCuestionarios {
         }
         Map<String, int[]> porArea = new TreeMap<>();
         int aciertos = 0;
+        int total = 0;
+        int[] habitos = new int[2];
         for (Pregunta p : preguntas) {
             Integer opcion = elegidas.remove(p.id());
             if (opcion == null) {
@@ -117,9 +127,15 @@ public class ServicioCuestionarios {
             if (opcion >= p.opciones().size()) {
                 throw ErrorApi.datosInvalidos("La pregunta " + p.id() + " no tiene la opción " + opcion);
             }
+            if (p.habito()) {
+                habitos[0] += opcion;
+                habitos[1] += p.opciones().size() - 1;
+                continue;
+            }
+            total++;
             int[] area = porArea.computeIfAbsent(p.area(), a -> new int[2]);
             area[1]++;
-            if (opcion == p.correcta()) {
+            if (opcion.equals(p.correcta())) {
                 area[0]++;
                 aciertos++;
             }
@@ -133,7 +149,7 @@ public class ServicioCuestionarios {
             intentoId = jdbc.sql("""
                     INSERT INTO intento_cuestionario (cuestionario_id, miembro_id, momento, aciertos, total, respondido_en)
                     VALUES (?, ?, ?, ?, ?, ?) RETURNING id""")
-                    .params(c.id(), m.getId(), peticion.momento().name(), aciertos, preguntas.size(), ahora)
+                    .params(c.id(), m.getId(), peticion.momento().name(), aciertos, total, ahora)
                     .query(Long.class).single();
         } catch (DataIntegrityViolationException e) {
             if (RestriccionBd.es(e, "intento_momento_uq")) {
@@ -145,8 +161,8 @@ public class ServicioCuestionarios {
             jdbc.sql("INSERT INTO respuesta_cuestionario (intento_id, pregunta_id, opcion_elegida) VALUES (?, ?, ?)")
                     .params(intentoId, r.preguntaId(), r.opcion()).update();
         }
-        return new IntentoResultadoDto(m.getId(), c.codigo(), peticion.momento(), aciertos, preguntas.size(),
-                areas(porArea), ahora);
+        return new IntentoResultadoDto(m.getId(), c.codigo(), peticion.momento(), aciertos, total,
+                areas(porArea), habitos(habitos), ahora);
     }
 
     /** Resultados de los miembros activos; un hijo solo ve los suyos. */
@@ -168,13 +184,26 @@ public class ServicioCuestionarios {
                         rs.getObject(7, OffsetDateTime.class)))
                 .list();
         Map<Long, Map<String, int[]>> areas = new HashMap<>();
+        Map<Long, int[]> habitos = new HashMap<>();
+        jdbc.sql("""
+                SELECT r.intento_id, sum(r.opcion_elegida), sum(jsonb_array_length(p.opciones) - 1)
+                  FROM respuesta_cuestionario r
+                  JOIN pregunta p ON p.id = r.pregunta_id
+                  JOIN intento_cuestionario i ON i.id = r.intento_id
+                  JOIN miembro m ON m.id = i.miembro_id
+                 WHERE m.familia_id = ? AND (? OR m.id = ?) AND p.tipo = 'HABITO'
+                 GROUP BY r.intento_id""")
+                .params(u.familiaId(), u.esAdulto(), u.miembroId())
+                .query(rs -> {
+                    habitos.put(rs.getLong(1), new int[] {rs.getInt(2), rs.getInt(3)});
+                });
         jdbc.sql("""
                 SELECT r.intento_id, p.area_pisa, count(*), count(*) FILTER (WHERE r.opcion_elegida = p.opcion_correcta)
                   FROM respuesta_cuestionario r
                   JOIN pregunta p ON p.id = r.pregunta_id
                   JOIN intento_cuestionario i ON i.id = r.intento_id
                   JOIN miembro m ON m.id = i.miembro_id
-                 WHERE m.familia_id = ? AND (? OR m.id = ?)
+                 WHERE m.familia_id = ? AND (? OR m.id = ?) AND p.tipo = 'CONOCIMIENTO'
                  GROUP BY r.intento_id, p.area_pisa""")
                 .params(u.familiaId(), u.esAdulto(), u.miembroId())
                 .query(rs -> {
@@ -184,7 +213,8 @@ public class ServicioCuestionarios {
         List<IntentoResultadoDto> resultado = new ArrayList<>();
         for (Fila f : filas) {
             resultado.add(new IntentoResultadoDto(f.miembro(), f.cuestionario(), f.momento(), f.aciertos(), f.total(),
-                    areas(areas.getOrDefault(f.intento(), Map.of())), f.respondido()));
+                    areas(areas.getOrDefault(f.intento(), Map.of())), habitos(habitos.get(f.intento())),
+                    f.respondido()));
         }
         return resultado;
     }
@@ -199,11 +229,12 @@ public class ServicioCuestionarios {
 
     private List<Pregunta> preguntas(long cuestionarioId) {
         return jdbc.sql("""
-                SELECT id, enunciado, area_pisa, ARRAY(SELECT jsonb_array_elements_text(opciones)), opcion_correcta
+                SELECT id, enunciado, area_pisa, tipo, ARRAY(SELECT jsonb_array_elements_text(opciones)),
+                       opcion_correcta
                   FROM pregunta WHERE cuestionario_id = ? ORDER BY orden""")
                 .param(cuestionarioId)
-                .query((rs, i) -> new Pregunta(rs.getLong(1), rs.getString(2), rs.getString(3),
-                        textos(rs.getArray(4)), rs.getInt(5)))
+                .query((rs, i) -> new Pregunta(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                        textos(rs.getArray(5)), rs.getObject(6, Integer.class)))
                 .list();
     }
 
@@ -215,6 +246,11 @@ public class ServicioCuestionarios {
         Map<String, IntentoResultadoDto.Area> areas = new LinkedHashMap<>();
         cuentas.forEach((area, c) -> areas.put(area, new IntentoResultadoDto.Area(c[0], c[1])));
         return areas;
+    }
+
+    /** null si el cuestionario no tiene preguntas de hábito. */
+    private static IntentoResultadoDto.Habitos habitos(int[] puntos) {
+        return puntos == null || puntos[1] == 0 ? null : new IntentoResultadoDto.Habitos(puntos[0], puntos[1]);
     }
 
     private static ErrorApi yaRespondido() {

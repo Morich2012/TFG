@@ -24,7 +24,7 @@ padres pueden fijar su etapa o adelantar y desactivar mecánicas. Suma 4 operaci
 `listarMecanicas`, `ajustarMecanica`, `fijarEtapa`): hay **55 de las 70**. Bloque 2: experiencia, niveles
 y logros, que se ganan solos con lo que hace cada hijo, los hitos de la familia y las estadísticas. Suma 3
 operaciones (`historialExperiencia`, `hitosFamilia`, `estadisticasMiembro`): hay **58 de las 70**. Bloque 3:
-el cuestionario de conocimientos inicial y final, con sus preguntas en `V7`. Suma 3 operaciones
+el cuestionario de conocimientos y hábitos inicial y final, con sus preguntas en `V7`. Suma 3 operaciones
 (`obtenerCuestionario`, `responderCuestionario`, `resultadosCuestionarios`): hay **61 de las 70**.
 
 ## Cómo ejecutarlo
@@ -95,7 +95,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `CurvaNivelesTest` | Experiencia de cada nivel (50·n·(n−1)) y nivel de una experiencia |
 | `ExperienciaTest` | Experiencia por tareas (poca, tres al día), por ahorrar (una vez por semana) y por interés; logros al primer comportamiento, «Ahorrador constante» tras 10 semanas, meta solo si la hucha lleva una semana, subida de nivel, historial con su explicación, editar al hijo no pisa su experiencia, hitos sin puntos, permisos |
 | `EstadisticasTest` / `CalculoEstadisticasTest` | Serie de saldo por periodo, ingresos por tipo, gastos por categoría (las devoluciones restan, las correcciones anulan el original), tasa de ahorro, intervalos y permisos |
-| `CuestionariosTest` | Preguntas sin la respuesta correcta, corrección por área PISA, una vez por momento (409 `YA_RESPONDIDO`), el final una semana después del inicial, respuestas incompletas, repetidas, fuera de rango o de otro cuestionario, cada uno responde el suyo, un hijo solo ve sus resultados |
+| `CuestionariosTest` | Preguntas sin la respuesta correcta, corrección por área PISA, puntuación de hábitos aparte, una vez por momento (409 `YA_RESPONDIDO`), el final una semana después del inicial, respuestas incompletas, repetidas, fuera de rango o de otro cuestionario, cada uno responde el suyo, un hijo solo ve sus resultados |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -316,11 +316,16 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   gasto; una devolución resta del gasto de su categoría, y una corrección anula el ingreso o gasto
   original. La tasa de ahorro es (ingresos − gastos) / ingresos, entre 0 y 1: la parte de lo ganado que no
   se ha gastado. Como mucho 366 periodos por consulta.
-- **Cuestionario de conocimientos (RF-44).** Mide si la app enseña algo: cada miembro responde el de su
-  rol al empezar (`INICIAL`) y al final (`FINAL`), y se comparan los aciertos por área de PISA. Las
-  preguntas de adultos son las de conocimiento financiero de la encuesta OCDE/INFE (inflación, interés
-  simple y compuesto, riesgo y rentabilidad, diversificación), traducidas y en euros, y solo esas siete
-  para poder comparar con la encuesta; las de hijos son propias y sencillas, tres por cada área de PISA 2022. Fuentes: OECD/INFE *Toolkit for
+- **Cuestionario de conocimientos y hábitos (RF-44).** Mide si la app enseña algo: cada miembro responde
+  el de su rol al empezar (`INICIAL`) y al final (`FINAL`). Hay preguntas de conocimiento, con una
+  respuesta correcta y aciertos por área de PISA, y de hábito (comportamientos y actitudes), sin respuesta
+  correcta: sus opciones van de la peor costumbre a la mejor y cada una vale su posición, de modo que
+  suman una puntuación de hábitos aparte. Adultos: las 7 de conocimiento de la encuesta OCDE/INFE
+  (inflación, interés simple y compuesto, riesgo y rentabilidad, diversificación), traducidas y en euros,
+  sus preguntas de comportamiento y actitud (las de actitud puntúan más cuanto más en desacuerdo, como en
+  la OCDE) y una propia: cuánto hablan de dinero con sus hijos. Hijos: 16 propias y sencillas, cuatro por
+  cada área de PISA 2022, y 6 de hábitos como las del cuestionario de PISA 2022. `V7` añade a `pregunta`
+  la columna `tipo` y deja `opcion_correcta` vacía en las de hábito. Fuentes: OECD/INFE *Toolkit for
   Measuring Financial Literacy and Financial Inclusion* (2022) y OECD *PISA 2022 Assessment and Analytical
   Framework* (2023).
 - **La respuesta correcta no sale del servidor.** `obtenerCuestionario` no la devuelve y el resultado solo
