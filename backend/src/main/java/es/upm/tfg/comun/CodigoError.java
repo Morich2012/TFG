@@ -20,7 +20,8 @@ public enum CodigoError {
     YA_CORREGIDO(HttpStatus.CONFLICT, "El movimiento ya está corregido"),
     AGOTADA(HttpStatus.CONFLICT, "No quedan existencias"),
     PRECIO_CAMBIADO(HttpStatus.CONFLICT, "El precio ha cambiado"),
-    HUCHA_BLOQUEADA(HttpStatus.CONFLICT, "La hucha está bloqueada");
+    HUCHA_BLOQUEADA(HttpStatus.CONFLICT, "La hucha está bloqueada"),
+    YA_RESPONDIDO(HttpStatus.CONFLICT, "El cuestionario ya está respondido");
 
     private final HttpStatus estado;
     private final String titulo;

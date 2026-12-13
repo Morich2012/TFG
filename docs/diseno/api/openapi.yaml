@@ -1577,7 +1577,8 @@ paths:
       tags: [Cuestionarios]
       operationId: resultadosCuestionarios
       summary: Resultado inicial y final de cada miembro, por área PISA (evaluación)
-      x-roles: [ADULTO_ADMIN, ADULTO]
+      description: Un hijo solo recibe los suyos, para saber qué cuestionario le toca.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
       responses:
         '200':
           description: Resultados de la familia
