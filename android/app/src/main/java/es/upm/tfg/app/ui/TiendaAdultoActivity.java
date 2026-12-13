@@ -22,6 +22,7 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.databinding.ActivityTiendaAdultoBinding;
+import es.upm.tfg.app.databinding.DialogoInflacionBinding;
 import es.upm.tfg.app.databinding.DialogoInteresBinding;
 import es.upm.tfg.app.databinding.DialogoRecompensaBinding;
 
@@ -30,6 +31,9 @@ import es.upm.tfg.app.databinding.DialogoRecompensaBinding;
  * publicar o retirar recompensas y fijar el interés de las huchas.
  */
 public class TiendaAdultoActivity extends AppCompatActivity {
+
+    /** El máximo del servidor: 2000 = 20 % al mes. */
+    private static final int MAXIMA_INFLACION_PB = 2000;
 
     private ActivityTiendaAdultoBinding vista;
     private TiendaAdultoViewModel modelo;
@@ -61,6 +65,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         vista.nueva.setOnClickListener(v -> pedirRecompensa(modelo.estado().getValue(), null, null));
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         vista.cambiarInteres.setOnClickListener(v -> pedirInteres(modelo.estado().getValue().interes));
+        vista.cambiarInflacion.setOnClickListener(v -> pedirInflacion(modelo.estado().getValue().inflacion));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -69,6 +74,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
             }
             vista.refrescar.setRefreshing(e.cargando);
             vista.interes.setText(textoInteres(e.interes));
+            vista.inflacion.setText(textoInflacion(e.inflacion));
             porEntregar.submitList(tarjetasCompras(e));
             pagos.submitList(tarjetasPagos(e));
             recompensas.submitList(tarjetasRecompensas(e));
@@ -110,6 +116,14 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                 getString("MENSUAL".equals(r.periodicidad) ? R.string.cada_mes : R.string.cada_semana).toLowerCase(Locale.ROOT),
                 getString("COMPUESTO".equals(r.modalidad) ? R.string.interes_compuesto : R.string.interes_simple).toLowerCase(Locale.ROOT),
                 r.proximaLiquidacion == null ? "—" : Textos.dia(r.proximaLiquidacion));
+    }
+
+    private String textoInflacion(Dto.ReglaInflacion r) {
+        if (r == null || !Boolean.TRUE.equals(r.activa)) {
+            return getString(R.string.inflacion_desactivada);
+        }
+        return getString(R.string.inflacion_resumen, Finanzas.tipo(r.tipoMensualPb),
+                r.proximaSubida == null ? "—" : Textos.dia(r.proximaSubida));
     }
 
     private List<Tarjeta> tarjetasCompras(TiendaAdultoViewModel.Estado e) {
@@ -256,6 +270,52 @@ public class TiendaAdultoActivity extends AppCompatActivity {
             }
             modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria.id, precio,
                     plantilla == null ? null : plantilla.id));
+            return true;
+        });
+    }
+
+    /** Porcentaje mensual, con un ejemplo en vivo de lo que costaría un premio de 100 dentro de un año. */
+    private void pedirInflacion(Dto.ReglaInflacion actual) {
+        DialogoInflacionBinding d = DialogoInflacionBinding.inflate(getLayoutInflater());
+        if (actual != null) {
+            d.tipo.setText(Finanzas.tipo(actual.tipoMensualPb).replace(" %", ""));
+            d.activa.setChecked(Boolean.TRUE.equals(actual.activa));
+        } else {
+            d.tipo.setText("1");
+        }
+        Runnable ejemplo = () -> {
+            int pb = Finanzas.puntosBasicos(AccesoAdultoActivity.texto(d.tipo.getText()));
+            d.ejemplo.setText(pb <= 0 || pb > MAXIMA_INFLACION_PB ? getString(R.string.inflacion_tipo_invalido)
+                    : getString(R.string.inflacion_ejemplo, Finanzas.precioTrasInflacion(100, pb, 12)));
+        };
+        ejemplo.run();
+        d.tipo.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                ejemplo.run();
+            }
+        });
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.inflacion_tienda)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            int pb = Finanzas.puntosBasicos(AccesoAdultoActivity.texto(d.tipo.getText()));
+            boolean valido = pb > 0 && pb <= MAXIMA_INFLACION_PB;
+            d.campoTipo.setError(valido ? null : getString(R.string.inflacion_tipo_invalido));
+            if (!valido) {
+                return false;
+            }
+            modelo.configurarInflacion(new Dto.ReglaInflacion(pb, d.activa.isChecked()));
             return true;
         });
     }

@@ -47,4 +47,21 @@ public class FinanzasTest {
         assertEquals(50, Finanzas.porcentaje(40, 80));
         assertEquals(100, Finanzas.porcentaje(90, 80));
     }
+
+    @Test
+    public void laInflacionNoPierdeDecimalesComoElServidor() {
+        // 1 % al mes sobre 10: 10,406 a los cuatro meses (sigue en 10) y 10,5101 al quinto (11).
+        assertEquals(10, Finanzas.precioTrasInflacion(10, 100, 4));
+        assertEquals(11, Finanzas.precioTrasInflacion(10, 100, 5));
+        assertEquals(100, Finanzas.precioTrasInflacion(100, 100, 0));
+        assertEquals(113, Finanzas.precioTrasInflacion(100, 100, 12));
+        assertEquals(1, Finanzas.precioTrasInflacion(1, 1, 3));
+    }
+
+    @Test
+    public void laParteDeAhorroDeLaPagaRedondeaHaciaAbajo() {
+        assertEquals(30, Finanzas.ahorroDePaga(100, 30));
+        assertEquals(3, Finanzas.ahorroDePaga(15, 25));
+        assertEquals(0, Finanzas.ahorroDePaga(100, 0));
+    }
 }

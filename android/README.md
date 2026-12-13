@@ -20,10 +20,12 @@ de `docs/diseno/api/openapi.yaml`.
 | Hijo | Mis logros (iteración 4) | Su nivel y lo que le falta; cada logro con el concepto que enseña (conseguidos y pendientes); de dónde salen sus últimos puntos; quién tiene cada logro en la familia, sin clasificación |
 | Hijo | Mis números (iteración 4) | Gráfica de su saldo (monedero y huchas) por días, semanas o meses, tasa de ahorro, interés ganado, de dónde viene su dinero y en qué se va; el adulto la abre desde la ficha del hijo |
 | Hijo y adulto | Cuestionario (iteración 4) | Responder el cuestionario de conocimientos al empezar y, una semana después, el final, pregunta a pregunta (primero las de conocimiento y después las de hábitos); ver sus aciertos por área, su puntuación de hábitos y cuánto ha mejorado. El adulto ve también los de cada miembro de la familia |
+| Adulto | Paga e inflación (iteración 4) | En la ficha del hijo, poner, cambiar o quitar su paga (cantidad, cada semana o cada mes, qué día y qué parte va sola a una de sus huchas, con un ejemplo en vivo del reparto); en Tienda y ahorro, fijar la inflación mensual de los precios con un ejemplo de lo que costará un premio de 100 dentro de un año |
+| Hijo | Paga e inflación (iteración 4) | En el inicio, cuánto cobra en su próxima paga, cuándo y qué parte irá a su hucha; en la tienda, cuánto suben los precios cada mes, qué costará dentro de un año lo que hoy cuesta 100, por qué ayuda ahorrar con interés y cuándo es la próxima subida |
 | Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
-vincular sus móviles, crear tareas y recompensas y fijar el interés.
+vincular sus móviles, crear tareas y recompensas, fijar el interés y la inflación y poner la paga de cada hijo.
 
 ## Cómo ejecutarla
 
@@ -64,7 +66,7 @@ app/src/main/java/es/upm/tfg/app/
 ├── datos/                 Acceso a la API, sin dependencias de pantallas
 │   ├── Api.java           Rutas del contrato (Retrofit)
 │   ├── Dto.java           Objetos JSON del contrato
-│   ├── Finanzas.java      Cálculos de interés y euros para las explicaciones (Java puro, probado)
+│   ├── Finanzas.java      Cálculos de interés, inflación, paga y euros para las explicaciones (Java puro, probado)
 │   ├── Desbloqueos.java   Qué mecánicas bloqueadas se enseñan con candado (Java puro, probado)
 │   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, desbloqueos y logros (probado)
 │   ├── Cuestionarios.java Qué cuestionario le toca a cada uno: inicial, final o ninguno (probado)
@@ -77,7 +79,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Dialogos.java      Confirmar, informar y pedir una cantidad con ayuda en vivo
     ├── TiendaActivity / HuchasActivity            Pantallas del hijo
     ├── TiendaAdultoActivity                       Tienda y ahorro del adulto
-    ├── FichaHijoActivity                          Nivel, etapa y mecánicas de un hijo (adulto)
+    ├── FichaHijoActivity                          Nivel, etapa, paga y mecánicas de un hijo (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     └── GraficaSaldo.java                          Gráfica de barras apiladas dibujada con Canvas
@@ -128,6 +130,14 @@ app/src/main/java/es/upm/tfg/app/
   al final y la comparación tiene que valer. Lo elegido vive en el ViewModel, así que girar el móvil
   no lo borra. La app pide los resultados del propio miembro para saber si le toca el inicial, el
   final (7 días después, como exige el servidor) o ninguno.
+
+- **Paga e inflación con las cuentas del servidor** (iteración 4): el ejemplo del reparto de la paga
+  y el precio dentro de un año los calcula `Finanzas` con las mismas reglas que el servidor (parte de
+  ahorro redondeada hacia abajo; precio exacto con 4 decimales y cobrado redondeado), así que lo que
+  la app promete es lo que pasa. La parte de ahorro se elige de 10 en 10 % y solo si el hijo tiene
+  alguna hucha; el día del mes llega al 28 para que exista en todos los meses. Si la familia no tiene
+  regla de inflación o no tiene paga, el servidor responde 404 y la app lo trata como «sin regla»
+  (`ModeloBase.RecogerOpcional`).
 
 ## Limitaciones conocidas
 

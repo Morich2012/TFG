@@ -21,6 +21,7 @@ import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Desbloqueos;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.Novedades;
 import es.upm.tfg.app.databinding.ActivityHijoBinding;
 
@@ -72,6 +73,7 @@ public class HijoActivity extends AppCompatActivity {
             }
             vista.refrescar.setRefreshing(e.cargando);
             vista.saldo.setText(e.saldo == null ? "—" : Textos.monedas(this, e.saldo));
+            pintarPaga(e.paga);
             pintarProgreso(e);
             celebrarNovedades(e);
             adaptador.submitList(e.tareas);
@@ -88,6 +90,21 @@ public class HijoActivity extends AppCompatActivity {
         if (estado == null) {
             modelo.cargar();
         }
+    }
+
+    /** «Tu paga: 100 monedas el lunes 15/12 (30 irán a tu hucha)». */
+    private void pintarPaga(Dto.ReglaPaga p) {
+        boolean hay = p != null && Boolean.TRUE.equals(p.activa) && p.proximaPaga != null;
+        vista.paga.setVisibility(hay ? View.VISIBLE : View.GONE);
+        if (!hay) {
+            return;
+        }
+        long ahorro = Finanzas.ahorroDePaga(p.cantidad, p.ahorro());
+        String texto = getString(R.string.tu_paga, Textos.monedas(this, p.cantidad), Textos.dia(p.proximaPaga));
+        if (ahorro > 0) {
+            texto += " " + getString(R.string.tu_paga_ahorro, Textos.monedas(this, ahorro));
+        }
+        vista.paga.setText(texto);
     }
 
     private void pintarProgreso(HijoViewModel.Estado e) {

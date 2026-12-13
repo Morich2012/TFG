@@ -1,5 +1,7 @@
 package es.upm.tfg.app.datos;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Locale;
 
 /**
@@ -15,6 +17,24 @@ public final class Finanzas {
     static final int MAXIMO_PERIODOS = 520;
 
     private Finanzas() {
+    }
+
+    /**
+     * Precio tras {@code meses} subidas de inflación, como en el servidor: el precio exacto sube con
+     * 4 decimales cada mes y se cobra su redondeo (mínimo 1).
+     */
+    public static long precioTrasInflacion(long precio, int tipoMensualPb, int meses) {
+        BigDecimal exacto = BigDecimal.valueOf(precio);
+        BigDecimal factor = BigDecimal.valueOf(10_000L + tipoMensualPb);
+        for (int i = 0; i < meses; i++) {
+            exacto = exacto.multiply(factor).divide(BigDecimal.valueOf(10_000), 4, RoundingMode.HALF_UP);
+        }
+        return Math.max(1, exacto.setScale(0, RoundingMode.HALF_UP).longValue());
+    }
+
+    /** Parte de la paga que va a la hucha: floor(cantidad × porcentaje / 100), como en el servidor. */
+    public static long ahorroDePaga(long cantidad, int porcentaje) {
+        return cantidad * porcentaje / 100;
     }
 
     /** Interés de un periodo con la regla del servidor. */
