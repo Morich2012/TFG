@@ -18,6 +18,11 @@ cancelan; los hijos canjean monedas por euros y los adultos marcan lo que han pa
 crean huchas con meta, aportan y retiran, y cada semana o cada mes cobran el interés que fijan los padres
 (simple o compuesto). Suma 20 operaciones: hay **51 de las 70** del contrato.
 
+**Iteración 4 (21 dic-3 ene), en curso.** Bloque 1: la migración `V6` con todas las tablas de la iteración
+y las mecánicas por etapa y nivel. Cada hijo solo usa lo que tiene desbloqueado (`x-mecanica`), y los
+padres pueden fijar su etapa o adelantar y desactivar mecánicas. Suma 4 operaciones (`obtenerProgreso`,
+`listarMecanicas`, `ajustarMecanica`, `fijarEtapa`): hay **55 de las 70**.
+
 ## Cómo ejecutarlo
 
 Necesitas **Java 21** y **Docker** (Docker Desktop en Windows/macOS). No hace falta instalar Maven ni
@@ -81,7 +86,10 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `TiendaTest` | Plantillas, precio en euros convertido y exacto, catálogo, compra que cobra con la categoría y resta existencias, coste de oportunidad, sin saldo, agotada, precio cambiado, historial de precios, archivar, `Idempotency-Key`, entregar y cancelar (devuelve monedas y existencia), canje por euros con céntimos exactos, compras en dinero real y su pago, borrar una familia con compras |
 | `HuchasTest` | Crear con meta y fecha, aportar hasta la meta, retirar, cerrar (devuelve el saldo), hucha bloqueada, hermanos aislados, edición, máximo de huchas abiertas, `Idempotency-Key` |
 | `InteresesTest` | Redondeo hacia abajo, quién configura y quién ve la regla, próxima liquidación, ningún pago por un periodo en que la regla no existía, simple (los intereses no generan interés) y compuesto, una sola vez por periodo, base = saldo mínimo del periodo, regla inactiva |
-| `ContratoApiTest` | Cada operación implementada existe en `openapi.yaml` con la misma ruta, método y `operationId` |
+| `ContratoApiTest` | Cada operación implementada existe en `openapi.yaml` con la misma ruta, método y `operationId`, y pide en `@RequiereMecanica` la misma mecánica que su `x-mecanica` |
+| `MecanicasTest` | Mecánicas según etapa y nivel con su texto de desbloqueo, 403 `MECANICA_BLOQUEADA`, ajustes de los padres (adelantar, desactivar, automática), etapa fijada, permisos (un hijo solo ve lo suyo), progreso, interés solo con su mecánica |
+| `CurvaNivelesTest` | Experiencia de cada nivel (50·n·(n−1)) y nivel de una experiencia |
+| `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
 
@@ -91,7 +99,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -100,7 +108,8 @@ backend/
     ├── cuentas/                  cuentas, libro (ServicioLibro), historial, ajustes, correcciones, huchas
     ├── tareas/                   tareas, plantillas, asignaciones, entregas y revisiones
     ├── tienda/                   recompensas, compras, canjes por euros y pagos pendientes
-    └── reglas/                   regla de interés y su liquidación periódica
+    ├── reglas/                   regla de interés y su liquidación periódica
+    └── progreso/                 mecánicas por etapa y nivel (x-mecanica), etapa, nivel y logros
 ```
 
 Las migraciones crecen con las iteraciones: `V2__correcciones_modelo.sql` aplica la revisión del modelo de
@@ -250,3 +259,31 @@ UPDATE cuenta SET creada_en = now() - interval '15 days' WHERE id = <hucha>;
 
 Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. Las pruebas automáticas
 (`InteresesTest`) lo comprueban sin tocar fechas, llamando a la liquidación con un "hoy" futuro.
+
+## Decisiones de la iteración 4
+
+- **Una sola migración, V6, al principio.** Crea todas las tablas de la iteración (paga, inflación,
+  presupuesto, experiencia, logros, retos y cuestionarios), copiadas de `esquema.sql`, que ya estaba
+  revisado. Las preguntas de los cuestionarios irán en otra migración cuando estén revisadas. Lo que cambia
+  respecto al diseño está en el apartado 4.1 de `docs/diseno/modelo-datos.md`.
+- **Retos semanales (RF-24, sin diseño hasta ahora).** Tabla `reto` con 8 tipos cerrados, todos
+  comprobables con el libro contable al cerrar la semana: ahorrar una cantidad, completar tareas, cumplir
+  el presupuesto, no gastar en una categoría, tasa de ahorro, no tocar las huchas, saldo mínimo y gastar
+  menos que la semana anterior. Superarlo da experiencia, un logro y las monedas que fija el adulto, con un
+  movimiento nuevo `RECOMPENSA_RETO` (banco → monedero, comprobado por el disparador).
+- **`x-mecanica` en un solo sitio.** `@RequiereMecanica("TIENDA")` en el método del controlador y
+  `progreso/ComprobadorMecanicas` lo aplica antes de llegar a él, como `ComprobadorFamilia` con la familia.
+  Un hijo sin la mecánica recibe `403 MECANICA_BLOQUEADA` con un texto para niños ("Hucha con meta: Se
+  desbloquea en el nivel 2"). A los adultos no les afecta. `ContratoApiTest` comprueba que la anotación y
+  la etiqueta del contrato coinciden, para que no se olvide en las operaciones siguientes.
+- **Qué está desbloqueado.** Lo de las etapas anteriores a la del hijo, y lo de su etapa cuando llega al
+  nivel mínimo. Con la etapa automática equivale a exigir etapa y nivel a la vez; si los padres fijan la
+  etapa, al adelantarla se abre todo lo anterior y al retrasarla se cierra lo siguiente. Un ajuste de los
+  padres en una mecánica (`ACTIVADA` o `DESACTIVADA`) manda sobre todo.
+- **El interés también depende de la mecánica.** Solo cobra el hijo con `INTERES_SIMPLE` o
+  `INTERES_COMPUESTO` (según la modalidad de la familia). Si no la tiene, el periodo se cierra sin pago y
+  no se recupera al desbloquearla.
+- **No quitar nada al actualizar.** Con las reglas nuevas, un hijo de nivel 1 no puede crear huchas (nivel
+  2) ni cobrar interés (nivel 5). La V6 deja activadas a mano las mecánicas que cada hijo ya usaba.
+- **Niveles.** Para llegar al nivel n hacen falta 50·n·(n−1) puntos de experiencia (`CurvaNiveles`): 100
+  para el 2, 1.000 para el 5 y 4.500 para el 10. La experiencia y los logros se ganan en el bloque 2.
