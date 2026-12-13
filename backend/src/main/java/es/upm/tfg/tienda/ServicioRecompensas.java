@@ -86,6 +86,7 @@ public class ServicioRecompensas {
                 UPDATE recompensa SET nombre = COALESCE(:nombre, nombre),
                        descripcion = COALESCE(:descripcion, descripcion), tipo = COALESCE(:tipo, tipo),
                        categoria_id = COALESCE(:categoria, categoria_id), precio = COALESCE(:precio, precio),
+                       precio_exacto = CASE WHEN CAST(:precio AS BIGINT) IS NULL THEN precio_exacto END,
                        existencias = COALESCE(:existencias, existencias), icono = COALESCE(:icono, icono)
                  WHERE id = :id AND familia_id = :familia""")
                 .param("nombre", c.nombre() == null ? null : c.nombre().strip())

@@ -872,6 +872,11 @@ paths:
       tags: [Reglas]
       operationId: configurarPaga
       summary: Crea o cambia la paga periódica y su reparto (RF-11)
+      description: |
+        Se paga al empezar cada día de paga (zona de la familia), solo los posteriores a activar la
+        regla; si el servidor estuvo parado se pagan los atrasados (hasta 52). La parte de ahorro,
+        floor(cantidad × porcentajeAhorro / 100), va a la hucha (una hucha abierta del hijo); el resto,
+        al monedero. Cambiar la periodicidad o el día empieza a contar de nuevo.
       x-roles: [ADULTO_ADMIN, ADULTO]
       requestBody:
         required: true
@@ -954,6 +959,10 @@ paths:
       tags: [Reglas]
       operationId: configurarInflacion
       summary: Activa la inflación mensual de los precios de la tienda (RF-17)
+      description: |
+        El día 1 de cada mes posterior a la activación suben los precios de las recompensas de la
+        tienda que no son de dinero real. Cada recompensa guarda su precio con decimales y se cobra
+        el redondeo, para que una subida pequeña no se pierda.
       x-roles: [ADULTO_ADMIN, ADULTO]
       requestBody:
         required: true
@@ -2087,6 +2096,11 @@ components:
       properties:
         tipoMensualPb: { type: integer, minimum: 1, maximum: 2000, description: '100 = 1 % al mes' }
         activa: { type: boolean, default: true }
+        proximaSubida:
+          type: string
+          format: date
+          readOnly: true
+          description: Día 1 en que subirán los precios (solo si está activa).
 
     # ---- Tareas
     PlantillaTarea:

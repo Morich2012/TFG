@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import com.jayway.jsonpath.JsonPath;
 
 /** Base de las pruebas de integración: aplicación completa + PostgreSQL en Testcontainers. */
-@SpringBootTest(properties = "app.intereses.activo=false")
+@SpringBootTest(properties = "app.liquidaciones.activo=false")
 @AutoConfigureMockMvc
 @Import(ContenedoresPrueba.class)
 public abstract class PruebaIntegracion {

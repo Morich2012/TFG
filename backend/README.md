@@ -25,7 +25,10 @@ padres pueden fijar su etapa o adelantar y desactivar mecánicas. Suma 4 operaci
 y logros, que se ganan solos con lo que hace cada hijo, los hitos de la familia y las estadísticas. Suma 3
 operaciones (`historialExperiencia`, `hitosFamilia`, `estadisticasMiembro`): hay **58 de las 70**. Bloque 3:
 el cuestionario de conocimientos y hábitos inicial y final, con sus preguntas en `V7`. Suma 3 operaciones
-(`obtenerCuestionario`, `responderCuestionario`, `resultadosCuestionarios`): hay **61 de las 70**.
+(`obtenerCuestionario`, `responderCuestionario`, `resultadosCuestionarios`): hay **61 de las 70**. Bloque 4:
+la paga periódica de cada hijo, con una parte que puede ir sola a una hucha, y la inflación mensual de los
+precios de la tienda. Suma 5 operaciones (`obtenerPaga`, `configurarPaga`, `quitarPaga`, `obtenerInflacion`,
+`configurarInflacion`): hay **66 de las 70**.
 
 ## Cómo ejecutarlo
 
@@ -96,6 +99,8 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `ExperienciaTest` | Experiencia por tareas (poca, tres al día), por ahorrar (una vez por semana) y por interés; logros al primer comportamiento, «Ahorrador constante» tras 10 semanas, meta solo si la hucha lleva una semana, subida de nivel, historial con su explicación, editar al hijo no pisa su experiencia, hitos sin puntos, permisos |
 | `EstadisticasTest` / `CalculoEstadisticasTest` | Serie de saldo por periodo, ingresos por tipo, gastos por categoría (las devoluciones restan, las correcciones anulan el original), tasa de ahorro, intervalos y permisos |
 | `CuestionariosTest` | Preguntas sin la respuesta correcta, corrección por área PISA, puntuación de hábitos aparte, una vez por momento (409 `YA_RESPONDIDO`), el final una semana después del inicial, respuestas incompletas, repetidas, fuera de rango o de otro cuestionario, cada uno responde el suyo, un hijo solo ve sus resultados |
+| `PagaTest` | Paga semanal con una parte a la hucha, una vez por día de paga, el hijo la ve pero no la cambia, quitarla deja de pagar; pagas atrasadas (como mucho 52) y mensual el día 28; cambiar la cantidad mantiene el calendario y cambiar el día lo reinicia; sin la mecánica `PAGA` no se paga; validaciones (día, porcentaje sin hucha, hucha de otro hijo, adulto) |
+| `InflacionTest` | 1 % al mes sobre 10 monedas: sigue en 10 cuatro meses y pasa a 11 el quinto (precio exacto 10,5101); las de dinero real no suben; historial de precios con motivo `INFLACION`; un precio cambiado a mano reinicia el exacto; regla inactiva |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -115,7 +120,7 @@ backend/
     ├── cuentas/                  cuentas, libro (ServicioLibro), historial, ajustes, correcciones, huchas
     ├── tareas/                   tareas, plantillas, asignaciones, entregas y revisiones
     ├── tienda/                   recompensas, compras, canjes por euros y pagos pendientes
-    ├── reglas/                   regla de interés y su liquidación periódica
+    ├── reglas/                   interés, paga e inflación, y su liquidación periódica (LiquidadorReglas)
     ├── progreso/                 mecánicas por etapa y nivel (x-mecanica), experiencia, niveles, logros e hitos
     ├── estadisticas/             datos de las gráficas de un hijo
     └── cuestionarios/            cuestionario de conocimientos inicial y final
@@ -233,8 +238,8 @@ desactivar los disparadores (cerrarlo pide un segundo usuario sin ese permiso).
   lunes, y el hijo aprende que el interés premia el tiempo. En simple, los intereses ya cobrados no generan
   más interés; en compuesto, sí. Se redondea hacia abajo y el concepto del movimiento explica la cuenta
   ("Interés simple 2 % sobre 150 monedas (semana del 7/12)").
-- **Liquidación periódica e idempotente.** `reglas/LiquidadorIntereses` se ejecuta al arrancar y cada hora
-  (`app.intereses.cron`), porque cada familia tiene su zona horaria. Cada hucha y periodo tienen su fila en
+- **Liquidación periódica e idempotente.** `reglas/LiquidadorReglas` (antes `LiquidadorIntereses`) se ejecuta al arrancar y cada hora
+  (`app.liquidaciones.cron`), porque cada familia tiene su zona horaria. Cada hucha y periodo tienen su fila en
   `liquidacion` con clave única, así que repetir la ejecución no paga dos veces. Cada hucha va en su propia
   transacción. La regla guarda desde cuándo está activa (`activa_desde`, columna nueva respecto al diseño):
   solo se pagan los periodos que empiezan después, para no pagar una semana en la que no existía.
@@ -328,6 +333,24 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   la columna `tipo` y deja `opcion_correcta` vacía en las de hábito. Fuentes: OECD/INFE *Toolkit for
   Measuring Financial Literacy and Financial Inclusion* (2022) y OECD *PISA 2022 Assessment and Analytical
   Framework* (2023).
+- **Paga (RF-11).** Cada hijo puede tener una: cantidad, semanal (día 1-7, de lunes a domingo) o mensual
+  (día 1-28, para que exista en todos los meses), y un porcentaje de ahorro que va solo a una de sus huchas
+  abiertas, con dos movimientos `PAGA` (banco → monedero y banco → hucha). Así el hijo «se paga primero»
+  sin tener que acordarse. La parte de ahorro se redondea hacia abajo. Se paga el día que toca, en la zona
+  horaria de la familia, con su fila en `liquidacion`; si el servidor estuvo apagado, recupera como mucho
+  52 pagas. Cambiar la cantidad o el porcentaje no toca el calendario, pero cambiar el día o la
+  periodicidad (o reactivarla) la cuenta desde ese momento, para no pagar días que no existían. Si la hucha
+  de destino se cierra, todo va al monedero. Sin la mecánica `PAGA`, ese día se cierra sin pago.
+- **Inflación (RF-17).** Una regla por familia: el día 1 de cada mes los precios de la tienda suben su
+  porcentaje (hasta un 20 % al mes). Para que una subida pequeña se note con el tiempo y no se pierda al
+  redondear, cada recompensa guarda su precio exacto con 4 decimales (`precio_exacto`, columna de V6) y
+  cobra su redondeo, como mínimo 1: al 1 %, un premio de 10 monedas pasa a 11 al quinto mes. No suben las
+  recompensas en dinero real (su precio sale de euros reales) ni las archivadas. Cada subida queda en
+  `precio_recompensa` con motivo `INFLACION`, y un precio cambiado a mano vuelve a ser el exacto. Junto con
+  el interés de las huchas, enseña que el dinero guardado sin interés compra cada vez menos.
+- **Un solo liquidador.** `LiquidadorIntereses` pasa a ser `LiquidadorReglas`: cada hora paga las pagas,
+  después los intereses (así la paga ahorrada cuenta en la hucha) y después aplica la inflación. Se
+  desactiva con `app.liquidaciones.activo=false`, como en las pruebas.
 - **La respuesta correcta no sale del servidor.** `obtenerCuestionario` no la devuelve y el resultado solo
   dice cuántas se aciertan por área, para que el cuestionario final siga midiendo. Hay que responder todas
   las preguntas, una vez cada una; cada miembro responde solo el suyo (un adulto no puede contestar por su
