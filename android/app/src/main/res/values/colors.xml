@@ -2,4 +2,7 @@
 <resources>
     <color name="primario">#2E7D32</color>
     <color name="aviso">#B3261E</color>
+    <!-- Series de las gráficas: dos tonos separables con daltonismo (azul y naranja). -->
+    <color name="serie_monedero">#257DE0</color>
+    <color name="serie_huchas">#F47230</color>
 </resources>

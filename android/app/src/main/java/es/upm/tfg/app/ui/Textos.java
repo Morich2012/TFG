@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Locale;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
@@ -26,6 +27,43 @@ final class Textos {
     static String hora(String instante) {
         try {
             return DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault()).format(Instant.parse(instante));
+        } catch (RuntimeException e) {
+            return "—";
+        }
+    }
+
+    /** Nombre para el hijo de cada tipo de ingreso de las estadísticas. */
+    static String tipoIngreso(Context c, String tipo) {
+        switch (tipo) {
+            case "RECOMPENSA_TAREA":
+                return c.getString(R.string.ingreso_tareas);
+            case "PAGA":
+                return c.getString(R.string.ingreso_paga);
+            case "INTERES":
+                return c.getString(R.string.ingreso_interes);
+            case "BONIFICACION_BLOQUEO":
+                return c.getString(R.string.ingreso_bonificacion);
+            case "TRANSFERENCIA":
+                return c.getString(R.string.ingreso_transferencia);
+            case "RECOMPENSA_RETO":
+                return c.getString(R.string.ingreso_reto);
+            case "AJUSTE_MANUAL":
+                return c.getString(R.string.ingreso_ajuste);
+            default:
+                return c.getString(R.string.ingreso_otros);
+        }
+    }
+
+    /** Un número con separador de miles: 1.250. */
+    static String numero(long n) {
+        return String.format(Locale.forLanguageTag("es-ES"), "%,d", n);
+    }
+
+    /** "13/12/2026" a partir de un instante ISO-8601 del servidor, en la zona del móvil. */
+    static String fecha(String instante) {
+        try {
+            return DateTimeFormatter.ofPattern("d/M/yyyy").withZone(ZoneId.systemDefault())
+                    .format(OffsetDateTime.parse(instante));
         } catch (RuntimeException e) {
             return "—";
         }
