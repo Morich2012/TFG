@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.upm.tfg.progreso.RequiereMecanica;
 import es.upm.tfg.seguridad.UsuarioActual;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,6 +40,7 @@ public class ControladorHuchas {
     }
 
     @PostMapping
+    @RequiereMecanica("HUCHA_META")
     public ResponseEntity<CuentaDto> crearHucha(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @Valid @RequestBody HuchaPeticion peticion) {
         CuentaDto c = huchas.crear(UsuarioActual.de(jwt, familiaId), peticion);

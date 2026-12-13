@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.upm.tfg.cuentas.CantidadPeticion;
+import es.upm.tfg.progreso.RequiereMecanica;
 import es.upm.tfg.seguridad.UsuarioActual;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -86,6 +87,7 @@ public class ControladorTienda {
 
     @PostMapping("/familias/{familiaId}/compras")
     @PreAuthorize("hasRole('HIJO')")
+    @RequiereMecanica("TIENDA")
     public ResponseEntity<CompraDto> comprarRecompensa(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String clave,
             @Valid @RequestBody CompraPeticion peticion) {
@@ -116,6 +118,7 @@ public class ControladorTienda {
     @PostMapping("/familias/{familiaId}/canjes")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('HIJO')")
+    @RequiereMecanica("TIENDA")
     public PagoPendienteDto canjearEuros(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String clave,
             @Valid @RequestBody CantidadPeticion peticion) {

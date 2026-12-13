@@ -129,6 +129,7 @@ class TiendaTest extends PruebaIntegracion {
     void unaCompraCobraRestaExistenciasYEnsenaElCosteDeOportunidad() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
         Sesion lucia = vincularHijo(adulto, hijo);
         long helado = helado(adulto, 2);
         ingresar(adulto, hijo, 70);

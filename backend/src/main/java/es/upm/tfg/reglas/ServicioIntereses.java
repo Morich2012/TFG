@@ -22,6 +22,7 @@ import es.upm.tfg.cuentas.NuevoMovimiento;
 import es.upm.tfg.cuentas.ServicioLibro;
 import es.upm.tfg.cuentas.TipoMovimiento;
 import es.upm.tfg.familia.CalendarioFamilia;
+import es.upm.tfg.progreso.ServicioMecanicas;
 import es.upm.tfg.seguridad.UsuarioActual;
 
 /**
@@ -39,8 +40,9 @@ import es.upm.tfg.seguridad.UsuarioActual;
  * única: si el servidor se reinicia o dos procesos liquidan a la vez, no se paga dos veces. Cada
  * hucha se liquida en su propia transacción, para que un fallo en una no frene a las demás.</p>
  *
- * <p>Solo se liquida el último periodo cerrado; si el servidor está apagado varios periodos, los
- * anteriores no se recuperan (limitación conocida de la iteración 3).</p>
+ * <p><b>Mecánicas.</b> Solo cobra interés el hijo que tiene desbloqueada la mecánica de la
+ * modalidad de la familia (INTERES_SIMPLE o INTERES_COMPUESTO, RF-25). Si no la tiene, el periodo se
+ * da por liquidado sin pago: al desbloquearla empieza a cobrar desde ese momento, no con atrasos.</p>
  */
 @Service
 public class ServicioIntereses {
@@ -54,14 +56,16 @@ public class ServicioIntereses {
     private final CalendarioFamilia calendario;
     private final ApplicationEventPublisher eventos;
     private final JdbcClient jdbc;
+    private final ServicioMecanicas mecanicas;
     private final TransactionTemplate transaccion;
 
     public ServicioIntereses(ServicioLibro libro, CalendarioFamilia calendario, ApplicationEventPublisher eventos,
-            JdbcClient jdbc, PlatformTransactionManager transacciones) {
+            JdbcClient jdbc, ServicioMecanicas mecanicas, PlatformTransactionManager transacciones) {
         this.libro = libro;
         this.calendario = calendario;
         this.eventos = eventos;
         this.jdbc = jdbc;
+        this.mecanicas = mecanicas;
         this.transaccion = new TransactionTemplate(transacciones);
     }
 
@@ -177,6 +181,11 @@ public class ServicioIntereses {
         if (liquidacion == null) {
             return false; // ya liquidada
         }
+        long hijo = jdbc.sql("SELECT titular_id FROM cuenta WHERE id = ?").param(hucha).query(Long.class).single();
+        String mecanica = r.modalidad() == Modalidad.SIMPLE ? "INTERES_SIMPLE" : "INTERES_COMPUESTO";
+        if (!mecanicas.activa(hijo, mecanica)) {
+            return false;
+        }
         long[] base = base(hucha, periodo, desde, hasta);
         long minimo = base[0];
         long baseCalculo = r.modalidad() == Modalidad.SIMPLE ? Math.max(0, minimo - base[1]) : minimo;
@@ -189,7 +198,6 @@ public class ServicioIntereses {
                 + (r.periodicidad() == PeriodicidadRegla.SEMANAL ? "semana del " : "mes del ") + periodo.format(DIA) + ")";
         Movimiento m = libro.registrar(NuevoMovimiento.de(familiaId, libro.banco(familiaId), hucha, interes,
                 TipoMovimiento.INTERES, concepto, null).originadoPor(ORIGEN, liquidacion));
-        long hijo = jdbc.sql("SELECT titular_id FROM cuenta WHERE id = ?").param(hucha).query(Long.class).single();
         eventos.publishEvent(new InteresLiquidado(familiaId, hucha, hijo, interes, m.getId()));
         return true;
     }

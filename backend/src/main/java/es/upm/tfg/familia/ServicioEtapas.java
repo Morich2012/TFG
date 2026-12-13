@@ -3,7 +3,6 @@ package es.upm.tfg.familia;
 import java.time.Clock;
 import java.time.Year;
 import java.util.List;
-
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -33,10 +32,10 @@ public class ServicioEtapas {
         if (m.getEtapaFijada() != null) {
             return m.getEtapaFijada().intValue();
         }
-        if (m.getAnioNacimiento() == null) {
+        Integer edad = edad(m);
+        if (edad == null) {
             return 1;
         }
-        int edad = Year.now(reloj).getValue() - m.getAnioNacimiento();
         int nivel = m.getNivel();
         return etapas().stream()
                 .filter(e -> edad >= e.edadMinima() && nivel >= e.nivelMinimo())
@@ -45,18 +44,29 @@ public class ServicioEtapas {
                 .orElse(1);
     }
 
+    /** Edad que cumple el hijo este año, o {@code null} si no se sabe su año de nacimiento. */
+    public Integer edad(Miembro m) {
+        return m.getAnioNacimiento() == null ? null : Year.now(reloj).getValue() - m.getAnioNacimiento();
+    }
+
+    /** Datos de una etapa del catálogo (1 a 5). */
+    public Etapa etapa(int numero) {
+        return etapas().stream().filter(e -> e.numero() == numero).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No existe la etapa " + numero));
+    }
+
     /** El catálogo lo carga la migración V1 y no cambia en ejecución, así que se lee una vez. */
     private List<Etapa> etapas() {
         List<Etapa> actual = etapas;
         if (actual == null) {
-            actual = jdbc.sql("SELECT numero, edad_minima, nivel_minimo FROM etapa ORDER BY numero")
-                    .query((rs, i) -> new Etapa(rs.getInt(1), rs.getInt(2), rs.getInt(3)))
+            actual = jdbc.sql("SELECT numero, nombre, edad_minima, nivel_minimo FROM etapa ORDER BY numero")
+                    .query((rs, i) -> new Etapa(rs.getInt(1), rs.getString(2), rs.getInt(3), rs.getInt(4)))
                     .list();
             etapas = actual;
         }
         return actual;
     }
 
-    private record Etapa(int numero, int edadMinima, int nivelMinimo) {
+    public record Etapa(int numero, String nombre, int edadMinima, int nivelMinimo) {
     }
 }

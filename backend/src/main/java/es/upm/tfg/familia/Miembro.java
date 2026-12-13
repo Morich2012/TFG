@@ -170,6 +170,11 @@ public class Miembro {
         return etapaFijada;
     }
 
+    /** {@code null} vuelve a la etapa automática por edad y nivel (RF-34). */
+    public void setEtapaFijada(Short etapaFijada) {
+        this.etapaFijada = etapaFijada;
+    }
+
     public Instant getConsentimientoEn() {
         return consentimientoEn;
     }

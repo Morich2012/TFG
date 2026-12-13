@@ -58,6 +58,7 @@ class HuchasTest extends PruebaIntegracion {
     void unHijoCreaUnaHuchaYAhorraHastaLaMeta() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
         Sesion lucia = vincularHijo(adulto, hijo);
         ingresar(adulto, hijo, 100);
         String fecha = LocalDate.now(ZoneId.of("Europe/Madrid")).plusMonths(2).toString();
@@ -104,6 +105,7 @@ class HuchasTest extends PruebaIntegracion {
     void retirarYCerrarDevuelvenElDineroAlMonedero() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
         Sesion lucia = vincularHijo(adulto, hijo);
         ingresar(adulto, hijo, 50);
         long hucha = crearHucha(lucia, "{\"nombre\":\"Videojuego\",\"meta\":200}");
@@ -127,6 +129,7 @@ class HuchasTest extends PruebaIntegracion {
     void unaHuchaBloqueadaSoloSeVaciaRenunciandoAlPremio() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
         Sesion lucia = vincularHijo(adulto, hijo);
         ingresar(adulto, hijo, 30);
         long hucha = crearHucha(lucia, "{\"nombre\":\"Patines\",\"meta\":100}");
@@ -145,6 +148,7 @@ class HuchasTest extends PruebaIntegracion {
     void reglasDeLasHuchas() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
         Sesion lucia = vincularHijo(adulto, hijo);
         long hermano = altaHijo(adulto, "Pablo", 2014, null);
         Sesion pablo = vincularHijo(adulto, hermano);
@@ -182,6 +186,7 @@ class HuchasTest extends PruebaIntegracion {
     void laMismaIdempotencyKeyNoAportaDosVeces() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
         Sesion lucia = vincularHijo(adulto, hijo);
         ingresar(adulto, hijo, 50);
         long hucha = crearHucha(lucia, "{\"nombre\":\"Bici\",\"meta\":100}");
