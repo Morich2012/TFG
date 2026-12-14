@@ -377,4 +377,32 @@
     <string name="inflacion_tipo_invalido">Escribe un porcentaje entre 0,01 y 20 con hasta dos decimales.</string>
     <string name="inflacion_ejemplo">Dentro de un año, un premio de 100 monedas costará %1$d.</string>
     <string name="inflacion_hijo">Los precios de la tienda suben un %1$s cada mes: dentro de un año, lo que hoy cuesta 100 costará %2$d. Si guardas el dinero en una hucha con interés, no pierde valor tan rápido. Próxima subida: %3$s.</string>
+    <!-- Iteración 4: presupuesto -->
+    <string name="titulo_presupuesto">Presupuesto</string>
+    <string name="presupuesto_de">Presupuesto de %1$s</string>
+    <string name="presupuesto_explicacion">Decide antes cuánto quieres gastar cada semana en cada cosa. Si terminas la semana sin pasarte, ganas experiencia; y lo que no gastas lo puedes ahorrar.</string>
+    <string name="presupuesto_ficha">Cuánto piensa gastar cada semana en cada categoría y cuánto lleva.</string>
+    <string name="esta_semana">Esta semana</string>
+    <string name="semana_que_viene">La semana que viene</string>
+    <string name="presupuesto_sin">Aún no tienes presupuesto. Planifica antes de gastar.</string>
+    <string name="presupuesto_sin_adulto">Sin presupuesto.</string>
+    <string name="presupuesto_hacer">Hacer presupuesto</string>
+    <string name="presupuesto_total">%1$s en total</string>
+    <string name="presupuesto_abierto">Se cierra el domingo por la noche.</string>
+    <string name="presupuesto_futuro">Hasta el lunes puedes cambiarlo como quieras.</string>
+    <string name="presupuesto_no_cuenta">Lo hiciste cuando ya habías gastado algo, así que esta semana no da experiencia. ¡La próxima, planifica antes!</string>
+    <string name="presupuesto_gastado">%1$s de %2$s</string>
+    <string name="presupuesto_queda">Te quedan %1$s.</string>
+    <string name="presupuesto_cuidado">¡Cuidado, queda poco!</string>
+    <string name="presupuesto_te_pasas">Te has pasado por %1$s.</string>
+    <string name="presupuesto_sin_partida">No estaba en tu presupuesto.</string>
+    <string name="presupuesto_pasada_cumplida">La semana pasada cumpliste tu presupuesto. ¡Bien planificado!</string>
+    <string name="presupuesto_pasada_no">La semana pasada te saliste del presupuesto. Mira en qué se te fue y ajústalo.</string>
+    <string name="presupuesto_ayuda">Escribe cuánto piensas gastar en cada cosa. Deja en blanco lo que no vayas a comprar: si luego gastas en ello, te sales del presupuesto.</string>
+    <string name="presupuesto_solo_bajar">La semana ya ha empezado: puedes bajar un límite o quitarlo, pero no subirlo.</string>
+    <string name="presupuesto_limite_invalido">Escribe un número de monedas.</string>
+    <string name="presupuesto_vacio">Pon al menos una categoría.</string>
+    <string name="presupuesto_aviso_queda_poco">Con esta compra llevarás %2$s de %3$s en «%1$s»: casi has llegado a tu límite.</string>
+    <string name="presupuesto_aviso_se_pasa">Con esta compra te pasas de tu presupuesto en «%1$s»: llevarías %2$s y tu límite es %3$s.</string>
+    <string name="presupuesto_aviso_sin_partida">«%1$s» no está en tu presupuesto de esta semana: si lo compras, te sales del presupuesto.</string>
 </resources>

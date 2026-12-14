@@ -1,5 +1,6 @@
 package es.upm.tfg.reglas;
 
+import es.upm.tfg.presupuesto.ServicioPresupuestos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -10,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * El actor Sistema de las reglas periódicas: cada hora (y al arrancar) paga las pagas del día
- * (CU-09), liquida el interés de los periodos cerrados (CU-23) y sube los precios por la inflación
- * (CU-15). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
+ * (CU-09), liquida el interés de los periodos cerrados (CU-23), sube los precios por la inflación
+ * (CU-15) y cierra las semanas de presupuesto terminadas (CU-25). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
  * servidor; repetir no es un problema porque {@code liquidacion} lo impide.
  *
  * <p>Se desactiva con {@code app.liquidaciones.activo=false} (lo hacen las pruebas, que llaman a los
@@ -26,11 +27,14 @@ class LiquidadorReglas {
     private final ServicioPagas pagas;
     private final ServicioIntereses intereses;
     private final ServicioInflacion inflacion;
+    private final ServicioPresupuestos presupuestos;
 
-    LiquidadorReglas(ServicioPagas pagas, ServicioIntereses intereses, ServicioInflacion inflacion) {
+    LiquidadorReglas(ServicioPagas pagas, ServicioIntereses intereses, ServicioInflacion inflacion,
+            ServicioPresupuestos presupuestos) {
         this.pagas = pagas;
         this.intereses = intereses;
         this.inflacion = inflacion;
+        this.presupuestos = presupuestos;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -52,6 +56,10 @@ class LiquidadorReglas {
         n = inflacion.aplicarPendientes();
         if (n > 0) {
             log.info("Precios subidos por la inflación: {}", n);
+        }
+        n = presupuestos.cerrarPendientes();
+        if (n > 0) {
+            log.info("Semanas de presupuesto cerradas: {}", n);
         }
     }
 }

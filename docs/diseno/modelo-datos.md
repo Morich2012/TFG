@@ -167,7 +167,7 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Inflación | Cada mes, precio nuevo = `ceil(precio × (10000 + tipo_mensual_pb) / 10000)`, guardado en `precio_recompensa` |
 | Conversión a euros | céntimos = monedas × 100 / monedas_por_euro; solo se aceptan cantidades que den céntimos exactos |
 
-### 4.1 Cambios de la iteración 4 (V6)
+### 4.1 Cambios de la iteración 4 (V6 a V8)
 
 Al implementar las reglas anteriores se han concretado estas, que mandan sobre la tabla:
 
@@ -179,6 +179,7 @@ Al implementar las reglas anteriores se han concretado estas, que mandan sobre l
 | Inflación | Se guarda el precio teórico con decimales (`recompensa.precio_exacto`) y cada mes se multiplica por (10000 + tipo_mensual_pb) / 10000; el precio que se cobra es su redondeo. Así las subidas pequeñas se acumulan en vez de perderse o de inflarse con cada redondeo hacia arriba |
 | Hucha bloqueada | Premio = `floor(saldo × familia.bloqueo_pb_semanal × semanas completas / 10000)`, que se paga al llegar la fecha |
 | Paga, inflación | Como el interés, llevan `activa_desde`: solo se aplican los periodos posteriores, y la paga recupera las atrasadas (hasta 52) |
+| Presupuesto | Gasto de una partida = compras de su categoría en la semana (lunes a domingo, zona de la familia), menos devoluciones y anulando correcciones; lo que sale sin categoría no cuenta. Gastar en una categoría sin partida incumple el presupuesto. Empezada la semana, los límites solo bajan. La V8 añade `presupuesto.creado_en`: la semana cumplida solo da experiencia si el presupuesto se hizo antes del primer gasto. `aviso_80_en` y `aviso_100_en` se dejan para las notificaciones (RF-28): la app avisa antes de comprar |
 | Datos existentes | La V6 deja activadas a mano las mecánicas que cada hijo ya usaba (huchas, interés, bloqueo), para no quitarle nada al actualizar |
 
 ## 5. Lo que se añadirá después

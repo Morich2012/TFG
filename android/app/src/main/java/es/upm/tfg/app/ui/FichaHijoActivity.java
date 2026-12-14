@@ -79,6 +79,7 @@ public class FichaHijoActivity extends AppCompatActivity {
                 cabecera.add(tarjetaProgreso(e.progreso));
                 cabecera.add(tarjetaPaga(e));
                 cabecera.add(tarjetaNumeros());
+                cabecera.add(tarjetaPresupuesto());
             }
             progreso.submitList(cabecera);
             mecanicas.submitList(tarjetasMecanicas(e.mecanicas));
@@ -274,6 +275,15 @@ public class FichaHijoActivity extends AppCompatActivity {
         } catch (NumberFormatException e) {
             return -1;
         }
+    }
+
+    private Tarjeta tarjetaPresupuesto() {
+        return Tarjeta.de("presupuesto", getString(R.string.titulo_presupuesto))
+                .detalle(getString(R.string.presupuesto_ficha))
+                .alPulsar(() -> startActivity(new Intent(this, PresupuestoActivity.class)
+                        .putExtra(PresupuestoActivity.EXTRA_HIJO, hijoId)
+                        .putExtra(PresupuestoActivity.EXTRA_NOMBRE, nombre)))
+                .crear();
     }
 
     private Tarjeta tarjetaNumeros() {

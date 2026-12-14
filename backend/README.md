@@ -28,7 +28,9 @@ el cuestionario de conocimientos y hábitos inicial y final, con sus preguntas e
 (`obtenerCuestionario`, `responderCuestionario`, `resultadosCuestionarios`): hay **61 de las 70**. Bloque 4:
 la paga periódica de cada hijo, con una parte que puede ir sola a una hucha, y la inflación mensual de los
 precios de la tienda. Suma 5 operaciones (`obtenerPaga`, `configurarPaga`, `quitarPaga`, `obtenerInflacion`,
-`configurarInflacion`): hay **66 de las 70**.
+`configurarInflacion`): hay **66 de las 70**. Bloque 5: el presupuesto semanal por categorías que hace
+cada hijo, con lo gastado en cada partida, el cierre del domingo y su experiencia y logros. Suma 2
+operaciones (`obtenerPresupuesto`, `definirPresupuesto`): hay **68 de las 70**.
 
 ## Cómo ejecutarlo
 
@@ -101,6 +103,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `CuestionariosTest` | Preguntas sin la respuesta correcta, corrección por área PISA, puntuación de hábitos aparte, una vez por momento (409 `YA_RESPONDIDO`), el final una semana después del inicial, respuestas incompletas, repetidas, fuera de rango o de otro cuestionario, cada uno responde el suyo, un hijo solo ve sus resultados |
 | `PagaTest` | Paga semanal con una parte a la hucha, una vez por día de paga, el hijo la ve pero no la cambia, quitarla deja de pagar; pagas atrasadas (como mucho 52) y mensual el día 28; cambiar la cantidad mantiene el calendario y cambiar el día lo reinicia; sin la mecánica `PAGA` no se paga; validaciones (día, porcentaje sin hucha, hucha de otro hijo, adulto) |
 | `InflacionTest` | 1 % al mes sobre 10 monedas: sigue en 10 cuatro meses y pasa a 11 el quinto (precio exacto 10,5101); las de dinero real no suben; historial de precios con motivo `INFLACION`; un precio cambiado a mano reinicia el exacto; regla inactiva |
+| `PresupuestoTest` | Solo el hijo con la mecánica lo hace y el adulto lo ve; gasto por partida con su porcentaje; empezada la semana solo se bajan límites, la siguiente se rehace libremente; gastar sin partida incumple; hecho después de gastar no da experiencia; cierre una sola vez con «Cuentas claras» y, tras cuatro semanas seguidas, «Planificador»; semana cerrada (409 `SEMANA_CERRADA`), fecha que no es lunes, demasiado lejos, partidas repetidas, vacías o de categorías que no existen |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -111,7 +114,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -123,6 +126,7 @@ backend/
     ├── reglas/                   interés, paga e inflación, y su liquidación periódica (LiquidadorReglas)
     ├── progreso/                 mecánicas por etapa y nivel (x-mecanica), experiencia, niveles, logros e hitos
     ├── estadisticas/             datos de las gráficas de un hijo
+    ├── presupuesto/              presupuesto semanal por categorías y su cierre
     └── cuestionarios/            cuestionario de conocimientos inicial y final
 ```
 
@@ -353,8 +357,25 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   subida, y al 1-2 % apenas se nota. Es una limitación de la evaluación, no del diseño; para verla antes
   en local basta con adelantar `activa_desde` de `regla_inflacion` en la base de datos de desarrollo,
   como con el interés.
+- **Presupuesto semanal (RF-21).** El hijo reparte lo que piensa gastar en la semana (de lunes a
+  domingo, en la zona de la familia) entre categorías, para esta semana o hasta cuatro por delante. Lo
+  gastado en cada partida sale del libro con las mismas reglas que las estadísticas
+  (`ServicioEstadisticas.gastosPorCategoria`): las devoluciones restan y las correcciones anulan; lo que
+  sale sin categoría (un ajuste de los padres) no cuenta. Gastar en una categoría sin partida es salirse
+  del presupuesto (CU-24, 2a), y la respuesta la muestra como una partida de límite 0. No bloquea
+  compras: la app avisa antes de comprar si la partida pasa del 80 % o del 100 %, que es cuando el aviso
+  sirve para decidir; las columnas `aviso_80_en` y `aviso_100_en` quedan para las notificaciones (RF-28).
+- **Un presupuesto sin trampas.** Empezada la semana, los límites solo se pueden bajar (o quitar una
+  partida); subir uno da `409 ESTADO_INVALIDO`. Y la semana solo da experiencia si el presupuesto se hizo
+  antes del primer gasto (`creado_en`, columna nueva de V8): si no, bastaría con hacerlo el domingo con
+  lo ya gastado. Se ve igual, con `cuentaParaLogros` a falso para que la app lo explique.
+- **Cierre del domingo.** La liquidación horaria cierra las semanas terminadas, en orden y una sola vez
+  (fila `CIERRE_PRESUPUESTO` en `liquidacion`), y anota si se cumplió. Si se cumplió y contaba, publica
+  `PresupuestoCumplido`: `MotorExperiencia` da 30 puntos, «Cuentas claras» la primera vez y
+  «Planificador» tras cuatro semanas seguidas.
 - **Un solo liquidador.** `LiquidadorIntereses` pasa a ser `LiquidadorReglas`: cada hora paga las pagas,
-  después los intereses (así la paga ahorrada cuenta en la hucha) y después aplica la inflación. Se
+  después los intereses (así la paga ahorrada cuenta en la hucha), después aplica la inflación y por
+  último cierra las semanas de presupuesto. Se
   desactiva con `app.liquidaciones.activo=false`, como en las pruebas.
 - **La respuesta correcta no sale del servidor.** `obtenerCuestionario` no la devuelve y el resultado solo
   dice cuántas se aciertan por área, para que el cuestionario final siga midiendo. Hay que responder todas

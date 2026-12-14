@@ -87,7 +87,33 @@ public class ServicioEstadisticas {
                 .param("hijo", miembroId).param("familia", u.familiaId())
                 .param("desde", Timestamp.from(desdeInstante))
                 .query().singleRow();
-        List<Apunte> apuntes = jdbc.sql("""
+        List<Apunte> apuntes = apuntes(u.familiaId(), miembroId, desdeInstante, hastaInstante);
+
+        CalculoEstadisticas.Resultado r = CalculoEstadisticas.calcular(periodos, finales,
+                ((Number) saldo.get("monedero")).longValue(), ((Number) saldo.get("huchas")).longValue(), apuntes);
+        Map<Long, CategoriaDto> categorias = categorias(u.familiaId());
+        List<GastoCategoria> gastos = r.gastos().entrySet().stream()
+                .map(e -> new GastoCategoria(e.getKey() == null ? null : categorias.get(e.getKey()), e.getValue()))
+                .sorted(Comparator.comparingLong(GastoCategoria::total).reversed())
+                .toList();
+        return new EstadisticasDto(inicio, fin, agrupacion, r.serie(), r.ingresos(), gastos, r.interes(),
+                r.tasaAhorro());
+    }
+
+    /**
+     * Lo gastado por un hijo en cada categoría entre dos instantes, con las mismas reglas que la
+     * gráfica (las devoluciones restan, las correcciones anulan el original). No incluye lo que sale
+     * sin categoría (un ajuste, una transferencia). Lo usa el presupuesto semanal.
+     */
+    public Map<Long, Long> gastosPorCategoria(long familiaId, long hijoId, Instant desde, Instant hasta) {
+        Map<Long, Long> gastos = new HashMap<>(CalculoEstadisticas.calcular(List.of(LocalDate.EPOCH), List.of(hasta),
+                0, 0, apuntes(familiaId, hijoId, desde, hasta)).gastos());
+        gastos.remove(null);
+        return gastos;
+    }
+
+    private List<Apunte> apuntes(long familiaId, long hijoId, Instant desde, Instant hasta) {
+        return jdbc.sql("""
                 SELECT m.creado_en, m.cantidad, m.tipo, m.categoria_id,
                        CASE WHEN co.titular_id = :hijo THEN co.tipo ELSE 'FUERA' END AS origen,
                        CASE WHEN cd.titular_id = :hijo THEN cd.tipo ELSE 'FUERA' END AS destino,
@@ -99,19 +125,9 @@ public class ServicioEstadisticas {
                  WHERE m.familia_id = :familia AND m.creado_en >= :desde AND m.creado_en < :hasta
                    AND (co.titular_id = :hijo OR cd.titular_id = :hijo)
                  ORDER BY m.creado_en, m.id""")
-                .param("hijo", miembroId).param("familia", u.familiaId())
-                .param("desde", Timestamp.from(desdeInstante)).param("hasta", Timestamp.from(hastaInstante))
+                .param("hijo", hijoId).param("familia", familiaId)
+                .param("desde", Timestamp.from(desde)).param("hasta", Timestamp.from(hasta))
                 .query(ServicioEstadisticas::apunte).list();
-
-        CalculoEstadisticas.Resultado r = CalculoEstadisticas.calcular(periodos, finales,
-                ((Number) saldo.get("monedero")).longValue(), ((Number) saldo.get("huchas")).longValue(), apuntes);
-        Map<Long, CategoriaDto> categorias = categorias(u.familiaId());
-        List<GastoCategoria> gastos = r.gastos().entrySet().stream()
-                .map(e -> new GastoCategoria(e.getKey() == null ? null : categorias.get(e.getKey()), e.getValue()))
-                .sorted(Comparator.comparingLong(GastoCategoria::total).reversed())
-                .toList();
-        return new EstadisticasDto(inicio, fin, agrupacion, r.serie(), r.ingresos(), gastos, r.interes(),
-                r.tasaAhorro());
     }
 
     private Map<Long, CategoriaDto> categorias(long familiaId) {
