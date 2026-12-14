@@ -348,6 +348,11 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   recompensas en dinero real (su precio sale de euros reales) ni las archivadas. Cada subida queda en
   `precio_recompensa` con motivo `INFLACION`, y un precio cambiado a mano vuelve a ser el exacto. Junto con
   el interés de las huchas, enseña que el dinero guardado sin interés compra cada vez menos.
+- **Inflación mensual también en la prueba con familias.** Es la periodicidad real (el IPC se publica
+  cada mes), así que no se acelera para la evaluación: en dos semanas de prueba habrá como mucho una
+  subida, y al 1-2 % apenas se nota. Es una limitación de la evaluación, no del diseño; para verla antes
+  en local basta con adelantar `activa_desde` de `regla_inflacion` en la base de datos de desarrollo,
+  como con el interés.
 - **Un solo liquidador.** `LiquidadorIntereses` pasa a ser `LiquidadorReglas`: cada hora paga las pagas,
   después los intereses (así la paga ahorrada cuenta en la hucha) y después aplica la inflación. Se
   desactiva con `app.liquidaciones.activo=false`, como en las pruebas.
