@@ -15,6 +15,7 @@ import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
+import es.upm.tfg.app.datos.Presupuestos;
 import es.upm.tfg.app.databinding.ActivityTiendaBinding;
 
 /**
@@ -122,7 +123,7 @@ public class TiendaActivity extends AppCompatActivity {
             lista.add(Tarjeta.de("r" + r.id, r.nombre)
                     .cifra(Textos.monedas(this, r.precio))
                     .detalle(detalle.toString())
-                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e.saldo), llega && !agotada)
+                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e.saldo, e.presupuesto), llega && !agotada)
                     .crear());
         }
         return lista;
@@ -141,10 +142,36 @@ public class TiendaActivity extends AppCompatActivity {
         return lista;
     }
 
-    /** La pausa antes de pagar: ¿lo necesito o solo me apetece? (compra impulsiva). */
-    private void confirmarCompra(Dto.Recompensa r, long saldo) {
+    /** Cómo quedaría su partida del presupuesto con la compra, o null si no hay nada que decir. */
+    private String avisoPresupuesto(Dto.Recompensa r, Dto.Presupuesto p) {
+        if (r.categoria == null) {
+            return null;
+        }
+        Presupuestos.Aviso aviso = Presupuestos.alComprar(p, r.categoria.id, r.precio);
+        if (aviso == Presupuestos.Aviso.SIN_PARTIDA) {
+            return getString(R.string.presupuesto_aviso_sin_partida, r.categoria.nombre);
+        }
+        if (aviso == Presupuestos.Aviso.NINGUNO) {
+            return null;
+        }
+        Dto.PartidaPresupuesto x = Presupuestos.partida(p, r.categoria.id);
+        return getString(aviso == Presupuestos.Aviso.SE_PASA ? R.string.presupuesto_aviso_se_pasa
+                        : R.string.presupuesto_aviso_queda_poco, r.categoria.nombre,
+                Textos.monedas(this, x.gastado + r.precio), Textos.monedas(this, x.limite));
+    }
+
+    /**
+     * La pausa antes de pagar: ¿lo necesito o solo me apetece? (compra impulsiva). Dice con qué se
+     * queda y, si tiene presupuesto, cómo queda su partida (RF-21).
+     */
+    private void confirmarCompra(Dto.Recompensa r, long saldo, Dto.Presupuesto presupuesto) {
+        String mensaje = getString(R.string.comprar_mensaje, Textos.monedas(this, saldo - r.precio));
+        String aviso = avisoPresupuesto(r, presupuesto);
+        if (aviso != null) {
+            mensaje += "\n\n" + aviso;
+        }
         Dialogos.confirmar(this, getString(R.string.comprar_titulo, r.nombre, Textos.monedas(this, r.precio)),
-                getString(R.string.comprar_mensaje, Textos.monedas(this, saldo - r.precio)),
+                mensaje,
                 getString(R.string.comprar), () -> modelo.comprar(r));
     }
 

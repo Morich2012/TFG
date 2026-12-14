@@ -133,6 +133,17 @@ public interface Api {
     @PUT("familias/{familiaId}/reglas/interes")
     Call<Dto.ReglaInteres> configurarInteres(@Path("familiaId") long familiaId, @Body Dto.ReglaInteres regla);
 
+    // ---- Presupuesto
+
+    /** semana: su lunes (AAAA-MM-DD) o "actual". 404 (NO_ENCONTRADO) si no hay presupuesto. */
+    @GET("familias/{familiaId}/miembros/{miembroId}/presupuestos/{semana}")
+    Call<Dto.Presupuesto> obtenerPresupuesto(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Path("semana") String semana);
+
+    @PUT("familias/{familiaId}/miembros/{miembroId}/presupuestos/{semana}")
+    Call<Dto.Presupuesto> definirPresupuesto(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Path("semana") String semana, @Body Dto.DefinirPresupuesto presupuesto);
+
     // ---- Paga e inflación
 
     /** 404 (NO_ENCONTRADO) si el hijo no tiene paga. */

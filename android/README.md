@@ -22,6 +22,7 @@ de `docs/diseno/api/openapi.yaml`.
 | Hijo y adulto | Cuestionario (iteración 4) | Responder el cuestionario de conocimientos al empezar y, una semana después, el final, pregunta a pregunta (primero las de conocimiento y después las de hábitos); ver sus aciertos por área, su puntuación de hábitos y cuánto ha mejorado. El adulto ve también los de cada miembro de la familia |
 | Adulto | Paga e inflación (iteración 4) | En la ficha del hijo, poner, cambiar o quitar su paga (cantidad, cada semana o cada mes, qué día y qué parte va sola a una de sus huchas, con un ejemplo en vivo del reparto); en Tienda y ahorro, fijar la inflación mensual de los precios con un ejemplo de lo que costará un premio de 100 dentro de un año |
 | Hijo | Paga e inflación (iteración 4) | En el inicio, cuánto cobra en su próxima paga, cuándo y qué parte irá a su hucha; en la tienda, cuánto suben los precios cada mes, qué costará dentro de un año lo que hoy cuesta 100, por qué ayuda ahorrar con interés y cuándo es la próxima subida |
+| Hijo | Presupuesto (iteración 4) | Repartir lo que piensa gastar esta semana o la siguiente entre categorías; ver cuánto lleva y cuánto le queda de cada partida, con aviso cuando queda poco, y cómo le fue la semana pasada. Al comprar en la tienda, si la compra le deja cerca del límite, le pasa de él o es de algo que no estaba en el presupuesto, se lo dice antes de confirmar. El adulto lo ve (sin cambiarlo) desde la ficha del hijo |
 | Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
@@ -70,6 +71,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Desbloqueos.java   Qué mecánicas bloqueadas se enseñan con candado (Java puro, probado)
 │   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, desbloqueos y logros (probado)
 │   ├── Cuestionarios.java Qué cuestionario le toca a cada uno: inicial, final o ninguno (probado)
+│   ├── Presupuestos.java  Avisos del presupuesto al comprar (80 % y 100 %) y barras (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -82,6 +84,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── FichaHijoActivity                          Nivel, etapa, paga y mecánicas de un hijo (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
+    ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
     └── GraficaSaldo.java                          Gráfica de barras apiladas dibujada con Canvas
 ```
 
@@ -138,6 +141,12 @@ app/src/main/java/es/upm/tfg/app/
   alguna hucha; el día del mes llega al 28 para que exista en todos los meses. Si la familia no tiene
   regla de inflación o no tiene paga, el servidor responde 404 y la app lo trata como «sin regla»
   (`ModeloBase.RecogerOpcional`).
+
+- **Presupuesto que avisa antes, no después** (iteración 4): el presupuesto no bloquea compras, porque
+  equivocarse con poco dinero también enseña; pero el aviso llega en la confirmación de la compra, cuando
+  todavía se puede cambiar de idea, y no cuando ya se ha gastado. Si la semana ya ha empezado, el
+  formulario explica que solo se pueden bajar límites, y si lo hizo después de gastar, la pantalla
+  explica por qué esa semana no da experiencia.
 
 ## Limitaciones conocidas
 

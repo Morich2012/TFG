@@ -122,6 +122,7 @@ public class HijoActivity extends AppCompatActivity {
         // Las huchas se pueden abrir si ya tiene alguna, aunque no pueda crear más.
         boton(vista.irTienda, e, "TIENDA", false, nivel, etapa, TiendaActivity.class);
         boton(vista.irHuchas, e, "HUCHA_META", e.tieneHuchas, nivel, etapa, HuchasActivity.class);
+        boton(vista.irPresupuesto, e, "PRESUPUESTO", false, nivel, etapa, PresupuestoActivity.class);
 
         StringBuilder texto = new StringBuilder();
         for (Dto.MecanicaMiembro m : Desbloqueos.proximas(e.mecanicas, nivel, etapa)) {

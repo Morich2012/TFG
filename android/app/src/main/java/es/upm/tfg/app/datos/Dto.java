@@ -1,5 +1,6 @@
 package es.upm.tfg.app.datos;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -184,6 +185,53 @@ public final class Dto {
         public ReglaInflacion(int tipoMensualPb, boolean activa) {
             this.tipoMensualPb = tipoMensualPb;
             this.activa = activa;
+        }
+    }
+
+    /** Esquema Presupuesto (RF-21). cumplido es null mientras la semana está abierta. */
+    public static class Presupuesto {
+        public long id;
+        public long hijoId;
+        public String semana;
+        public boolean cerrado;
+        public Boolean cumplido;
+        public boolean cuentaParaLogros;
+        public List<PartidaPresupuesto> partidas = new ArrayList<>();
+    }
+
+    /** Una partida del presupuesto; las categorías con gasto y sin partida vienen con límite 0. */
+    public static class PartidaPresupuesto {
+        public Categoria categoria;
+        public long limite;
+        public long gastado;
+        public double porcentaje;
+
+        public PartidaPresupuesto() {
+        }
+
+        public PartidaPresupuesto(Categoria categoria, long limite, long gastado) {
+            this.categoria = categoria;
+            this.limite = limite;
+            this.gastado = gastado;
+        }
+    }
+
+    /** Cuerpo de definirPresupuesto. */
+    public static class DefinirPresupuesto {
+        public final List<PartidaNueva> partidas;
+
+        public DefinirPresupuesto(List<PartidaNueva> partidas) {
+            this.partidas = partidas;
+        }
+    }
+
+    public static class PartidaNueva {
+        public final long categoriaId;
+        public final long limite;
+
+        public PartidaNueva(long categoriaId, long limite) {
+            this.categoriaId = categoriaId;
+            this.limite = limite;
         }
     }
 
