@@ -84,21 +84,27 @@ class EsquemaIteracion4Test extends PruebaIntegracion {
         String reto = """
                 INSERT INTO reto (familia_id, hijo_id, tipo, objetivo, categoria_id, semana, recompensa, propuesto_por)
                 VALUES (?, ?, ?, ?, ?, ?, 10, ?)""";
+        // Cada uno en su semana (V9: un reto por hijo y semana); los que fallan, en semanas libres.
         jdbc.sql(reto).params(familia, hijo, "AHORRAR_CANTIDAD", 50, null, lunes(), admin).update();
-        jdbc.sql(reto).params(familia, hijo, "NO_GASTAR_EN_CATEGORIA", null, categoria, lunes(), admin).update();
-        jdbc.sql(reto).params(familia, hijo, "GASTAR_MENOS", null, null, lunes(), admin).update();
-        jdbc.sql(reto).params(familia, hijo, "GASTAR_MENOS", null, categoria, lunes(), admin).update();
+        jdbc.sql(reto).params(familia, hijo, "NO_GASTAR_EN_CATEGORIA", null, categoria, lunes().plusWeeks(1), admin).update();
+        jdbc.sql(reto).params(familia, hijo, "GASTAR_MENOS", null, null, lunes().plusWeeks(2), admin).update();
+        jdbc.sql(reto).params(familia, hijo, "GASTAR_MENOS", null, categoria, lunes().plusWeeks(3), admin).update();
 
-        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "AHORRAR_CANTIDAD", null, null, lunes(), admin)
+        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "AHORRAR_CANTIDAD", null, null, lunes().plusWeeks(10), admin)
                 .update()).as("sin objetivo").isInstanceOf(DataAccessException.class);
-        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "NO_TOCAR_HUCHA", 5, null, lunes(), admin)
+        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "NO_TOCAR_HUCHA", 5, null, lunes().plusWeeks(11), admin)
                 .update()).as("objetivo de más").isInstanceOf(DataAccessException.class);
-        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "NO_GASTAR_EN_CATEGORIA", null, null, lunes(), admin)
+        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "NO_GASTAR_EN_CATEGORIA", null, null, lunes().plusWeeks(12), admin)
                 .update()).as("sin categoría").isInstanceOf(DataAccessException.class);
-        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "TASA_AHORRO", 150, null, lunes(), admin)
+        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "TASA_AHORRO", 150, null, lunes().plusWeeks(13), admin)
                 .update()).as("más del 100 %").isInstanceOf(DataAccessException.class);
-        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "COMPLETAR_TAREAS", 3, null, lunes().plusDays(1), admin)
+        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "COMPLETAR_TAREAS", 3, null, lunes().plusWeeks(14).plusDays(1), admin)
                 .update()).as("semana que no empieza en lunes").isInstanceOf(DataAccessException.class);
+        assertThatThrownBy(() -> jdbc.sql(reto).params(familia, hijo, "COMPLETAR_TAREAS", 3, null, lunes(), admin)
+                .update()).as("dos retos la misma semana").isInstanceOf(DataAccessException.class);
+        // Uno retirado no cuenta: se puede proponer otro esa semana.
+        jdbc.sql("UPDATE reto SET estado = 'RETIRADO' WHERE hijo_id = ? AND semana = ?").params(hijo, lunes()).update();
+        jdbc.sql(reto).params(familia, hijo, "COMPLETAR_TAREAS", 3, null, lunes(), admin).update();
     }
 
     @Test

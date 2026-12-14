@@ -35,7 +35,7 @@ Prioridad MoSCoW e iteración según las historias de usuario del análisis.
 | RF-21 | Un hijo puede definir un presupuesto semanal por categorías; la app avisa al llegar al 80 % y al superarlo | Should | CU-24, CU-25 | `PUT /familias/{familiaId}/miembros/{miembroId}/presupuestos/{semana}` | presupuesto, partida_presupuesto |
 | RF-22 | El sistema otorga experiencia por comportamientos financieros y calcula el nivel | Must | CU-26, CU-27 | `GET /familias/{familiaId}/miembros/{miembroId}/progreso`, `GET /familias/{familiaId}/miembros/{miembroId}/eventos-experiencia` | evento_experiencia, miembro |
 | RF-23 | El sistema concede logros automáticamente al cumplirse sus condiciones | Must | CU-26, CU-27 | `GET /familias/{familiaId}/miembros/{miembroId}/progreso` | logro, logro_miembro |
-| RF-24 | Un adulto puede proponer retos semanales y el hijo aceptarlos | Should | — | Pendiente (iteración 4) | Pendiente |
+| RF-24 | Un adulto puede proponer retos semanales y el hijo aceptarlos | Should | — | `POST /familias/{familiaId}/retos`, `GET /familias/{familiaId}/retos`, `PUT /familias/{familiaId}/retos/{retoId}/aceptacion`, `PUT /familias/{familiaId}/retos/{retoId}/retirada` | reto, movimiento, evento_experiencia |
 | RF-25 | Las mecánicas avanzadas se desbloquean al alcanzar ciertos niveles | Must | CU-06, CU-26 | `GET /familias/{familiaId}/miembros/{miembroId}/mecanicas` | mecanica, mecanica_miembro |
 | RF-26 | Cada miembro puede ver la evolución de su saldo, sus gastos por categoría y su ahorro en gráficas | Must | CU-28 | `GET /familias/{familiaId}/miembros/{miembroId}/estadisticas` | movimiento |
 | RF-27 | Un adulto puede ver un resumen de cada hijo | Must | CU-28 | `GET /familias/{familiaId}/resumen` | cuenta, asignacion_tarea, compra, pago_pendiente |
