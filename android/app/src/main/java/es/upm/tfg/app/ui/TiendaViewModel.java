@@ -27,21 +27,24 @@ public class TiendaViewModel extends ModeloBase {
         final List<Dto.Recompensa> recompensas;
         final List<Dto.Compra> compras;
         final List<Dto.Cuenta> huchas;
+        /** null si la familia no tiene inflación. */
+        final Dto.ReglaInflacion inflacion;
         final ErrorApi error;
 
         Estado(boolean cargando, long saldo, int monedasPorEuro, List<Dto.Recompensa> recompensas,
-                List<Dto.Compra> compras, List<Dto.Cuenta> huchas, ErrorApi error) {
+                List<Dto.Compra> compras, List<Dto.Cuenta> huchas, Dto.ReglaInflacion inflacion, ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
             this.monedasPorEuro = monedasPorEuro;
             this.recompensas = Collections.unmodifiableList(new ArrayList<>(recompensas));
             this.compras = Collections.unmodifiableList(new ArrayList<>(compras));
             this.huchas = Collections.unmodifiableList(new ArrayList<>(huchas));
+            this.inflacion = inflacion;
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, saldo, monedasPorEuro, recompensas, compras, huchas, error);
+            return new Estado(cargando, saldo, monedasPorEuro, recompensas, compras, huchas, inflacion, error);
         }
 
         /** La hucha a la que menos le falta para su meta, o null. */
@@ -57,7 +60,7 @@ public class TiendaViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, 0, 10,
-            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null));
+            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null));
 
     public TiendaViewModel(@NonNull Application app) {
         super(app);
@@ -75,13 +78,16 @@ public class TiendaViewModel extends ModeloBase {
         List<Dto.Recompensa> recompensas = new ArrayList<>();
         List<Dto.Compra> compras = new ArrayList<>();
         List<Dto.Cuenta> huchas = new ArrayList<>();
-        Espera espera = new Espera(4, error -> {
+        Dto.ReglaInflacion[] inflacion = {null};
+        Espera espera = new Espera(5, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, null));
+                estado.setValue(new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
+                        null));
             }
         });
+        cliente.enviar(cliente.api().obtenerInflacion(familiaId), new RecogerOpcional<>(espera, r -> inflacion[0] = r));
         cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas -> {
             for (Dto.Cuenta c : cuentas) {
                 if ("MONEDERO".equals(c.tipo)) {

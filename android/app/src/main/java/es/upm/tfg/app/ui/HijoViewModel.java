@@ -34,21 +34,24 @@ public class HijoViewModel extends AndroidViewModel {
         final Dto.Progreso progreso;
         /** null hasta que llega: mientras, la app no bloquea nada (el servidor decide). */
         final List<Dto.MecanicaMiembro> mecanicas;
+        /** null si no tiene paga. */
+        final Dto.ReglaPaga paga;
         final ErrorApi error;
 
         Estado(boolean cargando, Long saldo, boolean tieneHuchas, List<Dto.Asignacion> tareas, Dto.Progreso progreso,
-                List<Dto.MecanicaMiembro> mecanicas, ErrorApi error) {
+                List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga, ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
             this.tieneHuchas = tieneHuchas;
             this.tareas = Collections.unmodifiableList(new ArrayList<>(tareas));
             this.progreso = progreso;
             this.mecanicas = mecanicas == null ? null : Collections.unmodifiableList(new ArrayList<>(mecanicas));
+            this.paga = paga;
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, saldo, tieneHuchas, tareas, progreso, mecanicas, error);
+            return new Estado(cargando, saldo, tieneHuchas, tareas, progreso, mecanicas, paga, error);
         }
     }
 
@@ -56,7 +59,7 @@ public class HijoViewModel extends AndroidViewModel {
     private final long familiaId;
     private final long miembroId;
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, null, false, Collections.<Dto.Asignacion>emptyList(), null, null, null));
+            new Estado(false, null, false, Collections.<Dto.Asignacion>emptyList(), null, null, null, null));
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
 
     public HijoViewModel(@NonNull Application app) {
@@ -86,8 +89,12 @@ public class HijoViewModel extends AndroidViewModel {
         List<Dto.MecanicaMiembro> mecanicas = antes.mecanicas == null ? null : new ArrayList<>(antes.mecanicas);
         List<Dto.MecanicaMiembro> nuevas = new ArrayList<>();
         boolean[] llegaronMecanicas = {false};
-        Espera espera = new Espera(4, error -> estado.setValue(new Estado(false, saldo[0], tieneHuchas[0], tareas,
-                progreso[0], llegaronMecanicas[0] ? nuevas : mecanicas, error)));
+        Dto.ReglaPaga[] paga = {antes.paga};
+        Espera espera = new Espera(5, error -> estado.setValue(new Estado(false, saldo[0], tieneHuchas[0], tareas,
+                progreso[0], llegaronMecanicas[0] ? nuevas : mecanicas, paga[0], error)));
+
+        cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId),
+                new ModeloBase.RecogerOpcional<>(espera, p -> paga[0] = p));
 
         cliente.enviar(cliente.api().listarCuentas(familiaId), new ModeloBase.Recoger<>(espera, cuentas -> {
             // El servidor solo devuelve al hijo sus propias cuentas.

@@ -145,6 +145,48 @@ public final class Dto {
         }
     }
 
+    /** Esquema ReglaPaga (RF-11). dia: 1-7 (lunes-domingo) si es semanal; 1-28 si es mensual. */
+    public static class ReglaPaga {
+        public long cantidad;
+        public String periodicidad;
+        public int dia;
+        public Integer porcentajeAhorro;
+        public Long huchaDestinoId;
+        public Boolean activa;
+        public String proximaPaga;
+
+        public ReglaPaga() {
+        }
+
+        public ReglaPaga(long cantidad, String periodicidad, int dia, int porcentajeAhorro, Long huchaDestinoId) {
+            this.cantidad = cantidad;
+            this.periodicidad = periodicidad;
+            this.dia = dia;
+            this.porcentajeAhorro = porcentajeAhorro;
+            this.huchaDestinoId = huchaDestinoId;
+            this.activa = true;
+        }
+
+        public int ahorro() {
+            return porcentajeAhorro == null ? 0 : porcentajeAhorro;
+        }
+    }
+
+    /** Esquema ReglaInflacion (RF-17): 100 = 1 % al mes. */
+    public static class ReglaInflacion {
+        public int tipoMensualPb;
+        public Boolean activa;
+        public String proximaSubida;
+
+        public ReglaInflacion() {
+        }
+
+        public ReglaInflacion(int tipoMensualPb, boolean activa) {
+            this.tipoMensualPb = tipoMensualPb;
+            this.activa = activa;
+        }
+    }
+
     /** Esquema Movimiento (solo lo que la app muestra). */
     public static class Movimiento {
         public long id;

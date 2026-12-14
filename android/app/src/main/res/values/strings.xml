@@ -337,4 +337,44 @@
     <string name="area_PG">Planificación y gestión</string>
     <string name="area_RR">Riesgo y recompensa</string>
     <string name="area_PF">Panorama financiero</string>
+    <!-- Iteración 4: paga e inflación -->
+    <string name="paga">Paga</string>
+    <string name="paga_sin">Sin paga. Una paga fija enseña a planificar: sabe cuánto va a tener y cuándo.</string>
+    <string name="paga_poner">Poner paga</string>
+    <string name="paga_quitar">Quitar paga</string>
+    <string name="paga_quitar_mensaje">%1$s dejará de recibir la paga. Lo que ya ha cobrado no cambia.</string>
+    <string name="paga_de">Paga de %1$s</string>
+    <string name="paga_cantidad">Monedas por paga</string>
+    <string name="paga_cantidad_invalida">Escribe cuántas monedas, más de 0.</string>
+    <string name="paga_dia">Qué día</string>
+    <string name="paga_ahorro">A la hucha: %1$d %%</string>
+    <string name="paga_ahorro_descripcion">Parte de la paga que va directa a la hucha</string>
+    <string name="paga_sin_huchas">Cuando tenga una hucha, podrás mandar a ella una parte de la paga.</string>
+    <string name="paga_ejemplo">Cada paga: %1$s al monedero y %2$s a la hucha.</string>
+    <string name="paga_ejemplo_sin_ahorro">Cada paga: %1$s al monedero.</string>
+    <string name="paga_cada_semana">%1$s cada semana</string>
+    <string name="paga_cada_mes">%1$s cada mes</string>
+    <string name="paga_dia_semana">Cada %1$s</string>
+    <string name="paga_dia_mes">El día %1$d de cada mes</string>
+    <string name="paga_a_la_hucha">%1$s van a la hucha «%2$s»</string>
+    <string name="paga_proxima">Próxima: %1$s</string>
+    <string-array name="dias_semana">
+        <item>lunes</item>
+        <item>martes</item>
+        <item>miércoles</item>
+        <item>jueves</item>
+        <item>viernes</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+    <string name="tu_paga">Tu paga: %1$s el %2$s.</string>
+    <string name="tu_paga_ahorro">%1$s irán directas a tu hucha.</string>
+    <string name="inflacion_tienda">Inflación de la tienda</string>
+    <string name="inflacion_desactivada">Sin inflación. Activarla enseña que el dinero guardado sin interés compra cada vez menos.</string>
+    <string name="inflacion_resumen">Los precios suben un %1$s cada mes. Próxima subida: %2$s.</string>
+    <string name="inflacion_explicacion">El día 1 de cada mes suben los precios de la tienda (menos los de dinero real).</string>
+    <string name="inflacion_tipo" formatted="false">Subida (% al mes)</string>
+    <string name="inflacion_tipo_invalido">Escribe un porcentaje entre 0,01 y 20 con hasta dos decimales.</string>
+    <string name="inflacion_ejemplo">Dentro de un año, un premio de 100 monedas costará %1$d.</string>
+    <string name="inflacion_hijo">Los precios de la tienda suben un %1$s cada mes: dentro de un año, lo que hoy cuesta 100 costará %2$d. Si guardas el dinero en una hucha con interés, no pierde valor tan rápido. Próxima subida: %3$s.</string>
 </resources>

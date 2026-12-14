@@ -133,6 +133,26 @@ public interface Api {
     @PUT("familias/{familiaId}/reglas/interes")
     Call<Dto.ReglaInteres> configurarInteres(@Path("familiaId") long familiaId, @Body Dto.ReglaInteres regla);
 
+    // ---- Paga e inflación
+
+    /** 404 (NO_ENCONTRADO) si el hijo no tiene paga. */
+    @GET("familias/{familiaId}/miembros/{miembroId}/paga")
+    Call<Dto.ReglaPaga> obtenerPaga(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
+    @PUT("familias/{familiaId}/miembros/{miembroId}/paga")
+    Call<Dto.ReglaPaga> configurarPaga(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Body Dto.ReglaPaga regla);
+
+    @DELETE("familias/{familiaId}/miembros/{miembroId}/paga")
+    Call<Void> quitarPaga(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
+    /** 404 (NO_ENCONTRADO) si la familia aún no tiene regla de inflación. */
+    @GET("familias/{familiaId}/reglas/inflacion")
+    Call<Dto.ReglaInflacion> obtenerInflacion(@Path("familiaId") long familiaId);
+
+    @PUT("familias/{familiaId}/reglas/inflacion")
+    Call<Dto.ReglaInflacion> configurarInflacion(@Path("familiaId") long familiaId, @Body Dto.ReglaInflacion regla);
+
     @PATCH("familias/{familiaId}/recompensas/{recompensaId}")
     Call<Dto.Recompensa> editarRecompensa(@Path("familiaId") long familiaId, @Path("recompensaId") long recompensaId,
             @Body Dto.CambiosRecompensa cambios);

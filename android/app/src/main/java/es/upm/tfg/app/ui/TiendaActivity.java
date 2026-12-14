@@ -64,6 +64,13 @@ public class TiendaActivity extends AppCompatActivity {
             boolean listo = !e.cargando && e.error == null;
             vista.sinRecompensas.setVisibility(listo && e.recompensas.isEmpty() ? View.VISIBLE : View.GONE);
             vista.sinCompras.setVisibility(listo && e.compras.isEmpty() ? View.VISIBLE : View.GONE);
+            boolean inflacion = e.inflacion != null && Boolean.TRUE.equals(e.inflacion.activa);
+            vista.inflacion.setVisibility(inflacion ? View.VISIBLE : View.GONE);
+            if (inflacion) {
+                vista.inflacion.setText(getString(R.string.inflacion_hijo, Finanzas.tipo(e.inflacion.tipoMensualPb),
+                        Finanzas.precioTrasInflacion(100, e.inflacion.tipoMensualPb, 12),
+                        e.inflacion.proximaSubida == null ? "—" : Textos.dia(e.inflacion.proximaSubida)));
+            }
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
         });

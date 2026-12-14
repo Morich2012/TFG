@@ -23,22 +23,38 @@ public class FichaHijoViewModel extends ModeloBase {
         final boolean cargando;
         final Dto.Progreso progreso;
         final List<Dto.MecanicaMiembro> mecanicas;
+        /** null si no tiene paga. */
+        final Dto.ReglaPaga paga;
+        /** Sus huchas abiertas, para elegir adónde va la parte de ahorro de la paga. */
+        final List<Dto.Cuenta> huchas;
         final ErrorApi error;
 
-        Estado(boolean cargando, Dto.Progreso progreso, List<Dto.MecanicaMiembro> mecanicas, ErrorApi error) {
+        Estado(boolean cargando, Dto.Progreso progreso, List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga,
+                List<Dto.Cuenta> huchas, ErrorApi error) {
             this.cargando = cargando;
             this.progreso = progreso;
             this.mecanicas = Collections.unmodifiableList(new ArrayList<>(mecanicas));
+            this.paga = paga;
+            this.huchas = Collections.unmodifiableList(new ArrayList<>(huchas));
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, progreso, mecanicas, error);
+            return new Estado(cargando, progreso, mecanicas, paga, huchas, error);
+        }
+
+        String nombreHucha(Long id) {
+            for (Dto.Cuenta c : huchas) {
+                if (id != null && c.id == id) {
+                    return c.nombre;
+                }
+            }
+            return null;
         }
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, null, Collections.emptyList(), null));
+            new Estado(false, null, Collections.emptyList(), null, Collections.emptyList(), null));
     private long hijoId;
 
     public FichaHijoViewModel(@NonNull Application app) {
@@ -59,15 +75,35 @@ public class FichaHijoViewModel extends ModeloBase {
         estado.setValue(estado.getValue().conCarga(true, null));
         Dto.Progreso[] progreso = {null};
         List<Dto.MecanicaMiembro> mecanicas = new ArrayList<>();
-        Espera espera = new Espera(2, error -> {
+        Dto.ReglaPaga[] paga = {null};
+        List<Dto.Cuenta> huchas = new ArrayList<>();
+        Espera espera = new Espera(4, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, progreso[0], mecanicas, null));
+                estado.setValue(new Estado(false, progreso[0], mecanicas, paga[0], huchas, null));
             }
         });
+        cliente.enviar(cliente.api().obtenerPaga(familiaId, hijoId), new RecogerOpcional<>(espera, p -> paga[0] = p));
+        cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas -> {
+            for (Dto.Cuenta c : cuentas) {
+                if ("HUCHA".equals(c.tipo) && c.titularId != null && c.titularId == hijoId) {
+                    huchas.add(c);
+                }
+            }
+        }));
         cliente.enviar(cliente.api().obtenerProgreso(familiaId, hijoId), new Recoger<>(espera, p -> progreso[0] = p));
         cliente.enviar(cliente.api().listarMecanicas(familiaId, hijoId), new Recoger<>(espera, mecanicas::addAll));
+    }
+
+    void configurarPaga(Dto.ReglaPaga regla) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().configurarPaga(familiaId, hijoId, regla), null);
+    }
+
+    void quitarPaga() {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().quitarPaga(familiaId, hijoId), null);
     }
 
     /** null = etapa automática por edad y nivel. */

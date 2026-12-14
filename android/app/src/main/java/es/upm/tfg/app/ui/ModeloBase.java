@@ -101,6 +101,36 @@ abstract class ModeloBase extends AndroidViewModel {
         });
     }
 
+    /**
+     * Como {@link Recoger}, para lo que puede no existir aún (una regla sin configurar): un 404
+     * NO_ENCONTRADO guarda null en lugar de ser un error.
+     */
+    static final class RecogerOpcional<T> implements ClienteApi.Resultado<T> {
+        private final Espera espera;
+        private final Consumer<T> guardar;
+
+        RecogerOpcional(Espera espera, Consumer<T> guardar) {
+            this.espera = espera;
+            this.guardar = guardar;
+        }
+
+        @Override
+        public void ok(T valor) {
+            guardar.accept(valor);
+            espera.ok();
+        }
+
+        @Override
+        public void error(ErrorApi e) {
+            if ("NO_ENCONTRADO".equals(e.codigo())) {
+                guardar.accept(null);
+                espera.ok();
+            } else {
+                espera.error(e);
+            }
+        }
+    }
+
     /** Guarda el resultado de una de varias llamadas lanzadas a la vez y avisa a la espera. */
     static final class Recoger<T> implements ClienteApi.Resultado<T> {
         private final Espera espera;

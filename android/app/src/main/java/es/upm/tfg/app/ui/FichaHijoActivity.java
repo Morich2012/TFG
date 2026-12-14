@@ -6,6 +6,8 @@ import java.util.List;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,11 +19,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.databinding.ActivityFichaHijoBinding;
+import es.upm.tfg.app.databinding.DialogoPagaBinding;
 
 /**
  * Ficha de un hijo para los padres (RF-25, RF-34): nivel y etapa, con la opción de fijar la etapa,
- * y la lista de mecánicas. Al tocar una se puede dejar automática (por edad y nivel), adelantarla o
+ * su paga (RF-11) y la lista de mecánicas. Al tocar una se puede dejar automática (por edad y nivel), adelantarla o
  * desactivarla. Las mecánicas que aún no existen en la app no se enseñan.
  */
 public class FichaHijoActivity extends AppCompatActivity {
@@ -73,6 +77,7 @@ public class FichaHijoActivity extends AppCompatActivity {
             List<Tarjeta> cabecera = new ArrayList<>();
             if (e.progreso != null) {
                 cabecera.add(tarjetaProgreso(e.progreso));
+                cabecera.add(tarjetaPaga(e));
                 cabecera.add(tarjetaNumeros());
             }
             progreso.submitList(cabecera);
@@ -115,6 +120,160 @@ public class FichaHijoActivity extends AppCompatActivity {
                         .putExtra(LogrosActivity.EXTRA_HIJO, hijoId)
                         .putExtra(LogrosActivity.EXTRA_NOMBRE, nombre)))
                 .crear();
+    }
+
+    /** «100 monedas cada semana · Los lunes, 30 a la hucha Bici · Próxima: lunes 15/12». */
+    private Tarjeta tarjetaPaga(FichaHijoViewModel.Estado e) {
+        Dto.ReglaPaga p = e.paga;
+        Tarjeta.Builder t = Tarjeta.de("paga", getString(R.string.paga));
+        if (p == null) {
+            return t.detalle(getString(R.string.paga_sin)).principal(getString(R.string.paga_poner), () -> pedirPaga(e), true)
+                    .crear();
+        }
+        boolean mensual = "MENSUAL".equals(p.periodicidad);
+        StringBuilder detalle = new StringBuilder(diaDePaga(p));
+        long ahorro = Finanzas.ahorroDePaga(p.cantidad, p.ahorro());
+        String hucha = e.nombreHucha(p.huchaDestinoId);
+        if (ahorro > 0 && hucha != null) {
+            detalle.append('\n').append(getString(R.string.paga_a_la_hucha, Textos.monedas(this, ahorro), hucha));
+        }
+        if (Boolean.TRUE.equals(p.activa) && p.proximaPaga != null) {
+            detalle.append('\n').append(getString(R.string.paga_proxima, Textos.dia(p.proximaPaga)));
+        }
+        return t.cifra(getString(mensual ? R.string.paga_cada_mes : R.string.paga_cada_semana,
+                        Textos.monedas(this, p.cantidad)))
+                .detalle(detalle.toString())
+                .principal(getString(R.string.cambiar), () -> pedirPaga(e), true)
+                .secundaria(getString(R.string.paga_quitar), this::confirmarQuitarPaga)
+                .crear();
+    }
+
+    private String diaDePaga(Dto.ReglaPaga p) {
+        if ("MENSUAL".equals(p.periodicidad)) {
+            return getString(R.string.paga_dia_mes, p.dia);
+        }
+        return getString(R.string.paga_dia_semana, getResources().getStringArray(R.array.dias_semana)[p.dia - 1]);
+    }
+
+    private void confirmarQuitarPaga() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.paga_quitar)
+                .setMessage(getString(R.string.paga_quitar_mensaje, nombre))
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.paga_quitar, (d, w) -> modelo.quitarPaga())
+                .show();
+    }
+
+    /**
+     * Cantidad, cada cuánto y qué día, y qué parte va a una hucha, con un ejemplo en vivo de cómo
+     * se reparte. Sin huchas no se puede apartar nada.
+     */
+    private void pedirPaga(FichaHijoViewModel.Estado e) {
+        DialogoPagaBinding d = DialogoPagaBinding.inflate(getLayoutInflater());
+        Dto.ReglaPaga actual = e.paga;
+        String[] semana = getResources().getStringArray(R.array.dias_semana);
+        String[] mes = new String[28];
+        for (int i = 0; i < mes.length; i++) {
+            mes[i] = String.valueOf(i + 1);
+        }
+        int[] diaElegido = {actual == null ? 1 : actual.dia};
+        Runnable ponerDias = () -> {
+            boolean mensual = d.periodicidad.getCheckedRadioButtonId() == R.id.mensual;
+            String[] dias = mensual ? mes : semana;
+            d.dia.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, dias));
+            d.dia.setSelection(Math.min(diaElegido[0], dias.length) - 1);
+        };
+        List<Dto.Cuenta> huchas = e.huchas;
+        d.hucha.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                nombres(huchas)));
+        if (actual != null) {
+            d.cantidad.setText(String.valueOf(actual.cantidad));
+            d.periodicidad.check("MENSUAL".equals(actual.periodicidad) ? R.id.mensual : R.id.semanal);
+            for (int i = 0; i < huchas.size(); i++) {
+                if (actual.huchaDestinoId != null && huchas.get(i).id == actual.huchaDestinoId) {
+                    d.hucha.setSelection(i);
+                }
+            }
+            d.ahorro.setValue(huchas.isEmpty() ? 0 : Math.round(actual.ahorro() / 10f) * 10);
+        }
+        ponerDias.run();
+        d.ahorro.setEnabled(!huchas.isEmpty());
+        d.hucha.setVisibility(huchas.isEmpty() ? View.GONE : View.VISIBLE);
+        Runnable ejemplo = () -> {
+            int porcentaje = (int) d.ahorro.getValue();
+            d.textoAhorro.setText(huchas.isEmpty() ? getString(R.string.paga_sin_huchas)
+                    : getString(R.string.paga_ahorro, porcentaje));
+            long cantidad = numero(AccesoAdultoActivity.texto(d.cantidad.getText()));
+            if (cantidad <= 0) {
+                d.ejemplo.setText(null);
+                return;
+            }
+            long ahorro = Finanzas.ahorroDePaga(cantidad, porcentaje);
+            d.ejemplo.setText(ahorro == 0 ? getString(R.string.paga_ejemplo_sin_ahorro, Textos.monedas(this, cantidad))
+                    : getString(R.string.paga_ejemplo, Textos.monedas(this, cantidad - ahorro),
+                            Textos.monedas(this, ahorro)));
+        };
+        ejemplo.run();
+        d.periodicidad.setOnCheckedChangeListener((g, id) -> ponerDias.run());
+        d.dia.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> padre, View v, int posicion, long id) {
+                diaElegido[0] = posicion + 1;
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> padre) {
+            }
+        });
+        d.ahorro.addOnChangeListener((s, valor, delUsuario) -> ejemplo.run());
+        d.cantidad.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int i, int c, int x) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                ejemplo.run();
+            }
+        });
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.paga_de, nombre))
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            long cantidad = numero(AccesoAdultoActivity.texto(d.cantidad.getText()));
+            d.campoCantidad.setError(cantidad > 0 ? null : getString(R.string.paga_cantidad_invalida));
+            if (cantidad <= 0) {
+                return false;
+            }
+            int porcentaje = huchas.isEmpty() ? 0 : (int) d.ahorro.getValue();
+            Long hucha = porcentaje == 0 ? null : huchas.get(d.hucha.getSelectedItemPosition()).id;
+            boolean mensual = d.periodicidad.getCheckedRadioButtonId() == R.id.mensual;
+            modelo.configurarPaga(new Dto.ReglaPaga(cantidad, mensual ? "MENSUAL" : "SEMANAL",
+                    d.dia.getSelectedItemPosition() + 1, porcentaje, hucha));
+            return true;
+        });
+    }
+
+    private static List<String> nombres(List<Dto.Cuenta> cuentas) {
+        List<String> nombres = new ArrayList<>();
+        for (Dto.Cuenta c : cuentas) {
+            nombres.add(c.nombre);
+        }
+        return nombres;
+    }
+
+    private static long numero(String texto) {
+        try {
+            return texto == null ? -1 : Long.parseLong(texto.trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     private Tarjeta tarjetaNumeros() {
