@@ -80,6 +80,7 @@ public class FichaHijoActivity extends AppCompatActivity {
                 cabecera.add(tarjetaPaga(e));
                 cabecera.add(tarjetaNumeros());
                 cabecera.add(tarjetaPresupuesto());
+                cabecera.add(tarjetaRetos());
             }
             progreso.submitList(cabecera);
             mecanicas.submitList(tarjetasMecanicas(e.mecanicas));
@@ -275,6 +276,15 @@ public class FichaHijoActivity extends AppCompatActivity {
         } catch (NumberFormatException e) {
             return -1;
         }
+    }
+
+    private Tarjeta tarjetaRetos() {
+        return Tarjeta.de("retos", getString(R.string.titulo_retos))
+                .detalle(getString(R.string.retos_ficha))
+                .alPulsar(() -> startActivity(new Intent(this, RetosActivity.class)
+                        .putExtra(RetosActivity.EXTRA_HIJO, hijoId)
+                        .putExtra(RetosActivity.EXTRA_NOMBRE, nombre)))
+                .crear();
     }
 
     private Tarjeta tarjetaPresupuesto() {

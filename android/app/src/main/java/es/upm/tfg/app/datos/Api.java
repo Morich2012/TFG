@@ -144,6 +144,21 @@ public interface Api {
     Call<Dto.Presupuesto> definirPresupuesto(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
             @Path("semana") String semana, @Body Dto.DefinirPresupuesto presupuesto);
 
+    // ---- Retos
+
+    @POST("familias/{familiaId}/retos")
+    Call<Dto.Reto> proponerReto(@Path("familiaId") long familiaId, @Body Dto.NuevoReto reto);
+
+    /** El hijo recibe solo los suyos; el adulto, todos o los de hijoId. */
+    @GET("familias/{familiaId}/retos")
+    Call<List<Dto.Reto>> listarRetos(@Path("familiaId") long familiaId, @Query("hijoId") Long hijoId);
+
+    @PUT("familias/{familiaId}/retos/{retoId}/aceptacion")
+    Call<Dto.Reto> aceptarReto(@Path("familiaId") long familiaId, @Path("retoId") long retoId);
+
+    @PUT("familias/{familiaId}/retos/{retoId}/retirada")
+    Call<Dto.Reto> retirarReto(@Path("familiaId") long familiaId, @Path("retoId") long retoId);
+
     // ---- Paga e inflación
 
     /** 404 (NO_ENCONTRADO) si el hijo no tiene paga. */

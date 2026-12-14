@@ -23,6 +23,7 @@ de `docs/diseno/api/openapi.yaml`.
 | Adulto | Paga e inflación (iteración 4) | En la ficha del hijo, poner, cambiar o quitar su paga (cantidad, cada semana o cada mes, qué día y qué parte va sola a una de sus huchas, con un ejemplo en vivo del reparto); en Tienda y ahorro, fijar la inflación mensual de los precios con un ejemplo de lo que costará un premio de 100 dentro de un año |
 | Hijo | Paga e inflación (iteración 4) | En el inicio, cuánto cobra en su próxima paga, cuándo y qué parte irá a su hucha; en la tienda, cuánto suben los precios cada mes, qué costará dentro de un año lo que hoy cuesta 100, por qué ayuda ahorrar con interés y cuándo es la próxima subida |
 | Hijo | Presupuesto (iteración 4) | Repartir lo que piensa gastar esta semana o la siguiente entre categorías; ver cuánto lleva y cuánto le queda de cada partida, con aviso cuando queda poco, y cómo le fue la semana pasada. Al comprar en la tienda, si la compra le deja cerca del límite, le pasa de él o es de algo que no estaba en el presupuesto, se lo dice antes de confirmar. El adulto lo ve (sin cambiarlo) desde la ficha del hijo |
+| Hijo y adulto | Retos (iteración 4) | El adulto propone a un hijo un reto para esta semana o la siguiente (ahorrar una cantidad, completar tareas, cumplir el presupuesto, no gastar en una categoría, guardar parte de lo que gane, no tocar las huchas, mantener un saldo mínimo o gastar menos que la semana pasada) con un premio en monedas, y retira los que aún no se han aceptado. El hijo acepta los suyos, ve cómo va el de esta semana y el resultado de los anteriores. Se abre desde el inicio de cada uno y desde la ficha del hijo |
 | Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
@@ -72,6 +73,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, desbloqueos y logros (probado)
 │   ├── Cuestionarios.java Qué cuestionario le toca a cada uno: inicial, final o ninguno (probado)
 │   ├── Presupuestos.java  Avisos del presupuesto al comprar (80 % y 100 %) y barras (probado)
+│   ├── Retos.java         Tipos de reto, qué pide cada uno y en qué orden se enseñan (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -85,6 +87,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
+    ├── RetosActivity                              Retos: proponer (adulto), aceptar y seguir (hijo)
     └── GraficaSaldo.java                          Gráfica de barras apiladas dibujada con Canvas
 ```
 
@@ -147,6 +150,10 @@ app/src/main/java/es/upm/tfg/app/
   todavía se puede cambiar de idea, y no cuando ya se ha gastado. Si la semana ya ha empezado, el
   formulario explica que solo se pueden bajar límites, y si lo hizo después de gastar, la pantalla
   explica por qué esa semana no da experiencia.
+
+- **Retos como un trato** (iteración 4): antes de aceptar, el hijo lee qué tiene que hacer, qué gana y
+  que no hay vuelta atrás; el adulto ve en el formulario qué enseña cada tipo de reto. El progreso se
+  explica en palabras («Llevas 30 de 50 monedas. Aún no lo tienes») con las cuentas del servidor.
 
 ## Limitaciones conocidas
 

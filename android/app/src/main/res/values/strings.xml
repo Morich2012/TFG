@@ -405,4 +405,78 @@
     <string name="presupuesto_aviso_queda_poco">Con esta compra llevarás %2$s de %3$s en «%1$s»: casi has llegado a tu límite.</string>
     <string name="presupuesto_aviso_se_pasa">Con esta compra te pasas de tu presupuesto en «%1$s»: llevarías %2$s y tu límite es %3$s.</string>
     <string name="presupuesto_aviso_sin_partida">«%1$s» no está en tu presupuesto de esta semana: si lo compras, te sales del presupuesto.</string>
+    <!-- Iteración 4: retos -->
+    <string name="titulo_retos">Retos</string>
+    <string name="retos_de">Retos de %1$s</string>
+    <string name="retos_ficha">Los retos semanales que le has propuesto y cómo le van.</string>
+    <string name="retos_explicacion_hijo">Tus padres te proponen un reto para la semana. Si lo aceptas y lo consigues, ganas las monedas del premio y experiencia. Aceptar un reto es un trato: piénsalo antes.</string>
+    <string name="retos_explicacion_adulto">Propón a cada hijo un reto para la semana con un premio en monedas. El domingo por la noche la app comprueba si lo ha conseguido y le paga. Un reto aceptado ya no se puede retirar.</string>
+    <string name="retos_vacio_hijo">Aún no tienes retos.</string>
+    <string name="retos_vacio_adulto">Aún no hay retos. Empieza por uno fácil: un primer éxito anima a seguir.</string>
+    <string name="reto_proponer">Proponer un reto</string>
+    <string name="reto_proponer_boton">Proponer</string>
+    <string name="reto_sin_hijos">Primero añade a un hijo.</string>
+    <string name="reto_semana">Semana del %1$s</string>
+    <string name="reto_premio">+%1$s</string>
+    <string name="reto_aceptar">Aceptar el reto</string>
+    <string name="reto_aceptar_mensaje">«%1$s». Si lo consigues, ganas %2$s. Un reto aceptado es un trato: ni tú ni tus padres podréis echaros atrás.</string>
+    <string name="reto_retirar">Retirar</string>
+    <string name="reto_estado_propuesto">Te lo proponen: ¿lo aceptas?</string>
+    <string name="reto_estado_propuesto_adulto">Esperando a que lo acepte.</string>
+    <string name="reto_estado_aceptado">Aceptado. Se comprueba el domingo por la noche.</string>
+    <string name="reto_estado_superado">¡Conseguido! Monedas cobradas y experiencia: +%1$d.</string>
+    <string name="reto_estado_fallado">No se consiguió. La próxima semana, otra oportunidad.</string>
+    <string name="reto_estado_caducado">Nadie lo aceptó a tiempo.</string>
+    <string name="reto_estado_retirado">Retirado.</string>
+    <string name="reto_lleva">Llevas %1$s de %2$s.</string>
+    <string name="reto_lleva_tareas">Tareas aprobadas: %1$d de %2$d.</string>
+    <string name="reto_dentro_presupuesto">Vas dentro de tu presupuesto.</string>
+    <string name="reto_fuera_presupuesto">Ahora mismo estás fuera de tu presupuesto (o no lo has hecho).</string>
+    <string name="reto_nada_gastado">Aún no has gastado nada ahí.</string>
+    <string name="reto_has_gastado">Has gastado %1$s ahí.</string>
+    <string name="reto_tasa">Has guardado el %1$d %% de lo que has ganado; el reto pide el %2$d %%.</string>
+    <string name="reto_huchas_intactas">No has sacado nada de tus huchas.</string>
+    <string name="reto_huchas_tocadas">Has sacado dinero de una hucha.</string>
+    <string name="reto_saldo_minimo">Lo más bajo que ha estado tu monedero: %1$s.</string>
+    <string name="reto_gastar_menos">Esta semana llevas %1$s; la pasada gastaste %2$s.</string>
+    <string name="reto_va_bien">¡Vas bien!</string>
+    <string name="reto_va_mal">Aún no lo tienes.</string>
+    <string name="reto_para">Para</string>
+    <string name="reto_tipo">Reto</string>
+    <string name="reto_categoria">Categoría</string>
+    <string name="reto_todas_categorias">Todas</string>
+    <string name="reto_recompensa">Premio (monedas)</string>
+    <string name="reto_recompensa_invalida">Escribe cuántas monedas gana, más de 0.</string>
+    <string name="reto_objetivo_invalido">Escribe un número mayor que 0.</string>
+    <string name="reto_objetivo_porcentaje">Escribe un porcentaje entre 1 y 100.</string>
+    <string-array name="tipos_reto">
+        <item>Ahorrar una cantidad</item>
+        <item>Completar tareas</item>
+        <item>Cumplir el presupuesto</item>
+        <item>No gastar en una categoría</item>
+        <item>Guardar parte de lo que gane</item>
+        <item>No tocar las huchas</item>
+        <item>Mantener un saldo mínimo</item>
+        <item>Gastar menos que la semana pasada</item>
+    </string-array>
+    <string-array name="tipos_reto_explicacion">
+        <item>Meter en sus huchas al menos esa cantidad (lo metido menos lo sacado). Necesita tener huchas.</item>
+        <item>Que le aprueben al menos ese número de tareas en la semana.</item>
+        <item>Terminar la semana sin pasarse de su presupuesto. Necesita tener presupuesto.</item>
+        <item>No comprar nada de esa categoría en toda la semana: aprender a decir que no.</item>
+        <item>No gastar todo lo que gana: guardar al menos ese porcentaje (tasa de ahorro).</item>
+        <item>No sacar nada de sus huchas en toda la semana. Necesita tener huchas.</item>
+        <item>Que el monedero nunca baje de esa cantidad: tener siempre un colchón.</item>
+        <item>Gastar menos que la semana anterior, en una categoría o en total.</item>
+    </string-array>
+    <string-array name="tipos_reto_objetivo">
+        <item>Monedas que tiene que ahorrar</item>
+        <item>Tareas aprobadas</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Porcentaje que tiene que guardar</item>
+        <item>-</item>
+        <item>Monedas mínimas en el monedero</item>
+        <item>-</item>
+    </string-array>
 </resources>

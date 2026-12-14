@@ -54,6 +54,7 @@ public class AdultoActivity extends AppCompatActivity {
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.irTienda.setOnClickListener(v -> startActivity(new Intent(this, TiendaAdultoActivity.class)));
         vista.irTareas.setOnClickListener(v -> startActivity(new Intent(this, TareasActivity.class)));
+        vista.irRetos.setOnClickListener(v -> startActivity(new Intent(this, RetosActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
         vista.anadirHijo.setOnClickListener(v -> pedirHijo());
 
