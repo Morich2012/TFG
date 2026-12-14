@@ -4,6 +4,7 @@ import es.upm.tfg.cuentas.AhorroRealizado;
 import es.upm.tfg.cuentas.HuchaCreada;
 import es.upm.tfg.cuentas.MetaCumplida;
 import es.upm.tfg.familia.CalendarioFamilia;
+import es.upm.tfg.presupuesto.PresupuestoCumplido;
 import es.upm.tfg.reglas.InteresLiquidado;
 import es.upm.tfg.tareas.TareaAprobada;
 import es.upm.tfg.tienda.CompraRealizada;
@@ -42,6 +43,10 @@ public class MotorExperiencia {
     static final int PUNTOS_INTERES = 20;
     /** Semanas seguidas ahorrando para «Ahorrador constante». */
     static final int SEMANAS_AHORRADOR_CONSTANTE = 10;
+    /** Cerrar una semana dentro del presupuesto, planificado antes de gastar. */
+    static final int PUNTOS_PRESUPUESTO = 30;
+    /** Semanas seguidas dentro del presupuesto para «Planificador». */
+    static final int SEMANAS_PLANIFICADOR = 4;
     /** Interés total para «Diez de regalo». */
     static final long INTERES_DIEZ = 10;
 
@@ -49,6 +54,7 @@ public class MotorExperiencia {
     static final String AHORRO_SEMANAL = "AHORRO_SEMANAL";
     static final String META_CUMPLIDA = "META_CUMPLIDA";
     static final String INTERES_COBRADO = "INTERES_COBRADO";
+    static final String PRESUPUESTO_CUMPLIDO = "PRESUPUESTO_CUMPLIDO";
 
     private final ServicioExperiencia experiencia;
     private final CalendarioFamilia calendario;
@@ -123,6 +129,25 @@ public class MotorExperiencia {
                 .param(e.hijoId()).query(Long.class).single();
         if (total >= INTERES_DIEZ) {
             experiencia.conceder(e.familiaId(), e.hijoId(), "INTERES_10");
+        }
+    }
+
+    /** Las semanas se cierran en orden, así que las seguidas se cuentan hacia atrás desde esta. */
+    @EventListener
+    public void presupuestoCumplido(PresupuestoCumplido e) {
+        experiencia.ganar(e.familiaId(), e.hijoId(), PRESUPUESTO_CUMPLIDO, PUNTOS_PRESUPUESTO, "PRESUPUESTO",
+                e.presupuestoId());
+        experiencia.conceder(e.familiaId(), e.hijoId(), "SEMANA_EN_PRESUPUESTO");
+        Set<LocalDate> semanas = new HashSet<>(jdbc.sql("""
+                SELECT p.semana FROM evento_experiencia ev JOIN presupuesto p ON p.id = ev.origen_id
+                 WHERE ev.miembro_id = ? AND ev.motivo = ? AND ev.origen_tipo = 'PRESUPUESTO'""")
+                .params(e.hijoId(), PRESUPUESTO_CUMPLIDO).query(LocalDate.class).list());
+        int seguidas = 0;
+        for (LocalDate s = e.semana(); semanas.contains(s); s = s.minusWeeks(1)) {
+            seguidas++;
+        }
+        if (seguidas >= SEMANAS_PLANIFICADOR) {
+            experiencia.conceder(e.familiaId(), e.hijoId(), "CUATRO_SEMANAS_PRESUPUESTO");
         }
     }
 

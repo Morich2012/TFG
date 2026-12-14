@@ -611,6 +611,7 @@ CREATE TABLE presupuesto (
     hijo_id                 BIGINT       NOT NULL,
     semana                  DATE         NOT NULL,   -- lunes de la semana
     cumplido                BOOLEAN,                 -- se rellena al cerrar la semana
+    creado_en               TIMESTAMPTZ  NOT NULL DEFAULT now(),  -- V8: solo da XP si se planificó antes de gastar
     CONSTRAINT presupuesto_semana_uq UNIQUE (hijo_id, semana),
     CONSTRAINT semana_en_lunes CHECK (extract(isodow FROM semana) = 1),
     CONSTRAINT presupuesto_hijo_fk FOREIGN KEY (familia_id, hijo_id)

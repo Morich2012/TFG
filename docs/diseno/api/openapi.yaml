@@ -1473,7 +1473,12 @@ paths:
       tags: [Presupuesto]
       operationId: definirPresupuesto
       summary: El hijo reparte su gasto previsto por categorías (RF-21)
-      description: Solo para la semana actual o futuras. La semana se cierra el domingo a las 23:59.
+      description: >-
+        Solo para la semana actual o las cuatro siguientes. La semana se cierra el domingo a las 23:59
+        (zona de la familia) y la siguiente liquidación anota si se cumplió. Una semana ya empezada solo
+        permite bajar límites o quitar partidas (`409 ESTADO_INVALIDO` si se sube alguno). Gastar en una
+        categoría sin partida cuenta como salirse del presupuesto. Solo da experiencia si se hizo antes
+        del primer gasto de la semana (`cuentaParaLogros`).
       x-roles: [HIJO]
       x-mecanica: PRESUPUESTO
       requestBody:
@@ -1499,8 +1504,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Presupuesto' }
+        '400': { $ref: '#/components/responses/Invalida' }
         '409':
-          description: 'Semana ya cerrada (`codigo: SEMANA_CERRADA`)'
+          description: 'Semana ya cerrada (`codigo: SEMANA_CERRADA`) o límite subido en una semana empezada (`codigo: ESTADO_INVALIDO`)'
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problema' }
@@ -2278,9 +2284,15 @@ components:
         hijoId: { $ref: '#/components/schemas/Id' }
         semana: { type: string, format: date }
         cerrado: { type: boolean }
-        cumplido: { type: [boolean, 'null'] }
+        cumplido:
+          type: [boolean, 'null']
+          description: Null mientras la semana está abierta.
+        cuentaParaLogros:
+          type: boolean
+          description: Falso si el hijo ya había gastado esa semana cuando hizo el presupuesto.
         partidas:
           type: array
+          description: Las categorías con gasto y sin partida salen al final con límite 0.
           items:
             type: object
             properties:
