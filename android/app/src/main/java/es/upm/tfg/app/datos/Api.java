@@ -69,6 +69,14 @@ public interface Api {
     @GET("familias/{familiaId}")
     Call<Dto.Familia> obtenerFamilia(@Path("familiaId") long familiaId);
 
+    @PATCH("familias/{familiaId}")
+    Call<Dto.Familia> editarFamilia(@Path("familiaId") long familiaId, @Body Dto.CambiosFamilia cambios);
+
+    /** Un hijo envía monedas a un hermano (RF-13). */
+    @POST("familias/{familiaId}/transferencias")
+    Call<Dto.Movimiento> transferir(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.Transferencia transferencia);
+
     @GET("familias/{familiaId}/categorias")
     Call<List<Dto.Categoria>> listarCategorias(@Path("familiaId") long familiaId);
 
@@ -125,6 +133,11 @@ public interface Api {
     @POST("familias/{familiaId}/huchas/{huchaId}/retiradas")
     Call<Dto.Movimiento> retirarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
             @Header("Idempotency-Key") String clave, @Body Dto.Cantidad cantidad);
+
+    /** Bloquea la hucha hasta una fecha a cambio de un premio (RF-20). */
+    @PUT("familias/{familiaId}/huchas/{huchaId}/bloqueo")
+    Call<Dto.Cuenta> bloquearHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
+            @Body Dto.Bloqueo bloqueo);
 
     /** 404 (NO_ENCONTRADO) si la familia aún no tiene regla de interés. */
     @GET("familias/{familiaId}/reglas/interes")

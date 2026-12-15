@@ -33,6 +33,7 @@
         <activity android:name=".ui.EstadisticasActivity" />
         <activity android:name=".ui.PresupuestoActivity" />
         <activity android:name=".ui.RetosActivity" />
+        <activity android:name=".ui.TransferirActivity" />
         <activity android:name=".ui.CuestionarioActivity" />
     </application>
 </manifest>

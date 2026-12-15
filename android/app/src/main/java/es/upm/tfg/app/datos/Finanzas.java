@@ -76,6 +76,18 @@ public final class Finanzas {
     }
 
     /** Porcentaje entero (0-100) de la meta que ya tiene la hucha. */
+    /** Máximo de semanas de bloqueo, como en el servidor. */
+    public static final int SEMANAS_BLOQUEO_MAXIMO = 26;
+
+    /**
+     * Premio por bloquear una hucha (RF-20), con la misma fórmula que el servidor:
+     * {@code floor(saldo × pb semanal × semanas / 10000)}, con el tope del 100 %.
+     */
+    public static long premioBloqueo(long saldo, int pbSemanal, int semanas) {
+        long pb = Math.min(10_000L, (long) pbSemanal * Math.max(0, semanas));
+        return Math.max(0, saldo) * pb / 10_000;
+    }
+
     public static int porcentaje(long saldo, long meta) {
         if (meta <= 0) {
             return 0;

@@ -34,12 +34,14 @@ public class TiendaAdultoViewModel extends ModeloBase {
         /** null si la familia no tiene regla de inflación. */
         final Dto.ReglaInflacion inflacion;
         final int monedasPorEuro;
+        /** Premio semanal de las huchas bloqueadas, en puntos básicos (RF-20). */
+        final int bloqueoPbSemanal;
         final ErrorApi error;
 
         Estado(boolean cargando, Map<Long, String> nombres, List<Dto.Compra> porEntregar, List<Dto.PagoPendiente> pagos,
                 List<Dto.Recompensa> recompensas, List<Dto.Categoria> categorias,
                 List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, Dto.ReglaInflacion inflacion,
-                int monedasPorEuro, ErrorApi error) {
+                int monedasPorEuro, int bloqueoPbSemanal, ErrorApi error) {
             this.cargando = cargando;
             this.nombres = Collections.unmodifiableMap(new HashMap<>(nombres));
             this.porEntregar = Collections.unmodifiableList(new ArrayList<>(porEntregar));
@@ -50,12 +52,13 @@ public class TiendaAdultoViewModel extends ModeloBase {
             this.interes = interes;
             this.inflacion = inflacion;
             this.monedasPorEuro = monedasPorEuro;
+            this.bloqueoPbSemanal = bloqueoPbSemanal;
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes,
-                    inflacion, monedasPorEuro, error);
+                    inflacion, monedasPorEuro, bloqueoPbSemanal, error);
         }
 
         String nombre(long id) {
@@ -66,7 +69,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, Collections.emptyMap(),
             Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
-            Collections.emptyList(), null, null, 10, null));
+            Collections.emptyList(), null, null, 10, 0, null));
 
     public TiendaAdultoViewModel(@NonNull Application app) {
         super(app);
@@ -87,13 +90,13 @@ public class TiendaAdultoViewModel extends ModeloBase {
         List<Dto.PlantillaRecompensa> plantillas = new ArrayList<>();
         Dto.ReglaInteres[] interes = {null};
         Dto.ReglaInflacion[] inflacion = {null};
-        int[] cambio = {10};
+        int[] cambio = {10, 0};
         Espera espera = new Espera(9, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
                 estado.setValue(new Estado(false, nombres, compras, pagos, recompensas, categorias, plantillas,
-                        interes[0], inflacion[0], cambio[0], null));
+                        interes[0], inflacion[0], cambio[0], cambio[1], null));
             }
         });
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, lista -> {
@@ -106,7 +109,10 @@ public class TiendaAdultoViewModel extends ModeloBase {
         cliente.enviar(cliente.api().listarRecompensas(familiaId), new Recoger<>(espera, recompensas::addAll));
         cliente.enviar(cliente.api().listarCategorias(familiaId), new Recoger<>(espera, categorias::addAll));
         cliente.enviar(cliente.api().plantillasRecompensas(), new Recoger<>(espera, plantillas::addAll));
-        cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> cambio[0] = f.monedasPorEuro));
+        cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> {
+            cambio[0] = f.monedasPorEuro;
+            cambio[1] = f.bloqueoPbSemanal;
+        }));
         cliente.enviar(cliente.api().obtenerInflacion(familiaId), new RecogerOpcional<>(espera, r -> inflacion[0] = r));
         cliente.enviar(cliente.api().obtenerInteres(familiaId), new ClienteApi.Resultado<Dto.ReglaInteres>() {
             @Override
@@ -163,6 +169,11 @@ public class TiendaAdultoViewModel extends ModeloBase {
     void configurarInflacion(Dto.ReglaInflacion regla) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().configurarInflacion(familiaId, regla), null);
+    }
+
+    void configurarBloqueo(int pbSemanal) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarFamilia(familiaId, new Dto.CambiosFamilia(pbSemanal)), null);
     }
 
     void configurarInteres(Dto.ReglaInteres regla) {
