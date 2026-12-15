@@ -5,6 +5,7 @@ import es.upm.tfg.cuentas.HuchaCreada;
 import es.upm.tfg.cuentas.MetaCumplida;
 import es.upm.tfg.familia.CalendarioFamilia;
 import es.upm.tfg.presupuesto.PresupuestoCumplido;
+import es.upm.tfg.retos.RetoSuperado;
 import es.upm.tfg.reglas.InteresLiquidado;
 import es.upm.tfg.tareas.TareaAprobada;
 import es.upm.tfg.tienda.CompraRealizada;
@@ -55,6 +56,7 @@ public class MotorExperiencia {
     static final String META_CUMPLIDA = "META_CUMPLIDA";
     static final String INTERES_COBRADO = "INTERES_COBRADO";
     static final String PRESUPUESTO_CUMPLIDO = "PRESUPUESTO_CUMPLIDO";
+    static final String RETO_SUPERADO = "RETO_SUPERADO";
 
     private final ServicioExperiencia experiencia;
     private final CalendarioFamilia calendario;
@@ -130,6 +132,13 @@ public class MotorExperiencia {
         if (total >= INTERES_DIEZ) {
             experiencia.conceder(e.familiaId(), e.hijoId(), "INTERES_10");
         }
+    }
+
+    /** La experiencia de un reto la fija el reto al proponerse ({@code ServicioRetos.PUNTOS_RETO}). */
+    @EventListener
+    public void retoSuperado(RetoSuperado e) {
+        experiencia.ganar(e.familiaId(), e.hijoId(), RETO_SUPERADO, e.puntos(), "RETO", e.retoId());
+        experiencia.conceder(e.familiaId(), e.hijoId(), "PRIMER_RETO");
     }
 
     /** Las semanas se cierran en orden, así que las seguidas se cuentan hacia atrás desde esta. */

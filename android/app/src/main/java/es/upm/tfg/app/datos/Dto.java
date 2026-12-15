@@ -235,6 +235,46 @@ public final class Dto {
         }
     }
 
+    /** Esquema Reto (RF-24). progreso solo viene mientras está aceptado y su semana abierta. */
+    public static class Reto {
+        public long id;
+        public long hijoId;
+        public String tipo;
+        public Long objetivo;
+        public Categoria categoria;
+        public String semana;
+        public long recompensa;
+        public int puntos;
+        public String estado;
+        public String descripcion;
+        public ProgresoReto progreso;
+    }
+
+    public static class ProgresoReto {
+        public Long valor;
+        public Long referencia;
+        public boolean vaBien;
+    }
+
+    /** Cuerpo de proponerReto. semana null = la actual. */
+    public static class NuevoReto {
+        public final long hijoId;
+        public final String tipo;
+        public final Long objetivo;
+        public final Long categoriaId;
+        public final String semana;
+        public final long recompensa;
+
+        public NuevoReto(long hijoId, String tipo, Long objetivo, Long categoriaId, String semana, long recompensa) {
+            this.hijoId = hijoId;
+            this.tipo = tipo;
+            this.objetivo = objetivo;
+            this.categoriaId = categoriaId;
+            this.semana = semana;
+            this.recompensa = recompensa;
+        }
+    }
+
     /** Esquema Movimiento (solo lo que la app muestra). */
     public static class Movimiento {
         public long id;

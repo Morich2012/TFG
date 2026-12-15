@@ -13,5 +13,6 @@ public enum TipoMovimiento {
     CANJE_EUROS,
     TRANSFERENCIA,
     AJUSTE_MANUAL,
-    CORRECCION
+    CORRECCION,
+    RECOMPENSA_RETO
 }

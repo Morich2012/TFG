@@ -30,7 +30,9 @@ la paga periódica de cada hijo, con una parte que puede ir sola a una hucha, y 
 precios de la tienda. Suma 5 operaciones (`obtenerPaga`, `configurarPaga`, `quitarPaga`, `obtenerInflacion`,
 `configurarInflacion`): hay **66 de las 70**. Bloque 5: el presupuesto semanal por categorías que hace
 cada hijo, con lo gastado en cada partida, el cierre del domingo y su experiencia y logros. Suma 2
-operaciones (`obtenerPresupuesto`, `definirPresupuesto`): hay **68 de las 70**.
+operaciones (`obtenerPresupuesto`, `definirPresupuesto`): hay **68 de las 70**. Bloque 6: los retos
+semanales (RF-24), que no tenían API: el contrato gana 5 operaciones (`proponerReto`, `listarRetos`,
+`obtenerReto`, `aceptarReto`, `retirarReto`) y quedan **73 de las 75**.
 
 ## Cómo ejecutarlo
 
@@ -104,6 +106,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `PagaTest` | Paga semanal con una parte a la hucha, una vez por día de paga, el hijo la ve pero no la cambia, quitarla deja de pagar; pagas atrasadas (como mucho 52) y mensual el día 28; cambiar la cantidad mantiene el calendario y cambiar el día lo reinicia; sin la mecánica `PAGA` no se paga; validaciones (día, porcentaje sin hucha, hucha de otro hijo, adulto) |
 | `InflacionTest` | 1 % al mes sobre 10 monedas: sigue en 10 cuatro meses y pasa a 11 el quinto (precio exacto 10,5101); las de dinero real no suben; historial de precios con motivo `INFLACION`; un precio cambiado a mano reinicia el exacto; regla inactiva |
 | `PresupuestoTest` | Solo el hijo con la mecánica lo hace y el adulto lo ve; gasto por partida con su porcentaje; empezada la semana solo se bajan límites, la siguiente se rehace libremente; gastar sin partida incumple; hecho después de gastar no da experiencia; cierre una sola vez con «Cuentas claras» y, tras cuatro semanas seguidas, «Planificador»; semana cerrada (409 `SEMANA_CERRADA`), fecha que no es lunes, demasiado lejos, partidas repetidas, vacías o de categorías que no existen |
+| `RetosTest` | Proponer (solo adultos, con la mecánica que el tipo necesita, uno por semana), cada hijo ve y acepta solo los suyos, un reto aceptado no se retira, progreso en vivo, cierre una sola vez con su pago `RECOMPENSA_RETO`, experiencia y «Reto superado»; fallado, caducado y retirado; comprobación de no gastar en una categoría, tasa de ahorro, saldo mínimo y gastar menos; validaciones de objetivo, categoría, semana, hijo y premio |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -114,7 +117,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -127,6 +130,7 @@ backend/
     ├── progreso/                 mecánicas por etapa y nivel (x-mecanica), experiencia, niveles, logros e hitos
     ├── estadisticas/             datos de las gráficas de un hijo
     ├── presupuesto/              presupuesto semanal por categorías y su cierre
+    ├── retos/                    retos semanales: proponer, aceptar, comprobar y pagar
     └── cuestionarios/            cuestionario de conocimientos inicial y final
 ```
 
@@ -373,9 +377,27 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   (fila `CIERRE_PRESUPUESTO` en `liquidacion`), y anota si se cumplió. Si se cumplió y contaba, publica
   `PresupuestoCumplido`: `MotorExperiencia` da 30 puntos, «Cuentas claras» la primera vez y
   «Planificador» tras cuatro semanas seguidas.
+- **Retos semanales (RF-24).** No tenían API en el contrato (el análisis lo dejó como hueco para esta
+  iteración); se añaden 5 operaciones con el mismo estilo que el resto: proponer es un `POST` a
+  `/retos`, y aceptar y retirar son cambios de estado únicos (`PUT .../aceptacion` y `PUT .../retirada`),
+  como entregar o cancelar una compra. Un adulto propone un reto a un hijo para esta semana o hasta cuatro
+  por delante, con las monedas que gana si lo supera; la experiencia (50 puntos) la fija el sistema y se
+  guarda en el reto al proponerlo, para que cambiar el valor después no cambie los retos ya propuestos.
+- **Un reto con sentido.** Cada tipo pide la mecánica que usa: no se propone ahorrar en huchas a quien aún
+  no tiene huchas, ni cumplir un presupuesto a quien no lo tiene desbloqueado, ni gastos a quien no tiene
+  tienda (el error dice cómo adelantársela). Uno por hijo y semana (índice de V9), para que sea un
+  objetivo claro.
+- **Un trato es un trato.** El adulto solo puede retirar un reto que el hijo aún no ha aceptado. Lo que no
+  se acepta antes de que acabe la semana caduca.
+- **Comprobado con el libro.** Al cerrar la semana (después del presupuesto, porque un tipo de reto usa su
+  resultado), la liquidación comprueba cada reto aceptado con las mismas cuentas que las estadísticas y el
+  presupuesto, una sola vez (fila `RETO` en `liquidacion`). Si lo supera, cobra con un movimiento
+  `RECOMPENSA_RETO` del banco al monedero y `MotorExperiencia` le da la experiencia y «Reto superado».
+  Mientras la semana está abierta, la respuesta lleva el `progreso` con las mismas cuentas, para que el
+  hijo vea cómo va.
 - **Un solo liquidador.** `LiquidadorIntereses` pasa a ser `LiquidadorReglas`: cada hora paga las pagas,
-  después los intereses (así la paga ahorrada cuenta en la hucha), después aplica la inflación y por
-  último cierra las semanas de presupuesto. Se
+  después los intereses (así la paga ahorrada cuenta en la hucha), después aplica la inflación, luego
+  cierra las semanas de presupuesto y por último los retos de esas semanas. Se
   desactiva con `app.liquidaciones.activo=false`, como en las pruebas.
 - **La respuesta correcta no sale del servidor.** `obtenerCuestionario` no la devuelve y el resultado solo
   dice cuántas se aciertan por área, para que el cuestionario final siga midiendo. Hay que responder todas

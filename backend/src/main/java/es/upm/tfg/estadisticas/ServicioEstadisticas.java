@@ -106,10 +106,24 @@ public class ServicioEstadisticas {
      * sin categoría (un ajuste, una transferencia). Lo usa el presupuesto semanal.
      */
     public Map<Long, Long> gastosPorCategoria(long familiaId, long hijoId, Instant desde, Instant hasta) {
-        Map<Long, Long> gastos = new HashMap<>(CalculoEstadisticas.calcular(List.of(LocalDate.EPOCH), List.of(hasta),
-                0, 0, apuntes(familiaId, hijoId, desde, hasta)).gastos());
+        Map<Long, Long> gastos = new HashMap<>(totales(familiaId, hijoId, desde, hasta).gastosPorCategoria());
         gastos.remove(null);
         return gastos;
+    }
+
+    /** Ingresos y gastos de un hijo entre dos instantes: lo que usan los retos. */
+    public record Totales(long ingresos, long gastos, Map<Long, Long> gastosPorCategoria) {
+    }
+
+    /**
+     * Total ingresado y gastado entre dos instantes (sin contar lo que se mueve entre sus propias
+     * cuentas) y el gasto de cada categoría, con la clave {@code null} para lo que sale sin categoría.
+     */
+    public Totales totales(long familiaId, long hijoId, Instant desde, Instant hasta) {
+        CalculoEstadisticas.Resultado r = CalculoEstadisticas.calcular(List.of(LocalDate.EPOCH), List.of(hasta), 0, 0,
+                apuntes(familiaId, hijoId, desde, hasta));
+        return new Totales(r.ingresos().values().stream().mapToLong(Long::longValue).sum(),
+                r.gastos().values().stream().mapToLong(Long::longValue).sum(), r.gastos());
     }
 
     private List<Apunte> apuntes(long familiaId, long hijoId, Instant desde, Instant hasta) {

@@ -1,6 +1,7 @@
 package es.upm.tfg.reglas;
 
 import es.upm.tfg.presupuesto.ServicioPresupuestos;
+import es.upm.tfg.retos.ServicioRetos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * El actor Sistema de las reglas periódicas: cada hora (y al arrancar) paga las pagas del día
  * (CU-09), liquida el interés de los periodos cerrados (CU-23), sube los precios por la inflación
- * (CU-15) y cierra las semanas de presupuesto terminadas (CU-25). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
+ * (CU-15), cierra las semanas de presupuesto terminadas (CU-25) y los retos de esas semanas (RF-24). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
  * servidor; repetir no es un problema porque {@code liquidacion} lo impide.
  *
  * <p>Se desactiva con {@code app.liquidaciones.activo=false} (lo hacen las pruebas, que llaman a los
@@ -28,13 +29,15 @@ class LiquidadorReglas {
     private final ServicioIntereses intereses;
     private final ServicioInflacion inflacion;
     private final ServicioPresupuestos presupuestos;
+    private final ServicioRetos retos;
 
     LiquidadorReglas(ServicioPagas pagas, ServicioIntereses intereses, ServicioInflacion inflacion,
-            ServicioPresupuestos presupuestos) {
+            ServicioPresupuestos presupuestos, ServicioRetos retos) {
         this.pagas = pagas;
         this.intereses = intereses;
         this.inflacion = inflacion;
         this.presupuestos = presupuestos;
+        this.retos = retos;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -60,6 +63,11 @@ class LiquidadorReglas {
         n = presupuestos.cerrarPendientes();
         if (n > 0) {
             log.info("Semanas de presupuesto cerradas: {}", n);
+        }
+        // Después del presupuesto: el reto CUMPLIR_PRESUPUESTO usa su resultado.
+        n = retos.resolverPendientes();
+        if (n > 0) {
+            log.info("Retos cerrados: {}", n);
         }
     }
 }

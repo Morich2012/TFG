@@ -60,6 +60,7 @@ public class HijoActivity extends AppCompatActivity {
         vista.tareas.setAdapter(adaptador);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
+        vista.irRetos.setOnClickListener(v -> startActivity(new Intent(this, RetosActivity.class)));
         vista.nivel.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));

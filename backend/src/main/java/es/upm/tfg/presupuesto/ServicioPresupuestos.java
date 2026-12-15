@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -159,6 +160,19 @@ public class ServicioPresupuestos {
                     .params(id, e.getKey(), e.getValue()).update();
         }
         return dto(fila(hijoId, lunes, false), hoy);
+    }
+
+    /**
+     * Si el hijo cumplió su presupuesto de esa semana (o, con la semana abierta, si lo va cumpliendo);
+     * vacío si no tenía. Lo usan los retos.
+     */
+    @Transactional(readOnly = true)
+    public Optional<Boolean> cumplido(long hijoId, LocalDate semana) {
+        Fila f = fila(hijoId, semana, false);
+        if (f == null) {
+            return Optional.empty();
+        }
+        return Optional.of(f.cumplido() != null ? f.cumplido() : calcular(f).cumplido());
     }
 
     /** Cierra las semanas terminadas de todas las familias. Devuelve cuántas se han cerrado. */

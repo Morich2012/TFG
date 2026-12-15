@@ -64,6 +64,8 @@ tags:
     description: Recompensas, compras y dinero real
   - name: Presupuesto
     description: Presupuesto semanal por categorías
+  - name: Retos
+    description: Retos semanales que proponen los adultos y aceptan los hijos
   - name: Estadísticas
     description: Datos para las gráficas
   - name: Cuestionarios
@@ -1512,6 +1514,110 @@ paths:
               schema: { $ref: '#/components/schemas/Problema' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  # ---------------------------------------------------------------- Retos
+  /familias/{familiaId}/retos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    post:
+      tags: [Retos]
+      operationId: proponerReto
+      summary: Un adulto propone un reto semanal a un hijo (RF-24)
+      description: >-
+        Uno por hijo y semana (sin contar los retirados ni los caducados), para la semana actual o
+        hasta cuatro por delante. Cada tipo pide la mecánica que usa: no se proponen retos de huchas
+        a quien aún no tiene huchas. La experiencia que da la fija el sistema.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevoReto' }
+      responses:
+        '201':
+          description: Reto propuesto, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reto' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    get:
+      tags: [Retos]
+      operationId: listarRetos
+      summary: Retos de la familia o del hijo que pregunta, de la semana más reciente a la más antigua
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: hijoId
+          in: query
+          schema: { $ref: '#/components/schemas/Id' }
+        - name: estado
+          in: query
+          schema: { $ref: '#/components/schemas/EstadoReto' }
+      responses:
+        '200':
+          description: Retos (como mucho 100)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Reto' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/retos/{retoId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/RetoId'
+    get:
+      tags: [Retos]
+      operationId: obtenerReto
+      summary: Un reto con su progreso
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      responses:
+        '200':
+          description: Reto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reto' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/retos/{retoId}/aceptacion:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/RetoId'
+    put:
+      tags: [Retos]
+      operationId: aceptarReto
+      summary: El hijo acepta un reto suyo antes de que acabe su semana
+      x-roles: [HIJO]
+      responses:
+        '200':
+          description: Reto aceptado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reto' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/retos/{retoId}/retirada:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/RetoId'
+    put:
+      tags: [Retos]
+      operationId: retirarReto
+      summary: El adulto retira un reto que el hijo aún no ha aceptado
+      description: Un reto aceptado es un trato y ya no se retira (`409 ESTADO_INVALIDO`).
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '200':
+          description: Reto retirado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reto' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   # ---------------------------------------------------------------- Estadísticas
   /familias/{familiaId}/miembros/{miembroId}/estadisticas:
     parameters:
@@ -1648,6 +1754,11 @@ components:
       in: path
       required: true
       schema: { $ref: '#/components/schemas/Id' }
+    RetoId:
+      name: retoId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     CodigoCuestionario:
       name: codigo
       in: path
@@ -1734,6 +1845,18 @@ components:
     EstadoCompra:
       type: string
       enum: [PEDIDA, ENTREGADA, CANCELADA]
+    TipoReto:
+      type: string
+      enum: [AHORRAR_CANTIDAD, COMPLETAR_TAREAS, CUMPLIR_PRESUPUESTO, NO_GASTAR_EN_CATEGORIA, TASA_AHORRO,
+             NO_TOCAR_HUCHA, SALDO_MINIMO, GASTAR_MENOS]
+      description: >-
+        Con objetivo: AHORRAR_CANTIDAD (monedas metidas en huchas menos las sacadas), COMPLETAR_TAREAS
+        (tareas aprobadas), TASA_AHORRO (% de lo ganado que no se gasta, hasta 100) y SALDO_MINIMO (el
+        monedero no baja de esa cantidad). Con categoría: NO_GASTAR_EN_CATEGORIA (obligatoria) y
+        GASTAR_MENOS (opcional; sin ella, en total).
+    EstadoReto:
+      type: string
+      enum: [PROPUESTO, ACEPTADO, RETIRADO, CADUCADO, SUPERADO, FALLADO]
     TipoRecompensa:
       type: string
       enum: [REGALO, DINERO_REAL, ACTIVIDAD]
@@ -2300,6 +2423,62 @@ components:
               limite: { $ref: '#/components/schemas/Monedas0' }
               gastado: { $ref: '#/components/schemas/Monedas0' }
               porcentaje: { type: number }
+
+    # ---- Retos
+    NuevoReto:
+      type: object
+      required: [hijoId, tipo, recompensa]
+      properties:
+        hijoId: { $ref: '#/components/schemas/Id' }
+        tipo: { $ref: '#/components/schemas/TipoReto' }
+        objetivo: { type: [integer, 'null'], format: int64, minimum: 1 }
+        categoriaId: { type: [integer, 'null'], format: int64 }
+        semana:
+          type: [string, 'null']
+          format: date
+          description: Lunes de la semana del reto; sin ella, la actual.
+        recompensa:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 100000
+          description: Monedas que gana si lo supera.
+    Reto:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        tipo: { $ref: '#/components/schemas/TipoReto' }
+        objetivo: { type: [integer, 'null'], format: int64 }
+        categoria:
+          oneOf:
+            - $ref: '#/components/schemas/Categoria'
+            - type: 'null'
+        semana: { type: string, format: date }
+        recompensa: { $ref: '#/components/schemas/Monedas' }
+        puntos: { type: integer, description: Experiencia que da si lo supera. }
+        estado: { $ref: '#/components/schemas/EstadoReto' }
+        descripcion:
+          type: string
+          examples: ['Mete al menos 50 monedas en tus huchas esta semana']
+        progreso:
+          description: Solo mientras está aceptado y su semana abierta.
+          oneOf:
+            - type: 'null'
+            - type: object
+              properties:
+                valor:
+                  type: [integer, 'null']
+                  format: int64
+                  description: Lo que lleva según el tipo (null en CUMPLIR_PRESUPUESTO).
+                referencia:
+                  type: [integer, 'null']
+                  format: int64
+                  description: En GASTAR_MENOS, lo gastado la semana anterior.
+                vaBien: { type: boolean, description: Si la semana acabara ahora, lo superaría. }
+        propuestoEn: { type: string, format: date-time }
+        aceptadoEn: { type: [string, 'null'], format: date-time }
+        resueltoEn: { type: [string, 'null'], format: date-time }
 
     # ---- Estadísticas
     Estadisticas:
