@@ -210,7 +210,7 @@ paths:
     patch:
       tags: [Familia]
       operationId: editarFamilia
-      summary: Cambia el nombre, la moneda o el tipo de cambio (RF-35)
+      summary: Cambia el nombre, la moneda, el tipo de cambio (RF-35) o el premio de las huchas bloqueadas (RF-20)
       description: Cambiar `monedasPorEuro` no altera los saldos; solo afecta a canjes y precios futuros.
       x-roles: [ADULTO_ADMIN, ADULTO]
       requestBody:
@@ -632,6 +632,9 @@ paths:
       tags: [Cuentas]
       operationId: transferir
       summary: Un hijo envía monedas a un hermano con un concepto (RF-13)
+      description: >-
+        Solo a un hermano activo de la misma familia, nunca a uno mismo. No da experiencia, para que
+        dos hermanos no la ganen pasándose las mismas monedas.
       x-roles: [HIJO]
       x-mecanica: TRANSFERENCIAS
       parameters:
@@ -647,6 +650,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Movimiento' }
+        '400': { $ref: '#/components/responses/Invalida' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '409': { $ref: '#/components/responses/SaldoInsuficiente' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -833,6 +837,11 @@ paths:
       tags: [Huchas]
       operationId: bloquearHucha
       summary: Bloquea la hucha hasta una fecha a cambio de una bonificación (RF-20)
+      description: >-
+        Entre 1 y 26 semanas completas y con saldo. La bonificación se fija al bloquear:
+        `floor(saldo × bloqueoPbSemanal × semanas / 10000)`; lo que se aporte después no la cambia.
+        Al llegar la fecha el sistema la paga (`BONIFICACION_BLOQUEO`) y quita el bloqueo. Repetir con
+        la misma fecha no cambia nada; otra fecha con la hucha bloqueada responde 409 `HUCHA_BLOQUEADA`.
       x-roles: [HIJO]
       x-mecanica: HUCHA_BLOQUEADA
       requestBody:
@@ -850,6 +859,14 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Cuenta' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409':
+          description: La hucha ya está bloqueada hasta otra fecha
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
   # ---------------------------------------------------------------- Reglas
@@ -1985,6 +2002,11 @@ components:
         nombre: { type: string }
         nombreMoneda: { type: string, examples: [monedas] }
         monedasPorEuro: { type: integer, minimum: 1, examples: [10] }
+        bloqueoPbSemanal:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: Premio por semana de una hucha bloqueada, en puntos básicos (100 = 1 %).
     FamiliaCambios:
       type: object
       minProperties: 1
@@ -1992,6 +2014,7 @@ components:
         nombre: { type: string, maxLength: 60 }
         nombreMoneda: { type: string, maxLength: 30 }
         monedasPorEuro: { type: integer, minimum: 1 }
+        bloqueoPbSemanal: { type: integer, minimum: 0, maximum: 1000 }
     Miembro:
       type: object
       required: [id, rol, nombre, avatar]

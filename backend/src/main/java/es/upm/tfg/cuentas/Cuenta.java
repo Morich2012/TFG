@@ -45,6 +45,10 @@ public class Cuenta {
     private LocalDate fechaObjetivo;
 
     private LocalDate bloqueadaHasta;
+    /** Puntos básicos totales del premio por esperar (RF-20): los semanales por las semanas. */
+    private Integer bonificacionBloqueoPb;
+    /** Monedas que cobrará al llegar {@code bloqueadaHasta}, fijadas al bloquear (V10). */
+    private Long bonificacionPrometida;
 
     private String icono;
 
@@ -88,8 +92,16 @@ public class Cuenta {
         this.icono = icono;
     }
 
+    void bloquear(LocalDate hasta, int pb, long prometida) {
+        this.bloqueadaHasta = hasta;
+        this.bonificacionBloqueoPb = pb;
+        this.bonificacionPrometida = prometida;
+    }
+
     void desbloquear() {
         this.bloqueadaHasta = null;
+        this.bonificacionBloqueoPb = null;
+        this.bonificacionPrometida = null;
     }
 
     void cerrar() {
@@ -126,6 +138,10 @@ public class Cuenta {
 
     public LocalDate getBloqueadaHasta() {
         return bloqueadaHasta;
+    }
+
+    public Long getBonificacionPrometida() {
+        return bonificacionPrometida;
     }
 
     public Instant getCerradaEn() {

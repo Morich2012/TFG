@@ -1,5 +1,8 @@
 package es.upm.tfg.cuentas;
 
+import java.util.Optional;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,8 +11,8 @@ import es.upm.tfg.comun.ErrorApi;
 import es.upm.tfg.seguridad.UsuarioActual;
 
 /**
- * Apertura de cuentas y operaciones de los adultos sobre el libro: ajustes manuales (RF-12) y
- * correcciones (RNF-09). Las huchas están en {@link ServicioHuchas}.
+ * Apertura de cuentas, operaciones de los adultos sobre el libro (ajustes manuales, RF-12, y
+ * correcciones, RNF-09) y transferencias entre hermanos (RF-13). Las huchas están en {@link ServicioHuchas}.
  */
 @Service
 @Transactional
@@ -19,9 +22,11 @@ public class ServicioCuentas {
     private final MovimientoRepositorio movimientos;
     private final ServicioLibro libro;
     private final ConsultasCuentas consultas;
+    private final JdbcClient jdbc;
 
     public ServicioCuentas(CuentaRepositorio cuentas, MovimientoRepositorio movimientos, ServicioLibro libro,
-            ConsultasCuentas consultas) {
+            ConsultasCuentas consultas, JdbcClient jdbc) {
+        this.jdbc = jdbc;
         this.cuentas = cuentas;
         this.movimientos = movimientos;
         this.libro = libro;
@@ -53,6 +58,33 @@ public class ServicioCuentas {
         NuevoMovimiento n = NuevoMovimiento.de(u.familiaId(), ingreso ? banco : monedero, ingreso ? monedero : banco,
                 Math.abs(p.cantidad()), TipoMovimiento.AJUSTE_MANUAL, p.concepto().strip(), u.miembroId())
                 .conClave(clave);
+        return consultas.movimiento(u.familiaId(), libro.registrar(n).getId());
+    }
+
+    /**
+     * Un hijo envía monedas de su monedero al de un hermano con un concepto (RF-13): pagar lo que
+     * se debe, poner a medias un regalo... Solo entre hermanos activos de la misma familia y nunca a
+     * uno mismo. Sin saldo, el disparador responde SALDO_INSUFICIENTE. No da experiencia: si la
+     * diera, dos hermanos podrían ganarla pasándose las mismas monedas una y otra vez.
+     */
+    public MovimientoDto transferir(UsuarioActual u, TransferenciaPeticion p, String clave) {
+        var repetido = libro.porClave(u.familiaId(), clave);
+        if (repetido.isPresent()) {
+            return consultas.movimiento(u.familiaId(), repetido.get().getId());
+        }
+        if (p.destinatarioId() == u.miembroId()) {
+            throw ErrorApi.datosInvalidos("No puedes enviarte monedas a ti mismo");
+        }
+        boolean hermano = jdbc.sql("""
+                SELECT count(*) > 0 FROM miembro
+                 WHERE id = ? AND familia_id = ? AND rol = 'HIJO' AND dado_de_baja_en IS NULL""")
+                .params(p.destinatarioId(), u.familiaId()).query(Boolean.class).single();
+        Optional<Long> monederoHermano = hermano ? libro.monedero(u.familiaId(), p.destinatarioId()) : Optional.empty();
+        long destino = monederoHermano
+                .orElseThrow(() -> ErrorApi.datosInvalidos("Solo puedes enviar monedas a un hermano"));
+        long origen = libro.monedero(u.familiaId(), u.miembroId()).orElseThrow(ErrorApi::noEncontrado);
+        NuevoMovimiento n = NuevoMovimiento.de(u.familiaId(), origen, destino, p.cantidad(),
+                TipoMovimiento.TRANSFERENCIA, p.concepto().strip(), u.miembroId()).conClave(clave);
         return consultas.movimiento(u.familiaId(), libro.registrar(n).getId());
     }
 
