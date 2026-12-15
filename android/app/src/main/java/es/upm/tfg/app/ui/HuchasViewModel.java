@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.ClienteApi;
+import es.upm.tfg.app.datos.Desbloqueos;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
@@ -27,18 +28,24 @@ public class HuchasViewModel extends ModeloBase {
         final List<Dto.Cuenta> huchas;
         /** null si la familia aún no tiene interés. */
         final Dto.ReglaInteres interes;
+        /** Si el hijo tiene la mecánica HUCHA_BLOQUEADA (RF-20) y con qué premio semanal. */
+        final boolean puedeBloquear;
+        final int bloqueoPbSemanal;
         final ErrorApi error;
 
-        Estado(boolean cargando, long saldo, List<Dto.Cuenta> huchas, Dto.ReglaInteres interes, ErrorApi error) {
+        Estado(boolean cargando, long saldo, List<Dto.Cuenta> huchas, Dto.ReglaInteres interes, boolean puedeBloquear,
+                int bloqueoPbSemanal, ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
             this.huchas = Collections.unmodifiableList(new ArrayList<>(huchas));
             this.interes = interes;
+            this.puedeBloquear = puedeBloquear;
+            this.bloqueoPbSemanal = bloqueoPbSemanal;
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, saldo, huchas, interes, error);
+            return new Estado(cargando, saldo, huchas, interes, puedeBloquear, bloqueoPbSemanal, error);
         }
 
         boolean hayInteres() {
@@ -47,7 +54,7 @@ public class HuchasViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, 0, Collections.emptyList(), null, null));
+            new Estado(false, 0, Collections.emptyList(), null, false, 0, null));
 
     public HuchasViewModel(@NonNull Application app) {
         super(app);
@@ -63,13 +70,20 @@ public class HuchasViewModel extends ModeloBase {
         long[] saldo = {0};
         List<Dto.Cuenta> huchas = new ArrayList<>();
         Dto.ReglaInteres[] interes = {null};
-        Espera espera = new Espera(2, error -> {
+        boolean[] puedeBloquear = {false};
+        int[] pb = {0};
+        Espera espera = new Espera(4, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, saldo[0], huchas, interes[0], null));
+                estado.setValue(new Estado(false, saldo[0], huchas, interes[0], puedeBloquear[0], pb[0], null));
             }
         });
+        cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new Recoger<>(espera, lista -> {
+            Dto.MecanicaMiembro m = Desbloqueos.buscar(lista, "HUCHA_BLOQUEADA");
+            puedeBloquear[0] = m != null && m.desbloqueada();
+        }));
+        cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> pb[0] = f.bloqueoPbSemanal));
         cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas -> {
             for (Dto.Cuenta c : cuentas) {
                 if ("MONEDERO".equals(c.tipo)) {
@@ -115,11 +129,22 @@ public class HuchasViewModel extends ModeloBase {
                 });
     }
 
-    void retirar(Dto.Cuenta hucha, long cantidad) {
+    /** {@code renunciar}: sacar de una hucha bloqueada perdiendo el premio. */
+    void retirar(Dto.Cuenta hucha, long cantidad, boolean renunciar) {
         estado.setValue(estado.getValue().conCarga(true, null));
         String operacion = "retirar " + cantidad + " de " + hucha.id;
-        accion(cliente.api().retirarHucha(familiaId, hucha.id, clave(operacion), new Dto.Cantidad(cantidad)), operacion,
-                null);
+        accion(cliente.api().retirarHucha(familiaId, hucha.id, clave(operacion),
+                new Dto.Cantidad(cantidad, renunciar ? Boolean.TRUE : null)), operacion, null);
+    }
+
+    void bloquear(Dto.Cuenta hucha, String hasta) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().bloquearHucha(familiaId, hucha.id, new Dto.Bloqueo(hasta)), c -> {
+            if (c.bonificacionPrometida != null && c.bonificacionPrometida > 0) {
+                mostrarMensaje(getApplication().getString(R.string.bloqueo_hecho, hucha.nombre,
+                        Textos.dia(c.bloqueadaHasta), Textos.monedas(getApplication(), c.bonificacionPrometida)));
+            }
+        });
     }
 
     /** Cambia el nombre o la meta (null = no cambia). Sin cambios no se llama al servidor. */

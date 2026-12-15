@@ -32,7 +32,9 @@ precios de la tienda. Suma 5 operaciones (`obtenerPaga`, `configurarPaga`, `quit
 cada hijo, con lo gastado en cada partida, el cierre del domingo y su experiencia y logros. Suma 2
 operaciones (`obtenerPresupuesto`, `definirPresupuesto`): hay **68 de las 70**. Bloque 6: los retos
 semanales (RF-24), que no tenían API: el contrato gana 5 operaciones (`proponerReto`, `listarRetos`,
-`obtenerReto`, `aceptarReto`, `retirarReto`) y quedan **73 de las 75**.
+`obtenerReto`, `aceptarReto`, `retirarReto`) y quedan **73 de las 75**. Bloque 7: transferencias entre
+hermanos (RF-13) y hucha bloqueada con premio por esperar (RF-20): `transferir` y `bloquearHucha`, y
+el contrato queda **completo: 75 de 75**.
 
 ## Cómo ejecutarlo
 
@@ -95,7 +97,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `CuentasTest` | Quién ve qué cuentas, ajustes que ingresan o retiran sin dejar saldo negativo, `Idempotency-Key`, historial paginado con saldo tras cada movimiento, correcciones una sola vez, categorías |
 | `TareasTest` | Plantillas, asignaciones creadas al consultar el día (diarias, semanales, únicas), entrega, aprobación que paga una sola vez, rechazo con motivo, caducidad, edición sin cambiar lo pactado, archivado, permisos, resumen, borrar una familia con tareas pagadas |
 | `TiendaTest` | Plantillas, precio en euros convertido y exacto, catálogo, compra que cobra con la categoría y resta existencias, coste de oportunidad, sin saldo, agotada, precio cambiado, historial de precios, archivar, `Idempotency-Key`, entregar y cancelar (devuelve monedas y existencia), canje por euros con céntimos exactos, compras en dinero real y su pago, borrar una familia con compras |
-| `HuchasTest` | Crear con meta y fecha, aportar hasta la meta, retirar, cerrar (devuelve el saldo), hucha bloqueada, hermanos aislados, edición, máximo de huchas abiertas, `Idempotency-Key` |
+| `HuchasTest` | Crear con meta y fecha, aportar hasta la meta, retirar, cerrar (devuelve el saldo), hucha bloqueada (solo con la mecánica y con saldo, de 1 a 26 semanas, el premio se fija al bloquear con el premio semanal que pone el adulto, repetir el `PUT` no cambia nada, se cobra una sola vez al llegar la fecha con experiencia y «Paciencia de oro», renunciar al sacar, quien la cierra el mismo día de la fecha cobra), hermanos aislados, edición, máximo de huchas abiertas, `Idempotency-Key` |
 | `InteresesTest` | Redondeo hacia abajo, quién configura y quién ve la regla, próxima liquidación, ningún pago por un periodo en que la regla no existía, simple (los intereses no generan interés) y compuesto, una sola vez por periodo, base = saldo mínimo del periodo, regla inactiva |
 | `ContratoApiTest` | Cada operación implementada existe en `openapi.yaml` con la misma ruta, método y `operationId`, y pide en `@RequiereMecanica` la misma mecánica que su `x-mecanica` |
 | `MecanicasTest` | Mecánicas según etapa y nivel con su texto de desbloqueo, 403 `MECANICA_BLOQUEADA`, ajustes de los padres (adelantar, desactivar, automática), etapa fijada, permisos (un hijo solo ve lo suyo), progreso, interés solo con su mecánica |
@@ -106,6 +108,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `PagaTest` | Paga semanal con una parte a la hucha, una vez por día de paga, el hijo la ve pero no la cambia, quitarla deja de pagar; pagas atrasadas (como mucho 52) y mensual el día 28; cambiar la cantidad mantiene el calendario y cambiar el día lo reinicia; sin la mecánica `PAGA` no se paga; validaciones (día, porcentaje sin hucha, hucha de otro hijo, adulto) |
 | `InflacionTest` | 1 % al mes sobre 10 monedas: sigue en 10 cuatro meses y pasa a 11 el quinto (precio exacto 10,5101); las de dinero real no suben; historial de precios con motivo `INFLACION`; un precio cambiado a mano reinicia el exacto; regla inactiva |
 | `PresupuestoTest` | Solo el hijo con la mecánica lo hace y el adulto lo ve; gasto por partida con su porcentaje; empezada la semana solo se bajan límites, la siguiente se rehace libremente; gastar sin partida incumple; hecho después de gastar no da experiencia; cierre una sola vez con «Cuentas claras» y, tras cuatro semanas seguidas, «Planificador»; semana cerrada (409 `SEMANA_CERRADA`), fecha que no es lunes, demasiado lejos, partidas repetidas, vacías o de categorías que no existen |
+| `TransferenciasTest` | Un hijo envía monedas a un hermano con concepto, solo con la mecánica, sin cobrar dos veces con la misma `Idempotency-Key`, sin saldo no, sin experiencia; solo a hermanos activos de su familia (ni a sí mismo, ni a un adulto, ni a otra familia, ni a un hermano dado de baja); los adultos no transfieren |
 | `RetosTest` | Proponer (solo adultos, con la mecánica que el tipo necesita, uno por semana), cada hijo ve y acepta solo los suyos, un reto aceptado no se retira, progreso en vivo, cierre una sola vez con su pago `RECOMPENSA_RETO`, experiencia y «Reto superado»; fallado, caducado y retirado; comprobación de no gastar en una categoría, tasa de ahorro, saldo mínimo y gastar menos; validaciones de objetivo, categoría, semana, hijo y premio |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
@@ -117,7 +120,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -395,8 +398,22 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   `RECOMPENSA_RETO` del banco al monedero y `MotorExperiencia` le da la experiencia y «Reto superado».
   Mientras la semana está abierta, la respuesta lleva el `progreso` con las mismas cuentas, para que el
   hijo vea cómo va.
+- **Transferencias entre hermanos (RF-13).** Solo de hijo a hermano activo, con concepto obligatorio
+  (decir para qué es un pago es lo primero que se aprende de una transferencia) e `Idempotency-Key`.
+  No dan experiencia: si la dieran, dos hermanos la ganarían pasándose las mismas monedas una y otra
+  vez. En las estadísticas y los retos cuentan como gasto de quien envía e ingreso de quien recibe.
+- **Hucha bloqueada (RF-20): lo que ves es lo que cobras.** El premio se calcula al bloquear con el
+  saldo de ese momento (`floor(saldo × pb semanal × semanas / 10000)`) y se guarda (V10); lo que se
+  aporte después no lo cambia, porque si no bastaría con bloquear la hucha vacía y llenarla el último
+  día. De 1 a 26 semanas y con saldo. El adulto elige el premio semanal con `editarFamilia`
+  (`bloqueoPbSemanal`, de 0 a 10 %; por defecto 1 %) y solo afecta a los bloqueos nuevos. Al llegar la
+  fecha, `ServicioDesbloqueos` paga `BONIFICACION_BLOQUEO`, quita el bloqueo y `MotorExperiencia` da
+  50 puntos y «Paciencia de oro». Sacar antes exige renunciar al premio. Si el hijo saca o cierra la
+  hucha el mismo día de la fecha, antes de que pase la liquidación horaria, se liquida en ese momento
+  para que no pierda el premio por adelantarse.
 - **Un solo liquidador.** `LiquidadorIntereses` pasa a ser `LiquidadorReglas`: cada hora paga las pagas,
-  después los intereses (así la paga ahorrada cuenta en la hucha), después aplica la inflación, luego
+  después los intereses (así la paga ahorrada cuenta en la hucha), los premios de las huchas bloqueadas
+  que llegan a su fecha, después aplica la inflación, luego
   cierra las semanas de presupuesto y por último los retos de esas semanas. Se
   desactiva con `app.liquidaciones.activo=false`, como en las pruebas.
 - **La respuesta correcta no sale del servidor.** `obtenerCuestionario` no la devuelve y el resultado solo

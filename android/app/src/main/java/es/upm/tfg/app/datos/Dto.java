@@ -50,6 +50,39 @@ public final class Dto {
         public String nombre;
         public String nombreMoneda;
         public int monedasPorEuro;
+        /** Premio semanal de una hucha bloqueada en puntos básicos (100 = 1 %, RF-20). */
+        public int bloqueoPbSemanal;
+    }
+
+    /** Cuerpo de editarFamilia: solo se envían los campos que cambian (Gson omite los null). */
+    public static class CambiosFamilia {
+        public final Integer bloqueoPbSemanal;
+
+        public CambiosFamilia(Integer bloqueoPbSemanal) {
+            this.bloqueoPbSemanal = bloqueoPbSemanal;
+        }
+    }
+
+    /** Cuerpo de bloquearHucha: hasta qué día (yyyy-MM-dd). */
+    public static class Bloqueo {
+        public final String hasta;
+
+        public Bloqueo(String hasta) {
+            this.hasta = hasta;
+        }
+    }
+
+    /** Cuerpo de transferir (RF-13). */
+    public static class Transferencia {
+        public final long destinatarioId;
+        public final long cantidad;
+        public final String concepto;
+
+        public Transferencia(long destinatarioId, long cantidad, String concepto) {
+            this.destinatarioId = destinatarioId;
+            this.cantidad = cantidad;
+            this.concepto = concepto;
+        }
     }
 
     /** Esquema Cuenta. tipo: BANCO, MONEDERO o HUCHA. Meta, fecha e interés solo en las huchas. */
@@ -64,6 +97,8 @@ public final class Dto {
         public Double progresoMeta;
         public String fechaObjetivo;
         public String bloqueadaHasta;
+        /** Monedas que cobrará al llegar bloqueadaHasta, fijadas al bloquear. */
+        public Long bonificacionPrometida;
         public long interesGenerado;
     }
 

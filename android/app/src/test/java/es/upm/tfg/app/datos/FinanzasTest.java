@@ -64,4 +64,13 @@ public class FinanzasTest {
         assertEquals(3, Finanzas.ahorroDePaga(15, 25));
         assertEquals(0, Finanzas.ahorroDePaga(100, 0));
     }
+
+    @Test
+    public void elPremioPorBloquearEsElDelServidor() {
+        assertEquals(20, Finanzas.premioBloqueo(200, 500, 2));
+        assertEquals(5, Finanzas.premioBloqueo(500, 100, 1));
+        assertEquals(1, Finanzas.premioBloqueo(50, 100, 2));
+        assertEquals(0, Finanzas.premioBloqueo(50, 0, 10));
+        assertEquals(300, Finanzas.premioBloqueo(300, 1000, 26)); // tope del 100 %
+    }
 }

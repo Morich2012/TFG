@@ -167,7 +167,7 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Inflación | Cada mes, precio nuevo = `ceil(precio × (10000 + tipo_mensual_pb) / 10000)`, guardado en `precio_recompensa` |
 | Conversión a euros | céntimos = monedas × 100 / monedas_por_euro; solo se aceptan cantidades que den céntimos exactos |
 
-### 4.1 Cambios de la iteración 4 (V6 a V9)
+### 4.1 Cambios de la iteración 4 (V6 a V10)
 
 Al implementar las reglas anteriores se han concretado estas, que mandan sobre la tabla:
 
@@ -177,7 +177,7 @@ Al implementar las reglas anteriores se han concretado estas, que mandan sobre l
 | Nivel | XP total para llegar al nivel n = 50·n·(n−1): 100 para el nivel 2, 1.000 para el 5 y 4.500 para el 10 (`CurvaNiveles`) |
 | Interés y mecánicas | Solo cobra interés el hijo con `INTERES_SIMPLE` o `INTERES_COMPUESTO` (según la modalidad) desbloqueada; si no, el periodo se cierra sin pago y no se recupera después |
 | Inflación | Se guarda el precio teórico con decimales (`recompensa.precio_exacto`) y cada mes se multiplica por (10000 + tipo_mensual_pb) / 10000; el precio que se cobra es su redondeo. Así las subidas pequeñas se acumulan en vez de perderse o de inflarse con cada redondeo hacia arriba |
-| Hucha bloqueada | Premio = `floor(saldo × familia.bloqueo_pb_semanal × semanas completas / 10000)`, que se paga al llegar la fecha |
+| Hucha bloqueada | Premio = `floor(saldo × familia.bloqueo_pb_semanal × semanas completas / 10000)`, calculado **al bloquear** con el saldo de ese momento y guardado en `cuenta.bonificacion_prometida` (V10), para que no baste con bloquear la hucha vacía y llenarla el último día. Se paga al llegar la fecha (`BONIFICACION_BLOQUEO`, liquidación `DESBLOQUEO_HUCHA`) y se pierde si se saca algo antes. La V10 pone el premio por defecto en 100 pb (1 % semanal), porque hasta ahora no había forma de cambiarlo y valía 0 |
 | Paga, inflación | Como el interés, llevan `activa_desde`: solo se aplican los periodos posteriores, y la paga recupera las atrasadas (hasta 52) |
 | Presupuesto | Gasto de una partida = compras de su categoría en la semana (lunes a domingo, zona de la familia), menos devoluciones y anulando correcciones; lo que sale sin categoría no cuenta. Gastar en una categoría sin partida incumple el presupuesto. Empezada la semana, los límites solo bajan. La V8 añade `presupuesto.creado_en`: la semana cumplida solo da experiencia si el presupuesto se hizo antes del primer gasto. `aviso_80_en` y `aviso_100_en` se dejan para las notificaciones (RF-28): la app avisa antes de comprar |
 | Retos | Se comprueban al cerrar la semana con el libro: ahorro = metido en huchas menos sacado; tareas = aprobadas con su pago en la semana; tasa de ahorro = (ingresos − gastos) / ingresos, y sin ingresos no se supera; saldo mínimo = el menor saldo del monedero desde el lunes, contando el que tenía al empezar; gastar menos = gasto con categoría menor que el de la semana anterior. La V9 añade el índice único `reto_uno_por_semana` (hijo y semana, sin contar los retirados ni los caducados) |

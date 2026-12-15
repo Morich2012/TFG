@@ -30,7 +30,7 @@ public class ConsultasCuentas {
 
     private static final String SELECT_CUENTA = """
             SELECT c.id, c.tipo, c.nombre, c.saldo, c.titular_id, c.icono, c.meta, c.fecha_objetivo,
-                   c.bloqueada_hasta, f.monedas_por_euro,
+                   c.bloqueada_hasta, c.bonificacion_prometida, f.monedas_por_euro,
                    COALESCE((SELECT sum(m.cantidad) FROM movimiento m
                               WHERE m.cuenta_destino_id = c.id AND m.tipo = 'INTERES'), 0) AS interes
               FROM cuenta c
@@ -151,7 +151,8 @@ public class ConsultasCuentas {
                 .divide(BigDecimal.valueOf(rs.getInt("monedas_por_euro")), 2, RoundingMode.HALF_EVEN);
         return new CuentaDto(rs.getLong("id"), TipoCuenta.valueOf(rs.getString("tipo")), rs.getString("nombre"), saldo,
                 (Long) rs.getObject("titular_id"), rs.getString("icono"), meta,
-                rs.getObject("fecha_objetivo", LocalDate.class), rs.getObject("bloqueada_hasta", LocalDate.class), null,
+                rs.getObject("fecha_objetivo", LocalDate.class), rs.getObject("bloqueada_hasta", LocalDate.class),
+                (Long) rs.getObject("bonificacion_prometida"),
                 progreso, rs.getLong("interes"), euros);
     }
 
