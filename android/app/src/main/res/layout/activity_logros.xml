@@ -53,10 +53,11 @@
                     style="@style/TituloSeccion"
                     android:text="@string/de_donde_salen_los_puntos" />
 
-                <TextView
+                <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/sin_eventos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/sin_puntos_aun"
                     android:visibility="gone" />
 

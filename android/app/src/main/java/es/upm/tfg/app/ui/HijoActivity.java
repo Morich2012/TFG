@@ -13,6 +13,7 @@ import android.widget.Toast;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -86,6 +87,10 @@ public class HijoActivity extends AppCompatActivity {
             celebrarNovedades(e);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
+            if (!e.cargando && e.error == null && e.progreso != null
+                    && (celebracion == null || !celebracion.isShowing())) {
+                vista.raiz.post(() -> guia(false));
+            }
         });
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
@@ -127,6 +132,7 @@ public class HijoActivity extends AppCompatActivity {
         int etapa = e.etapa();
         vista.ardilla.setImageResource(Ardilla.dibujo(etapa));
         vista.ardillaConsejo.setImageResource(Ardilla.dibujo(etapa));
+        vista.vacio.setEtapa(etapa);
         vista.ardilla.setContentDescription(p == null || p.nombreEtapa == null
                 ? getString(R.string.tu_ardilla, etapa)
                 : getString(R.string.tu_ardilla_nombre, etapa, p.nombreEtapa));
@@ -201,6 +207,9 @@ public class HijoActivity extends AppCompatActivity {
      * Si desde la última vez ha subido de nivel, se le ha abierto algo o ha conseguido un logro,
      * se lo cuenta en un diálogo con lo que enseña cada cosa nueva.
      */
+    /** El diálogo de novedades abierto, para no taparlo con la guía. */
+    private AlertDialog celebracion;
+
     private void celebrarNovedades(HijoViewModel.Estado e) {
         if (e.progreso == null || e.mecanicas == null) {
             return;
@@ -223,7 +232,8 @@ public class HijoActivity extends AppCompatActivity {
                 texto.append(getString(R.string.novedad_logro, l.nombre, l.descripcion)).append('\n');
             }
         }
-        new MaterialAlertDialogBuilder(this)
+        celebracion = new MaterialAlertDialogBuilder(this)
+                .setOnDismissListener(d -> guia(false)) // la guía, si toca, después de celebrar
                 .setTitle(n.subioDeNivel() ? getString(R.string.subes_de_nivel, n.nivel) : getString(R.string.novedades))
                 .setMessage(texto.toString().trim())
                 .setPositiveButton(R.string.genial, null)
@@ -239,11 +249,34 @@ public class HijoActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.principal, menu);
+        menu.findItem(R.id.ver_guia).setVisible(true);
         return true;
+    }
+
+    /** Guía de bienvenida: la primera vez sola; desde el menú, siempre. */
+    private void guia(boolean otraVez) {
+        HijoViewModel.Estado e = modelo.estado().getValue();
+        int ardilla = Ardilla.dibujo(e == null ? null : e.etapa());
+        String clave = "hijo-" + claveFoto;
+        Guia.Paso[] pasos = {
+                new Guia.Paso(R.string.guia_hijo_cabecera, R.id.cabecera),
+                new Guia.Paso(R.string.guia_hijo_tareas, R.id.tareas, R.id.vacio),
+                new Guia.Paso(R.string.guia_hijo_tienda, R.id.nav_tienda),
+                new Guia.Paso(R.string.guia_hijo_huchas, R.id.nav_huchas),
+                new Guia.Paso(R.string.guia_hijo_yo, R.id.nav_yo)};
+        if (otraVez) {
+            Guia.mostrar(this, clave, ardilla, pasos);
+        } else {
+            Guia.mostrarSiToca(this, clave, ardilla, pasos);
+        }
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.ver_guia) {
+            guia(true);
+            return true;
+        }
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
     }
 }

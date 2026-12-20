@@ -47,7 +47,7 @@
                     android:text="@string/reto_proponer"
                     android:visibility="gone" />
 
-                <TextView
+                <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/vacio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -46,13 +46,11 @@
                     android:textAppearance="?attr/textAppearanceTitleLarge"
                     tools:targetApi="28" />
 
-                <TextView
+                <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/nada_pendiente"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:background="@drawable/fondo_saldo"
-                    android:padding="14dp"
                     android:text="@string/nada_pendiente"
                     android:visibility="gone" />
 
@@ -72,7 +70,7 @@
                     android:textAppearance="?attr/textAppearanceTitleLarge"
                     tools:targetApi="28" />
 
-                <TextView
+                <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/sin_hijos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

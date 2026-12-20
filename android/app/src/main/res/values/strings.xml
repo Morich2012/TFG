@@ -21,7 +21,7 @@
         <item quantity="other">%1$d monedas</item>
     </plurals>
     <string name="tareas_hoy">Tus tareas de hoy</string>
-    <string name="sin_tareas">Hoy no tienes tareas</string>
+    <string name="sin_tareas">Hoy no tienes tareas. Pide a tus padres que te pongan alguna: cada tarea hecha son monedas.</string>
     <string name="hecha">¡Hecha!</string>
     <string name="recompensa">+%1$d</string>
     <string name="estado_pendiente">Por hacer</string>
@@ -52,7 +52,7 @@
     <string name="recompensas">Recompensas</string>
     <string name="sin_recompensas">Todavía no hay recompensas. Pide a tus padres que añadan alguna.</string>
     <string name="mis_compras">Mis compras</string>
-    <string name="sin_compras">Aún no has comprado nada</string>
+    <string name="sin_compras">Aún no has comprado nada. Piensa bien en qué gastas: lo que no gastas puedes ahorrarlo.</string>
     <string name="te_quedarian">Te quedarían %1$s</string>
     <string name="te_faltan">Te faltan %1$s</string>
     <string name="parte_de_hucha">Es el %1$d %% de tu hucha «%2$s»</string>
@@ -592,4 +592,21 @@
     <string name="tu">Tú</string>
     <string name="miembros">Miembros</string>
     <string name="mas">Más</string>
+
+    <!-- Guía de bienvenida (bloque 8.4): la ardilla explica la pantalla real, paso a paso. -->
+    <string name="ver_guia">Ver la guía</string>
+    <string name="guia_paso">Paso %1$d de %2$d</string>
+    <string name="guia_saltar">Saltar</string>
+    <string name="guia_siguiente">Siguiente</string>
+    <string name="guia_fin">¡Entendido!</string>
+    <string name="guia_hijo_cabecera">¡Hola! Soy tu ardilla. Aquí ves tu nivel y tus monedas. Cuanto mejor uses tu dinero, más creceré.</string>
+    <string name="guia_hijo_tareas">Estas son tus tareas de hoy. Cuando acabes una, márcala: tus padres la revisan y te pagan.</string>
+    <string name="guia_hijo_tienda">En la Tienda cambias monedas por recompensas. Antes de comprar te enseño lo que dejas de ahorrar.</string>
+    <string name="guia_hijo_huchas">En Huchas guardas monedas para algo más grande. Ahorrar con paciencia tiene premio.</string>
+    <string name="guia_hijo_yo">En Yo están tus logros, tus retos y tus números.</string>
+    <string name="guia_adulto_pendiente">Aquí aparece lo que te toca hacer: aprobar tareas, entregar compras y pagar lo que pidan en euros.</string>
+    <string name="guia_adulto_hijos">Empieza añadiendo a tus hijos. Después, desde su ficha, vincula su móvil con un código.</string>
+    <string name="guia_adulto_tareas">En Tareas creas las tareas de casa y decides cuánto paga cada una.</string>
+    <string name="guia_adulto_tienda">En Tienda pones las recompensas y decides el interés de las huchas y la inflación.</string>
+    <string name="guia_adulto_familia">En Familia ves a todos, propones retos y haces el cuestionario.</string>
 </resources>
