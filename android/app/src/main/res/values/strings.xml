@@ -270,6 +270,32 @@
     <string name="etapa_leccion">Has demostrado que sabes cuidar tu dinero, así que tus padres y la app te dejan hacer cosas nuevas. Con más libertad, también más responsabilidad.</string>
     <string name="etapa_desbloqueos">Ahora puedes usar: %1$s.</string>
     <string name="para_celebrar">Para celebrar</string>
+    <string name="felicitale">Felicítale</string>
+    <string name="felicitale_a">Felicitar a %1$s</string>
+    <string name="felicitar_titulo">Felicita a %1$s</string>
+    <string name="felicitar_explicacion">Elige una frase o escribe la tuya. %1$s la verá en su inicio, dicha por su ardilla. Elogiar el esfuerzo (lo constante que ha sido, lo que ha esperado) ayuda más que elogiar el resultado.</string>
+    <string name="felicitar_pista">Tu mensaje</string>
+    <string name="felicitar_enviar">Enviar</string>
+    <string name="felicitar_falta">Elige una frase o escribe algo</string>
+    <string name="felicitacion_enviada">Felicitación enviada a %1$s</string>
+    <string-array name="frases_felicitar">
+        <item>¡Qué orgullo!</item>
+        <item>¡Qué orgullo me das!</item>
+        <item>¡Lo has conseguido!</item>
+        <item>Se nota lo constante que has sido.</item>
+        <item>Esperar ha merecido la pena.</item>
+        <item>Has sabido decir que no a gastar.</item>
+        <item>¡A por la siguiente meta!</item>
+        <item>¡Sigue así!</item>
+        <item>¿Cuál será tu próximo reto?</item>
+        <item>¡Vamos a celebrarlo!</item>
+        <item>Esta noche lo celebramos.</item>
+        <item>Cuéntame cómo lo has hecho.</item>
+    </string-array>
+    <string name="te_dice">%1$s te dice:</string>
+    <string name="felicitacion_toca">Toca para guardarla en «Yo».</string>
+    <string name="felicitaciones_titulo">Tus felicitaciones</string>
+    <string name="felicitacion_de">%1$s, el %2$s</string>
     <string name="momento_titulo">🎉 %1$s lo ha conseguido</string>
     <string name="momento_hucha">Ha llenado su hucha «%1$s».</string>
     <string name="momento_hucha_sin_nombre">Ha llenado una hucha.</string>

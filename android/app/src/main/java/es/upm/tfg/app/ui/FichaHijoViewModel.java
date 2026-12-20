@@ -134,6 +134,10 @@ public class FichaHijoViewModel extends ModeloBase {
         accion(cliente.api().configurarPaga(familiaId, hijoId, regla), null);
     }
 
+    void felicitar(String texto, Runnable enviada) {
+        accion(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto)), f -> enviada.run());
+    }
+
     void quitarPaga() {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().quitarPaga(familiaId, hijoId), null);

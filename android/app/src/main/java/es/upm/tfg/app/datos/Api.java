@@ -181,6 +181,19 @@ public interface Api {
     Call<Dto.PaginaMovimientos> listarMovimientos(@Path("familiaId") long familiaId, @Path("cuentaId") long cuentaId,
             @Query("desde") String desde, @Query("tamano") int tamano);
 
+    // ---- Felicitaciones
+    @POST("familias/{familiaId}/miembros/{miembroId}/felicitaciones")
+    Call<Dto.Felicitacion> felicitar(@Path("familiaId") long familiaId, @Path("miembroId") long hijoId,
+            @Body Dto.NuevaFelicitacion felicitacion);
+
+    @GET("familias/{familiaId}/miembros/{miembroId}/felicitaciones")
+    Call<List<Dto.Felicitacion>> listarFelicitaciones(@Path("familiaId") long familiaId,
+            @Path("miembroId") long hijoId, @Query("sinLeer") boolean sinLeer);
+
+    @PUT("familias/{familiaId}/felicitaciones/{felicitacionId}/lectura")
+    Call<Dto.Felicitacion> leerFelicitacion(@Path("familiaId") long familiaId,
+            @Path("felicitacionId") long felicitacionId);
+
     // ---- Paga e inflación
 
     /** 404 (NO_ENCONTRADO) si el hijo no tiene paga. */

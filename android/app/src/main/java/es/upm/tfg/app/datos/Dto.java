@@ -321,6 +321,27 @@ public final class Dto {
         public String creadoEn;
     }
 
+    /** Esquema Felicitacion: un mensaje corto de un adulto a un hijo. */
+    public static class Felicitacion {
+        public long id;
+        public long hijoId;
+        public long autorId;
+        public String autorNombre;
+        public String texto;
+        public String creadaEn;
+        /** null mientras el hijo no la ha leído. */
+        public String leidaEn;
+    }
+
+    /** Cuerpo de felicitar. */
+    public static class NuevaFelicitacion {
+        public final String texto;
+
+        public NuevaFelicitacion(String texto) {
+            this.texto = texto;
+        }
+    }
+
     /** Esquema PaginaMovimientos. */
     public static class PaginaMovimientos {
         public List<Movimiento> contenido;

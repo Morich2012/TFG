@@ -1,10 +1,15 @@
 package es.upm.tfg.app.ui;
 
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.List;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.google.android.material.button.MaterialButton;
@@ -47,7 +52,11 @@ public class YoActivity extends AppCompatActivity {
         BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_yo);
 
         modelo = new ViewModelProvider(this).get(HijoViewModel.class);
-        vista.refrescar.setOnRefreshListener(modelo::cargar);
+        vista.refrescar.setOnRefreshListener(() -> {
+            modelo.cargar();
+            modelo.cargarHistorial();
+        });
+        modelo.historial().observe(this, this::pintarFelicitaciones);
         vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
@@ -64,6 +73,7 @@ public class YoActivity extends AppCompatActivity {
         });
         if (estado == null) {
             modelo.cargar();
+            modelo.cargarHistorial();
         }
     }
 
@@ -130,6 +140,32 @@ public class YoActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         modelo.cargar();
+        modelo.cargarHistorial();
+    }
+
+    /** Cada felicitación, dicha por la ardilla, con quién la mandó y cuándo. */
+    private void pintarFelicitaciones(List<Dto.Felicitacion> lista) {
+        while (vista.felicitaciones.getChildCount() > 1) {
+            vista.felicitaciones.removeViewAt(1);
+        }
+        vista.felicitaciones.setVisibility(lista.isEmpty() ? View.GONE : View.VISIBLE);
+        for (Dto.Felicitacion f : lista) {
+            Vacio v = new Vacio(this, null);
+            v.setText("«" + f.texto + "»\n" + getString(R.string.felicitacion_de, f.autorNombre, dia(f.creadaEn)));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            p.topMargin = getResources().getDimensionPixelSize(R.dimen.separacion_pequena);
+            vista.felicitaciones.addView(v, p);
+        }
+    }
+
+    private static String dia(String instante) {
+        try {
+            return Textos.diaLargo(OffsetDateTime.parse(instante).atZoneSameInstant(ZoneId.systemDefault())
+                    .toLocalDate());
+        } catch (RuntimeException e) {
+            return "";
+        }
     }
 
     @Override
