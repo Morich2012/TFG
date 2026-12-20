@@ -163,7 +163,7 @@ app/src/main/java/es/upm/tfg/app/
   de una maqueta aprobada antes de tocar la app. Base común en `res/values/themes.xml`: azul de base y
   naranja de acento, con todos los textos a un contraste de al menos 4,5:1; **solo tema claro**, porque
   la maqueta se diseñó así y un tema oscuro mal cuidado es peor que no tenerlo; títulos y cifras en
-  **Nunito** (redondeada, más cercana para niños; licencia SIL OFL, incluida solo con el grosor 800 y
+  **Nunito** (redondeada, más cercana para niños; licencia SIL OFL en `licencias/Nunito-OFL.txt`, incluida solo con el grosor 800 y
   los caracteres latinos, 28 KB) y el texto corrido en la letra del sistema, que se lee mejor en tamaños
   pequeños; tarjetas blancas sin sombra con esquinas de 20 dp y botones de al menos 48 dp de alto. Todas
   las pantallas usan los estilos de texto del tema y medidas en `sp`, así que respetan el tamaño de letra
