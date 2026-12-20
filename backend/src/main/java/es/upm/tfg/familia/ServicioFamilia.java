@@ -61,6 +61,10 @@ public class ServicioFamilia {
             // No altera saldos: solo afecta a canjes y precios futuros.
             familia.setMonedasPorEuro(cambios.monedasPorEuro());
         }
+        if (cambios.bloqueoPbSemanal() != null) {
+            // Solo para los bloqueos nuevos: el premio de los que ya están se fijó al bloquear.
+            familia.setBloqueoPbSemanal(cambios.bloqueoPbSemanal());
+        }
         return FamiliaDto.de(familia);
     }
 

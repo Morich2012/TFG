@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -27,6 +28,9 @@ class HuchasTest extends PruebaIntegracion {
     @Autowired
     JdbcClient jdbc;
 
+    @Autowired
+    ServicioDesbloqueos desbloqueos;
+
     private long crearHucha(Sesion hijo, String cuerpo) throws Exception {
         return id(mvc.perform(con(hijo, json(post(fam(hijo) + "/huchas"), cuerpo)))
                 .andExpect(status().isCreated())
@@ -43,6 +47,15 @@ class HuchasTest extends PruebaIntegracion {
 
     private ResultActions retirar(Sesion hijo, long hucha, String cuerpo) throws Exception {
         return mvc.perform(con(hijo, json(post(fam(hijo) + "/huchas/{id}/retiradas", hucha), cuerpo)));
+    }
+
+    private ResultActions bloquear(Sesion hijo, long hucha, LocalDate hasta) throws Exception {
+        return mvc.perform(con(hijo, json(put(fam(hijo) + "/huchas/{id}/bloqueo", hucha),
+                "{\"hasta\":\"%s\"}".formatted(hasta))));
+    }
+
+    private static LocalDate hoy() {
+        return LocalDate.now(ZoneId.of("Europe/Madrid"));
     }
 
     private long saldo(long cuenta) {
@@ -129,19 +142,93 @@ class HuchasTest extends PruebaIntegracion {
     void unaHuchaBloqueadaSoloSeVaciaRenunciandoAlPremio() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
-        activarMecanica(adulto, hijo, "HUCHA_META");
+        activarMecanica(adulto, hijo, "HUCHA_META", "HUCHA_BLOQUEADA");
         Sesion lucia = vincularHijo(adulto, hijo);
         ingresar(adulto, hijo, 30);
         long hucha = crearHucha(lucia, "{\"nombre\":\"Patines\",\"meta\":100}");
         aportar(lucia, hucha, 30, null).andExpect(status().isCreated());
-        // El bloqueo (RF-20) llega en la iteración 4; aquí se simula en la base de datos.
-        jdbc.sql("UPDATE cuenta SET bloqueada_hasta = current_date + 30 WHERE id = ?").param(hucha).update();
+        bloquear(lucia, hucha, hoy().plusWeeks(4)).andExpect(status().isOk());
 
         retirar(lucia, hucha, "{\"cantidad\":10}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("HUCHA_BLOQUEADA"));
         retirar(lucia, hucha, "{\"cantidad\":10,\"renunciarBonificacion\":true}").andExpect(status().isCreated());
         retirar(lucia, hucha, "{\"cantidad\":10}").andExpect(status().isCreated());
+        mvc.perform(con(lucia, get(fam(lucia) + "/cuentas/{id}", hucha)))
+                .andExpect(jsonPath("$.bloqueadaHasta").doesNotExist())
+                .andExpect(jsonPath("$.bonificacionPrometida").doesNotExist());
+        // Renunciar no paga nada al llegar la fecha.
+        assertThat(desbloqueos.liquidarFamilia(lucia.familiaId(), hoy().plusWeeks(5))).isZero();
+    }
+
+    @Test
+    void elPremioPorEsperarSeFijaAlBloquearYSeCobraAlLlegarLaFecha() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META");
+        Sesion lucia = vincularHijo(adulto, hijo);
+        ingresar(adulto, hijo, 300);
+        long hucha = crearHucha(lucia, "{\"nombre\":\"Bici\",\"meta\":1000}");
+        LocalDate hasta = hoy().plusWeeks(2).plusDays(3);
+
+        // Sin la mecánica, no (es de la etapa 2).
+        bloquear(lucia, hucha, hasta).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("MECANICA_BLOQUEADA"));
+        activarMecanica(adulto, hijo, "HUCHA_BLOQUEADA");
+        // Vacía, ni menos de una semana, ni más de 26.
+        bloquear(lucia, hucha, hasta).andExpect(status().isBadRequest());
+        aportar(lucia, hucha, 200, null).andExpect(status().isCreated());
+        bloquear(lucia, hucha, hoy().plusDays(6)).andExpect(status().isBadRequest());
+        bloquear(lucia, hucha, hoy().plusWeeks(27)).andExpect(status().isBadRequest());
+
+        // El adulto sube el premio al 5 % semanal: 200 × 500 × 2 semanas completas / 10000 = 20.
+        mvc.perform(con(adulto, json(patch(fam(adulto)), "{\"bloqueoPbSemanal\":500}")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.bloqueoPbSemanal").value(500));
+        mvc.perform(con(adulto, json(patch(fam(adulto)), "{\"bloqueoPbSemanal\":5000}")))
+                .andExpect(status().isBadRequest());
+        bloquear(lucia, hucha, hasta).andExpect(status().isOk())
+                .andExpect(jsonPath("$.bloqueadaHasta").value(hasta.toString()))
+                .andExpect(jsonPath("$.bonificacionPrometida").value(20));
+        bloquear(lucia, hucha, hasta).andExpect(status().isOk()); // PUT: repetir no cambia nada
+        bloquear(lucia, hucha, hasta.plusWeeks(1)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("HUCHA_BLOQUEADA"));
+
+        // Lo que se aporta después no cambia el premio.
+        aportar(lucia, hucha, 100, null).andExpect(status().isCreated());
+        mvc.perform(con(lucia, get(fam(lucia) + "/cuentas/{id}", hucha)))
+                .andExpect(jsonPath("$.bonificacionPrometida").value(20));
+
+        // Antes de la fecha no pasa nada; al llegar, cobra una sola vez, con experiencia y logro.
+        assertThat(desbloqueos.liquidarFamilia(lucia.familiaId(), hasta.minusDays(1))).isZero();
+        assertThat(desbloqueos.liquidarFamilia(lucia.familiaId(), hasta)).isEqualTo(1);
+        assertThat(desbloqueos.liquidarFamilia(lucia.familiaId(), hasta)).isZero();
+        assertThat(saldo(hucha)).isEqualTo(320);
+        assertThat(jdbc.sql("SELECT count(*) FROM movimiento WHERE cuenta_destino_id = ? AND tipo = 'BONIFICACION_BLOQUEO'")
+                .param(hucha).query(Long.class).single()).isEqualTo(1);
+        assertThat(jdbc.sql("SELECT count(*) FROM evento_experiencia WHERE miembro_id = ? AND motivo = 'ESPERA_CUMPLIDA'")
+                .param(hijo).query(Long.class).single()).isEqualTo(1);
+        assertThat(jdbc.sql("SELECT count(*) FROM logro_miembro WHERE miembro_id = ? AND logro_codigo = 'ESPERA_CUMPLIDA'")
+                .param(hijo).query(Long.class).single()).isEqualTo(1);
+        mvc.perform(con(lucia, get(fam(lucia) + "/cuentas/{id}", hucha)))
+                .andExpect(jsonPath("$.bloqueadaHasta").doesNotExist());
+        retirar(lucia, hucha, "{\"cantidad\":20}").andExpect(status().isCreated());
+    }
+
+    @Test
+    void quienSacaSuDineroElMismoDiaDeLaFechaCobraElPremio() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        activarMecanica(adulto, hijo, "HUCHA_META", "HUCHA_BLOQUEADA");
+        Sesion lucia = vincularHijo(adulto, hijo);
+        ingresar(adulto, hijo, 500);
+        long hucha = crearHucha(lucia, "{\"nombre\":\"Consola\",\"meta\":1000}");
+        aportar(lucia, hucha, 500, null).andExpect(status().isCreated());
+        bloquear(lucia, hucha, hoy().plusWeeks(1)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.bonificacionPrometida").value(5)); // 1 % de 500, una semana
+        // Simula que la fecha ha llegado y la liquidación horaria aún no ha pasado.
+        jdbc.sql("UPDATE cuenta SET bloqueada_hasta = ? WHERE id = ?").params(hoy(), hucha).update();
+        mvc.perform(con(lucia, delete(fam(lucia) + "/huchas/{id}", hucha))).andExpect(status().isNoContent());
+        assertThat(saldo(monedero(hijo))).isEqualTo(505);
     }
 
     @Test

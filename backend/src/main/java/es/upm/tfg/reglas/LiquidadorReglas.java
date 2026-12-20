@@ -1,5 +1,6 @@
 package es.upm.tfg.reglas;
 
+import es.upm.tfg.cuentas.ServicioDesbloqueos;
 import es.upm.tfg.presupuesto.ServicioPresupuestos;
 import es.upm.tfg.retos.ServicioRetos;
 import org.slf4j.Logger;
@@ -12,7 +13,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * El actor Sistema de las reglas periódicas: cada hora (y al arrancar) paga las pagas del día
- * (CU-09), liquida el interés de los periodos cerrados (CU-23), sube los precios por la inflación
+ * (CU-09), liquida el interés de los periodos cerrados (CU-23), paga el premio de las huchas
+ * bloqueadas que llegan a su fecha (RF-20), sube los precios por la inflación
  * (CU-15), cierra las semanas de presupuesto terminadas (CU-25) y los retos de esas semanas (RF-24). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
  * servidor; repetir no es un problema porque {@code liquidacion} lo impide.
  *
@@ -30,9 +32,11 @@ class LiquidadorReglas {
     private final ServicioInflacion inflacion;
     private final ServicioPresupuestos presupuestos;
     private final ServicioRetos retos;
+    private final ServicioDesbloqueos desbloqueos;
 
     LiquidadorReglas(ServicioPagas pagas, ServicioIntereses intereses, ServicioInflacion inflacion,
-            ServicioPresupuestos presupuestos, ServicioRetos retos) {
+            ServicioPresupuestos presupuestos, ServicioRetos retos, ServicioDesbloqueos desbloqueos) {
+        this.desbloqueos = desbloqueos;
         this.pagas = pagas;
         this.intereses = intereses;
         this.inflacion = inflacion;
@@ -55,6 +59,10 @@ class LiquidadorReglas {
         n = intereses.liquidarPendientes();
         if (n > 0) {
             log.info("Intereses liquidados en {} huchas", n);
+        }
+        n = desbloqueos.liquidarPendientes();
+        if (n > 0) {
+            log.info("Huchas desbloqueadas: {}", n);
         }
         n = inflacion.aplicarPendientes();
         if (n > 0) {

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import es.upm.tfg.progreso.RequiereMecanica;
 import es.upm.tfg.seguridad.UsuarioActual;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -72,6 +73,16 @@ public class ControladorCuentas {
             @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String clave,
             @Valid @RequestBody AjustePeticion peticion) {
         MovimientoDto m = servicio.ajustar(UsuarioActual.de(jwt, familiaId), peticion, clave);
+        return ResponseEntity.status(HttpStatus.CREATED).body(m);
+    }
+
+    @PostMapping("/transferencias")
+    @PreAuthorize("hasRole('HIJO')")
+    @RequiereMecanica("TRANSFERENCIAS")
+    public ResponseEntity<MovimientoDto> transferir(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String clave,
+            @Valid @RequestBody TransferenciaPeticion peticion) {
+        MovimientoDto m = servicio.transferir(UsuarioActual.de(jwt, familiaId), peticion, clave);
         return ResponseEntity.status(HttpStatus.CREATED).body(m);
     }
 

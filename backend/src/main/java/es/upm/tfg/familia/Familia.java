@@ -24,6 +24,9 @@ public class Familia {
     /** Cuántas monedas equivalen a 1 euro (RF-35). */
     private Integer monedasPorEuro = 10;
 
+    /** Premio semanal de una hucha bloqueada, en puntos básicos (100 = 1 % por semana, RF-20). */
+    private Integer bloqueoPbSemanal = 100;
+
     /** Zona en la que se calcula "hoy" para las tareas y "esta semana" para el resumen. */
     private String zonaHoraria = "Europe/Madrid";
 
@@ -63,6 +66,14 @@ public class Familia {
 
     public void setMonedasPorEuro(Integer monedasPorEuro) {
         this.monedasPorEuro = monedasPorEuro;
+    }
+
+    public int getBloqueoPbSemanal() {
+        return bloqueoPbSemanal;
+    }
+
+    public void setBloqueoPbSemanal(Integer bloqueoPbSemanal) {
+        this.bloqueoPbSemanal = bloqueoPbSemanal;
     }
 
     public String getZonaHoraria() {

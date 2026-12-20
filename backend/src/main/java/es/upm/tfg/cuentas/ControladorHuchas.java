@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -67,6 +68,13 @@ public class ControladorHuchas {
             @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String clave,
             @Valid @RequestBody CantidadPeticion peticion) {
         return huchas.aportar(UsuarioActual.de(jwt, familiaId), huchaId, peticion.cantidad(), clave);
+    }
+
+    @PutMapping("/{huchaId}/bloqueo")
+    @RequiereMecanica("HUCHA_BLOQUEADA")
+    public CuentaDto bloquearHucha(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long huchaId, @Valid @RequestBody BloqueoPeticion peticion) {
+        return huchas.bloquear(UsuarioActual.de(jwt, familiaId), huchaId, peticion.hasta());
     }
 
     @PostMapping("/{huchaId}/retiradas")

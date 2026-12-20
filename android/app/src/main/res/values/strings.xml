@@ -479,4 +479,37 @@
         <item>Monedas mínimas en el monedero</item>
         <item>-</item>
     </string-array>
+    <!-- Iteración 4: transferencias y hucha bloqueada -->
+    <string name="titulo_transferir">Enviar a un hermano</string>
+    <string name="transferir_explicacion">Puedes enviar monedas de tu monedero a un hermano: para devolverle lo que te prestó o para comprar algo a medias. Escribe siempre para qué es, como en una transferencia de verdad.</string>
+    <string name="transferir_sin_hermanos">No tienes hermanos en la familia a los que enviar monedas.</string>
+    <string name="transferir_a">¿A quién?</string>
+    <string name="transferir_cantidad">Monedas</string>
+    <string name="transferir_concepto">¿Para qué es?</string>
+    <string name="transferir_concepto_ayuda">Por ejemplo: «Mi mitad del regalo de mamá»</string>
+    <string name="transferir_falta_concepto">Escribe para qué es el envío.</string>
+    <string name="transferir_enviar">Enviar</string>
+    <string name="transferir_confirmar_titulo">¿Enviar las monedas?</string>
+    <string name="transferir_confirmar">Vas a enviar %1$s a %2$s por «%3$s». Te quedarán %4$s. Una vez enviadas, no se pueden recuperar.</string>
+    <string name="transferencia_titulo">Enviado</string>
+    <string name="transferencia_hecha">Has enviado %1$s a %2$s.</string>
+    <string name="bloquear_hucha">Bloquear y ganar un premio</string>
+    <string name="bloquear_titulo">Bloquear «%1$s»</string>
+    <string name="bloqueo_semanas">Semanas de bloqueo</string>
+    <string name="bloqueo_explicacion">Si prometes no sacar nada durante unas semanas, ganas un premio del %1$s por semana sobre lo que hay ahora (%2$s). Lo que metas después no cambia el premio. Si sacas dinero antes, lo pierdes.</string>
+    <string name="bloqueo_sin_premio">Tu familia no ha puesto premio por bloquear, pero puedes bloquearla igualmente para no caer en la tentación.</string>
+    <string name="bloqueo_resumen">%1$s, hasta el %2$s. Premio: %3$s</string>
+    <string name="bloqueo_hecho">«%1$s» está bloqueada hasta el %2$s. Si aguantas sin sacar nada, ganarás %3$s.</string>
+    <string name="bloqueo_pista">Toca la hucha para bloquearla y ganar un premio por esperar.</string>
+    <string name="bloqueada_hasta">Bloqueada hasta el %1$s. Si no sacas nada, ganarás %2$s.</string>
+    <string name="sacar_bloqueada_titulo">Esta hucha está bloqueada</string>
+    <string name="sacar_bloqueada">Prometiste no tocarla hasta el %1$s. Si sacas dinero ahora, pierdes el premio de %2$s. ¿Seguro?</string>
+    <string name="sacar_igualmente">Sacar igualmente</string>
+    <string name="perder_premio">Está bloqueada: perderás el premio de %1$s.</string>
+    <string name="bloqueo_adulto_titulo">Premio por bloquear huchas</string>
+    <string name="bloqueo_adulto_resumen">%1$s por semana. Ejemplo: 100 monedas bloqueadas 4 semanas ganan %2$d.</string>
+    <string name="bloqueo_adulto_sin_premio">Sin premio: los hijos pueden bloquear sus huchas, pero no ganan nada por esperar.</string>
+    <string name="bloqueo_adulto_explicacion">Porcentaje que gana cada semana una hucha bloqueada, sobre lo que tenía al bloquearla (0 = sin premio, máximo 10). Solo cuenta para los bloqueos nuevos.</string>
+    <string name="bloqueo_adulto_tipo">Porcentaje por semana</string>
+    <string name="bloqueo_adulto_invalido">Escribe un porcentaje entre 0 y 10.</string>
 </resources>

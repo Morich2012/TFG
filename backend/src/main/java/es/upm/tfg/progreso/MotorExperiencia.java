@@ -1,6 +1,7 @@
 package es.upm.tfg.progreso;
 
 import es.upm.tfg.cuentas.AhorroRealizado;
+import es.upm.tfg.cuentas.EsperaCumplida;
 import es.upm.tfg.cuentas.HuchaCreada;
 import es.upm.tfg.cuentas.MetaCumplida;
 import es.upm.tfg.familia.CalendarioFamilia;
@@ -57,6 +58,9 @@ public class MotorExperiencia {
     static final String INTERES_COBRADO = "INTERES_COBRADO";
     static final String PRESUPUESTO_CUMPLIDO = "PRESUPUESTO_CUMPLIDO";
     static final String RETO_SUPERADO = "RETO_SUPERADO";
+    static final String ESPERA_CUMPLIDA = "ESPERA_CUMPLIDA";
+    /** Mantener una hucha bloqueada hasta su fecha. */
+    static final int PUNTOS_ESPERA = 50;
 
     private final ServicioExperiencia experiencia;
     private final CalendarioFamilia calendario;
@@ -132,6 +136,13 @@ public class MotorExperiencia {
         if (total >= INTERES_DIEZ) {
             experiencia.conceder(e.familiaId(), e.hijoId(), "INTERES_10");
         }
+    }
+
+    /** Hucha bloqueada que llega a su fecha sin tocarla: gratificación diferida (RF-20). */
+    @EventListener
+    public void esperaCumplida(EsperaCumplida e) {
+        experiencia.ganar(e.familiaId(), e.hijoId(), ESPERA_CUMPLIDA, PUNTOS_ESPERA, "LIQUIDACION", e.liquidacionId());
+        experiencia.conceder(e.familiaId(), e.hijoId(), "ESPERA_CUMPLIDA");
     }
 
     /** La experiencia de un reto la fija el reto al proponerse ({@code ServicioRetos.PUNTOS_RETO}). */

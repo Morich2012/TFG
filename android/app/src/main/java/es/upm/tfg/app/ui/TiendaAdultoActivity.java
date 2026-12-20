@@ -23,6 +23,7 @@ import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.databinding.ActivityTiendaAdultoBinding;
 import es.upm.tfg.app.databinding.DialogoInflacionBinding;
+import es.upm.tfg.app.databinding.DialogoCantidadBinding;
 import es.upm.tfg.app.databinding.DialogoInteresBinding;
 import es.upm.tfg.app.databinding.DialogoRecompensaBinding;
 
@@ -66,6 +67,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         vista.cambiarInteres.setOnClickListener(v -> pedirInteres(modelo.estado().getValue().interes));
         vista.cambiarInflacion.setOnClickListener(v -> pedirInflacion(modelo.estado().getValue().inflacion));
+        vista.cambiarBloqueo.setOnClickListener(v -> pedirBloqueo(modelo.estado().getValue().bloqueoPbSemanal));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -75,6 +77,10 @@ public class TiendaAdultoActivity extends AppCompatActivity {
             vista.refrescar.setRefreshing(e.cargando);
             vista.interes.setText(textoInteres(e.interes));
             vista.inflacion.setText(textoInflacion(e.inflacion));
+            vista.bloqueo.setText(e.bloqueoPbSemanal > 0
+                    ? getString(R.string.bloqueo_adulto_resumen, Finanzas.tipo(e.bloqueoPbSemanal),
+                            Finanzas.premioBloqueo(100, e.bloqueoPbSemanal, 4))
+                    : getString(R.string.bloqueo_adulto_sin_premio));
             porEntregar.submitList(tarjetasCompras(e));
             pagos.submitList(tarjetasPagos(e));
             recompensas.submitList(tarjetasRecompensas(e));
@@ -321,6 +327,30 @@ public class TiendaAdultoActivity extends AppCompatActivity {
     }
 
     /** Tipo, periodicidad y modalidad, con un ejemplo en vivo de lo que ganaría una hucha de 100. */
+    /** Premio semanal de las huchas bloqueadas, en % (0 = sin premio). Solo cuenta para los bloqueos nuevos. */
+    private void pedirBloqueo(int actual) {
+        DialogoCantidadBinding d = DialogoCantidadBinding.inflate(getLayoutInflater());
+        d.explicacion.setText(R.string.bloqueo_adulto_explicacion);
+        d.campo.setHint(R.string.bloqueo_adulto_tipo);
+        d.cantidad.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        d.cantidad.setText(Finanzas.tipo(actual).replace(" %", "").replace("%", "").trim());
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.bloqueo_adulto_titulo)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            String texto = AccesoAdultoActivity.texto(d.cantidad.getText());
+            int pb = texto.isEmpty() ? -1 : texto.matches("0+([.,]0*)?") ? 0 : Finanzas.puntosBasicos(texto);
+            boolean valido = pb >= 0 && pb <= 1000;
+            d.campo.setError(valido ? null : getString(R.string.bloqueo_adulto_invalido));
+            if (valido) {
+                modelo.configurarBloqueo(pb);
+            }
+            return valido;
+        });
+    }
+
     private void pedirInteres(Dto.ReglaInteres actual) {
         DialogoInteresBinding d = DialogoInteresBinding.inflate(getLayoutInflater());
         if (actual != null) {

@@ -1,8 +1,10 @@
 package es.upm.tfg.cuentas;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,20 +29,27 @@ public class ServicioHuchas {
     /** Huchas abiertas a la vez por hijo: pocas metas claras enseñan más que muchas a medias. */
     static final int MAXIMO_ABIERTAS = 5;
     private static final String ICONO_POR_DEFECTO = "hucha";
+    /** Bloqueo entre 1 y 26 semanas completas: lo bastante largo para notar la espera y no eterno. */
+    static final int SEMANAS_BLOQUEO_MAXIMO = 26;
 
     private final CuentaRepositorio cuentas;
     private final ServicioLibro libro;
     private final ConsultasCuentas consultas;
     private final CalendarioFamilia calendario;
     private final ApplicationEventPublisher eventos;
+    private final ServicioDesbloqueos desbloqueos;
+    private final JdbcClient jdbc;
 
     public ServicioHuchas(CuentaRepositorio cuentas, ServicioLibro libro, ConsultasCuentas consultas,
-            CalendarioFamilia calendario, ApplicationEventPublisher eventos) {
+            CalendarioFamilia calendario, ApplicationEventPublisher eventos, ServicioDesbloqueos desbloqueos,
+            JdbcClient jdbc) {
         this.cuentas = cuentas;
         this.libro = libro;
         this.consultas = consultas;
         this.calendario = calendario;
         this.eventos = eventos;
+        this.desbloqueos = desbloqueos;
+        this.jdbc = jdbc;
     }
 
     public CuentaDto crear(UsuarioActual u, HuchaPeticion p) {
@@ -101,6 +110,41 @@ public class ServicioHuchas {
     }
 
     /**
+     * Bloquea la hucha hasta {@code hasta} (RF-20): hasta entonces no se puede sacar nada sin perder
+     * el premio. El premio se fija ahora con el saldo actual, {@code floor(saldo × pb semanal ×
+     * semanas completas / 10000)}, y lo que se aporte después no lo cambia (si no, bastaría con
+     * bloquear la hucha vacía y llenarla el último día). Repetir con la misma fecha no cambia nada
+     * (PUT); otra fecha con la hucha ya bloqueada responde 409.
+     */
+    public CuentaDto bloquear(UsuarioActual u, long huchaId, LocalDate hasta) {
+        Cuenta h = propia(u, huchaId);
+        LocalDate hoy = calendario.hoy(u.familiaId());
+        if (bloqueada(u, h)) {
+            if (hasta.equals(h.getBloqueadaHasta())) {
+                return consultas.obtener(u, huchaId);
+            }
+            throw new ErrorApi(CodigoError.HUCHA_BLOQUEADA,
+                    "La hucha ya está bloqueada hasta el " + h.getBloqueadaHasta());
+        }
+        desbloqueos.liquidarSiToca(h, hoy);
+        long semanas = ChronoUnit.DAYS.between(hoy, hasta) / 7;
+        if (semanas < 1 || semanas > SEMANAS_BLOQUEO_MAXIMO) {
+            throw ErrorApi.datosInvalidos("Elige una fecha entre dentro de una semana y dentro de "
+                    + SEMANAS_BLOQUEO_MAXIMO + " semanas");
+        }
+        long saldo = saldo(h);
+        if (saldo <= 0) {
+            throw ErrorApi.datosInvalidos("Mete algo en la hucha antes de bloquearla: el premio sale de lo que tenga");
+        }
+        int pbSemanal = jdbc.sql("SELECT bloqueo_pb_semanal FROM familia WHERE id = ?").param(u.familiaId())
+                .query(Integer.class).single();
+        int pb = (int) Math.min(10_000, pbSemanal * semanas);
+        h.bloquear(hasta, pb, saldo * pb / 10_000);
+        cuentas.saveAndFlush(h);
+        return consultas.obtener(u, huchaId);
+    }
+
+    /**
      * Devuelve monedas de la hucha al monedero. Una hucha bloqueada (RF-20) no deja sacar nada
      * hasta su fecha salvo que el hijo renuncie al premio por esperar.
      */
@@ -110,6 +154,7 @@ public class ServicioHuchas {
             return repetido;
         }
         Cuenta h = propia(u, huchaId);
+        desbloqueos.liquidarSiToca(h, calendario.hoy(u.familiaId()));
         if (bloqueada(u, h)) {
             if (!p.renuncia()) {
                 throw new ErrorApi(CodigoError.HUCHA_BLOQUEADA,
@@ -127,8 +172,10 @@ public class ServicioHuchas {
     /** Cierra la hucha devolviendo lo que tenga al monedero (si estaba bloqueada, se pierde el premio). */
     public void cerrar(UsuarioActual u, long huchaId) {
         Cuenta h = propia(u, huchaId);
-        if (h.getSaldo() > 0) {
-            libro.registrar(NuevoMovimiento.de(u.familiaId(), h.getId(), monedero(u), h.getSaldo(),
+        desbloqueos.liquidarSiToca(h, calendario.hoy(u.familiaId()));
+        long saldo = saldo(h); // con el premio, si se acaba de cobrar
+        if (saldo > 0) {
+            libro.registrar(NuevoMovimiento.de(u.familiaId(), h.getId(), monedero(u), saldo,
                     TipoMovimiento.RETIRADA_HUCHA, "Cierre de «" + h.getNombre() + "»", u.miembroId())
                     .originadoPor(ORIGEN, h.getId()));
         }
@@ -141,6 +188,11 @@ public class ServicioHuchas {
         return cuentas.findWithLockByIdAndFamiliaIdAndTipo(huchaId, u.familiaId(), TipoCuenta.HUCHA)
                 .filter(c -> c.getTitularId() == u.miembroId() && c.getCerradaEn() == null)
                 .orElseThrow(ErrorApi::noEncontrado);
+    }
+
+    /** Saldo leído de la base de datos: el de la entidad no ve los movimientos de esta transacción. */
+    private long saldo(Cuenta h) {
+        return jdbc.sql("SELECT saldo FROM cuenta WHERE id = ?").param(h.getId()).query(Long.class).single();
     }
 
     private long monedero(UsuarioActual u) {

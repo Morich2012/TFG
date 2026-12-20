@@ -48,7 +48,7 @@ CREATE TABLE familia (
     -- Zona IANA en la que empiezan el día, la semana y el mes de la familia.
     zona_horaria            VARCHAR(40)  NOT NULL DEFAULT 'Europe/Madrid',
     -- (V6) Premio por semana de una hucha bloqueada (RF-20), en pb sobre el saldo.
-    bloqueo_pb_semanal      INTEGER      NOT NULL DEFAULT 0 CHECK (bloqueo_pb_semanal BETWEEN 0 AND 1000),
+    bloqueo_pb_semanal      INTEGER      NOT NULL DEFAULT 100 CHECK (bloqueo_pb_semanal BETWEEN 0 AND 1000),
     creada_en               TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
@@ -191,6 +191,8 @@ CREATE TABLE cuenta (
     fecha_objetivo          DATE,
     bloqueada_hasta         DATE,
     bonificacion_bloqueo_pb INTEGER      CHECK (bonificacion_bloqueo_pb BETWEEN 0 AND 10000),
+    -- Premio fijado al bloquear (V10): lo que el hijo ve es lo que cobra.
+    bonificacion_prometida  BIGINT       CHECK (bonificacion_prometida >= 0),
     icono                   VARCHAR(40),
     creada_en               TIMESTAMPTZ  NOT NULL DEFAULT now(),
     cerrada_en              TIMESTAMPTZ,
@@ -198,7 +200,10 @@ CREATE TABLE cuenta (
     CONSTRAINT banco_sin_titular CHECK ((tipo = 'BANCO') = (titular_id IS NULL)),
     CONSTRAINT campos_de_hucha CHECK (tipo = 'HUCHA' OR
         (meta IS NULL AND fecha_objetivo IS NULL AND bloqueada_hasta IS NULL
-         AND bonificacion_bloqueo_pb IS NULL)),
+         AND bonificacion_bloqueo_pb IS NULL AND bonificacion_prometida IS NULL)),
+    CONSTRAINT bloqueo_completo CHECK (
+        (bloqueada_hasta IS NULL) = (bonificacion_prometida IS NULL)
+        AND (bloqueada_hasta IS NULL) = (bonificacion_bloqueo_pb IS NULL)),
     -- El titular es de la misma familia que la cuenta.
     CONSTRAINT cuenta_titular_fk FOREIGN KEY (familia_id, titular_id)
         REFERENCES miembro(familia_id, id) ON DELETE CASCADE,

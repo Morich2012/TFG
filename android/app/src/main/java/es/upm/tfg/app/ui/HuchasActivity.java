@@ -1,5 +1,7 @@
 package es.upm.tfg.app.ui;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +21,7 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.databinding.ActivityHuchasBinding;
+import es.upm.tfg.app.databinding.DialogoBloqueoBinding;
 import es.upm.tfg.app.databinding.DialogoHuchaBinding;
 
 /**
@@ -137,13 +140,26 @@ public class HuchasActivity extends AppCompatActivity {
                             : getString(R.string.solo_interes_no_llega));
                 }
             }
+            boolean bloqueable = h.bloqueadaHasta == null && e.puedeBloquear && h.saldo > 0;
+            if (h.bloqueadaHasta != null) {
+                detalle.append('\n').append(getString(R.string.bloqueada_hasta, Textos.dia(h.bloqueadaHasta),
+                        Textos.monedas(this, h.bonificacionPrometida == null ? 0 : h.bonificacionPrometida)));
+            } else if (bloqueable) {
+                detalle.append('\n').append(getString(R.string.bloqueo_pista));
+            }
             lista.add(Tarjeta.de("h" + h.id, h.nombre)
                     .cifra(getString(R.string.de_meta, h.saldo, meta))
                     .progreso(Finanzas.porcentaje(h.saldo, meta))
                     .detalle(detalle.toString())
                     .secundaria(getString(R.string.sacar), () -> pedirRetirada(h))
                     .principal(getString(R.string.meter), () -> pedirAportacion(h, e.saldo), e.saldo > 0)
-                    .alPulsar(() -> pedirHucha(h))
+                    .alPulsar(() -> {
+                        if (bloqueable) {
+                            elegir(h, e.bloqueoPbSemanal);
+                        } else {
+                            pedirHucha(h);
+                        }
+                    })
                     .crear());
         }
         return lista;
@@ -187,13 +203,75 @@ public class HuchasActivity extends AppCompatActivity {
                 getString(R.string.meter), n -> modelo.aportar(h, n), null, null);
     }
 
+    /** Si la hucha está bloqueada, antes de sacar se avisa de que se pierde el premio. */
     private void pedirRetirada(Dto.Cuenta h) {
-        Dialogos.pedirCantidad(this, getString(R.string.sacar_de, h.nombre),
+        boolean bloqueada = h.bloqueadaHasta != null;
+        String premio = Textos.monedas(this, h.bonificacionPrometida == null ? 0 : h.bonificacionPrometida);
+        Runnable pedir = () -> Dialogos.pedirCantidad(this, getString(R.string.sacar_de, h.nombre),
                 getString(R.string.sacar_explicacion, Textos.monedas(this, h.saldo)), null,
-                getString(R.string.sacar), n -> modelo.retirar(h, n),
+                getString(R.string.sacar), n -> modelo.retirar(h, n, bloqueada),
                 getString(R.string.cerrar_hucha), () -> Dialogos.confirmar(this,
                         getString(R.string.cerrar_hucha_titulo, h.nombre),
-                        getString(R.string.cerrar_hucha_mensaje, Textos.monedas(this, h.saldo)),
+                        getString(R.string.cerrar_hucha_mensaje, Textos.monedas(this, h.saldo))
+                                + (bloqueada ? "\n\n" + getString(R.string.perder_premio, premio) : ""),
                         getString(R.string.cerrar_hucha), () -> modelo.cerrar(h)));
+        if (bloqueada) {
+            Dialogos.confirmar(this, getString(R.string.sacar_bloqueada_titulo),
+                    getString(R.string.sacar_bloqueada, Textos.dia(h.bloqueadaHasta), premio),
+                    getString(R.string.sacar_igualmente), pedir);
+        } else {
+            pedir.run();
+        }
+    }
+
+    /** Al tocar una hucha que se puede bloquear: bloquearla o editarla. */
+    private void elegir(Dto.Cuenta h, int pbSemanal) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(h.nombre)
+                .setItems(new CharSequence[] {getString(R.string.bloquear_hucha), getString(R.string.editar_hucha)},
+                        (d, i) -> {
+                            if (i == 0) {
+                                pedirBloqueo(h, pbSemanal);
+                            } else {
+                                pedirHucha(h);
+                            }
+                        })
+                .show();
+    }
+
+    /**
+     * Bloquear de 1 a 26 semanas, viendo en vivo la fecha y el premio (la misma cuenta que el
+     * servidor). Si la hucha tiene fecha objetivo, empieza en ella.
+     */
+    private void pedirBloqueo(Dto.Cuenta h, int pbSemanal) {
+        DialogoBloqueoBinding d = DialogoBloqueoBinding.inflate(getLayoutInflater());
+        LocalDate hoy = LocalDate.now();
+        int inicial = 4;
+        if (h.fechaObjetivo != null) {
+            long hasta = ChronoUnit.DAYS.between(hoy, LocalDate.parse(h.fechaObjetivo)) / 7;
+            if (hasta >= 1 && hasta <= Finanzas.SEMANAS_BLOQUEO_MAXIMO) {
+                inicial = (int) hasta;
+            }
+        }
+        d.explicacion.setText(pbSemanal > 0
+                ? getString(R.string.bloqueo_explicacion, Finanzas.tipo(pbSemanal), Textos.monedas(this, h.saldo))
+                : getString(R.string.bloqueo_sin_premio));
+        Runnable resumen = () -> {
+            int semanas = (int) d.semanas.getValue();
+            d.resumen.setText(getString(R.string.bloqueo_resumen,
+                    getResources().getQuantityString(R.plurals.semanas, semanas, semanas),
+                    Textos.dia(hoy.plusWeeks(semanas).toString()),
+                    Textos.monedas(this, Finanzas.premioBloqueo(h.saldo, pbSemanal, semanas))));
+        };
+        d.semanas.setValue(inicial);
+        d.semanas.addOnChangeListener((s, v, deUsuario) -> resumen.run());
+        resumen.run();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.bloquear_titulo, h.nombre))
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.bloquear_hucha,
+                        (x, w) -> modelo.bloquear(h, hoy.plusWeeks((int) d.semanas.getValue()).toString()))
+                .show();
     }
 }
