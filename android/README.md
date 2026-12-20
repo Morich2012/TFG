@@ -81,6 +81,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Retos.java         Tipos de reto, qué pide cada uno y en qué orden se enseñan (probado)
 │   │                      (Finanzas.premioBloqueo: premio de la hucha bloqueada, probado)
 │   ├── Resumenes.java     Monedero, dinero en huchas y reto actual de cada hijo (probado)
+│   ├── Ritmos.java        Ritmo de ahorro de cada hucha y semanas hasta llenarla (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -97,6 +98,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Avatares / SelectorAvatar / AltaHijo       Los 8 animales, su selector y el diálogo de alta de hijo
     ├── Guia                                       Guía de bienvenida sobre la pantalla real
     ├── Vacio                                      Pantalla vacía: la ardilla con un bocadillo
+    ├── Tarro                                      Hucha dibujada como un tarro que se llena de bellotas
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
@@ -209,6 +211,13 @@ app/src/main/java/es/upm/tfg/app/
 - **Pantallas vacías con la ardilla** (iteración 4): una lista vacía no es un error, es un momento para
   explicar qué hacer. `Vacio` sustituye a los textos sueltos con la ardilla (la de la etapa del hijo) y un
   bocadillo que dice qué se puede hacer.
+- **Huchas como tarros, con planificación** (iteración 4): cada hucha es un tarro que se llena de bellotas
+  (`Tarro`, dibujado con Canvas a partir de la maqueta; candado si está bloqueada). La ardilla dice cuándo lo
+  llenará a su ritmo, que sale de la parte de la paga que va a esa hucha o, si no hay, de lo que ha metido
+  de verdad en las últimas 4 semanas menos lo que ha sacado (`Ritmos`; el interés no cuenta, para que la
+  estimación sea prudente). Al tocar el tarro, «¿Y si meto…?» deja probar otros ritmos con una barra: ver
+  que meter un poco más acorta mucho la espera es la lección de planificación. Más allá de un año no se
+  da fecha, porque desanima más que ayuda.
 
 ## Limitaciones conocidas
 
@@ -217,6 +226,7 @@ app/src/main/java/es/upm/tfg/app/
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
 - La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
-  pestañas del hijo y el inicio del adulto, la guía de bienvenida y las pantallas vacías; faltan las huchas como tarros.
+  pestañas del hijo y el inicio del adulto, la guía de bienvenida, las pantallas vacías y los tarros; faltan las
+  celebraciones con confeti, la tienda más visual y el presupuesto con sobres.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.

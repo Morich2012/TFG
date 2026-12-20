@@ -1,8 +1,13 @@
 package es.upm.tfg.app.ui;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import android.app.Application;
 
@@ -15,6 +20,7 @@ import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Desbloqueos;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Ritmos;
 
 /**
  * Huchas del hijo (RF-18) y la regla de interés de la familia (RF-19), para explicarle cuánto
@@ -31,21 +37,27 @@ public class HuchasViewModel extends ModeloBase {
         /** Si el hijo tiene la mecánica HUCHA_BLOQUEADA (RF-20) y con qué premio semanal. */
         final boolean puedeBloquear;
         final int bloqueoPbSemanal;
+        /** Monedas por semana que entran en cada hucha (por id), para estimar cuándo se llena. */
+        final Map<Long, Double> ritmos;
+        /** Huchas cuyo ritmo sale de la paga. */
+        final Set<Long> conPaga;
         final ErrorApi error;
 
         Estado(boolean cargando, long saldo, List<Dto.Cuenta> huchas, Dto.ReglaInteres interes, boolean puedeBloquear,
-                int bloqueoPbSemanal, ErrorApi error) {
+                int bloqueoPbSemanal, Map<Long, Double> ritmos, Set<Long> conPaga, ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
             this.huchas = Collections.unmodifiableList(new ArrayList<>(huchas));
             this.interes = interes;
             this.puedeBloquear = puedeBloquear;
             this.bloqueoPbSemanal = bloqueoPbSemanal;
+            this.ritmos = Collections.unmodifiableMap(new HashMap<>(ritmos));
+            this.conPaga = Collections.unmodifiableSet(new HashSet<>(conPaga));
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, saldo, huchas, interes, puedeBloquear, bloqueoPbSemanal, error);
+            return new Estado(cargando, saldo, huchas, interes, puedeBloquear, bloqueoPbSemanal, ritmos, conPaga, error);
         }
 
         boolean hayInteres() {
@@ -54,7 +66,8 @@ public class HuchasViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, 0, Collections.emptyList(), null, false, 0, null));
+            new Estado(false, 0, Collections.emptyList(), null, false, 0, Collections.emptyMap(), Collections.emptySet(),
+                    null));
 
     public HuchasViewModel(@NonNull Application app) {
         super(app);
@@ -72,13 +85,25 @@ public class HuchasViewModel extends ModeloBase {
         Dto.ReglaInteres[] interes = {null};
         boolean[] puedeBloquear = {false};
         int[] pb = {0};
-        Espera espera = new Espera(4, error -> {
+        Dto.ReglaPaga[] paga = {null};
+        Map<Long, List<Dto.Movimiento>> movimientos = new HashMap<>();
+        Espera espera = new Espera(6, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
-            } else {
-                estado.setValue(new Estado(false, saldo[0], huchas, interes[0], puedeBloquear[0], pb[0], null));
+                return;
             }
+            Map<Long, Double> ritmos = new HashMap<>();
+            Set<Long> conPaga = new HashSet<>();
+            for (Dto.Cuenta h : huchas) {
+                ritmos.put(h.id, Ritmos.semanal(paga[0], h.id, movimientos.get(h.id)));
+                if (Ritmos.dePaga(paga[0], h.id)) {
+                    conPaga.add(h.id);
+                }
+            }
+            estado.setValue(new Estado(false, saldo[0], huchas, interes[0], puedeBloquear[0], pb[0], ritmos, conPaga,
+                    null));
         });
+        cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));
         cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new Recoger<>(espera, lista -> {
             Dto.MecanicaMiembro m = Desbloqueos.buscar(lista, "HUCHA_BLOQUEADA");
             puedeBloquear[0] = m != null && m.desbloqueada();
@@ -92,6 +117,7 @@ public class HuchasViewModel extends ModeloBase {
                     huchas.add(c);
                 }
             }
+            cargarMovimientos(huchas, movimientos, espera);
         }));
         cliente.enviar(cliente.api().obtenerInteres(familiaId), new ClienteApi.Resultado<Dto.ReglaInteres>() {
             @Override
@@ -110,6 +136,34 @@ public class HuchasViewModel extends ModeloBase {
                 }
             }
         });
+    }
+
+    /**
+     * Lo que ha entrado y salido de cada hucha en las últimas semanas; cuenta como una llamada en
+     * {@code espera}. Si falla, la hucha se queda sin estimación, pero la pantalla se enseña igual.
+     */
+    private void cargarMovimientos(List<Dto.Cuenta> huchas, Map<Long, List<Dto.Movimiento>> movimientos, Espera espera) {
+        if (huchas.isEmpty()) {
+            espera.ok();
+            return;
+        }
+        String desde = LocalDate.now().minusDays(Ritmos.DIAS).toString();
+        Espera todas = new Espera(huchas.size(), error -> espera.ok());
+        for (Dto.Cuenta h : huchas) {
+            cliente.enviar(cliente.api().listarMovimientos(familiaId, h.id, desde, 100),
+                    new ClienteApi.Resultado<Dto.PaginaMovimientos>() {
+                        @Override
+                        public void ok(Dto.PaginaMovimientos pagina) {
+                            movimientos.put(h.id, pagina.contenido);
+                            todas.ok();
+                        }
+
+                        @Override
+                        public void error(ErrorApi e) {
+                            todas.ok();
+                        }
+                    });
+        }
     }
 
     void crear(String nombre, long meta) {

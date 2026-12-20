@@ -22,6 +22,13 @@ final class Tarjeta {
     final boolean principalActivo;
     /** Al pulsar la tarjeta entera (p. ej. para editar), o null. */
     final Runnable alPulsar;
+    /** Tarro de la hucha (0-100), o null para no dibujarlo. */
+    final Integer tarro;
+    final boolean tarroBloqueado;
+    final String tarroDescripcion;
+    final Runnable alTocarTarro;
+    /** Lo que dice la ardilla en un bocadillo, o null. */
+    final String ardilla;
 
     private Tarjeta(Builder b) {
         clave = b.clave;
@@ -35,6 +42,11 @@ final class Tarjeta {
         principal = b.principal;
         principalActivo = b.principalActivo;
         alPulsar = b.alPulsar;
+        tarro = b.tarro;
+        tarroBloqueado = b.tarroBloqueado;
+        tarroDescripcion = b.tarroDescripcion;
+        alTocarTarro = b.alTocarTarro;
+        ardilla = b.ardilla;
     }
 
     static Builder de(String clave, String titulo) {
@@ -45,7 +57,9 @@ final class Tarjeta {
     boolean mismoContenido(Tarjeta o) {
         return Objects.equals(titulo, o.titulo) && Objects.equals(cifra, o.cifra) && Objects.equals(detalle, o.detalle)
                 && Objects.equals(progreso, o.progreso) && Objects.equals(textoSecundario, o.textoSecundario)
-                && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo;
+                && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo
+                && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
+                && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla);
     }
 
     static final class Builder {
@@ -60,6 +74,11 @@ final class Tarjeta {
         private Runnable principal;
         private boolean principalActivo = true;
         private Runnable alPulsar;
+        private Integer tarro;
+        private boolean tarroBloqueado;
+        private String tarroDescripcion;
+        private Runnable alTocarTarro;
+        private String ardilla;
 
         private Builder(String clave, String titulo) {
             this.clave = clave;
@@ -96,6 +115,19 @@ final class Tarjeta {
 
         Builder alPulsar(Runnable accion) {
             alPulsar = accion;
+            return this;
+        }
+
+        Builder tarro(int porcentaje, boolean bloqueado, String descripcion, Runnable alTocar) {
+            tarro = porcentaje;
+            tarroBloqueado = bloqueado;
+            tarroDescripcion = descripcion;
+            alTocarTarro = alTocar;
+            return this;
+        }
+
+        Builder ardilla(String texto) {
+            ardilla = texto;
             return this;
         }
 

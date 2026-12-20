@@ -55,6 +55,15 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.principal.setOnClickListener(t.principal == null ? null : x -> t.principal.run());
         b.getRoot().setClickable(t.alPulsar != null);
         b.getRoot().setOnClickListener(t.alPulsar == null ? null : x -> t.alPulsar.run());
+        b.tarro.setVisibility(t.tarro == null ? View.GONE : View.VISIBLE);
+        if (t.tarro != null) {
+            b.tarro.poner(t.tarro, t.tarroBloqueado);
+            b.tarro.setContentDescription(t.tarroDescripcion);
+            b.tarro.setClickable(t.alTocarTarro != null);
+            b.tarro.setOnClickListener(t.alTocarTarro == null ? null : x -> t.alTocarTarro.run());
+        }
+        b.ardilla.setVisibility(t.ardilla == null ? View.GONE : View.VISIBLE);
+        b.ardilla.setText(t.ardilla);
         b.botones.setVisibility(t.textoPrincipal == null && t.textoSecundario == null ? View.GONE : View.VISIBLE);
     }
 

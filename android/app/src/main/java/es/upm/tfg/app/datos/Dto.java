@@ -316,6 +316,14 @@ public final class Dto {
         public String tipo;
         public long cantidad;
         public String concepto;
+        /** ENTRADA o SALIDA respecto a la cuenta consultada en el historial. */
+        public String sentido;
+        public String creadoEn;
+    }
+
+    /** Esquema PaginaMovimientos. */
+    public static class PaginaMovimientos {
+        public List<Movimiento> contenido;
     }
 
     /** Cuerpo de POST /recompensas. Se envía el precio en monedas. */

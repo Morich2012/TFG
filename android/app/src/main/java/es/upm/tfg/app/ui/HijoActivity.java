@@ -133,6 +133,7 @@ public class HijoActivity extends AppCompatActivity {
         vista.ardilla.setImageResource(Ardilla.dibujo(etapa));
         vista.ardillaConsejo.setImageResource(Ardilla.dibujo(etapa));
         vista.vacio.setEtapa(etapa);
+        Ardilla.recordar(etapa);
         vista.ardilla.setContentDescription(p == null || p.nombreEtapa == null
                 ? getString(R.string.tu_ardilla, etapa)
                 : getString(R.string.tu_ardilla_nombre, etapa, p.nombreEtapa));

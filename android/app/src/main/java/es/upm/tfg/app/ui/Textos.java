@@ -88,6 +88,11 @@ final class Textos {
         }
     }
 
+    /** "10 de enero", para que un niño la lea sin pensar. */
+    static String diaLargo(LocalDate dia) {
+        return DateTimeFormatter.ofPattern("d 'de' MMMM", Locale.forLanguageTag("es-ES")).format(dia);
+    }
+
     /** "lunes 15/12" a partir de una fecha ISO (AAAA-MM-DD) del servidor. */
     static String dia(String fecha) {
         try {

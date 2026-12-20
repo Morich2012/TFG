@@ -608,5 +608,19 @@
     <string name="guia_adulto_hijos">Empieza añadiendo a tus hijos. Después, desde su ficha, vincula su móvil con un código.</string>
     <string name="guia_adulto_tareas">En Tareas creas las tareas de casa y decides cuánto paga cada una.</string>
     <string name="guia_adulto_tienda">En Tienda pones las recompensas y decides el interés de las huchas y la inflación.</string>
+    <!-- Tarros de las huchas (bloque 8.5): estimación de la ardilla y simulador. -->
+    <string name="tarro_descripcion">Tarro de %1$s, lleno al %2$d %%.</string>
+    <string name="tarro_toca">%1$s Toca para probar otros ritmos.</string>
+    <string name="tarro_lleno">¡Tarro lleno! Puedes seguir ahorrando o sacar las monedas para lo que querías.</string>
+    <string name="tarro_ritmo_paga">Con tu paga entran %1$s a la semana: lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
+    <string name="tarro_ritmo">A tu ritmo de %1$s a la semana lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
+    <string name="tarro_sin_ritmo">Estas semanas no has metido nada aquí. Toca el tarro y mira cuándo lo llenarías con un poco cada semana.</string>
+    <string name="tarro_lejos">A este ritmo tardarías más de un año. Toca el tarro y prueba a meter un poco más cada semana.</string>
+    <string name="semanas_y_fecha">%1$s, hacia el %2$s</string>
+    <string name="simulador_titulo">¿Y si meto…?</string>
+    <string name="simulador_explicacion">Te faltan %1$s para llenar «%2$s». Mueve la barra para elegir cuánto meterías cada semana.</string>
+    <string name="simulador_por_semana">%1$s a la semana</string>
+    <string name="simulador_cantidad">Monedas que meterías cada semana</string>
+    <string name="simulador_resultado">Metiendo %1$s cada semana, lo llenas en %2$s.</string>
     <string name="guia_adulto_familia">En Familia ves a todos, propones retos y haces el cuestionario.</string>
 </resources>
