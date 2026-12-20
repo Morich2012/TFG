@@ -29,6 +29,8 @@ final class Tarjeta {
     final Runnable alTocarTarro;
     /** Lo que dice la ardilla en un bocadillo, o null. */
     final String ardilla;
+    /** Dibujo a la izquierda (p. ej. el icono de una recompensa), o null. */
+    final Integer icono;
 
     private Tarjeta(Builder b) {
         clave = b.clave;
@@ -47,6 +49,7 @@ final class Tarjeta {
         tarroDescripcion = b.tarroDescripcion;
         alTocarTarro = b.alTocarTarro;
         ardilla = b.ardilla;
+        icono = b.icono;
     }
 
     static Builder de(String clave, String titulo) {
@@ -59,7 +62,8 @@ final class Tarjeta {
                 && Objects.equals(progreso, o.progreso) && Objects.equals(textoSecundario, o.textoSecundario)
                 && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
-                && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla);
+                && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla)
+                && Objects.equals(icono, o.icono);
     }
 
     static final class Builder {
@@ -77,6 +81,7 @@ final class Tarjeta {
         private Integer tarro;
         private boolean tarroBloqueado;
         private String tarroDescripcion;
+        private Integer icono;
         private Runnable alTocarTarro;
         private String ardilla;
 
@@ -123,6 +128,11 @@ final class Tarjeta {
             tarroBloqueado = bloqueado;
             tarroDescripcion = descripcion;
             alTocarTarro = alTocar;
+            return this;
+        }
+
+        Builder icono(int dibujo) {
+            icono = dibujo;
             return this;
         }
 

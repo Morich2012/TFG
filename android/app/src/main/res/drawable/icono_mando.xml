@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de recompensa dibujado para el proyecto (bloque 8). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#1A66CC" android:pathData="M12,14 H36 Q46,14 45,30 Q44,38 38,38 Q34,38 31,32 H17 Q14,38 10,38 Q4,38 3,30 Q2,14 12,14 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M13,20 V28 M9,24 H17" />
+    <path android:fillColor="#FFCE3D" android:pathData="M30.5,21 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0 Z" />
+    <path android:fillColor="#F7922B" android:pathData="M35.5,26 a2.5,2.5 0 1,0 5.0,0 a2.5,2.5 0 1,0 -5.0,0 Z" />
+</vector>

@@ -154,7 +154,8 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
     /** Sin cambios no se llama al servidor (PATCH exige al menos un campo). */
     void editarRecompensa(Dto.Recompensa r, Dto.CambiosRecompensa cambios) {
-        if (cambios.nombre == null && cambios.tipo == null && cambios.categoriaId == null && cambios.precio == null) {
+        if (cambios.nombre == null && cambios.tipo == null && cambios.categoriaId == null && cambios.precio == null
+                && cambios.icono == null) {
             return;
         }
         estado.setValue(estado.getValue().conCarga(true, null));

@@ -60,7 +60,16 @@
     <string name="agotada">Agotada</string>
     <string name="comprar">Comprar</string>
     <string name="comprar_titulo">¿Comprar %1$s por %2$s?</string>
-    <string name="comprar_mensaje">Te quedarán %1$s en el monedero. Piensa si es lo que más te apetece ahora.</string>
+    <string name="comprar_antes_despues">Ahora tienes %1$s en el monedero; después te quedarían %2$s.</string>
+    <string name="comprar_retraso">Si lo compras, llenarías «%1$s» %2$s más tarde, hacia el %3$s.</string>
+    <string name="comprar_pregunta">¿Lo necesitas o solo te apetece ahora?</string>
+    <string name="precio_en_tareas">= %1$s «%2$s»</string>
+    <plurals name="veces">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="other">%1$d veces</item>
+    </plurals>
+    <string name="ahorrar_para_esto">Ahorrar para esto</string>
+    <string name="hucha_creada_para">Hucha «%1$s» creada. ¡A llenarla!</string>
     <string name="piensa">Antes de gastar…</string>
     <string name="compra_pedida">Pedida: esperando a que te la den</string>
     <string name="compra_entregada">Entregada</string>
@@ -269,6 +278,25 @@
     <string name="etapa_subtitulo">Ahora estás en «%1$s».</string>
     <string name="etapa_leccion">Has demostrado que sabes cuidar tu dinero, así que tus padres y la app te dejan hacer cosas nuevas. Con más libertad, también más responsabilidad.</string>
     <string name="etapa_desbloqueos">Ahora puedes usar: %1$s.</string>
+    <string name="recompensa_icono">Dibujo que verá tu hijo</string>
+    <string-array name="iconos_recompensa">
+        <item>Helado</item>
+        <item>Cine</item>
+        <item>Videojuego</item>
+        <item>Libro</item>
+        <item>Juguete</item>
+        <item>Pelota</item>
+        <item>Ropa</item>
+        <item>Excursión</item>
+        <item>Tiempo de pantalla</item>
+        <item>Chuches</item>
+        <item>Música</item>
+        <item>Regalo</item>
+        <item>Mascota</item>
+        <item>Viaje</item>
+        <item>Deporte</item>
+        <item>Dinero real</item>
+    </string-array>
     <string name="para_celebrar">Para celebrar</string>
     <string name="felicitale">Felicítale</string>
     <string name="felicitale_a">Felicitar a %1$s</string>

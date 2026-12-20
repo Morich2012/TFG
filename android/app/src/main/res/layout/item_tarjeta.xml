@@ -28,6 +28,16 @@
                 android:focusable="true"
                 android:visibility="gone" />
 
+            <ImageView
+                android:id="@+id/icono"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="14dp"
+                android:background="@drawable/fondo_icono"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

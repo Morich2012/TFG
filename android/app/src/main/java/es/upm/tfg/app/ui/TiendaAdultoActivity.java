@@ -169,6 +169,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                     + (r.precioEuros == null ? "" : " · " + Finanzas.euros(Math.round(r.precioEuros * 100)))
                     + (r.existencias == null ? "" : " · " + getString(R.string.quedan, r.existencias));
             lista.add(Tarjeta.de("r" + r.id, r.nombre)
+                    .icono(Iconos.dibujo(r.icono, r.tipo))
                     .cifra(Textos.monedas(this, r.precio))
                     .detalle(detalle)
                     .secundaria(getString(R.string.retirar), () -> Dialogos.confirmar(this,
@@ -207,6 +208,13 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         ArrayAdapter<Dto.Categoria> categorias = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
                 e.categorias);
         d.categoria.setAdapter(categorias);
+        String inicial = existente != null ? existente.icono : plantilla != null ? plantilla.icono : "regalo";
+        SelectorIcono iconos = new SelectorIcono(d.iconos, inicial);
+        if (existente == null && plantilla == null) {
+            // Mientras no elija otro, el icono sigue al tipo (dinero real → moneda, actividad → excursión).
+            d.tipo.setOnCheckedChangeListener((g, id) -> iconos.elegir(Iconos.porTipo(
+                    id == R.id.tipo_dinero ? "DINERO_REAL" : id == R.id.tipo_actividad ? "ACTIVIDAD" : "REGALO")));
+        }
         d.precio.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int i, int c, int x) {
@@ -273,11 +281,12 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                 cambios.categoriaId = existente.categoria != null && existente.categoria.id == categoria.id
                         ? null : categoria.id;
                 cambios.precio = precio == existente.precio ? null : precio;
+                cambios.icono = iconos.codigo().equals(existente.icono) ? null : iconos.codigo();
                 modelo.editarRecompensa(existente, cambios);
                 return true;
             }
             modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria.id, precio,
-                    plantilla == null ? null : plantilla.id));
+                    plantilla == null ? null : plantilla.id, iconos.codigo()));
             return true;
         });
     }

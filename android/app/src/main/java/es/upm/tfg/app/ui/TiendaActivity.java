@@ -1,5 +1,6 @@
 package es.upm.tfg.app.ui;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,10 +14,12 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.CosteCompra;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.Presupuestos;
+import es.upm.tfg.app.datos.Ritmos;
 import es.upm.tfg.app.databinding.ActivityTiendaBinding;
 
 /**
@@ -106,8 +109,11 @@ public class TiendaActivity extends AppCompatActivity {
         modelo.cargar();
     }
 
+    /**
+     * Cada recompensa con su dibujo, lo que le quedaría o la barra de lo que le falta, y su precio en
+     * la tarea que más hace. Si no le llega, «Ahorrar para esto» crea una hucha con ella como meta.
+     */
     private List<Tarjeta> tarjetasRecompensas(TiendaViewModel.Estado e) {
-        Dto.Cuenta hucha = e.huchaMasCercana();
         List<Tarjeta> lista = new ArrayList<>();
         for (Dto.Recompensa r : e.recompensas) {
             boolean agotada = r.existencias != null && r.existencias == 0;
@@ -115,18 +121,27 @@ public class TiendaActivity extends AppCompatActivity {
             StringBuilder detalle = new StringBuilder(llega
                     ? getString(R.string.te_quedarian, Textos.monedas(this, e.saldo - r.precio))
                     : getString(R.string.te_faltan, Textos.monedas(this, r.precio - e.saldo)));
-            if (hucha != null) {
-                detalle.append('\n').append(getString(R.string.parte_de_hucha,
-                        Finanzas.porcentaje(r.precio, hucha.meta), hucha.nombre));
+            long veces = e.tarea == null ? -1 : CosteCompra.veces(r.precio, e.tarea.paga);
+            if (veces > 0) {
+                detalle.append('\n').append(getString(R.string.precio_en_tareas,
+                        getResources().getQuantityString(R.plurals.veces, (int) veces, (int) veces), e.tarea.titulo));
             }
             if (r.existencias != null) {
                 detalle.append('\n').append(agotada ? getString(R.string.agotada) : getString(R.string.quedan, r.existencias));
             }
-            lista.add(Tarjeta.de("r" + r.id, r.nombre)
+            Tarjeta.Builder t = Tarjeta.de("r" + r.id, r.nombre)
+                    .icono(Iconos.dibujo(r.icono, r.tipo))
                     .cifra(Textos.monedas(this, r.precio))
                     .detalle(detalle.toString())
-                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e.saldo, e.presupuesto), llega && !agotada)
-                    .crear());
+                    .progreso(llega ? null : (int) (Math.max(0, e.saldo) * 100 / r.precio))
+                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e), llega && !agotada);
+            if (!llega && !agotada && BarraHijo.puedeCrearHuchas()) {
+                t.secundaria(getString(R.string.ahorrar_para_esto), () -> modelo.ahorrarPara(r, () -> {
+                    Toast.makeText(this, getString(R.string.hucha_creada_para, r.nombre), Toast.LENGTH_SHORT).show();
+                    BarraHijo.abrir(this, R.id.nav_huchas);
+                }));
+            }
+            lista.add(t.crear());
         }
         return lista;
     }
@@ -166,15 +181,40 @@ public class TiendaActivity extends AppCompatActivity {
      * La pausa antes de pagar: ¿lo necesito o solo me apetece? (compra impulsiva). Dice con qué se
      * queda y, si tiene presupuesto, cómo queda su partida (RF-21).
      */
-    private void confirmarCompra(Dto.Recompensa r, long saldo, Dto.Presupuesto presupuesto) {
-        String mensaje = getString(R.string.comprar_mensaje, Textos.monedas(this, saldo - r.precio));
-        String aviso = avisoPresupuesto(r, presupuesto);
+    private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        String mensaje = getString(R.string.comprar_antes_despues, Textos.monedas(this, e.saldo),
+                Textos.monedas(this, e.saldo - r.precio));
+        String efecto = efectoEnHucha(r, e);
+        if (efecto != null) {
+            mensaje += "\n\n" + efecto;
+        }
+        mensaje += "\n\n" + getString(R.string.comprar_pregunta);
+        String aviso = avisoPresupuesto(r, e.presupuesto);
         if (aviso != null) {
             mensaje += "\n\n" + aviso;
         }
         Dialogos.confirmar(this, getString(R.string.comprar_titulo, r.nombre, Textos.monedas(this, r.precio)),
                 mensaje,
                 getString(R.string.comprar), () -> modelo.comprar(r));
+    }
+
+    /**
+     * El coste de oportunidad en su hucha más cercana: cuántas semanas más tarde la llenaría a su
+     * ritmo y hacia qué fecha; sin ritmo conocido, qué parte de la meta supone.
+     */
+    private String efectoEnHucha(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        Dto.Cuenta h = e.huchaMasCercana();
+        if (h == null) {
+            return null;
+        }
+        int retraso = CosteCompra.semanasDeRetraso(r.precio, e.ritmo);
+        int hasta = Ritmos.semanasHasta(h.meta - h.saldo, e.ritmo);
+        if (retraso <= 0 || hasta < 0 || hasta + retraso > Ritmos.SEMANAS_MAXIMAS) {
+            return getString(R.string.parte_de_hucha, Finanzas.porcentaje(r.precio, h.meta), h.nombre);
+        }
+        return getString(R.string.comprar_retraso, h.nombre,
+                getResources().getQuantityString(R.plurals.semanas, retraso, retraso),
+                Textos.diaLargo(LocalDate.now().plusWeeks(hasta + retraso)));
     }
 
     private void pedirCanje(TiendaViewModel.Estado e) {

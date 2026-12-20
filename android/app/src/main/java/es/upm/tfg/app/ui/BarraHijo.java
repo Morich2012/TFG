@@ -74,6 +74,15 @@ final class BarraHijo {
         return HijoActivity.class;
     }
 
+    /** Si puede crear huchas con meta (o aún no se sabe: entonces decide el servidor). */
+    static boolean puedeCrearHuchas() {
+        if (mecanicas == null) {
+            return true;
+        }
+        Dto.MecanicaMiembro m = Desbloqueos.buscar(mecanicas, "HUCHA_META");
+        return m == null || m.desbloqueada();
+    }
+
     /** Texto de desbloqueo si la pestaña aún no se puede abrir; null si se puede. */
     private static String bloqueo(int id) {
         String codigo = id == R.id.nav_tienda ? "TIENDA" : id == R.id.nav_huchas ? "HUCHA_META" : null;

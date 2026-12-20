@@ -354,8 +354,11 @@ public final class Dto {
         public final long categoriaId;
         public final long precio;
         public final Long plantillaId;
+        public final String icono;
 
-        public NuevaRecompensa(String nombre, String tipo, long categoriaId, long precio, Long plantillaId) {
+        public NuevaRecompensa(String nombre, String tipo, long categoriaId, long precio, Long plantillaId,
+                String icono) {
+            this.icono = icono;
             this.nombre = nombre;
             this.tipo = tipo;
             this.categoriaId = categoriaId;
@@ -379,10 +382,17 @@ public final class Dto {
     public static class NuevaHucha {
         public final String nombre;
         public final long meta;
+        /** null: la que pone el servidor. */
+        public final String icono;
 
         public NuevaHucha(String nombre, long meta) {
+            this(nombre, meta, null);
+        }
+
+        public NuevaHucha(String nombre, long meta, String icono) {
             this.nombre = nombre;
             this.meta = meta;
+            this.icono = icono;
         }
     }
 
@@ -560,6 +570,7 @@ public final class Dto {
         public String tipo;
         public Long categoriaId;
         public Long precio;
+        public String icono;
     }
 
     /** Esquema HuchaCambios: solo se envían los campos que no son null. */
