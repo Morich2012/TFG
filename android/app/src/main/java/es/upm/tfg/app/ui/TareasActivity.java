@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -43,7 +44,7 @@ public class TareasActivity extends AppCompatActivity {
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_tareas);
 
         modelo = new ViewModelProvider(this).get(TareasViewModel.class);
         AdaptadorTarjetas tareas = new AdaptadorTarjetas();
@@ -81,9 +82,10 @@ public class TareasActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_tareas);
+        modelo.cargar();
     }
 
     private List<Tarjeta> tarjetas(TareasViewModel.Estado e) {

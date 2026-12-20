@@ -1,0 +1,26 @@
+package es.upm.tfg.app.ui;
+
+import android.app.Activity;
+import android.content.Intent;
+
+/**
+ * Cambio de pestaña común a las barras del hijo y del adulto. Cada pestaña es una actividad; se
+ * abren sin animación y sin apilarse: debajo solo queda el Inicio, así que «atrás» desde cualquier
+ * pestaña vuelve al Inicio y desde el Inicio sale de la app.
+ */
+final class Pestanas {
+
+    private Pestanas() {
+    }
+
+    static void ir(Activity desde, Class<?> destino, Class<?> inicio) {
+        Intent i = new Intent(desde, destino).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        i.addFlags(destino == inicio ? Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                : Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        desde.startActivity(i);
+        desde.overridePendingTransition(0, 0);
+        if (desde.getClass() != inicio) {
+            desde.finish(); // solo el Inicio queda debajo
+        }
+    }
+}

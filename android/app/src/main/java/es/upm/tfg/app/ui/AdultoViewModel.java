@@ -14,70 +14,80 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import retrofit2.Call;
+
 import es.upm.tfg.app.TfgApp;
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Resumenes;
 
 /**
- * Datos de la pantalla del adulto: las tareas que los hijos han entregado (estado HECHA) y los
- * monederos de cada hijo. Aprobar paga la recompensa en el servidor (RF-08).
+ * Inicio del adulto. Primero lo que espera por él (tareas entregadas para aprobar, compras para
+ * entregar y euros que debe) y debajo un resumen de cada hijo: nivel, reto, monedero y huchas.
+ * Aprobar paga la recompensa en el servidor (RF-08).
  */
 public class AdultoViewModel extends AndroidViewModel {
 
-    /** Una fila con el nombre ya resuelto, para no buscarlo al pintar. */
-    static final class Fila<T> {
-        final T dato;
-        final String nombreHijo;
+    /** Algo que el adulto tiene que hacer. Solo uno de los tres datos está puesto. */
+    static final class Pendiente {
+        final Dto.Asignacion tarea;
+        final Dto.Compra compra;
+        final Dto.PagoPendiente pago;
+        final Dto.Miembro hijo;
 
-        Fila(T dato, String nombreHijo) {
-            this.dato = dato;
-            this.nombreHijo = nombreHijo;
+        Pendiente(Dto.Asignacion tarea, Dto.Compra compra, Dto.PagoPendiente pago, Dto.Miembro hijo) {
+            this.tarea = tarea;
+            this.compra = compra;
+            this.pago = pago;
+            this.hijo = hijo;
+        }
+
+        String clave() {
+            return tarea != null ? "t" + tarea.id : compra != null ? "c" + compra.id : "p" + pago.id;
+        }
+    }
+
+    /** Tarjeta de un hijo en el inicio. */
+    static final class ResumenHijo {
+        final Dto.Miembro hijo;
+        final long monedero;
+        final long enHuchas;
+        final Dto.Reto reto;
+
+        ResumenHijo(Dto.Miembro hijo, long monedero, long enHuchas, Dto.Reto reto) {
+            this.hijo = hijo;
+            this.monedero = monedero;
+            this.enHuchas = enHuchas;
+            this.reto = reto;
         }
     }
 
     static final class Estado {
         final boolean cargando;
-        final List<Fila<Dto.Asignacion>> porRevisar;
-        final List<Fila<Dto.Cuenta>> monederos;
+        final boolean cargado;
+        final List<Pendiente> pendientes;
+        final List<ResumenHijo> hijos;
         final ErrorApi error;
 
-        Estado(boolean cargando, List<Fila<Dto.Asignacion>> porRevisar, List<Fila<Dto.Cuenta>> monederos, ErrorApi error) {
+        Estado(boolean cargando, boolean cargado, List<Pendiente> pendientes, List<ResumenHijo> hijos, ErrorApi error) {
             this.cargando = cargando;
-            this.porRevisar = Collections.unmodifiableList(new ArrayList<>(porRevisar));
-            this.monederos = Collections.unmodifiableList(new ArrayList<>(monederos));
+            this.cargado = cargado;
+            this.pendientes = Collections.unmodifiableList(new ArrayList<>(pendientes));
+            this.hijos = Collections.unmodifiableList(new ArrayList<>(hijos));
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, porRevisar, monederos, error);
+            return new Estado(cargando, cargado, pendientes, hijos, error);
         }
     }
 
     private final ClienteApi cliente;
     private final long familiaId;
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, Collections.emptyList(), Collections.emptyList(), null));
+            new Estado(false, false, Collections.emptyList(), Collections.emptyList(), null));
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
-    private final MutableLiveData<CodigoNuevo> codigo = new MutableLiveData<>();
-
-    /** Código recién generado, que se muestra una sola vez en un diálogo. */
-    static final class CodigoNuevo {
-        final String nombreHijo;
-        final Dto.CodigoAcceso codigo;
-        private boolean mostrado;
-
-        CodigoNuevo(String nombreHijo, Dto.CodigoAcceso codigo) {
-            this.nombreHijo = nombreHijo;
-            this.codigo = codigo;
-        }
-
-        boolean tomar() {
-            boolean primera = !mostrado;
-            mostrado = true;
-            return primera;
-        }
-    }
     /**
      * Una Idempotency-Key por asignación aprobada. Si la respuesta se pierde y el adulto vuelve a
      * pulsar, se reenvía la misma clave y el servidor no paga dos veces.
@@ -99,88 +109,90 @@ public class AdultoViewModel extends AndroidViewModel {
         return aviso;
     }
 
-    LiveData<CodigoNuevo> codigo() {
-        return codigo;
-    }
-
-    /** Pide al servidor un código de vinculación para el móvil del hijo titular del monedero. */
-    void generarCodigo(Fila<Dto.Cuenta> hijo) {
-        cliente.enviar(cliente.api().generarCodigoVinculacion(familiaId, hijo.dato.titularId),
-                new ClienteApi.Resultado<Dto.CodigoAcceso>() {
-                    @Override
-                    public void ok(Dto.CodigoAcceso c) {
-                        codigo.setValue(new CodigoNuevo(hijo.nombreHijo, c));
-                    }
-
-                    @Override
-                    public void error(ErrorApi e) {
-                        aviso.setValue(new Aviso(e));
-                    }
-                });
-    }
-
-    /** Da de alta a un hijo; el servidor le crea su monedero, que aparece al recargar. */
-    void altaHijo(String nombre, Integer anioNacimiento) {
-        cliente.enviar(cliente.api().altaHijo(familiaId, new Dto.AltaHijo(nombre, "avatar-1", anioNacimiento, true)),
-                new ClienteApi.Resultado<Dto.Miembro>() {
-                    @Override
-                    public void ok(Dto.Miembro m) {
-                        cargar();
-                    }
-
-                    @Override
-                    public void error(ErrorApi e) {
-                        aviso.setValue(new Aviso(e));
-                    }
-                });
-    }
-
     void cargar() {
         estado.setValue(estado.getValue().conCarga(true, null));
-        Map<Long, String> nombres = new HashMap<>();
+        List<Dto.Miembro> miembros = new ArrayList<>();
         List<Dto.Cuenta> cuentas = new ArrayList<>();
         List<Dto.Asignacion> hechas = new ArrayList<>();
-        Espera espera = new Espera(3, error -> {
+        List<Dto.Compra> compras = new ArrayList<>();
+        List<Dto.PagoPendiente> pagos = new ArrayList<>();
+        List<Dto.Reto> retos = new ArrayList<>();
+        Espera espera = new Espera(6, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
                 return;
             }
-            List<Fila<Dto.Asignacion>> porRevisar = new ArrayList<>();
-            for (Dto.Asignacion a : hechas) {
-                porRevisar.add(new Fila<>(a, nombre(nombres, a.hijoId)));
+            Map<Long, Dto.Miembro> porId = new HashMap<>();
+            for (Dto.Miembro m : miembros) {
+                porId.put(m.id, m);
             }
-            List<Fila<Dto.Cuenta>> monederos = new ArrayList<>();
-            for (Dto.Cuenta c : cuentas) {
-                if ("MONEDERO".equals(c.tipo) && c.titularId != null) {
-                    monederos.add(new Fila<>(c, nombre(nombres, c.titularId)));
+            List<Pendiente> pendientes = new ArrayList<>();
+            for (Dto.Asignacion a : hechas) {
+                pendientes.add(new Pendiente(a, null, null, hijo(porId, a.hijoId)));
+            }
+            for (Dto.Compra c : compras) {
+                pendientes.add(new Pendiente(null, c, null, hijo(porId, c.hijoId)));
+            }
+            for (Dto.PagoPendiente p : pagos) {
+                pendientes.add(new Pendiente(null, null, p, hijo(porId, p.hijoId)));
+            }
+            Map<Long, Long> monederos = Resumenes.monederos(cuentas);
+            Map<Long, Long> huchas = Resumenes.enHuchas(cuentas);
+            List<ResumenHijo> hijos = new ArrayList<>();
+            for (Dto.Miembro m : miembros) {
+                if (!m.esAdulto()) {
+                    hijos.add(new ResumenHijo(m, monederos.getOrDefault(m.id, 0L), huchas.getOrDefault(m.id, 0L),
+                            Resumenes.retoActual(retos, m.id)));
                 }
             }
-            estado.setValue(new Estado(false, porRevisar, monederos, null));
+            estado.setValue(new Estado(false, true, pendientes, hijos, null));
         });
 
-        cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, lista -> {
-            for (Dto.Miembro m : lista) {
-                nombres.put(m.id, m.nombre);
-            }
-        }));
+        cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, miembros::addAll));
         cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas::addAll));
         cliente.enviar(cliente.api().listarAsignaciones(familiaId, "HECHA"), new Recoger<>(espera, hechas::addAll));
+        cliente.enviar(cliente.api().listarCompras(familiaId, "PEDIDA"), new Recoger<>(espera, compras::addAll));
+        cliente.enviar(cliente.api().listarPagosPendientes(familiaId), new Recoger<>(espera, pagos::addAll));
+        cliente.enviar(cliente.api().listarRetos(familiaId, null), new Recoger<>(espera, retos::addAll));
+    }
+
+    /** Un hijo que ya no está en la lista (dado de baja) se pinta con su id y el primer avatar. */
+    private static Dto.Miembro hijo(Map<Long, Dto.Miembro> porId, long id) {
+        Dto.Miembro m = porId.get(id);
+        if (m == null) {
+            m = new Dto.Miembro();
+            m.id = id;
+            m.nombre = "#" + id;
+        }
+        return m;
     }
 
     void aprobar(Dto.Asignacion a) {
-        revisar(a, new Dto.Revision("APROBADA", null), claves.computeIfAbsent(a.id, id -> UUID.randomUUID().toString()));
+        accion(cliente.api().revisarTarea(familiaId, a.id, claves.computeIfAbsent(a.id, id -> UUID.randomUUID().toString()),
+                new Dto.Revision("APROBADA", null)), () -> claves.remove(a.id));
     }
 
     void devolver(Dto.Asignacion a, String motivo) {
-        revisar(a, new Dto.Revision("RECHAZADA", motivo), UUID.randomUUID().toString());
+        accion(cliente.api().revisarTarea(familiaId, a.id, UUID.randomUUID().toString(),
+                new Dto.Revision("RECHAZADA", motivo)), null);
     }
 
-    private void revisar(Dto.Asignacion a, Dto.Revision revision, String clave) {
+    void entregar(Dto.Compra c) {
+        accion(cliente.api().entregarCompra(familiaId, c.id), null);
+    }
+
+    void marcarPagado(Dto.PagoPendiente p) {
+        accion(cliente.api().marcarPagado(familiaId, p.id), null);
+    }
+
+    private <T> void accion(Call<T> llamada, Runnable alAcabar) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        cliente.enviar(cliente.api().revisarTarea(familiaId, a.id, clave, revision), new ClienteApi.Resultado<Dto.Asignacion>() {
+        cliente.enviar(llamada, new ClienteApi.Resultado<T>() {
             @Override
-            public void ok(Dto.Asignacion revisada) {
-                claves.remove(a.id);
+            public void ok(T valor) {
+                if (alAcabar != null) {
+                    alAcabar.run();
+                }
                 cargar();
             }
 
@@ -192,9 +204,9 @@ public class AdultoViewModel extends AndroidViewModel {
         });
     }
 
-    private static String nombre(Map<Long, String> nombres, long id) {
-        String n = nombres.get(id);
-        return n != null ? n : "#" + id;
+    /** Da de alta a un hijo; el servidor le crea su monedero, que aparece al recargar. */
+    void altaHijo(String nombre, Integer anio, String avatar) {
+        accion(cliente.api().altaHijo(familiaId, new Dto.AltaHijo(nombre, avatar, anio, true)), null);
     }
 
     /** Guarda el resultado de una de las llamadas de {@link #cargar} y avisa a la espera. */

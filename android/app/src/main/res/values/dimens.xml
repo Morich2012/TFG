@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cada animal de la rejilla de avatares: grande para tocarlo bien (mínimo 48 dp). -->
+    <dimen name="avatar_elegible">56dp</dimen>
+    <dimen name="avatar_margen">4dp</dimen>
+</resources>

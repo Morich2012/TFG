@@ -3,7 +3,6 @@ package es.upm.tfg.app.ui;
 import java.util.List;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.widget.Toast;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -45,7 +44,7 @@ final class BarraHijo {
                 Toast.makeText(actividad, bloqueo, Toast.LENGTH_LONG).show();
                 return false;
             }
-            ir(actividad, destino(id), actual);
+            Pestanas.ir(actividad, destino(id), HijoActivity.class);
             return true;
         });
         barra.setOnItemReselectedListener(item -> {
@@ -53,12 +52,12 @@ final class BarraHijo {
     }
 
     /** Abre otra pestaña desde un enlace de la pantalla (p. ej. la tarjeta de la hucha en el inicio). */
-    static void abrir(Activity actividad, int destino, int actual) {
+    static void abrir(Activity actividad, int destino) {
         String bloqueo = bloqueo(destino);
         if (bloqueo != null) {
             Toast.makeText(actividad, bloqueo, Toast.LENGTH_LONG).show();
         } else {
-            ir(actividad, destino(destino), actual);
+            Pestanas.ir(actividad, destino(destino), HijoActivity.class);
         }
     }
 
@@ -83,19 +82,5 @@ final class BarraHijo {
         }
         Dto.MecanicaMiembro m = Desbloqueos.buscar(mecanicas, codigo);
         return m == null || m.desbloqueada() ? null : m.desbloqueo;
-    }
-
-    private static void ir(Activity desde, Class<?> destino, int actual) {
-        Intent i = new Intent(desde, destino).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        if (destino == HijoActivity.class) {
-            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            i.removeFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-        }
-        desde.startActivity(i);
-        desde.overridePendingTransition(0, 0);
-        if (actual != R.id.nav_inicio) {
-            desde.finish(); // solo el Inicio queda debajo
-        }
     }
 }

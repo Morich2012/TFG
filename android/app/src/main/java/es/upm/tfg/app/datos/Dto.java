@@ -461,6 +461,15 @@ public final class Dto {
     }
 
     /** Esquema AltaHijoPeticion. Del hijo solo se guarda el año de nacimiento. */
+    /** Esquema MiembroCambios con solo el avatar (los demás campos nulos no se envían). */
+    public static class CambioAvatar {
+        public final String avatar;
+
+        public CambioAvatar(String avatar) {
+            this.avatar = avatar;
+        }
+    }
+
     public static class AltaHijo {
         public final String nombre;
         public final String avatar;
