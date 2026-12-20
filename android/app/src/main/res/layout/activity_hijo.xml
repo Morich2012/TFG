@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Inicio del hijo (maqueta de la iteración 4): primero las tareas de hoy; arriba, en pequeño, su
+     ardilla, su nivel y su saldo; debajo, su hucha más cercana y un consejo de la ardilla. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,242 +12,253 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/barra"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:title="@string/app_name" />
+        android:layout_height="wrap_content" />
 
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-    android:id="@+id/refrescar"
-    android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1">
-
-    <LinearLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/refrescar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <!-- La ardilla crece con el hijo: un dibujo por etapa educativa. -->
-            <ImageView
-                android:id="@+id/ardilla"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:layout_marginEnd="12dp"
-                android:background="@drawable/fondo_ardilla"
-                android:contentDescription="@string/tu_ardilla_sin_etapa"
-                android:padding="4dp"
-                android:src="@drawable/ardilla_1" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/saludo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-                <TextView
-                    android:id="@+id/nivel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:visibility="gone" />
-
-                <com.google.android.material.progressindicator.LinearProgressIndicator
-                    android:id="@+id/barra_nivel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:max="100"
-                    android:visibility="gone"
-                    app:indicatorColor="@color/acento"
-                    app:trackColor="@color/acento_claro"
-                    app:trackCornerRadius="4dp"
-                    app:trackThickness="10dp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_height="match_parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/cabecera"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/tienes" />
+                    android:background="@drawable/fondo_cabecera"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp"
+                    android:paddingBottom="20dp">
 
-                <TextView
-                    android:id="@+id/saldo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceDisplaySmall" />
+                    <!-- La ardilla crece con el hijo: un dibujo por etapa educativa. Lleva a «Yo». -->
+                    <ImageView
+                        android:id="@+id/ardilla"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@drawable/fondo_ardilla"
+                        android:contentDescription="@string/tu_ardilla_sin_etapa"
+                        android:padding="4dp"
+                        android:src="@drawable/ardilla_1" />
 
-                <TextView
-                    android:id="@+id/paga"
-                    android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/zona_nivel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/nivel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@android:color/white" />
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/barra_nivel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:importantForAccessibility="no"
+                            android:max="100"
+                            app:indicatorColor="#FFCE3D"
+                            app:trackColor="@color/primario_oscuro"
+                            app:trackCornerRadius="5dp"
+                            app:trackStopIndicatorSize="0dp"
+                            app:trackThickness="10dp" />
+
+                        <TextView
+                            android:id="@+id/falta_nivel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@android:color/white"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/saldo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/fondo_saldo"
+                        android:drawablePadding="6dp"
+                        android:fontFamily="@font/nunito_extrabold"
+                        android:gravity="center_vertical"
+                        android:minHeight="44dp"
+                        android:paddingHorizontal="14dp"
+                        android:textColor="@color/tinta"
+                        android:textSize="20sp"
+                        app:drawableStartCompat="@drawable/ic_moneda" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:visibility="gone" />
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                        tools:targetApi="28"
+                            android:text="@string/tareas_hoy"
+                            android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+                        <TextView
+                            android:id="@+id/contador"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="?android:attr/textColorSecondary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/aviso"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/vacio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/sin_tareas"
+                        android:visibility="gone" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/tareas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/paga"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/fondo_saldo"
+                        android:drawablePadding="10dp"
+                        android:gravity="center_vertical"
+                        android:padding="14dp"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_moneda" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/tarjeta_hucha"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp">
+
+                            <ImageView
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/fondo_icono"
+                                android:importantForAccessibility="no"
+                                android:padding="14dp"
+                                android:src="@drawable/ic_nav_huchas"
+                                app:tint="@color/primario" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="14dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/hucha_cercana"
+                                    android:textColor="?android:attr/textColorSecondary"
+                                    android:textSize="14sp" />
+
+                                <TextView
+                                    android:id="@+id/hucha_nombre"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                                <com.google.android.material.progressindicator.LinearProgressIndicator
+                                    android:id="@+id/hucha_progreso"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginVertical="6dp"
+                                    android:importantForAccessibility="no"
+                                    android:max="100"
+                                    app:indicatorColor="@color/acento"
+                                    app:trackColor="@color/acento_claro"
+                                    app:trackCornerRadius="5dp"
+                                    app:trackStopIndicatorSize="0dp"
+                                    app:trackThickness="10dp" />
+
+                                <TextView
+                                    android:id="@+id/hucha_falta"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- Consejo de la ardilla: un bocadillo junto a ella (no cabe como icono del texto:
+                         el bocadillo tiene su propio fondo). -->
+                    <LinearLayout
+                        tools:ignore="UseCompoundDrawables"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ardilla_consejo"
+                            android:layout_width="76dp"
+                            android:layout_height="76dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ardilla_1" />
+
+                        <TextView
+                            android:id="@+id/consejo"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/fondo_consejo"
+                            android:lineSpacingExtra="2dp"
+                            android:padding="14dp"
+                            android:textColor="@color/tinta" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_tienda"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/titulo_tienda" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_huchas"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:text="@string/titulo_huchas" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_logros"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/titulo_logros" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_numeros"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:text="@string/titulo_numeros" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_retos"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/titulo_retos" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_presupuesto"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:text="@string/titulo_presupuesto" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_transferir"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/titulo_transferir" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ir_cuestionario"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:text="@string/titulo_cuestionario" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/titulo_proximos"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:drawablePadding="6dp"
-            android:gravity="center_vertical"
-            android:text="@string/proximos_desbloqueos"
-            app:drawableStartCompat="@drawable/ic_candado"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/proximos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:lineSpacingExtra="4dp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/tareas_hoy"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-        <TextView
-            android:id="@+id/error"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/aviso"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/vacio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/sin_tareas"
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/tareas"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-    </LinearLayout>
-</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    <include layout="@layout/barra_inferior_hijo" />
 </LinearLayout>

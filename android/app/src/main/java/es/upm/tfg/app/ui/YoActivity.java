@@ -1,0 +1,145 @@
+package es.upm.tfg.app.ui;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.Toast;
+
+import com.google.android.material.button.MaterialButton;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
+import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
+import es.upm.tfg.app.datos.Desbloqueos;
+import es.upm.tfg.app.datos.Dto;
+import es.upm.tfg.app.databinding.ActivityYoBinding;
+
+/**
+ * Pestaña Yo del hijo: su ardilla en grande (crece con él), su nivel y lo que le falta, y los accesos a
+ * logros, números, presupuesto, envíos a hermanos y cuestionario. Una mecánica bloqueada que se abre
+ * pronto se ve con candado y su texto de desbloqueo; si está lejos o los padres la han desactivado, no
+ * se enseña (RF-25).
+ */
+public class YoActivity extends AppCompatActivity {
+
+    private ActivityYoBinding vista;
+    private HijoViewModel modelo;
+    private String nombre;
+
+    @Override
+    protected void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        SesionGuardada sesion = Navegacion.app(this).almacen().sesion();
+        if (sesion == null) {
+            Navegacion.volverAlInicio(this, false);
+            return;
+        }
+        nombre = sesion.nombre;
+        vista = ActivityYoBinding.inflate(getLayoutInflater());
+        setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
+        setSupportActionBar(vista.barra);
+        BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_yo);
+
+        modelo = new ViewModelProvider(this).get(HijoViewModel.class);
+        vista.refrescar.setOnRefreshListener(modelo::cargar);
+        vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
+        vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
+        vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
+        modelo.estado().observe(this, e -> {
+            if (e.error != null && e.error.sesionCaducada()) {
+                Navegacion.volverAlInicio(this, true);
+                return;
+            }
+            vista.refrescar.setRefreshing(e.cargando);
+            BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
+            pintar(e);
+            vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
+            vista.error.setText(e.error == null ? null : e.error.getMessage());
+        });
+        if (estado == null) {
+            modelo.cargar();
+        }
+    }
+
+    private void pintar(HijoViewModel.Estado e) {
+        Dto.Progreso p = e.progreso;
+        int nivel = e.nivel();
+        int etapa = e.etapa();
+        vista.ardilla.setImageResource(Ardilla.dibujo(etapa));
+        vista.ardilla.setContentDescription(p == null || p.nombreEtapa == null
+                ? getString(R.string.tu_ardilla, etapa)
+                : getString(R.string.tu_ardilla_nombre, etapa, p.nombreEtapa));
+        vista.titulo.setText(getString(R.string.yo_titulo, nombre, nivel));
+        vista.etapa.setText(p == null || p.nombreEtapa == null ? getString(R.string.yo_etapa, etapa)
+                : getString(R.string.yo_etapa_nombre, etapa, p.nombreEtapa));
+        if (p != null) {
+            int falta = Math.max(0, p.experienciaSiguienteNivel - p.experiencia);
+            vista.barraNivel.setProgress(p.porcentajeNivel());
+            vista.falta.setText(getResources().getQuantityString(R.plurals.faltan_puntos_nivel, falta, falta,
+                    p.nivel + 1));
+        }
+        boton(vista.irPresupuesto, R.drawable.ic_presupuesto, e, "PRESUPUESTO", PresupuestoActivity.class);
+        boton(vista.irTransferir, R.drawable.ic_enviar, e, "TRANSFERENCIAS", TransferirActivity.class);
+
+        StringBuilder texto = new StringBuilder();
+        for (Dto.MecanicaMiembro m : Desbloqueos.proximas(e.mecanicas, nivel, etapa)) {
+            if (texto.length() > 0) {
+                texto.append('\n');
+            }
+            texto.append(getString(R.string.proximo_desbloqueo, m.nombre, m.desbloqueo));
+        }
+        int visible = texto.length() == 0 ? View.GONE : View.VISIBLE;
+        vista.tituloProximos.setVisibility(visible);
+        vista.proximos.setVisibility(visible);
+        vista.proximos.setText(texto);
+    }
+
+    /** Fila que abre una pantalla según la mecánica: normal si está desbloqueada, con candado si se abre pronto, y oculta si no. */
+    private void boton(MaterialButton b, int icono, HijoViewModel.Estado e, String codigo, Class<?> pantalla) {
+        Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, codigo);
+        if (m == null || m.desbloqueada()) {
+            b.setVisibility(View.VISIBLE);
+            b.setIconResource(icono);
+            b.setIconTintResource(R.color.primario);
+            b.setContentDescription(null);
+            b.setOnClickListener(v -> startActivity(new Intent(this, pantalla)));
+        } else if (Desbloqueos.cercana(m, e.nivel(), e.etapa())) {
+            b.setVisibility(View.VISIBLE);
+            b.setIconResource(R.drawable.ic_candado);
+            b.setIconTintResource(R.color.tinta_suave);
+            b.setContentDescription(getString(R.string.bloqueado_descripcion, b.getText()));
+            b.setOnClickListener(v -> Toast.makeText(this, m.desbloqueo, Toast.LENGTH_LONG).show());
+        } else {
+            b.setVisibility(View.GONE);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_yo);
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        modelo.cargar();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.principal, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
+    }
+}

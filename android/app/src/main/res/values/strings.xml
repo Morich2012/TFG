@@ -16,7 +16,6 @@
     <string name="tu_ardilla_sin_etapa">Tu ardilla</string>
     <string name="tu_ardilla">Tu ardilla, etapa %1$d</string>
     <string name="tu_ardilla_nombre">Tu ardilla, etapa %1$d: %2$s</string>
-    <string name="tienes">Tienes</string>
     <plurals name="monedas">
         <item quantity="one">%1$d moneda</item>
         <item quantity="other">%1$d monedas</item>
@@ -515,4 +514,49 @@
     <string name="bloqueo_adulto_explicacion">Porcentaje que gana cada semana una hucha bloqueada, sobre lo que tenía al bloquearla (0 = sin premio, máximo 10). Solo cuenta para los bloqueos nuevos.</string>
     <string name="bloqueo_adulto_tipo">Porcentaje por semana</string>
     <string name="bloqueo_adulto_invalido">Escribe un porcentaje entre 0 y 10.</string>
+
+    <!-- Barra inferior y pestañas del hijo (iteración 4, interfaz) -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_tareas">Tareas</string>
+    <string name="nav_tienda">Tienda</string>
+    <string name="nav_huchas">Huchas</string>
+    <string name="nav_yo">Yo</string>
+    <plurals name="faltan_puntos">
+        <item quantity="one">Te falta %1$d punto</item>
+        <item quantity="other">Te faltan %1$d puntos</item>
+    </plurals>
+    <plurals name="faltan_puntos_nivel">
+        <item quantity="one">Te falta %1$d punto para el nivel %2$d</item>
+        <item quantity="other">Te faltan %1$d puntos para el nivel %2$d</item>
+    </plurals>
+    <string name="saldo_descripcion">Tienes %1$s en tu monedero</string>
+    <plurals name="tareas_hechas">
+        <item quantity="one">%1$d de %2$d hecha</item>
+        <item quantity="other">%1$d de %2$d hechas</item>
+    </plurals>
+    <string name="hucha_cercana">Tu hucha más cercana</string>
+    <plurals name="consejo_hucha">
+        <item quantity="one">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semana.</item>
+        <item quantity="other">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semanas.</item>
+    </plurals>
+    <string name="consejo_hucha_sin_paga">Te faltan %1$s para «%2$s». Cada moneda que guardas te acerca un poco más.</string>
+    <string-array name="consejos">
+        <item>Antes de comprar algo, espera un día. Si al día siguiente aún lo quieres, es que de verdad lo quieres.</item>
+        <item>Guarda primero y gasta después: aparta una parte de lo que ganas antes de pensar en qué gastarlo.</item>
+        <item>Una hucha con meta es como un mapa: sabes adónde vas y cuánto te falta.</item>
+        <item>Cuando gastas en una cosa, dejas de tener otra. A eso se le llama coste de oportunidad.</item>
+        <item>El interés premia la paciencia: cuanto más tiempo dejas el dinero en la hucha, más crece.</item>
+        <item>Los precios suben con el tiempo. Ahorrar con interés ayuda a que tu dinero no pierda valor.</item>
+        <item>Un presupuesto no sirve para no gastar, sino para decidir antes en qué gastar.</item>
+        <item>Las cosas que más deseas suelen costar más de lo que tienes hoy. Para eso están las huchas.</item>
+    </string-array>
+    <string name="yo_titulo">%1$s, nivel %2$d</string>
+    <string name="yo_etapa">Tu ardilla está en la etapa %1$d</string>
+    <string name="yo_etapa_nombre">Etapa %1$d: %2$s</string>
+    <string name="bloqueado_descripcion">%1$s, bloqueado</string>
+    <string name="reto_de_la_semana">Reto de la semana</string>
+    <string name="reto_te_proponen">Te proponen un reto</string>
+    <string name="reto_premio_largo">Premio: %1$s</string>
+    <string name="reto_ver_y_aceptar">Ver el reto</string>
+    <string name="todos_mis_retos">Todos mis retos</string>
 </resources>

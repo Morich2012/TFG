@@ -111,14 +111,14 @@ public class RetosActivity extends AppCompatActivity {
                 detalle.append(hijo).append(" · ");
             }
             detalle.append(getString(R.string.reto_semana, Textos.dia(r.semana))).append('\n').append(textoEstado(r));
-            String progreso = textoProgreso(r);
+            String progreso = TextosReto.progreso(this, r);
             if (progreso != null) {
                 detalle.append('\n').append(progreso);
             }
             Tarjeta.Builder t = Tarjeta.de("reto-" + r.id, r.descripcion)
                     .cifra(getString(R.string.reto_premio, Textos.monedas(this, r.recompensa)))
                     .detalle(detalle.toString())
-                    .progreso(barra(r));
+                    .progreso(TextosReto.barra(r));
             if (!adulto && "PROPUESTO".equals(r.estado)) {
                 t.principal(getString(R.string.reto_aceptar), () -> confirmarAceptar(r), true);
             }
@@ -145,53 +145,6 @@ public class RetosActivity extends AppCompatActivity {
             default:
                 return getString(R.string.reto_estado_retirado);
         }
-    }
-
-    /** Cómo va, en palabras, con las cuentas del servidor. */
-    private String textoProgreso(Dto.Reto r) {
-        Dto.ProgresoReto p = r.progreso;
-        if (p == null) {
-            return null;
-        }
-        long valor = p.valor == null ? 0 : p.valor;
-        String texto;
-        switch (r.tipo) {
-            case "AHORRAR_CANTIDAD":
-                texto = getString(R.string.reto_lleva, Textos.monedas(this, valor), Textos.monedas(this, r.objetivo));
-                break;
-            case "COMPLETAR_TAREAS":
-                texto = getString(R.string.reto_lleva_tareas, valor, r.objetivo);
-                break;
-            case "CUMPLIR_PRESUPUESTO":
-                texto = getString(p.vaBien ? R.string.reto_dentro_presupuesto : R.string.reto_fuera_presupuesto);
-                break;
-            case "NO_GASTAR_EN_CATEGORIA":
-                texto = valor == 0 ? getString(R.string.reto_nada_gastado)
-                        : getString(R.string.reto_has_gastado, Textos.monedas(this, valor));
-                break;
-            case "TASA_AHORRO":
-                texto = getString(R.string.reto_tasa, valor, r.objetivo);
-                break;
-            case "NO_TOCAR_HUCHA":
-                texto = getString(valor == 0 ? R.string.reto_huchas_intactas : R.string.reto_huchas_tocadas);
-                break;
-            case "SALDO_MINIMO":
-                texto = getString(R.string.reto_saldo_minimo, Textos.monedas(this, valor));
-                break;
-            default:
-                texto = getString(R.string.reto_gastar_menos, Textos.monedas(this, valor),
-                        Textos.monedas(this, p.referencia == null ? 0 : p.referencia));
-        }
-        return texto + " " + getString(p.vaBien ? R.string.reto_va_bien : R.string.reto_va_mal);
-    }
-
-    /** Barra solo en los que tienen una cantidad que alcanzar. */
-    private Integer barra(Dto.Reto r) {
-        if (r.progreso == null || r.progreso.valor == null || r.objetivo == null
-                || !("AHORRAR_CANTIDAD".equals(r.tipo) || "COMPLETAR_TAREAS".equals(r.tipo))) {
-            return null;
-        }
-        return (int) Math.min(100, Math.max(0, r.progreso.valor * 100 / r.objetivo));
     }
 
     private void confirmarAceptar(Dto.Reto r) {

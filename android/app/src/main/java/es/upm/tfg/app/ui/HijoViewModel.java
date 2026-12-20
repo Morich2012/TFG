@@ -18,8 +18,8 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
 /**
- * Datos de la pantalla del hijo: el saldo de su monedero, sus tareas de hoy, su nivel y qué
- * mecánicas tiene desbloqueadas (RF-25). Vive mientras la pantalla exista (sobrevive a girar el
+ * Datos de las pestañas Inicio, Tareas y Yo del hijo: el saldo de su monedero, sus huchas, sus tareas
+ * de hoy, sus retos, su nivel y qué mecánicas tiene desbloqueadas (RF-25). Vive mientras la pantalla exista (sobrevive a girar el
  * móvil) y siempre recarga del servidor, que es quien lleva los saldos.
  */
 public class HijoViewModel extends AndroidViewModel {
@@ -28,8 +28,9 @@ public class HijoViewModel extends AndroidViewModel {
     static final class Estado {
         final boolean cargando;
         final Long saldo;
-        final boolean tieneHuchas;
+        final List<Dto.Cuenta> huchas;
         final List<Dto.Asignacion> tareas;
+        final List<Dto.Reto> retos;
         /** null hasta que llega. */
         final Dto.Progreso progreso;
         /** null hasta que llega: mientras, la app no bloquea nada (el servidor decide). */
@@ -38,12 +39,14 @@ public class HijoViewModel extends AndroidViewModel {
         final Dto.ReglaPaga paga;
         final ErrorApi error;
 
-        Estado(boolean cargando, Long saldo, boolean tieneHuchas, List<Dto.Asignacion> tareas, Dto.Progreso progreso,
-                List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga, ErrorApi error) {
+        Estado(boolean cargando, Long saldo, List<Dto.Cuenta> huchas, List<Dto.Asignacion> tareas,
+                List<Dto.Reto> retos, Dto.Progreso progreso, List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga,
+                ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
-            this.tieneHuchas = tieneHuchas;
+            this.huchas = Collections.unmodifiableList(new ArrayList<>(huchas));
             this.tareas = Collections.unmodifiableList(new ArrayList<>(tareas));
+            this.retos = Collections.unmodifiableList(new ArrayList<>(retos));
             this.progreso = progreso;
             this.mecanicas = mecanicas == null ? null : Collections.unmodifiableList(new ArrayList<>(mecanicas));
             this.paga = paga;
@@ -51,7 +54,19 @@ public class HijoViewModel extends AndroidViewModel {
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, saldo, tieneHuchas, tareas, progreso, mecanicas, paga, error);
+            return new Estado(cargando, saldo, huchas, tareas, retos, progreso, mecanicas, paga, error);
+        }
+
+        boolean tieneHuchas() {
+            return !huchas.isEmpty();
+        }
+
+        int nivel() {
+            return progreso == null ? 1 : progreso.nivel;
+        }
+
+        int etapa() {
+            return progreso == null || progreso.etapa == null ? 1 : progreso.etapa;
         }
     }
 
@@ -59,7 +74,8 @@ public class HijoViewModel extends AndroidViewModel {
     private final long familiaId;
     private final long miembroId;
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, null, false, Collections.<Dto.Asignacion>emptyList(), null, null, null, null));
+            new Estado(false, null, Collections.<Dto.Cuenta>emptyList(), Collections.<Dto.Asignacion>emptyList(),
+                    Collections.<Dto.Reto>emptyList(), null, null, null, null));
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
 
     public HijoViewModel(@NonNull Application app) {
@@ -83,14 +99,15 @@ public class HijoViewModel extends AndroidViewModel {
         Estado antes = estado.getValue();
         estado.setValue(antes.conCarga(true, null));
         Long[] saldo = {antes.saldo};
-        boolean[] tieneHuchas = {antes.tieneHuchas};
+        List<Dto.Cuenta> huchas = new ArrayList<>(antes.huchas);
         List<Dto.Asignacion> tareas = new ArrayList<>(antes.tareas);
+        List<Dto.Reto> retos = new ArrayList<>(antes.retos);
         Dto.Progreso[] progreso = {antes.progreso};
         List<Dto.MecanicaMiembro> mecanicas = antes.mecanicas == null ? null : new ArrayList<>(antes.mecanicas);
         List<Dto.MecanicaMiembro> nuevas = new ArrayList<>();
         boolean[] llegaronMecanicas = {false};
         Dto.ReglaPaga[] paga = {antes.paga};
-        Espera espera = new Espera(5, error -> estado.setValue(new Estado(false, saldo[0], tieneHuchas[0], tareas,
+        Espera espera = new Espera(6, error -> estado.setValue(new Estado(false, saldo[0], huchas, tareas, retos,
                 progreso[0], llegaronMecanicas[0] ? nuevas : mecanicas, paga[0], error)));
 
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId),
@@ -98,18 +115,22 @@ public class HijoViewModel extends AndroidViewModel {
 
         cliente.enviar(cliente.api().listarCuentas(familiaId), new ModeloBase.Recoger<>(espera, cuentas -> {
             // El servidor solo devuelve al hijo sus propias cuentas.
-            tieneHuchas[0] = false;
+            huchas.clear();
             for (Dto.Cuenta c : cuentas) {
                 if ("MONEDERO".equals(c.tipo)) {
                     saldo[0] = c.saldo;
                 } else if ("HUCHA".equals(c.tipo)) {
-                    tieneHuchas[0] = true;
+                    huchas.add(c);
                 }
             }
         }));
         cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new ModeloBase.Recoger<>(espera, lista -> {
             tareas.clear();
             tareas.addAll(lista);
+        }));
+        cliente.enviar(cliente.api().listarRetos(familiaId, miembroId), new ModeloBase.Recoger<>(espera, lista -> {
+            retos.clear();
+            retos.addAll(lista);
         }));
         cliente.enviar(cliente.api().obtenerProgreso(familiaId, miembroId),
                 new ModeloBase.Recoger<>(espera, p -> progreso[0] = p));
