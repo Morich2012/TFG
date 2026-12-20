@@ -9,7 +9,19 @@ final class Ardilla {
             R.drawable.ardilla_1, R.drawable.ardilla_2, R.drawable.ardilla_3, R.drawable.ardilla_4,
             R.drawable.ardilla_5};
 
+    /** Última etapa conocida del hijo de este móvil, para las pantallas que no la cargan. */
+    private static Integer ultima;
+
     private Ardilla() {
+    }
+
+    static void recordar(Integer etapa) {
+        ultima = etapa;
+    }
+
+    /** Dibujo de la última etapa conocida. */
+    static int dibujo() {
+        return dibujo(ultima);
     }
 
     /** Dibujo de la etapa; fuera de 1-5 (o sin dato) se ajusta a la más cercana. */

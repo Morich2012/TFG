@@ -21,9 +21,11 @@ import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
+import es.upm.tfg.app.datos.Ritmos;
 import es.upm.tfg.app.databinding.ActivityHuchasBinding;
 import es.upm.tfg.app.databinding.DialogoBloqueoBinding;
 import es.upm.tfg.app.databinding.DialogoHuchaBinding;
+import es.upm.tfg.app.databinding.DialogoSimuladorBinding;
 
 /**
  * Huchas del hijo (RF-18, RF-19). Cada hucha enseña cuánto le falta para su meta y, si la familia
@@ -34,6 +36,8 @@ public class HuchasActivity extends AppCompatActivity {
 
     /** Periodos de la proyección que se enseña en cada hucha. */
     private static final int PERIODOS = 10;
+    /** Tope de la barra del simulador, para que se pueda mover con el dedo. */
+    private static final int MAXIMO_SIMULADOR = 100;
 
     private ActivityHuchasBinding vista;
     private HuchasViewModel modelo;
@@ -149,9 +153,15 @@ public class HuchasActivity extends AppCompatActivity {
             } else if (bloqueable) {
                 detalle.append('\n').append(getString(R.string.bloqueo_pista));
             }
+            int lleno = Finanzas.porcentaje(h.saldo, meta);
+            double ritmo = e.ritmos.containsKey(h.id) ? e.ritmos.get(h.id) : 0;
+            String descripcion = getString(R.string.tarro_descripcion, h.nombre, lleno);
             lista.add(Tarjeta.de("h" + h.id, h.nombre)
                     .cifra(getString(R.string.de_meta, h.saldo, meta))
-                    .progreso(Finanzas.porcentaje(h.saldo, meta))
+                    .tarro(lleno, h.bloqueadaHasta != null,
+                            h.saldo < meta ? getString(R.string.tarro_toca, descripcion) : descripcion,
+                            h.saldo < meta ? () -> simular(h, meta, ritmo) : null)
+                    .ardilla(estimacion(h.saldo, meta, ritmo, e.conPaga.contains(h.id)))
                     .detalle(detalle.toString())
                     .secundaria(getString(R.string.sacar), () -> pedirRetirada(h))
                     .principal(getString(R.string.meter), () -> pedirAportacion(h, e.saldo), e.saldo > 0)
@@ -165,6 +175,55 @@ public class HuchasActivity extends AppCompatActivity {
                     .crear());
         }
         return lista;
+    }
+
+    /** Lo que dice la ardilla junto al tarro: cuándo lo llenará a su ritmo. */
+    private String estimacion(long saldo, long meta, double ritmo, boolean dePaga) {
+        long faltan = meta - saldo;
+        if (faltan <= 0) {
+            return getString(R.string.tarro_lleno);
+        }
+        // Se calcula con las monedas enteras que se enseñan, para que cuadre con el simulador.
+        long porSemana = ritmo > 0 ? Math.max(1, Math.round(ritmo)) : 0;
+        int semanas = Ritmos.semanasHasta(faltan, porSemana);
+        if (semanas < 0) {
+            return getString(R.string.tarro_sin_ritmo);
+        }
+        if (semanas > Ritmos.SEMANAS_MAXIMAS) {
+            return getString(R.string.tarro_lejos);
+        }
+        return getString(dePaga ? R.string.tarro_ritmo_paga : R.string.tarro_ritmo,
+                Textos.monedas(this, porSemana), cuando(semanas));
+    }
+
+    /** «3 semanas, hacia el 10 de enero». */
+    private String cuando(int semanas) {
+        return getString(R.string.semanas_y_fecha, getResources().getQuantityString(R.plurals.semanas, semanas, semanas),
+                Textos.diaLargo(LocalDate.now().plusWeeks(semanas)));
+    }
+
+    /** «¿Y si meto...?»: cuánto tardaría metiendo otra cantidad cada semana. */
+    private void simular(Dto.Cuenta h, long meta, double ritmo) {
+        long faltan = meta - h.saldo;
+        DialogoSimuladorBinding d = DialogoSimuladorBinding.inflate(getLayoutInflater());
+        int maximo = (int) Math.max(2, Math.min(faltan, MAXIMO_SIMULADOR));
+        d.cantidad.setValueTo(maximo);
+        long inicial = ritmo >= 1 ? Math.round(ritmo) : Math.min(5, maximo);
+        d.cantidad.setValue(Math.max(1, Math.min(maximo, inicial)));
+        d.explicacion.setText(getString(R.string.simulador_explicacion, Textos.monedas(this, faltan), h.nombre));
+        Runnable pintar = () -> {
+            int porSemana = Math.round(d.cantidad.getValue());
+            d.porSemana.setText(getString(R.string.simulador_por_semana, Textos.monedas(this, porSemana)));
+            d.resultado.setText(getString(R.string.simulador_resultado, Textos.monedas(this, porSemana),
+                    cuando(Ritmos.semanasHasta(faltan, porSemana))));
+        };
+        d.cantidad.addOnChangeListener((s, v, delUsuario) -> pintar.run());
+        pintar.run();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.simulador_titulo)
+                .setView(d.getRoot())
+                .setPositiveButton(R.string.aceptar, null)
+                .show();
     }
 
     /** Nueva hucha, o cambiar el nombre o la meta de {@code existente}. */

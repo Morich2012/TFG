@@ -24,6 +24,9 @@ public class Vacio extends LinearLayout {
         LayoutInflater.from(context).inflate(R.layout.vista_vacio, this, true);
         ardilla = findViewById(R.id.vacio_ardilla);
         texto = findViewById(R.id.vacio_texto);
+        if (!isInEditMode()) {
+            ardilla.setImageResource(Ardilla.dibujo());
+        }
         TypedArray a = context.obtainStyledAttributes(attrs, new int[]{android.R.attr.text});
         try {
             texto.setText(a.getText(0));

@@ -177,6 +177,10 @@ public interface Api {
     @PUT("familias/{familiaId}/retos/{retoId}/retirada")
     Call<Dto.Reto> retirarReto(@Path("familiaId") long familiaId, @Path("retoId") long retoId);
 
+    @GET("familias/{familiaId}/cuentas/{cuentaId}/movimientos")
+    Call<Dto.PaginaMovimientos> listarMovimientos(@Path("familiaId") long familiaId, @Path("cuentaId") long cuentaId,
+            @Query("desde") String desde, @Query("tamano") int tamano);
+
     // ---- Paga e inflación
 
     /** 404 (NO_ENCONTRADO) si el hijo no tiene paga. */
