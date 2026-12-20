@@ -152,6 +152,7 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Presupuesto | `presupuesto`, `partida_presupuesto` | La semana se identifica por su lunes (restricción). Las marcas de aviso evitan repetir el del 80 % y el del 100 % |
 | Progreso | `evento_experiencia`, `logro`, `logro_miembro` | `evento_experiencia` también es de solo inserción y tiene clave única por origen: la misma tarea no da experiencia dos veces |
 | Evaluación | `cuestionario`, `pregunta`, `intento_cuestionario`, `respuesta_cuestionario` | Un intento INICIAL y uno FINAL por persona y cuestionario, para medir la mejora (objetivo 6) |
+| Felicitaciones (V11) | `felicitacion` | Mensaje de un adulto a un hijo (como mucho 140 caracteres, sin texto del menor), con la fecha en que lo leyó. Se borra al año, con la baja del hijo y con la familia |
 | Retos (V6) | `reto` | Un reto por hijo y semana con tipo cerrado, objetivo y categoría según el tipo (restricciones `reto_con_objetivo` y `reto_con_categoria`). Un reto SUPERADO siempre tiene su movimiento `RECOMPENSA_RETO` |
 
 ## 4. Reglas de cálculo
@@ -167,7 +168,7 @@ Es la pieza central y la que sustituye a la blockchain de la propuesta original.
 | Inflación | Cada mes, precio nuevo = `ceil(precio × (10000 + tipo_mensual_pb) / 10000)`, guardado en `precio_recompensa` |
 | Conversión a euros | céntimos = monedas × 100 / monedas_por_euro; solo se aceptan cantidades que den céntimos exactos |
 
-### 4.1 Cambios de la iteración 4 (V6 a V10)
+### 4.1 Cambios de la iteración 4 (V6 a V11)
 
 Al implementar las reglas anteriores se han concretado estas, que mandan sobre la tabla:
 

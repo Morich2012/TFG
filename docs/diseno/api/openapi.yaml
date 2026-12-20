@@ -66,6 +66,8 @@ tags:
     description: Presupuesto semanal por categorías
   - name: Retos
     description: Retos semanales que proponen los adultos y aceptan los hijos
+  - name: Felicitaciones
+    description: Mensajes cortos de los adultos a un hijo por lo que ha conseguido
   - name: Estadísticas
     description: Datos para las gráficas
   - name: Cuestionarios
@@ -1635,6 +1637,75 @@ paths:
         '409': { $ref: '#/components/responses/EstadoInvalido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  # ---------------------------------------------------------------- Felicitaciones
+  /familias/{familiaId}/miembros/{miembroId}/felicitaciones:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/MiembroId'
+    post:
+      tags: [Felicitaciones]
+      operationId: felicitar
+      summary: Un adulto manda una felicitación corta a un hijo
+      description: >-
+        Una frase hecha que ofrece la app o un texto propio de hasta 140 caracteres. El hijo la ve
+        en su inicio y en su historial. Se guarda un año; con la baja del hijo o el borrado de la
+        familia se borra antes.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaFelicitacion' }
+      responses:
+        '201':
+          description: Felicitación enviada, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Felicitacion' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    get:
+      tags: [Felicitaciones]
+      operationId: listarFelicitaciones
+      summary: Felicitaciones de un hijo del último año, de la más nueva a la más antigua
+      description: Un hijo solo ve las suyas.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: sinLeer
+          in: query
+          description: Solo las que el hijo aún no ha leído.
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Felicitaciones (como mucho 100)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Felicitacion' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/felicitaciones/{felicitacionId}/lectura:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/FelicitacionId'
+    put:
+      tags: [Felicitaciones]
+      operationId: leerFelicitacion
+      summary: El hijo marca como leída una felicitación suya
+      description: Repetirlo no cambia nada (conserva la primera fecha de lectura).
+      x-roles: [HIJO]
+      responses:
+        '200':
+          description: Felicitación leída
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Felicitacion' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   # ---------------------------------------------------------------- Estadísticas
   /familias/{familiaId}/miembros/{miembroId}/estadisticas:
     parameters:
@@ -1773,6 +1844,11 @@ components:
       schema: { $ref: '#/components/schemas/Id' }
     RetoId:
       name: retoId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    FelicitacionId:
+      name: felicitacionId
       in: path
       required: true
       schema: { $ref: '#/components/schemas/Id' }
@@ -2448,6 +2524,25 @@ components:
               porcentaje: { type: number }
 
     # ---- Retos
+    NuevaFelicitacion:
+      type: object
+      required: [texto]
+      properties:
+        texto:
+          type: string
+          minLength: 1
+          maxLength: 140
+          examples: ['¡Qué orgullo! Has llenado tu hucha.']
+    Felicitacion:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        autorId: { $ref: '#/components/schemas/Id' }
+        autorNombre: { type: string, examples: [Mamá] }
+        texto: { type: string }
+        creadaEn: { type: string, format: date-time }
+        leidaEn: { type: [string, 'null'], format: date-time }
     NuevoReto:
       type: object
       required: [hijoId, tipo, recompensa]
