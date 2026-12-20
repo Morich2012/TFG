@@ -69,12 +69,19 @@ public class HuchasViewModel extends ModeloBase {
             new Estado(false, 0, Collections.emptyList(), null, false, 0, Collections.emptyMap(), Collections.emptySet(),
                     null));
 
+    /** La hucha que acaba de llegar a su meta, para celebrarlo a pantalla completa. */
+    private final MutableLiveData<UnaVez<Dto.Cuenta>> llena = new MutableLiveData<>();
+
     public HuchasViewModel(@NonNull Application app) {
         super(app);
     }
 
     LiveData<Estado> estado() {
         return estado;
+    }
+
+    LiveData<UnaVez<Dto.Cuenta>> llena() {
+        return llena;
     }
 
     @Override
@@ -178,7 +185,7 @@ public class HuchasViewModel extends ModeloBase {
         accion(cliente.api().aportarHucha(familiaId, hucha.id, clave(operacion), new Dto.Cantidad(cantidad)), operacion,
                 m -> {
                     if (hucha.meta != null && antes < hucha.meta && antes + cantidad >= hucha.meta) {
-                        mostrarMensaje(getApplication().getString(R.string.meta_cumplida, hucha.nombre));
+                        llena.setValue(new UnaVez<>(hucha));
                     }
                 });
     }

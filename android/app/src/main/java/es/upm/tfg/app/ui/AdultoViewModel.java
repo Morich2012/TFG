@@ -1,5 +1,7 @@
 package es.upm.tfg.app.ui;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -8,6 +10,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -20,6 +24,7 @@ import es.upm.tfg.app.TfgApp;
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.datos.Resumenes;
 
 /**
@@ -94,6 +99,21 @@ public class AdultoViewModel extends AndroidViewModel {
      */
     private final Map<Long, String> claves = new HashMap<>();
 
+    /** Lo que cada hijo ha conseguido y los padres aún no han visto (hucha llena, reto, logro). */
+    static final class MomentosHijo {
+        final Dto.Miembro hijo;
+        final List<Momentos.Momento> momentos;
+
+        MomentosHijo(Dto.Miembro hijo, List<Momentos.Momento> momentos) {
+            this.hijo = hijo;
+            this.momentos = Collections.unmodifiableList(new ArrayList<>(momentos));
+        }
+    }
+
+    /** La primera vez en este móvil solo se enseña lo de la última semana. */
+    private static final Duration PRIMERA_VEZ = Duration.ofDays(7);
+    private final MutableLiveData<List<MomentosHijo>> momentos = new MutableLiveData<>(Collections.emptyList());
+
     public AdultoViewModel(@NonNull Application app) {
         super(app);
         TfgApp tfg = (TfgApp) app;
@@ -107,6 +127,60 @@ public class AdultoViewModel extends AndroidViewModel {
 
     LiveData<Aviso> aviso() {
         return aviso;
+    }
+
+    LiveData<List<MomentosHijo>> momentos() {
+        return momentos;
+    }
+
+    private SharedPreferences vistos() {
+        return getApplication().getSharedPreferences("momentos", Context.MODE_PRIVATE);
+    }
+
+    private String claveVisto(long hijoId) {
+        return "visto-" + familiaId + "-" + hijoId;
+    }
+
+    /**
+     * Los momentos de cada hijo salen de su historial de experiencia (sin cambios en el servidor).
+     * Si falla, la tarjeta no sale: no es imprescindible.
+     */
+    private void cargarMomentos(List<Dto.Miembro> hijos) {
+        List<MomentosHijo> lista = new ArrayList<>();
+        if (hijos.isEmpty()) {
+            momentos.setValue(lista);
+            return;
+        }
+        Espera espera = new Espera(hijos.size(), error -> momentos.setValue(lista));
+        for (Dto.Miembro h : hijos) {
+            cliente.enviar(cliente.api().historialExperiencia(familiaId, h.id, 0, 30),
+                    new ClienteApi.Resultado<Dto.PaginaEventos>() {
+                        @Override
+                        public void ok(Dto.PaginaEventos pagina) {
+                            String visto = vistos().getString(claveVisto(h.id),
+                                    Instant.now().minus(PRIMERA_VEZ).toString());
+                            List<Momentos.Momento> nuevos = Momentos.nuevos(pagina.contenido, visto);
+                            if (!nuevos.isEmpty()) {
+                                lista.add(new MomentosHijo(h, nuevos));
+                            }
+                            espera.ok();
+                        }
+
+                        @Override
+                        public void error(ErrorApi e) {
+                            espera.ok();
+                        }
+                    });
+        }
+    }
+
+    /** Los padres ya lo han visto: no vuelve a salir. */
+    void visto(MomentosHijo m) {
+        String antes = vistos().getString(claveVisto(m.hijo.id), null);
+        vistos().edit().putString(claveVisto(m.hijo.id), Momentos.masReciente(m.momentos, antes)).apply();
+        List<MomentosHijo> lista = new ArrayList<>(momentos.getValue());
+        lista.remove(m);
+        momentos.setValue(lista);
     }
 
     void cargar() {
@@ -146,6 +220,11 @@ public class AdultoViewModel extends AndroidViewModel {
                 }
             }
             estado.setValue(new Estado(false, true, pendientes, hijos, null));
+            List<Dto.Miembro> soloHijos = new ArrayList<>();
+            for (ResumenHijo h : hijos) {
+                soloHijos.add(h.hijo);
+            }
+            cargarMomentos(soloHijos);
         });
 
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, miembros::addAll));

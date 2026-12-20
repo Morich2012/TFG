@@ -81,7 +81,6 @@
     <string name="crear">Crear</string>
     <string name="de_meta">%1$d / %2$d</string>
     <string name="meta_conseguida">¡Meta conseguida!</string>
-    <string name="meta_cumplida">¡Has llegado a la meta de «%1$s»!</string>
     <string name="enhorabuena">¡Enhorabuena!</string>
     <string name="interes_ganado">El interés te ha dado %1$s</string>
     <string name="sin_interes">Tus padres aún no han puesto interés a las huchas.</string>
@@ -261,6 +260,27 @@
     <string name="novedad_mecanica">🔓 %1$s: aprenderás %2$s.</string>
     <string name="novedad_logro">★ %1$s: %2$s.</string>
     <string name="genial">¡Genial!</string>
+    <string name="novedad_reto">🏁 Reto superado: %1$s.</string>
+    <string name="hucha_llena_titulo">¡Hucha llena!</string>
+    <string name="hucha_llena_subtitulo">Ya tienes las %1$s de «%2$s».</string>
+    <string name="hucha_llena_numeros">Lo has conseguido en %1$s, metiendo unas %2$s a la semana.</string>
+    <string name="hucha_llena_leccion">Guardar un poco cada semana te ha llevado a tu meta sin pedir nada prestado. Ahora tú decides: puedes gastarlo en lo que querías o seguir ahorrando para algo más grande.</string>
+    <string name="etapa_titulo">¡Nueva etapa!</string>
+    <string name="etapa_subtitulo">Ahora estás en «%1$s».</string>
+    <string name="etapa_leccion">Has demostrado que sabes cuidar tu dinero, así que tus padres y la app te dejan hacer cosas nuevas. Con más libertad, también más responsabilidad.</string>
+    <string name="etapa_desbloqueos">Ahora puedes usar: %1$s.</string>
+    <string name="para_celebrar">Para celebrar</string>
+    <string name="momento_titulo">🎉 %1$s lo ha conseguido</string>
+    <string name="momento_hucha">Ha llenado su hucha «%1$s».</string>
+    <string name="momento_hucha_sin_nombre">Ha llenado una hucha.</string>
+    <string name="momento_reto">Ha superado su reto de la semana.</string>
+    <string name="momento_logro">Ha conseguido el logro «%1$s».</string>
+    <string name="momento_visto">Visto</string>
+    <string name="momento_visto_descripcion">Marcar como visto lo de %1$s</string>
+    <plurals name="puntos_ganados">
+        <item quantity="one">+%1$d punto de experiencia</item>
+        <item quantity="other">+%1$d puntos de experiencia</item>
+    </plurals>
     <string name="ver_logros">Logros</string>
     <string name="sus_numeros">Sus números</string>
     <string name="sus_numeros_explicacion">Cómo cambia su dinero, cuánto ahorra y en qué gasta.</string>

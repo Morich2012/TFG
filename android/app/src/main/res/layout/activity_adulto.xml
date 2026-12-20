@@ -37,6 +37,25 @@
                     android:textColor="@color/aviso"
                     android:visibility="gone" />
 
+                <!-- Lo que han conseguido los hijos (hucha llena, reto, logro): solo si hay algo nuevo. -->
+                <LinearLayout
+                    android:id="@+id/momentos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/para_celebrar"
+                        android:textAppearance="?attr/textAppearanceTitleLarge"
+                        tools:targetApi="28" />
+                </LinearLayout>
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

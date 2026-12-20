@@ -1,6 +1,11 @@
 package es.upm.tfg.app.ui;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -13,7 +18,6 @@ import android.widget.Toast;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -25,6 +29,7 @@ import es.upm.tfg.app.datos.Desbloqueos;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
+import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.datos.Novedades;
 import es.upm.tfg.app.databinding.ActivityHijoBinding;
 
@@ -35,12 +40,11 @@ import es.upm.tfg.app.databinding.ActivityHijoBinding;
  */
 public class HijoActivity extends AppCompatActivity {
 
-    /** Dónde se guarda la última foto del progreso, para avisar de lo nuevo (CU-26). */
-    private static final String PREFERENCIAS = "progreso";
-
     private ActivityHijoBinding vista;
     private SharedPreferences preferencias;
+    /** Dónde se guarda la última foto del progreso, para avisar de lo nuevo (CU-26). */
     private String claveFoto;
+    private long familiaId;
     private HijoViewModel modelo;
 
     @Override
@@ -66,8 +70,9 @@ public class HijoActivity extends AppCompatActivity {
         vista.ardilla.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_yo));
         vista.zonaNivel.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.tarjetaHucha.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_huchas));
-        preferencias = getSharedPreferences(PREFERENCIAS, MODE_PRIVATE);
-        claveFoto = "foto-" + sesion.familiaId + "-" + sesion.miembroId;
+        preferencias = getSharedPreferences(Celebracion.PREFERENCIAS, MODE_PRIVATE);
+        claveFoto = Celebracion.claveFoto(sesion.familiaId, sesion.miembroId);
+        familiaId = sesion.familiaId;
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -88,7 +93,7 @@ public class HijoActivity extends AppCompatActivity {
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             if (!e.cargando && e.error == null && e.progreso != null
-                    && (celebracion == null || !celebracion.isShowing())) {
+                    && !celebrando) {
                 vista.raiz.post(() -> guia(false));
             }
         });
@@ -204,28 +209,105 @@ public class HijoActivity extends AppCompatActivity {
         return "MENSUAL".equals(p.periodicidad) ? ahorro / 4 : ahorro;
     }
 
-    /**
-     * Si desde la última vez ha subido de nivel, se le ha abierto algo o ha conseguido un logro,
-     * se lo cuenta en un diálogo con lo que enseña cada cosa nueva.
-     */
-    /** El diálogo de novedades abierto, para no taparlo con la guía. */
-    private AlertDialog celebracion;
+    /** true mientras hay celebraciones por enseñar: la guía espera a que terminen. */
+    private boolean celebrando;
 
+    /**
+     * Celebra lo que ha pasado desde la última vez, de forma gradual: a pantalla completa los momentos
+     * grandes (cada hucha llena y la nueva etapa) y, después, con confeti pequeño y un diálogo, el
+     * nivel, los retos superados, los logros y lo que se ha desbloqueado.
+     */
     private void celebrarNovedades(HijoViewModel.Estado e) {
-        if (e.progreso == null || e.mecanicas == null) {
+        if (e.progreso == null || e.mecanicas == null || e.cargando || celebrando) {
             return;
         }
-        Novedades.Foto ahora = Novedades.Foto.de(e.progreso, e.mecanicas);
+        Novedades.Foto ahora = Novedades.Foto.de(e.progreso, e.mecanicas, e.huchas, e.retos);
         Novedades n = Novedades.entre(Novedades.Foto.leer(preferencias.getString(claveFoto, null)), ahora);
         preferencias.edit().putString(claveFoto, ahora.texto()).apply();
         if (!n.hay()) {
             return;
         }
-        StringBuilder texto = new StringBuilder();
+        celebrando = true;
+        ArrayDeque<Consumer<Runnable>> cola = new ArrayDeque<>();
+        // Los puntos se cuentan una sola vez, en la primera pantalla.
+        int[] puntos = {n.puntos};
+        for (Dto.Cuenta h : e.huchas) {
+            if (n.huchasLlenas.contains(String.valueOf(h.id))) {
+                cola.add(siguiente -> huchaLlena(e, h, puntos, siguiente));
+            }
+        }
+        if (n.cambioDeEtapa()) {
+            cola.add(siguiente -> nuevaEtapa(e, n, puntos, siguiente));
+        }
+        String resto = novedadesPequenas(e, n, !n.cambioDeEtapa());
+        if (n.subioDeNivel() || !resto.isEmpty()) {
+            cola.add(siguiente -> {
+                Confeti.lanzar(this);
+                androidx.appcompat.app.AlertDialog d = new MaterialAlertDialogBuilder(this)
+                        .setOnDismissListener(x -> siguiente.run())
+                        .setTitle(n.subioDeNivel() ? getString(R.string.subes_de_nivel, n.nivel)
+                                : getString(R.string.novedades))
+                        .setMessage(resto)
+                        .setPositiveButton(R.string.genial, null)
+                        .show();
+                if (d.getWindow() != null) {
+                    d.getWindow().setDimAmount(0.2f); // el confeti cae detrás y se ve con su color
+                }
+            });
+        }
+        seguir(cola);
+    }
+
+    /** Enseña la siguiente celebración de la cola; al acabar, la guía si toca. */
+    private void seguir(ArrayDeque<Consumer<Runnable>> cola) {
+        Consumer<Runnable> paso = cola.poll();
+        if (paso == null || isFinishing()) {
+            celebrando = false;
+            guia(false);
+            return;
+        }
+        paso.accept(() -> seguir(cola));
+    }
+
+    private void huchaLlena(HijoViewModel.Estado e, Dto.Cuenta h, int[] puntos, Runnable siguiente) {
+        Celebracion.huchaLlena(this, familiaId, h, Ardilla.dibujo(e.etapa()), puntos[0], siguiente);
+        puntos[0] = 0;
+    }
+
+    private void nuevaEtapa(HijoViewModel.Estado e, Novedades n, int[] puntos, Runnable siguiente) {
+        Celebracion.Datos d = new Celebracion.Datos();
+        d.ardilla = Ardilla.dibujo(n.etapa);
+        d.titulo = getString(R.string.etapa_titulo);
+        d.subtitulo = e.progreso.nombreEtapa == null ? null
+                : getString(R.string.etapa_subtitulo, e.progreso.nombreEtapa);
+        d.leccion = getString(R.string.etapa_leccion);
+        List<String> nombres = new ArrayList<>();
         for (String codigo : n.desbloqueadas) {
             Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, codigo);
             if (m != null) {
-                texto.append(getString(R.string.novedad_mecanica, m.nombre, m.concepto)).append('\n');
+                nombres.add(m.nombre);
+            }
+        }
+        d.desbloqueos = nombres.isEmpty() ? null : getString(R.string.etapa_desbloqueos, String.join(", ", nombres));
+        d.puntos = puntos[0];
+        puntos[0] = 0;
+        Celebracion.mostrar(this, d, siguiente);
+    }
+
+    /** Texto del diálogo pequeño: retos, logros y, si no hubo pantalla de etapa, lo desbloqueado. */
+    private String novedadesPequenas(HijoViewModel.Estado e, Novedades n, boolean conMecanicas) {
+        StringBuilder texto = new StringBuilder();
+        if (conMecanicas) {
+            for (String codigo : n.desbloqueadas) {
+                Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, codigo);
+                if (m != null) {
+                    texto.append(getString(R.string.novedad_mecanica, m.nombre, m.concepto)).append('\n');
+                }
+            }
+        }
+        for (Dto.Reto r : e.retos) {
+            if (n.retosSuperados.contains(String.valueOf(r.id))) {
+                texto.append(getString(R.string.novedad_reto, r.descripcion)).append('\n');
             }
         }
         for (Dto.LogroConseguido l : e.progreso.logros) {
@@ -233,12 +315,7 @@ public class HijoActivity extends AppCompatActivity {
                 texto.append(getString(R.string.novedad_logro, l.nombre, l.descripcion)).append('\n');
             }
         }
-        celebracion = new MaterialAlertDialogBuilder(this)
-                .setOnDismissListener(d -> guia(false)) // la guía, si toca, después de celebrar
-                .setTitle(n.subioDeNivel() ? getString(R.string.subes_de_nivel, n.nivel) : getString(R.string.novedades))
-                .setMessage(texto.toString().trim())
-                .setPositiveButton(R.string.genial, null)
-                .show();
+        return texto.toString().trim();
     }
 
     @Override

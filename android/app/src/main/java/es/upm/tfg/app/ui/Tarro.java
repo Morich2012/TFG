@@ -24,9 +24,7 @@ public class Tarro extends View {
     private static final float ALTO = 140f;
 
     private final Path forma = new Path();
-    private final Path bellota = new Path();
-    private final Path capucha = new Path();
-    private final Path brillo = new Path();
+    private final Bellota bellota = new Bellota();
     private final Path arco = new Path();
     private final RectF tapa = new RectF(22, 8, 98, 26);
     private final RectF caja = new RectF(50, 74, 70, 89);
@@ -55,16 +53,6 @@ public class Tarro extends View {
         forma.quadTo(10, 45, 18, 40);
         forma.quadTo(28, 34, 28, 24);
         forma.close();
-        bellota.moveTo(-9, -2);
-        bellota.quadTo(-9, 12, 0, 17);
-        bellota.quadTo(9, 12, 9, -2);
-        bellota.close();
-        capucha.moveTo(-11, -1);
-        capucha.quadTo(-11, -11, 0, -11);
-        capucha.quadTo(11, -11, 11, -1);
-        capucha.close();
-        brillo.moveTo(-6, 0);
-        brillo.quadTo(-6, 8, -2, 12);
         arco.moveTo(54, 74);
         arco.lineTo(54, 69);
         arco.arcTo(new RectF(54, 63, 66, 75), 180, 180);
@@ -128,7 +116,7 @@ public class Tarro extends View {
             int fila = 0;
             for (float y = 118; y > arriba + 6; y -= 20, fila++) {
                 for (int i = 0; i < 5; i++) {
-                    dibujarBellota(canvas, 22 + i * 19 + (fila % 2 == 1 ? 9 : 0), y, .85f);
+                    bellota.dibujar(canvas, 22 + i * 19 + (fila % 2 == 1 ? 9 : 0), y, .85f, 0);
                 }
             }
         }
@@ -145,23 +133,6 @@ public class Tarro extends View {
         if (bloqueado) {
             dibujarCandado(canvas);
         }
-        canvas.restore();
-    }
-
-    private void dibujarBellota(Canvas canvas, float x, float y, float s) {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.scale(s, s);
-        relleno.setColor(0xFFE39A45);
-        canvas.drawPath(bellota, relleno);
-        trazo.setColor(0xFFF8C98B);
-        trazo.setStrokeWidth(2.5f);
-        canvas.drawPath(brillo, trazo);
-        relleno.setColor(0xFF8A4B1E);
-        canvas.drawPath(capucha, relleno);
-        trazo.setColor(0xFF8A4B1E);
-        trazo.setStrokeWidth(3);
-        canvas.drawLine(0, -11, 0, -16, trazo);
         canvas.restore();
     }
 

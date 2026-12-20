@@ -1,5 +1,8 @@
 package es.upm.tfg.app.ui;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -18,8 +21,10 @@ import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
 import es.upm.tfg.app.databinding.DialogoMotivoBinding;
+import es.upm.tfg.app.databinding.ItemPendienteBinding;
 
 /**
  * Inicio del adulto (pestaña Inicio): primero lo que espera por él, cada cosa con su botón
@@ -96,6 +101,7 @@ public class AdultoActivity extends AppCompatActivity {
                 vista.raiz.post(() -> guia(false));
             }
         });
+        modelo.momentos().observe(this, this::pintarMomentos);
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {
@@ -176,5 +182,40 @@ public class AdultoActivity extends AppCompatActivity {
             return true;
         }
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
+    }
+
+    /** Una tarjeta por hijo con lo que ha conseguido, para que los padres le feliciten en persona. */
+    private void pintarMomentos(List<AdultoViewModel.MomentosHijo> lista) {
+        // El primer hijo es el título de la sección; las tarjetas van detrás.
+        while (vista.momentos.getChildCount() > 1) {
+            vista.momentos.removeViewAt(1);
+        }
+        vista.momentos.setVisibility(lista.isEmpty() ? View.GONE : View.VISIBLE);
+        for (AdultoViewModel.MomentosHijo m : lista) {
+            ItemPendienteBinding b = ItemPendienteBinding.inflate(getLayoutInflater(), vista.momentos, false);
+            b.avatar.setImageResource(Avatares.dibujo(m.hijo.avatar));
+            b.titulo.setText(getString(R.string.momento_titulo, m.hijo.nombre));
+            List<String> lineas = new ArrayList<>();
+            for (Momentos.Momento x : m.momentos) {
+                lineas.add(texto(x));
+            }
+            b.detalle.setText(String.join("\n", lineas));
+            b.principal.setText(R.string.momento_visto);
+            b.principal.setContentDescription(getString(R.string.momento_visto_descripcion, m.hijo.nombre));
+            b.principal.setOnClickListener(v -> modelo.visto(m));
+            vista.momentos.addView(b.getRoot());
+        }
+    }
+
+    private String texto(Momentos.Momento m) {
+        switch (m.tipo) {
+            case HUCHA_LLENA:
+                return m.nombre.isEmpty() ? getString(R.string.momento_hucha_sin_nombre)
+                        : getString(R.string.momento_hucha, m.nombre);
+            case RETO_SUPERADO:
+                return getString(R.string.momento_reto);
+            default:
+                return getString(R.string.momento_logro, m.nombre);
+        }
     }
 }
