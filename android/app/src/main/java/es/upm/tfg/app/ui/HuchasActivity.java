@@ -71,7 +71,7 @@ public class HuchasActivity extends AppCompatActivity {
             vista.saldo.setText(Textos.monedas(this, e.saldo));
             vista.saldoEuros.setVisibility(View.GONE);
             vista.interes.setText(textoInteres(e));
-            huchas.submitList(tarjetas(e));
+            huchas.submitList(tarjetas(e), () -> bajarHastaLaNueva(e));
             vista.sinHuchas.setVisibility(!e.cargando && e.error == null && e.huchas.isEmpty() ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
@@ -128,6 +128,33 @@ public class HuchasActivity extends AppCompatActivity {
                 getString("MENSUAL".equals(r.periodicidad) ? R.string.cada_mes : R.string.cada_semana).toLowerCase(Locale.ROOT),
                 getString(compuesto ? R.string.explica_compuesto : R.string.explica_simple),
                 r.proximaLiquidacion == null ? "—" : Textos.dia(r.proximaLiquidacion));
+    }
+
+    /** La hucha que acaba de crear desde la tienda («Ahorrar para esto»), para enseñársela al llegar. */
+    private static Long porMostrar;
+
+    static void mostrarAlLlegar(long huchaId) {
+        porMostrar = huchaId;
+    }
+
+    private void bajarHastaLaNueva(HuchasViewModel.Estado e) {
+        if (porMostrar == null || e.cargando) {
+            return;
+        }
+        for (int i = 0; i < e.huchas.size(); i++) {
+            if (e.huchas.get(i).id == porMostrar) {
+                porMostrar = null;
+                int posicion = i;
+                vista.huchas.post(() -> {
+                    View tarjeta = vista.huchas.getLayoutManager() == null ? null
+                            : vista.huchas.getLayoutManager().findViewByPosition(posicion);
+                    if (tarjeta != null) {
+                        vista.desplazable.smoothScrollTo(0, vista.huchas.getTop() + tarjeta.getTop());
+                    }
+                });
+                return;
+            }
+        }
     }
 
     private List<Tarjeta> tarjetas(HuchasViewModel.Estado e) {

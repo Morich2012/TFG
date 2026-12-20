@@ -62,6 +62,10 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
             b.tarro.setClickable(t.alTocarTarro != null);
             b.tarro.setOnClickListener(t.alTocarTarro == null ? null : x -> t.alTocarTarro.run());
         }
+        b.icono.setVisibility(t.icono == null ? View.GONE : View.VISIBLE);
+        if (t.icono != null) {
+            b.icono.setImageResource(t.icono);
+        }
         b.ardilla.setVisibility(t.ardilla == null ? View.GONE : View.VISIBLE);
         b.ardilla.setText(t.ardilla);
         b.botones.setVisibility(t.textoPrincipal == null && t.textoSecundario == null ? View.GONE : View.VISIBLE);

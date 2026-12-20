@@ -1,8 +1,10 @@
 package es.upm.tfg.app.ui;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import android.app.Application;
 
@@ -10,8 +12,11 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import es.upm.tfg.app.datos.ClienteApi;
+import es.upm.tfg.app.datos.CosteCompra;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Ritmos;
 
 /**
  * Tienda del hijo (RF-15, RF-36): su saldo, las recompensas, sus compras y el canje por euros.
@@ -31,11 +36,17 @@ public class TiendaViewModel extends ModeloBase {
         final Dto.ReglaInflacion inflacion;
         /** El de esta semana, o null. */
         final Dto.Presupuesto presupuesto;
+        /** La tarea que más le han aprobado, para dar los precios en tareas; null si no hay. */
+        final CosteCompra.Tarea tarea;
+        /** Monedas por semana que mete en su hucha más cercana (0 si no se sabe). */
+        final double ritmo;
         final ErrorApi error;
 
         Estado(boolean cargando, long saldo, int monedasPorEuro, List<Dto.Recompensa> recompensas,
                 List<Dto.Compra> compras, List<Dto.Cuenta> huchas, Dto.ReglaInflacion inflacion, Dto.Presupuesto presupuesto,
-                ErrorApi error) {
+                CosteCompra.Tarea tarea, double ritmo, ErrorApi error) {
+            this.tarea = tarea;
+            this.ritmo = ritmo;
             this.cargando = cargando;
             this.saldo = saldo;
             this.monedasPorEuro = monedasPorEuro;
@@ -49,7 +60,7 @@ public class TiendaViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, saldo, monedasPorEuro, recompensas, compras, huchas, inflacion, presupuesto,
-                    error);
+                    tarea, ritmo, error);
         }
 
         /** La hucha a la que menos le falta para su meta, o null. */
@@ -65,7 +76,7 @@ public class TiendaViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, 0, 10,
-            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null));
+            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null, 0, null));
 
     public TiendaViewModel(@NonNull Application app) {
         super(app);
@@ -85,29 +96,84 @@ public class TiendaViewModel extends ModeloBase {
         List<Dto.Cuenta> huchas = new ArrayList<>();
         Dto.ReglaInflacion[] inflacion = {null};
         Dto.Presupuesto[] presupuesto = {null};
-        Espera espera = new Espera(6, error -> {
+        Dto.ReglaPaga[] paga = {null};
+        List<Dto.Asignacion> aprobadas = new ArrayList<>();
+        List<Dto.Movimiento> movimientos = new ArrayList<>();
+        Espera espera = new Espera(8, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
+                Estado e = new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
+                        presupuesto[0], CosteCompra.tareaHabitual(aprobadas), 0, null);
+                Dto.Cuenta cercana = e.huchaMasCercana();
+                double ritmo = cercana == null ? 0 : Ritmos.semanal(paga[0], cercana.id, movimientos);
                 estado.setValue(new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
-                        presupuesto[0], null));
+                        presupuesto[0], e.tarea, ritmo, null));
             }
         });
+        cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));
+        cliente.enviar(cliente.api().listarAsignaciones(familiaId, "APROBADA"),
+                new Recoger<>(espera, aprobadas::addAll));
         cliente.enviar(cliente.api().obtenerInflacion(familiaId), new RecogerOpcional<>(espera, r -> inflacion[0] = r));
         cliente.enviar(cliente.api().obtenerPresupuesto(familiaId, miembroId, "actual"),
                 new RecogerOpcional<>(espera, p -> presupuesto[0] = p));
-        cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas -> {
-            for (Dto.Cuenta c : cuentas) {
-                if ("MONEDERO".equals(c.tipo)) {
-                    saldo[0] = c.saldo;
-                } else if ("HUCHA".equals(c.tipo)) {
-                    huchas.add(c);
+        cliente.enviar(cliente.api().listarCuentas(familiaId), new ClienteApi.Resultado<List<Dto.Cuenta>>() {
+            @Override
+            public void ok(List<Dto.Cuenta> cuentas) {
+                for (Dto.Cuenta c : cuentas) {
+                    if ("MONEDERO".equals(c.tipo)) {
+                        saldo[0] = c.saldo;
+                    } else if ("HUCHA".equals(c.tipo)) {
+                        huchas.add(c);
+                    }
                 }
+                cargarMovimientosCercana(huchas, movimientos, espera);
             }
-        }));
+
+            @Override
+            public void error(ErrorApi e) {
+                espera.error(e);
+            }
+        });
         cliente.enviar(cliente.api().listarRecompensas(familiaId), new Recoger<>(espera, recompensas::addAll));
         cliente.enviar(cliente.api().listarCompras(familiaId, null), new Recoger<>(espera, compras::addAll));
         cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> cambio[0] = f.monedasPorEuro));
+    }
+
+    /**
+     * Los movimientos de las últimas semanas de la hucha más cercana, para su ritmo de ahorro. Cuenta
+     * como la llamada de las cuentas; si falla, se sigue sin ritmo.
+     */
+    private void cargarMovimientosCercana(List<Dto.Cuenta> huchas, List<Dto.Movimiento> movimientos, Espera espera) {
+        Dto.Cuenta cercana = new Estado(false, 0, 10, Collections.emptyList(), Collections.emptyList(), huchas, null,
+                null, null, 0, null).huchaMasCercana();
+        if (cercana == null) {
+            espera.ok();
+            return;
+        }
+        String desde = LocalDate.now().minusDays(Ritmos.DIAS).toString();
+        cliente.enviar(cliente.api().listarMovimientos(familiaId, cercana.id, desde, 100),
+                new ClienteApi.Resultado<Dto.PaginaMovimientos>() {
+                    @Override
+                    public void ok(Dto.PaginaMovimientos pagina) {
+                        if (pagina.contenido != null) {
+                            movimientos.addAll(pagina.contenido);
+                        }
+                        espera.ok();
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        espera.ok();
+                    }
+                });
+    }
+
+    /** «Ahorrar para esto»: una hucha con el nombre, el icono y el precio de la recompensa como meta. */
+    void ahorrarPara(Dto.Recompensa r, Consumer<Long> creada) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().crearHucha(familiaId, new Dto.NuevaHucha(r.nombre, r.precio, r.icono)),
+                h -> creada.accept(h.id));
     }
 
     /** Compra al precio que el hijo ha visto; si ha cambiado, el servidor responde PRECIO_CAMBIADO. */

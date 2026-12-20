@@ -84,6 +84,7 @@ app/src/main/java/es/upm/tfg/app/
 │   │                      (Finanzas.premioBloqueo: premio de la hucha bloqueada, probado)
 │   ├── Resumenes.java     Monedero, dinero en huchas y reto actual de cada hijo (probado)
 │   ├── Ritmos.java        Ritmo de ahorro de cada hucha y semanas hasta llenarla (probado)
+│   ├── CosteCompra.java   Precio en tareas y semanas que retrasa la hucha (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -105,6 +106,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Confeti                                    Lluvia de papelitos y bellotas
     ├── Celebracion                                Celebración a pantalla completa con «tachán» (res/raw)
     ├── Felicitar                                  Diálogo «Felicítale»: frases hechas o texto propio
+    ├── Iconos / SelectorIcono                     Los 16 iconos de recompensa y su selector (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
@@ -241,6 +243,13 @@ app/src/main/java/es/upm/tfg/app/
   estimación sea prudente). Al tocar el tarro, «¿Y si meto…?» deja probar otros ritmos con una barra: ver
   que meter un poco más acorta mucho la espera es la lección de planificación. Más allá de un año no se
   da fecha, porque desanima más que ayuda.
+- **Tienda que enseña lo que cuesta** (iteración 4): cada recompensa lleva uno de 16 iconos dibujados para
+  el proyecto (planos, con los colores de la ardilla), que elige el adulto al crearla; los de las plantillas
+  antiguas se dibujan con el más parecido. Si no le llega, una barra enseña cuánto lleva y «Ahorrar para
+  esto» crea una hucha con ese nombre, icono y precio como meta. El precio se traduce además a la tarea que
+  más veces le han aprobado («= 3 veces «Hacer la cama»»), porque un niño entiende mejor el esfuerzo que
+  los números (`CosteCompra`). Antes de pagar, el diálogo enseña el monedero antes y después y el coste de
+  oportunidad: cuántas semanas más tarde llenaría su hucha más cercana a su ritmo y hacia qué fecha.
 
 ## Limitaciones conocidas
 
@@ -250,6 +259,6 @@ app/src/main/java/es/upm/tfg/app/
   el menú *Actualizar*.
 - La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
   pestañas del hijo y el inicio del adulto, la guía de bienvenida, las pantallas vacías, los tarros y
-  las celebraciones; faltan la tienda más visual y el presupuesto con sobres.
+  las celebraciones y la tienda; falta el presupuesto con sobres.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.
