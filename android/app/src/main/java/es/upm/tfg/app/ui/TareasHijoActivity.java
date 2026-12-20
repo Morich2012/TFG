@@ -71,6 +71,7 @@ public class TareasHijoActivity extends AppCompatActivity {
             vista.contador.setVisibility(hay ? View.VISIBLE : View.GONE);
             vista.contador.setText(getResources().getQuantityString(R.plurals.tareas_hechas, hechas, hechas,
                     e.tareas.size()));
+            vista.vacio.setEtapa(e.etapa());
             vista.vacio.setVisibility(!e.cargando && e.error == null && !hay ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());

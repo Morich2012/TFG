@@ -95,6 +95,8 @@ app/src/main/java/es/upm/tfg/app/
     ├── FichaHijoActivity                          Animal, vincular móvil, nivel, etapa, paga y mecánicas de un hijo
     ├── BarraHijo / BarraAdulto / Pestanas         Barras inferiores y cambio de pestaña sin apilar
     ├── Avatares / SelectorAvatar / AltaHijo       Los 8 animales, su selector y el diálogo de alta de hijo
+    ├── Guia                                       Guía de bienvenida sobre la pantalla real
+    ├── Vacio                                      Pantalla vacía: la ardilla con un bocadillo
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
@@ -197,6 +199,16 @@ app/src/main/java/es/upm/tfg/app/
   campo `avatar` que ya tenía el contrato, así que no hizo falta tocar el servidor. Cada animal tiene su
   nombre para TalkBack y el elegido se marca con un anillo, no solo con color. El código de vinculación se
   enseña grande y en letra de ancho fijo para copiarlo sin confundir caracteres.
+- **Guía de bienvenida sobre la pantalla real** (iteración 4): en lugar de unas diapositivas al empezar,
+  que se olvidan, la ardilla explica la pantalla de verdad paso a paso: oscurece todo menos lo que señala
+  (con un aro naranja, para no depender solo del contraste) y lo cuenta en un bocadillo con «Siguiente» y
+  «Saltar». Sale una vez por miembro y móvil, y se puede repetir desde el menú. Está hecha sin librerías
+  (`Guia`, una capa sobre la ventana): mientras está abierta TalkBack solo ve la guía y lee cada paso, «atrás»
+  la cierra y no se anima si el móvil tiene las animaciones desactivadas. Si al entrar hay novedades que
+  celebrar, la guía espera a que se cierre ese diálogo.
+- **Pantallas vacías con la ardilla** (iteración 4): una lista vacía no es un error, es un momento para
+  explicar qué hacer. `Vacio` sustituye a los textos sueltos con la ardilla (la de la etapa del hijo) y un
+  bocadillo que dice qué se puede hacer.
 
 ## Limitaciones conocidas
 
@@ -205,6 +217,6 @@ app/src/main/java/es/upm/tfg/app/
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
 - La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
-  pestañas del hijo y el inicio del adulto; faltan la guía de bienvenida y las huchas como tarros.
+  pestañas del hijo y el inicio del adulto, la guía de bienvenida y las pantallas vacías; faltan las huchas como tarros.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.

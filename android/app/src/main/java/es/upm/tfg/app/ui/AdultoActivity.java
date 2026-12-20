@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
@@ -91,6 +92,9 @@ public class AdultoActivity extends AppCompatActivity {
             }
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
+            if (e.cargado && e.error == null) {
+                vista.raiz.post(() -> guia(false));
+            }
         });
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
@@ -141,11 +145,36 @@ public class AdultoActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.principal, menu);
+        menu.findItem(R.id.ver_guia).setVisible(true);
         return true;
+    }
+
+    /** Guía de bienvenida: la primera vez sola; desde el menú, siempre. */
+    private void guia(boolean otraVez) {
+        SesionGuardada sesion = Navegacion.app(this).almacen().sesion();
+        if (sesion == null) {
+            return;
+        }
+        String clave = "adulto-" + sesion.familiaId + "-" + sesion.miembroId;
+        Guia.Paso[] pasos = {
+                new Guia.Paso(R.string.guia_adulto_pendiente, R.id.pendientes, R.id.nada_pendiente),
+                new Guia.Paso(R.string.guia_adulto_hijos, R.id.anadir_hijo),
+                new Guia.Paso(R.string.guia_adulto_tareas, R.id.nav_tareas),
+                new Guia.Paso(R.string.guia_adulto_tienda, R.id.nav_tienda),
+                new Guia.Paso(R.string.guia_adulto_familia, R.id.nav_familia)};
+        if (otraVez) {
+            Guia.mostrar(this, clave, R.drawable.ardilla_1, pasos);
+        } else {
+            Guia.mostrarSiToca(this, clave, R.drawable.ardilla_1, pasos);
+        }
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.ver_guia) {
+            guia(true);
+            return true;
+        }
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
     }
 }
