@@ -13,6 +13,9 @@
     <string name="codigo">Código</string>
     <string name="nombre_dispositivo">Móvil del hijo</string>
     <string name="hola">¡Hola, %1$s!</string>
+    <string name="tu_ardilla_sin_etapa">Tu ardilla</string>
+    <string name="tu_ardilla">Tu ardilla, etapa %1$d</string>
+    <string name="tu_ardilla_nombre">Tu ardilla, etapa %1$d: %2$s</string>
     <string name="tienes">Tienes</string>
     <plurals name="monedas">
         <item quantity="one">%1$d moneda</item>

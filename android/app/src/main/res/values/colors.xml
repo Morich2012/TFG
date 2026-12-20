@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primario">#2E7D32</color>
+    <!-- Paleta de la interfaz (iteración 4): azul de base y naranja de acento, solo tema claro.
+         Todos los textos cumplen un contraste de al menos 4,5:1 sobre su fondo (WCAG 2.2, 1.4.3). -->
+    <color name="primario">#1A66CC</color>
+    <color name="primario_oscuro">#0F4C9E</color>
+    <color name="primario_claro">#D3E5FF</color>
+    <color name="fondo">#E6F1FF</color>
+    <color name="acento">#F7922B</color>
+    <color name="acento_claro">#FFE8CC</color>
+    <color name="tinta">#12284B</color>
+    <color name="tinta_suave">#4A5B78</color>
+    <color name="borde">#D5E2F3</color>
     <color name="aviso">#B3261E</color>
     <!-- Series de las gráficas: dos tonos separables con daltonismo (azul y naranja). -->
     <color name="serie_monedero">#257DE0</color>

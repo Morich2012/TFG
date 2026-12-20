@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Mismos tonos que en claro, con los pasos de la paleta para fondo oscuro. -->
-    <color name="serie_monedero">#338CED</color>
-    <color name="serie_huchas">#E76624</color>
-</resources>

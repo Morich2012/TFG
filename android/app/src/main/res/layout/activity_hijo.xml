@@ -9,7 +9,7 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/barra"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
         android:title="@string/app_name" />
 
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -24,28 +24,55 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:id="@+id/saludo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-        <TextView
-            android:id="@+id/nivel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:visibility="gone" />
-
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/barra_nivel"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:max="100"
-            android:visibility="gone"
-            app:trackCornerRadius="4dp"
-            app:trackThickness="8dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- La ardilla crece con el hijo: un dibujo por etapa educativa. -->
+            <ImageView
+                android:id="@+id/ardilla"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/fondo_ardilla"
+                android:contentDescription="@string/tu_ardilla_sin_etapa"
+                android:padding="4dp"
+                android:src="@drawable/ardilla_1" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/saludo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                <TextView
+                    android:id="@+id/nivel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:visibility="gone" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/barra_nivel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:max="100"
+                    android:visibility="gone"
+                    app:indicatorColor="@color/acento"
+                    app:trackColor="@color/acento_claro"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="10dp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
