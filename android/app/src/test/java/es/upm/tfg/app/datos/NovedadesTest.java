@@ -38,6 +38,41 @@ public class NovedadesTest {
         assertFalse(Novedades.entre(foto(3, "TAREAS,TIENDA", ""), foto(3, "TAREAS", "")).hay());
     }
 
+    private static Novedades.Foto completa(int etapa, String huchas, String retos) {
+        return new Novedades.Foto(3, etapa, 10 * etapa, conjunto("TAREAS"), conjunto(""), conjunto(huchas),
+                conjunto(retos));
+    }
+
+    @Test
+    public void nuevaEtapaHuchaLlenaYRetoSuperado() {
+        Novedades n = Novedades.entre(completa(1, "4", ""), completa(2, "4,9", "12"));
+        assertTrue(n.cambioDeEtapa());
+        assertEquals(Collections.singletonList("9"), n.huchasLlenas);
+        assertEquals(Collections.singletonList("12"), n.retosSuperados);
+        assertEquals(10, n.puntos);
+        assertTrue(n.hay());
+    }
+
+    @Test
+    public void unaFotoAntiguaNoCelebraLoQueYaHabia() {
+        // Guardada por la versión anterior: sin etapa, huchas ni retos.
+        Novedades.Foto antigua = Novedades.Foto.leer("3;TAREAS;");
+        Novedades n = Novedades.entre(antigua, completa(2, "4", "12"));
+        assertFalse(n.cambioDeEtapa());
+        assertTrue(n.huchasLlenas.isEmpty());
+        assertTrue(n.retosSuperados.isEmpty());
+        assertEquals(0, n.puntos);
+        assertFalse(n.hay());
+    }
+
+    @Test
+    public void unaHuchaYaCelebradaEnHuchasNoSeRepiteEnElInicio() {
+        String guardada = Novedades.Foto.conHuchaLlena(completa(1, "4", "").texto(), "9");
+        Novedades n = Novedades.entre(Novedades.Foto.leer(guardada), completa(1, "4,9", ""));
+        assertTrue(n.huchasLlenas.isEmpty());
+        assertNull(Novedades.Foto.conHuchaLlena(null, "9"));
+    }
+
     @Test
     public void laFotoSeGuardaYSeLee() {
         Novedades.Foto f = foto(4, "TAREAS,HUCHA_META", "");
@@ -45,5 +80,7 @@ public class NovedadesTest {
         assertEquals(f.texto(), leida.texto());
         assertNull(Novedades.Foto.leer("basura"));
         assertNull(Novedades.Foto.leer(null));
+        Novedades.Foto c = completa(2, "4,9", "12");
+        assertEquals(c.texto(), Novedades.Foto.leer(c.texto()).texto());
     }
 }

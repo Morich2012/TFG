@@ -75,7 +75,9 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Dto.java           Objetos JSON del contrato
 │   ├── Finanzas.java      Cálculos de interés, inflación, paga y euros para las explicaciones (Java puro, probado)
 │   ├── Desbloqueos.java   Qué mecánicas bloqueadas se enseñan con candado (Java puro, probado)
-│   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, desbloqueos y logros (probado)
+│   ├── Novedades.java     Qué ha cambiado desde la última vez: nivel, etapa, desbloqueos, logros,
+│   │                      huchas llenas y retos superados (probado)
+│   ├── Momentos.java      Lo que ven los padres para celebrar y cuánto tardó en llenar una hucha (probado)
 │   ├── Cuestionarios.java Qué cuestionario le toca a cada uno: inicial, final o ninguno (probado)
 │   ├── Presupuestos.java  Avisos del presupuesto al comprar (80 % y 100 %) y barras (probado)
 │   ├── Retos.java         Tipos de reto, qué pide cada uno y en qué orden se enseñan (probado)
@@ -99,6 +101,9 @@ app/src/main/java/es/upm/tfg/app/
     ├── Guia                                       Guía de bienvenida sobre la pantalla real
     ├── Vacio                                      Pantalla vacía: la ardilla con un bocadillo
     ├── Tarro                                      Hucha dibujada como un tarro que se llena de bellotas
+    ├── Bellota                                    La bellota de la maqueta (la usan el tarro y el confeti)
+    ├── Confeti                                    Lluvia de papelitos y bellotas
+    ├── Celebracion                                Celebración a pantalla completa con «tachán» (res/raw)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
@@ -139,9 +144,19 @@ app/src/main/java/es/upm/tfg/app/
   está más lejos o la han desactivado los padres, no aparece, porque una lista larga de cosas que
   no puede usar abruma más que motiva (`Desbloqueos`). El servidor sigue siendo quien decide: si
   la app no sabe aún qué está desbloqueado, no bloquea nada y el servidor responde con el error.
-- **Novedades** (iteración 4): la app guarda una foto del progreso (nivel, mecánicas abiertas y
-  logros) y, al volver, celebra lo nuevo en un diálogo que explica qué enseña cada mecánica. La
-  primera vez en un móvil solo guarda la foto, para no celebrar todo de golpe.
+- **Novedades y celebraciones graduales** (iteración 4): la app guarda una foto del progreso (nivel,
+  etapa, experiencia, mecánicas abiertas, logros, huchas llenas y retos superados) y, al volver,
+  celebra lo nuevo. Lo grande (hucha llena, nueva etapa) va a pantalla completa con confeti, la
+  ardilla, sus números («en 5 semanas, metiendo unas 20 a la semana»), lo que ha aprendido, los
+  puntos y lo que se desbloquea; lo pequeño (nivel, reto, logro), con confeti y un diálogo. Graduar
+  la celebración evita que todo parezca igual de importante. El «tachán» es un arpegio corto
+  generado para el proyecto (sin licencias de terceros) y solo suena con el timbre en modo normal.
+  Si las animaciones del sistema están desactivadas, no cae confeti. La primera vez en un móvil
+  solo guarda la foto, para no celebrar todo de golpe; las fotos de versiones anteriores se leen.
+- **Para celebrar, en el inicio del adulto** (iteración 4): una tarjeta por hijo con sus huchas
+  llenas, retos superados y logros desde la última vez, para que le feliciten en persona; sale del
+  historial de experiencia, sin cambios en el servidor, y desaparece al pulsar «Visto». Una hucha
+  llena en menos de 7 días no sale, igual que no da puntos (regla del servidor contra las trampas).
 - **Gráfica accesible** (iteración 4): sin librerías, dibujada con `Canvas`. Barras finas apiladas
   (monedero abajo, huchas arriba) con un hueco entre tramos; azul y naranja, dos tonos que se
   distinguen con los tipos de daltonismo más comunes (comprobado con un validador de paleta). El
@@ -226,7 +241,7 @@ app/src/main/java/es/upm/tfg/app/
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
 - La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
-  pestañas del hijo y el inicio del adulto, la guía de bienvenida, las pantallas vacías y los tarros; faltan las
-  celebraciones con confeti, la tienda más visual y el presupuesto con sobres.
+  pestañas del hijo y el inicio del adulto, la guía de bienvenida, las pantallas vacías, los tarros y
+  las celebraciones; faltan «Felicítale», la tienda más visual y el presupuesto con sobres.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.

@@ -89,6 +89,15 @@
         <item name="materialThemeOverlay">@style/SobreAzul</item>
     </style>
     <!-- Iconos y menú de la barra en blanco. -->
+    <!-- Celebración a pantalla completa: ocupa toda la ventana, con el azul de la marca de fondo. -->
+    <style name="Celebracion" parent="Tema">
+        <item name="android:windowBackground">@color/primario</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:statusBarColor">@color/primario</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/primario</item>
+    </style>
     <style name="SobreAzul" parent="">
         <item name="colorOnSurface">@android:color/white</item>
         <item name="colorOnSurfaceVariant">@android:color/white</item>

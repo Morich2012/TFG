@@ -88,6 +88,14 @@ public class HuchasActivity extends AppCompatActivity {
                 Dialogos.informar(this, getString(R.string.enhorabuena), texto);
             }
         });
+        modelo.llena().observe(this, u -> {
+            Dto.Cuenta h = u.tomar();
+            if (h != null) {
+                // Se apunta antes de enseñarla, para que el Inicio no la celebre otra vez.
+                Celebracion.apuntarHuchaLlena(this, modelo.familiaId, modelo.miembroId, h.id);
+                Celebracion.huchaLlena(this, modelo.familiaId, h, Ardilla.dibujo(), 0, () -> { });
+            }
+        });
         if (estado == null) {
             modelo.cargar();
         }
