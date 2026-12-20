@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono adaptable: la ardilla sobre fondo azul claro. minSdk 26, así que no hacen falta PNG. La versión monocroma la tiñe el sistema (iconos temáticos). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/primario_claro" />
+    <foreground android:drawable="@drawable/ic_launcher_frente" />
+    <monochrome android:drawable="@drawable/ic_launcher_frente" />
+</adaptive-icon>

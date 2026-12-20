@@ -1,7 +1,109 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Tema" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Solo tema claro (decisión de diseño de la iteración 4). Los títulos y las cifras usan Nunito
+         (redondeada, más cercana para niños de 8 a 12 años); el texto corrido, la letra del sistema. -->
+    <style name="Tema" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primario</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/primario_claro</item>
+        <item name="colorOnPrimaryContainer">@color/primario_oscuro</item>
+        <item name="colorSecondary">@color/acento</item>
+        <item name="colorOnSecondary">@color/tinta</item>
+        <!-- Los botones tonales usan este par: azul claro con texto azul oscuro. -->
+        <item name="colorSecondaryContainer">@color/primario_claro</item>
+        <item name="colorOnSecondaryContainer">@color/primario_oscuro</item>
+        <item name="colorTertiary">@color/acento</item>
+        <item name="colorOnTertiary">@color/tinta</item>
+        <item name="colorTertiaryContainer">@color/acento_claro</item>
+        <item name="colorOnTertiaryContainer">@color/tinta</item>
+        <item name="colorError">@color/aviso</item>
+        <item name="android:colorBackground">@color/fondo</item>
+        <item name="colorOnBackground">@color/tinta</item>
+        <item name="colorSurface">@android:color/white</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="colorOnSurfaceVariant">@color/tinta_suave</item>
+        <item name="colorSurfaceContainerLowest">@android:color/white</item>
+        <item name="colorSurfaceContainerLow">#F4F8FE</item>
+        <item name="colorSurfaceContainer">#EEF4FD</item>
+        <item name="colorSurfaceContainerHigh">#E8F0FC</item>
+        <item name="colorSurfaceContainerHighest">#E2ECFA</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:textColorSecondary">@color/tinta_suave</item>
+        <item name="colorOutline">#7F93B3</item>
+        <item name="colorOutlineVariant">@color/borde</item>
+
+        <item name="textAppearanceDisplaySmall">@style/Texto.Cifra</item>
+        <item name="textAppearanceHeadlineMedium">@style/Texto.Titular</item>
+        <item name="textAppearanceHeadlineSmall">@style/Texto.TitularPequeno</item>
+        <item name="textAppearanceTitleLarge">@style/Texto.TituloGrande</item>
+        <item name="textAppearanceTitleMedium">@style/Texto.Titulo</item>
+        <item name="textAppearanceLabelLarge">@style/Texto.Boton</item>
+
+        <item name="toolbarStyle">@style/BarraSuperior</item>
+        <item name="materialCardViewStyle">@style/Tarjeta</item>
+        <item name="materialButtonStyle">@style/Boton</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Texto.Cifra" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <style name="Texto.Titular" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <style name="Texto.TitularPequeno" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <style name="Texto.TituloGrande" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <style name="Texto.Titulo" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <style name="Texto.Boton" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Barra superior azul. Bordes la estira por detrás de la barra de estado. -->
+    <style name="BarraSuperior" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/primario</item>
+        <item name="android:minHeight">?attr/actionBarSize</item>
+        <item name="titleTextColor">@android:color/white</item>
+        <item name="subtitleTextColor">@android:color/white</item>
+        <item name="titleTextAppearance">@style/Texto.TituloGrande</item>
+        <item name="navigationIconTint">@android:color/white</item>
+        <item name="materialThemeOverlay">@style/SobreAzul</item>
+    </style>
+    <!-- Iconos y menú de la barra en blanco. -->
+    <style name="SobreAzul" parent="">
+        <item name="colorOnSurface">@android:color/white</item>
+        <item name="colorOnSurfaceVariant">@android:color/white</item>
+        <item name="colorControlNormal">@android:color/white</item>
+    </style>
+
+    <!-- Tarjetas blancas, sin sombra ni borde, con esquinas muy redondeadas. -->
+    <style name="Tarjeta" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@android:color/white</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Zona táctil de al menos 48 dp (WCAG 2.2, 2.5.8, y guía de Android). -->
+    <style name="Boton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
     </style>
 
     <!-- Título de cada sección de una pantalla con varias listas. -->
@@ -10,6 +112,6 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">20dp</item>
         <item name="android:layout_marginBottom">4dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleLarge</item>
     </style>
 </resources>

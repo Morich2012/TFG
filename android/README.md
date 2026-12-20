@@ -132,8 +132,8 @@ app/src/main/java/es/upm/tfg/app/
   primera vez en un móvil solo guarda la foto, para no celebrar todo de golpe.
 - **Gráfica accesible** (iteración 4): sin librerías, dibujada con `Canvas`. Barras finas apiladas
   (monedero abajo, huchas arriba) con un hueco entre tramos; azul y naranja, dos tonos que se
-  distinguen con los tipos de daltonismo más comunes (comprobado con un validador de paleta), con
-  pasos propios para el modo oscuro (`values-night`). El color nunca va solo: hay leyenda, al tocar
+  distinguen con los tipos de daltonismo más comunes (comprobado con un validador de paleta). El
+  color nunca va solo: hay leyenda, al tocar
   una barra se leen sus cifras y la gráfica tiene una descripción para TalkBack.
 - **Cuestionario sin pistas** (iteración 4): una pregunta cada vez, se puede volver atrás y cambiar
   la respuesta hasta enviar, y nunca dice cuál era la buena, porque el mismo cuestionario se repite
@@ -159,12 +159,26 @@ app/src/main/java/es/upm/tfg/app/
   que no hay vuelta atrás; el adulto ve en el formulario qué enseña cada tipo de reto. El progreso se
   explica en palabras («Llevas 30 de 50 monedas. Aún no lo tienes») con las cuentas del servidor.
 
+- **Interfaz para niños de 8 a 12 años** (iteración 4, bloque 8): sale de un cuestionario con el autor y
+  de una maqueta aprobada antes de tocar la app. Base común en `res/values/themes.xml`: azul de base y
+  naranja de acento, con todos los textos a un contraste de al menos 4,5:1; **solo tema claro**, porque
+  la maqueta se diseñó así y un tema oscuro mal cuidado es peor que no tenerlo; títulos y cifras en
+  **Nunito** (redondeada, más cercana para niños; licencia SIL OFL en `licencias/Nunito-OFL.txt`, incluida solo con el grosor 800 y
+  los caracteres latinos, 28 KB) y el texto corrido en la letra del sistema, que se lee mejor en tamaños
+  pequeños; tarjetas blancas sin sombra con esquinas de 20 dp y botones de al menos 48 dp de alto. Todas
+  las pantallas usan los estilos de texto del tema y medidas en `sp`, así que respetan el tamaño de letra
+  que el usuario elija en Android. La barra superior es azul y se estira por detrás de la barra de estado
+  (`Bordes`).
+- **La ardilla** (iteración 4): mascota original, en vectores (`drawable/ardilla_1` a `ardilla_5`, sin
+  imágenes). Crece con el hijo: un dibujo por etapa educativa (`Ardilla.dibujo`), con su descripción para
+  TalkBack. También es el icono de la app.
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.
   Tampoco hay en la app historial de precios, invitación de otros adultos ni baja de miembros.
-- La retirada de una hucha bloqueada (con bonificación) aún no se ofrece: las huchas que crea la
-  app no tienen bloqueo.
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
-- Sin icono propio todavía.
+- La interfaz se está rehaciendo por partes (iteración 4, bloque 8): de momento solo está la base
+  visual común; faltan la barra inferior, los nuevos inicios del hijo y del adulto, la guía de bienvenida
+  y las huchas como tarros.

@@ -114,6 +114,10 @@ public class HijoActivity extends AppCompatActivity {
         vista.barraNivel.setVisibility(p == null ? View.GONE : View.VISIBLE);
         int nivel = p == null ? 1 : p.nivel;
         int etapa = p == null || p.etapa == null ? 1 : p.etapa;
+        vista.ardilla.setImageResource(Ardilla.dibujo(etapa));
+        vista.ardilla.setContentDescription(p == null || p.nombreEtapa == null
+                ? getString(R.string.tu_ardilla, etapa)
+                : getString(R.string.tu_ardilla_nombre, etapa, p.nombreEtapa));
         if (p != null) {
             int falta = Math.max(0, p.experienciaSiguienteNivel - p.experiencia);
             vista.nivel.setText(getResources().getQuantityString(R.plurals.nivel_y_falta, falta, p.nivel, falta,
