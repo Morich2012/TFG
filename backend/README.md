@@ -34,7 +34,9 @@ operaciones (`obtenerPresupuesto`, `definirPresupuesto`): hay **68 de las 70**. 
 semanales (RF-24), que no tenían API: el contrato gana 5 operaciones (`proponerReto`, `listarRetos`,
 `obtenerReto`, `aceptarReto`, `retirarReto`) y quedan **73 de las 75**. Bloque 7: transferencias entre
 hermanos (RF-13) y hucha bloqueada con premio por esperar (RF-20): `transferir` y `bloquearHucha`, y
-el contrato queda **completo: 75 de 75**.
+el contrato queda **completo: 75 de 75**. Bloque 8 (interfaz): las felicitaciones de los adultos a un hijo,
+que la app necesitaba para «Felicítale»: `felicitar`, `listarFelicitaciones` y `leerFelicitacion`, con lo que
+el contrato tiene **78 de 78**.
 
 ## Cómo ejecutarlo
 
@@ -110,6 +112,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 | `PresupuestoTest` | Solo el hijo con la mecánica lo hace y el adulto lo ve; gasto por partida con su porcentaje; empezada la semana solo se bajan límites, la siguiente se rehace libremente; gastar sin partida incumple; hecho después de gastar no da experiencia; cierre una sola vez con «Cuentas claras» y, tras cuatro semanas seguidas, «Planificador»; semana cerrada (409 `SEMANA_CERRADA`), fecha que no es lunes, demasiado lejos, partidas repetidas, vacías o de categorías que no existen |
 | `TransferenciasTest` | Un hijo envía monedas a un hermano con concepto, solo con la mecánica, sin cobrar dos veces con la misma `Idempotency-Key`, sin saldo no, sin experiencia; solo a hermanos activos de su familia (ni a sí mismo, ni a un adulto, ni a otra familia, ni a un hermano dado de baja); los adultos no transfieren |
 | `RetosTest` | Proponer (solo adultos, con la mecánica que el tipo necesita, uno por semana), cada hijo ve y acepta solo los suyos, un reto aceptado no se retira, progreso en vivo, cierre una sola vez con su pago `RECOMPENSA_RETO`, experiencia y «Reto superado»; fallado, caducado y retirado; comprobación de no gastar en una categoría, tasa de ahorro, saldo mínimo y gastar menos; validaciones de objetivo, categoría, semana, hijo y premio |
+| `FelicitacionesTest` | El adulto felicita (texto recortado, de 1 a 140 caracteres, solo a hijos, `Location`), el hijo ve las suyas y las marca como leídas una sola vez (`sinLeer`); un hijo no felicita ni ve ni lee las de su hermano, y otra familia tampoco; se borran con la baja del hijo y al cumplir un año |
 | `EsquemaIteracion4Test` | Reglas de V6 en la base de datos: experiencia de solo inserción y sin duplicados, sentido de `RECOMPENSA_RETO`, objetivo y categoría de cada tipo de reto, borrado de una familia con experiencia y retos |
 
 ## Dónde está cada cosa
@@ -120,7 +123,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
@@ -134,6 +137,7 @@ backend/
     ├── estadisticas/             datos de las gráficas de un hijo
     ├── presupuesto/              presupuesto semanal por categorías y su cierre
     ├── retos/                    retos semanales: proponer, aceptar, comprobar y pagar
+    ├── felicitaciones/           mensajes cortos de los adultos a un hijo, y su borrado al año
     └── cuestionarios/            cuestionario de conocimientos inicial y final
 ```
 
@@ -411,6 +415,13 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   50 puntos y «Paciencia de oro». Sacar antes exige renunciar al premio. Si el hijo saca o cierra la
   hucha el mismo día de la fecha, antes de que pase la liquidación horaria, se liquida en ese momento
   para que no pierda el premio por adelantarse.
+- **Felicitaciones: elogiar en persona, sin guardar de más.** El adulto manda a un hijo una frase hecha
+  de la app o un texto propio de hasta 140 caracteres (`POST .../miembros/{id}/felicitaciones`); el hijo
+  la lee y la marca como leída (`PUT .../felicitaciones/{id}/lectura`, cambio de estado único que
+  conserva la primera fecha). El hijo no responde, para no guardar texto libre del menor. Se guardan
+  un año: `ServicioFelicitaciones` borra cada día las más antiguas (`app.felicitaciones.cron`) y la
+  lista ya no las enseña aunque aún no se hayan borrado; con la baja del hijo se borran todas las suyas
+  y con `borrar_familia()` caen en cascada. No dan experiencia: son un mensaje, no un premio.
 - **Un solo liquidador.** `LiquidadorIntereses` pasa a ser `LiquidadorReglas`: cada hora paga las pagas,
   después los intereses (así la paga ahorrada cuenta en la hucha), los premios de las huchas bloqueadas
   que llegan a su fecha, después aplica la inflación, luego

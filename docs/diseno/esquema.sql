@@ -755,6 +755,26 @@ CREATE INDEX reto_hijo_idx ON reto(hijo_id, semana DESC);
 CREATE INDEX reto_familia_idx ON reto(familia_id);
 CREATE INDEX reto_categoria_idx ON reto(categoria_id);
 
+-- Felicitaciones (V11): un adulto felicita a un hijo con una frase hecha o un
+-- texto propio. El hijo solo lo lee (no se guarda texto libre del menor). Se
+-- borran al año, con la baja del hijo y con borrar_familia() (cascada).
+CREATE TABLE felicitacion (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id  BIGINT        NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id     BIGINT        NOT NULL,
+    autor_id    BIGINT        NOT NULL,
+    texto       VARCHAR(140)  NOT NULL CHECK (length(btrim(texto)) > 0),
+    creada_en   TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    leida_en    TIMESTAMPTZ,
+    CONSTRAINT felicitacion_hijo_fk FOREIGN KEY (familia_id, hijo_id)
+        REFERENCES miembro(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT felicitacion_autor_fk FOREIGN KEY (familia_id, autor_id)
+        REFERENCES miembro(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT felicitacion_leida_despues CHECK (leida_en IS NULL OR leida_en >= creada_en)
+);
+CREATE INDEX felicitacion_hijo_idx ON felicitacion(hijo_id, creada_en DESC);
+CREATE INDEX felicitacion_creada_idx ON felicitacion(creada_en);
+
 -- -----------------------------------------------------------------------------
 -- 9. Cuestionario de conocimientos antes y después (RF-44, evaluación)
 -- -----------------------------------------------------------------------------
