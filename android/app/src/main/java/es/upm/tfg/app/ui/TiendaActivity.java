@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -39,7 +40,7 @@ public class TiendaActivity extends AppCompatActivity {
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_tienda);
 
         modelo = new ViewModelProvider(this).get(TiendaViewModel.class);
         AdaptadorTarjetas recompensas = new AdaptadorTarjetas();
@@ -99,9 +100,10 @@ public class TiendaActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_tienda);
+        modelo.cargar();
     }
 
     private List<Tarjeta> tarjetasRecompensas(TiendaViewModel.Estado e) {

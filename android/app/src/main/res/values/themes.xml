@@ -42,6 +42,7 @@
         <item name="toolbarStyle">@style/BarraSuperior</item>
         <item name="materialCardViewStyle">@style/Tarjeta</item>
         <item name="materialButtonStyle">@style/Boton</item>
+        <item name="bottomNavigationStyle">@style/BarraInferior</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
@@ -104,6 +105,33 @@
     <!-- Zona táctil de al menos 48 dp (WCAG 2.2, 2.5.8, y guía de Android). -->
     <style name="Boton" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
+    </style>
+
+    <!-- Barra inferior blanca; la pestaña elegida, en azul sobre una píldora azul clara. -->
+    <style name="BarraInferior" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@android:color/white</item>
+        <item name="backgroundTint">@android:color/white</item>
+        <item name="itemIconTint">@color/nav_item</item>
+        <item name="itemTextColor">@color/nav_item</item>
+        <item name="itemActiveIndicatorStyle">@style/BarraInferior.Indicador</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="elevation">0dp</item>
+    </style>
+    <style name="BarraInferior.Indicador" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/primario_claro</item>
+    </style>
+
+    <!-- Fila de una lista de accesos (pestaña Yo): icono, texto a la izquierda y 56 dp de alto. -->
+    <style name="FilaAcceso" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="iconTint">@color/primario</item>
+        <item name="iconPadding">16dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
     </style>
 
     <!-- Título de cada sección de una pantalla con varias listas. -->

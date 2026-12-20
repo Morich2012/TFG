@@ -106,4 +106,6 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <include layout="@layout/barra_inferior_hijo" />
 </LinearLayout>

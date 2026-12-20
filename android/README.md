@@ -26,7 +26,10 @@ de `docs/diseno/api/openapi.yaml`.
 | Hijo | Enviar a un hermano (iteración 4) | Elegir hermano, monedas y para qué es (obligatorio); se confirma antes de enviar, porque no hay vuelta atrás. Aparece en el inicio cuando tiene la mecánica de transferencias |
 | Hijo y adulto | Hucha bloqueada (iteración 4) | El hijo toca una hucha con dinero para bloquearla de 1 a 26 semanas y ve en vivo hasta cuándo y qué premio gana (la misma cuenta que el servidor). Una hucha bloqueada enseña su fecha y su premio; sacar o cerrar avisa de que se pierde. El adulto elige el premio semanal en «Tienda y ahorro» |
 | Hijo y adulto | Retos (iteración 4) | El adulto propone a un hijo un reto para esta semana o la siguiente (ahorrar una cantidad, completar tareas, cumplir el presupuesto, no gastar en una categoría, guardar parte de lo que gane, no tocar las huchas, mantener un saldo mínimo o gastar menos que la semana pasada) con un premio en monedas, y retira los que aún no se han aceptado. El hijo acepta los suyos, ve cómo va el de esta semana y el resultado de los anteriores. Se abre desde el inicio de cada uno y desde la ficha del hijo |
-| Hijo | Inicio (iteración 4) | Ver su nivel y lo que le falta para el siguiente; los botones de tienda y huchas salen con candado si aún no están desbloqueados (al tocarlos dice cuándo se abren) y una lista de lo próximo que desbloquea |
+| Hijo | Barra inferior (iteración 4) | Cinco pestañas: Inicio, Tareas, Tienda, Huchas y Yo. Tienda y Huchas, si aún no están desbloqueadas, dicen al tocarlas cuándo se abren |
+| Hijo | Inicio (iteración 4) | Primero sus tareas de hoy y cuántas lleva hechas; arriba, su ardilla (crece con su etapa), su nivel con lo que le falta y su saldo; debajo, su próxima paga, la hucha que tiene más cerca de la meta y un consejo de la ardilla (si su paga ahorra sola en esa hucha, en cuántas semanas la llenará; si no, un consejo de educación financiera distinto cada día) |
+| Hijo | Tareas (iteración 4) | El reto de la semana con cómo va y su premio (o el que le proponen, para verlo y aceptarlo) y sus tareas de hoy |
+| Hijo | Yo (iteración 4) | Su ardilla en grande con su etapa y su nivel; accesos a sus logros, sus números, su presupuesto, enviar a un hermano y el cuestionario. Los que aún no tiene salen con candado (al tocarlos dice cuándo se abren) y abajo, lo próximo que desbloquea |
 
 Una familia puede empezar de cero desde la app, sin Swagger: crear la familia, añadir a los hijos,
 vincular sus móviles, crear tareas y recompensas, fijar el interés y la inflación y poner la paga de cada hijo.
@@ -173,12 +176,19 @@ app/src/main/java/es/upm/tfg/app/
   imágenes). Crece con el hijo: un dibujo por etapa educativa (`Ardilla.dibujo`), con su descripción para
   TalkBack. También es el icono de la app.
 
+- **Pestañas sin fragmentos** (iteración 4): cada pestaña del hijo es una actividad, como el resto de la
+  app, y `BarraHijo` las abre sin animación y sin apilarlas: debajo solo queda el Inicio, así que «atrás»
+  vuelve al Inicio y desde él sale, como recomienda la guía de navegación de Android. Inicio, Tareas y Yo
+  comparten `HijoViewModel`. La barra es blanca y sin elevación, porque la elevación de Material 3 la
+  teñiría de azul.
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.
   Tampoco hay en la app historial de precios, invitación de otros adultos ni baja de miembros.
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
-- La interfaz se está rehaciendo por partes (iteración 4, bloque 8): de momento solo está la base
-  visual común; faltan la barra inferior, los nuevos inicios del hijo y del adulto, la guía de bienvenida
-  y las huchas como tarros.
+- La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual y las
+  pestañas del hijo; faltan el nuevo inicio del adulto, la guía de bienvenida y las huchas como tarros.
+- En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
+  bloque 8); queda por medir en un móvil real con la versión firmada.

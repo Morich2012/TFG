@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pestaña Yo del hijo: su ardilla en grande, su nivel y los accesos a todo lo demás. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/barra"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/nav_yo" />
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/refrescar"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/cabecera"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/fondo_cabecera"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="24dp"
+                    android:paddingBottom="20dp">
+
+                    <ImageView
+                        android:id="@+id/ardilla"
+                        android:layout_width="160dp"
+                        android:layout_height="160dp"
+                        android:background="@drawable/fondo_ardilla"
+                        android:contentDescription="@string/tu_ardilla_sin_etapa"
+                        android:padding="8dp"
+                        android:src="@drawable/ardilla_1" />
+
+                    <TextView
+                        android:id="@+id/titulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:accessibilityHeading="true"
+                        tools:targetApi="28"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                        android:textColor="@android:color/white" />
+
+                    <TextView
+                        android:id="@+id/etapa"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:textColor="@android:color/white" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/barra_nivel"
+                        android:layout_width="260dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:importantForAccessibility="no"
+                        android:max="100"
+                        app:indicatorColor="#FFCE3D"
+                        app:trackColor="@color/primario_oscuro"
+                        app:trackCornerRadius="6dp"
+                        app:trackStopIndicatorSize="0dp"
+                        app:trackThickness="12dp" />
+
+                    <TextView
+                        android:id="@+id/falta"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:textColor="@android:color/white"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:textColor="@color/aviso"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="6dp">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_logros"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_logros"
+                                app:icon="@drawable/ic_logros" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_numeros"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_numeros"
+                                app:icon="@drawable/ic_numeros" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_presupuesto"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_presupuesto"
+                                app:icon="@drawable/ic_presupuesto" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_transferir"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_transferir"
+                                app:icon="@drawable/ic_enviar" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_cuestionario"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_cuestionario"
+                                app:icon="@drawable/ic_cuestionario" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/titulo_proximos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:accessibilityHeading="true"
+                        tools:targetApi="28"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:text="@string/proximos_desbloqueos"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_candado" />
+
+                    <TextView
+                        android:id="@+id/proximos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="4dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <include layout="@layout/barra_inferior_hijo" />
+</LinearLayout>

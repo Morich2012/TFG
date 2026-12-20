@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -48,7 +49,7 @@ public class HuchasActivity extends AppCompatActivity {
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_huchas);
 
         modelo = new ViewModelProvider(this).get(HuchasViewModel.class);
         AdaptadorTarjetas huchas = new AdaptadorTarjetas();
@@ -95,9 +96,10 @@ public class HuchasActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_huchas);
+        modelo.cargar();
     }
 
     private String periodo(Dto.ReglaInteres r, int n) {
