@@ -30,14 +30,11 @@
     <string name="estado_caducada">Se pasó el día</string>
     <string name="devuelta">Te la han devuelto: %1$s</string>
     <string name="titulo_adulto">Familia</string>
-    <string name="monederos">Hijos</string>
     <string name="vincular_movil">Vincular móvil</string>
     <string name="codigo_titulo">Código para el móvil de %1$s</string>
     <string name="codigo_mensaje">En el móvil del hijo, abre la app, pulsa «Vincular el móvil de un hijo» y escribe este código. Caduca a las %1$s y solo sirve una vez.</string>
     <string name="aceptar">Aceptar</string>
-    <string name="por_revisar">Tareas por revisar</string>
-    <string name="nada_por_revisar">No hay tareas por revisar</string>
-    <string name="tarea_de">%1$s · %2$d monedas</string>
+    <string name="tarea_de">%1$s · %2$s</string>
     <string name="aprobar">Aprobar</string>
     <string name="devolver">Devolver</string>
     <string name="motivo_titulo">¿Por qué la devuelves?</string>
@@ -559,4 +556,40 @@
     <string name="reto_premio_largo">Premio: %1$s</string>
     <string name="reto_ver_y_aceptar">Ver el reto</string>
     <string name="todos_mis_retos">Todos mis retos</string>
+    <string name="nav_familia">Familia</string>
+    <string name="hola_adulto">Hola, %1$s</string>
+    <plurals name="cosas_pendientes">
+        <item quantity="one">Tienes %1$d cosa pendiente</item>
+        <item quantity="other">Tienes %1$d cosas pendientes</item>
+    </plurals>
+    <string name="todo_al_dia">Todo al día</string>
+    <string name="pendiente">Pendiente</string>
+    <string name="nada_pendiente">No tienes nada pendiente. Cuando tus hijos entreguen una tarea o compren algo, aparecerá aquí.</string>
+    <string name="tus_hijos">Tus hijos</string>
+    <string name="sin_hijos">Aún no has añadido a ningún hijo. Añádelo y vincula su móvil para empezar.</string>
+    <string name="pendiente_compra">Lo ha comprado %1$s</string>
+    <string name="pendiente_pago">Debes %1$s a %2$s</string>
+    <string name="hijo_nivel_reto">Nivel %1$d · %2$s</string>
+    <string name="reto_en_marcha">reto en marcha</string>
+    <string name="reto_por_aceptar">reto por aceptar</string>
+    <string name="sin_reto">sin reto</string>
+    <string name="en_huchas">En huchas</string>
+    <string name="ver_ficha">Ver ficha</string>
+    <string name="elige_animal">Elige su animal</string>
+    <string name="cambiar_animal">Cambiar su animal</string>
+    <string name="avatar_de">%1$s (%2$s)</string>
+    <string-array name="avatares">
+        <item>Zorro</item>
+        <item>Gato</item>
+        <item>Perro</item>
+        <item>Oso</item>
+        <item>Conejo</item>
+        <item>Panda</item>
+        <item>Búho</item>
+        <item>Rana</item>
+    </string-array>
+    <string name="rol_adulto">Adulto</string>
+    <string name="tu">Tú</string>
+    <string name="miembros">Miembros</string>
+    <string name="mas">Más</string>
 </resources>

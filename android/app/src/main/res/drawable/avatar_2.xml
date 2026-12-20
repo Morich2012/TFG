@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar 2 (gato). Generado a partir de la maqueta de la interfaz. Dibujo original del proyecto. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+<path android:fillColor="#BFDBFF" android:pathData="M0,50a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z"/>
+<path android:fillColor="#8C97A8" android:pathData="M20,46L22,12L46,28Z"/>
+<path android:fillColor="#8C97A8" android:pathData="M80,46L78,12L54,28Z"/>
+<path android:fillColor="#8C97A8" android:pathData="M16,57a34,31 0 1,0 68,0a34,31 0 1,0 -68,0Z"/>
+<path android:fillColor="#E9EDF3" android:pathData="M30,71a20,14 0 1,0 40,0a20,14 0 1,0 -40,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M30.5,52a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M60.5,52a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M45,64a5,3.6 0 1,0 10,0a5,3.6 0 1,0 -10,0Z"/>
+<path android:strokeColor="#22283A" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M42,71Q50,78 58,71"/>
+</vector>

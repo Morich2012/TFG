@@ -62,9 +62,9 @@ public class HijoActivity extends AppCompatActivity {
         vista.tareas.setLayoutManager(new LinearLayoutManager(this));
         vista.tareas.setAdapter(adaptador);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.ardilla.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_yo, R.id.nav_inicio));
+        vista.ardilla.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_yo));
         vista.zonaNivel.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
-        vista.tarjetaHucha.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_huchas, R.id.nav_inicio));
+        vista.tarjetaHucha.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_huchas));
         preferencias = getSharedPreferences(PREFERENCIAS, MODE_PRIVATE);
         claveFoto = "foto-" + sesion.familiaId + "-" + sesion.miembroId;
 

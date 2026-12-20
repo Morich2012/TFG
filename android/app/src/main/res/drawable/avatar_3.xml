@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar 3 (perro). Generado a partir de la maqueta de la interfaz. Dibujo original del proyecto. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+<path android:fillColor="#BFDBFF" android:pathData="M0,50a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z"/>
+<path android:fillColor="#7D4B22" android:pathData="M22,28Q4,34 10,64Q24,64 28,44Z"/>
+<path android:fillColor="#7D4B22" android:pathData="M78,28Q96,34 90,64Q76,64 72,44Z"/>
+<path android:fillColor="#B97A45" android:pathData="M16,57a34,31 0 1,0 68,0a34,31 0 1,0 -68,0Z"/>
+<path android:fillColor="#F6E0C6" android:pathData="M30,71a20,14 0 1,0 40,0a20,14 0 1,0 -40,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M30.5,52a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M60.5,52a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M45,64a5,3.6 0 1,0 10,0a5,3.6 0 1,0 -10,0Z"/>
+<path android:strokeColor="#22283A" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M42,71Q50,78 58,71"/>
+</vector>

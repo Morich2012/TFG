@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar 7 (buho). Generado a partir de la maqueta de la interfaz. Dibujo original del proyecto. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+<path android:fillColor="#BFDBFF" android:pathData="M0,50a50,50 0 1,0 100,0a50,50 0 1,0 -100,0Z"/>
+<path android:fillColor="#6B5BB5" android:pathData="M20,40L18,14L44,26Z"/>
+<path android:fillColor="#6B5BB5" android:pathData="M80,40L82,14L56,26Z"/>
+<path android:fillColor="#6B5BB5" android:pathData="M16,57a34,31 0 1,0 68,0a34,31 0 1,0 -68,0Z"/>
+<path android:fillColor="#E7E1FF" android:pathData="M21,52a14,14 0 1,0 28,0a14,14 0 1,0 -28,0Z"/>
+<path android:fillColor="#E7E1FF" android:pathData="M51,52a14,14 0 1,0 28,0a14,14 0 1,0 -28,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M30.5,52a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+<path android:fillColor="#22283A" android:pathData="M60.5,52a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0Z"/>
+<path android:fillColor="#F7922B" android:pathData="M50,70L44,60H56Z"/>
+</vector>

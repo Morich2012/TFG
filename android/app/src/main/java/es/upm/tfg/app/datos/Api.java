@@ -69,6 +69,11 @@ public interface Api {
     @GET("familias/{familiaId}")
     Call<Dto.Familia> obtenerFamilia(@Path("familiaId") long familiaId);
 
+    /** Solo se usa para cambiar el avatar de un hijo desde su ficha. */
+    @PATCH("familias/{familiaId}/miembros/{miembroId}")
+    Call<Dto.Miembro> editarMiembro(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+                                    @Body Dto.CambioAvatar cambios);
+
     @PATCH("familias/{familiaId}")
     Call<Dto.Familia> editarFamilia(@Path("familiaId") long familiaId, @Body Dto.CambiosFamilia cambios);
 

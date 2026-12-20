@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -50,7 +51,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_tienda);
 
         modelo = new ViewModelProvider(this).get(TiendaAdultoViewModel.class);
         AdaptadorTarjetas porEntregar = new AdaptadorTarjetas();
@@ -109,9 +110,10 @@ public class TiendaAdultoActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onSupportNavigateUp() {
-        finish();
-        return true;
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_tienda);
+        modelo.cargar();
     }
 
     private String textoInteres(Dto.ReglaInteres r) {

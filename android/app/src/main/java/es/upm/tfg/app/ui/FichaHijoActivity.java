@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -21,6 +22,8 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.databinding.ActivityFichaHijoBinding;
+import es.upm.tfg.app.databinding.DialogoAvatarBinding;
+import es.upm.tfg.app.databinding.DialogoCodigoBinding;
 import es.upm.tfg.app.databinding.DialogoPagaBinding;
 
 /**
@@ -32,6 +35,14 @@ public class FichaHijoActivity extends AppCompatActivity {
 
     static final String EXTRA_HIJO = "hijo";
     static final String EXTRA_NOMBRE = "nombre";
+    static final String EXTRA_AVATAR = "avatar";
+
+    static void abrir(Activity desde, Dto.Miembro hijo) {
+        desde.startActivity(new Intent(desde, FichaHijoActivity.class)
+                .putExtra(EXTRA_HIJO, hijo.id)
+                .putExtra(EXTRA_NOMBRE, hijo.nombre)
+                .putExtra(EXTRA_AVATAR, hijo.avatar));
+    }
 
     /** Mismo orden que las opciones del diálogo de ajuste. */
     private static final String[] AJUSTES = {"AUTOMATICA", "ACTIVADA", "DESACTIVADA"};
@@ -59,7 +70,28 @@ public class FichaHijoActivity extends AppCompatActivity {
         setTitle(nombre);
 
         modelo = new ViewModelProvider(this).get(FichaHijoViewModel.class);
-        modelo.hijo(hijo);
+        modelo.hijo(hijo, getIntent().getStringExtra(EXTRA_AVATAR));
+        modelo.avatar().observe(this, a -> {
+            vista.avatar.setImageResource(Avatares.dibujo(a));
+            vista.avatar.setContentDescription(getString(R.string.avatar_de, nombre,
+                    getResources().getStringArray(R.array.avatares)[Avatares.numero(a) - 1]));
+        });
+        modelo.codigo().observe(this, c -> {
+            Dto.CodigoAcceso codigo = c.tomar();
+            if (codigo != null) {
+                DialogoCodigoBinding dialogo = DialogoCodigoBinding.inflate(getLayoutInflater());
+                dialogo.codigo.setText(codigo.codigo);
+                dialogo.mensaje.setText(getString(R.string.codigo_mensaje, Textos.hora(codigo.expiraEn)));
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(getString(R.string.codigo_titulo, nombre))
+                        .setView(dialogo.getRoot())
+                        .setPositiveButton(R.string.aceptar, null)
+                        .show();
+            }
+        });
+        vista.cambiarAvatar.setOnClickListener(v -> pedirAvatar());
+        vista.avatar.setOnClickListener(v -> pedirAvatar());
+        vista.vincular.setOnClickListener(v -> modelo.generarCodigo());
         AdaptadorTarjetas progreso = new AdaptadorTarjetas();
         AdaptadorTarjetas mecanicas = new AdaptadorTarjetas();
         vista.progreso.setLayoutManager(new LinearLayoutManager(this));
@@ -102,6 +134,17 @@ public class FichaHijoActivity extends AppCompatActivity {
     protected void onRestart() {
         super.onRestart();
         modelo.cargar();
+    }
+
+    private void pedirAvatar() {
+        DialogoAvatarBinding d = DialogoAvatarBinding.inflate(getLayoutInflater());
+        SelectorAvatar selector = new SelectorAvatar(d.avatares.rejilla, modelo.avatar().getValue());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.cambiar_animal)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.aceptar, (x, y) -> modelo.cambiarAvatar(selector.codigo()))
+                .show();
     }
 
     @Override

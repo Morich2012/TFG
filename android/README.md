@@ -80,6 +80,7 @@ app/src/main/java/es/upm/tfg/app/
 │   ├── Presupuestos.java  Avisos del presupuesto al comprar (80 % y 100 %) y barras (probado)
 │   ├── Retos.java         Tipos de reto, qué pide cada uno y en qué orden se enseñan (probado)
 │   │                      (Finanzas.premioBloqueo: premio de la hucha bloqueada, probado)
+│   ├── Resumenes.java     Monedero, dinero en huchas y reto actual de cada hijo (probado)
 │   ├── ClienteApi.java    Tokens, renovación en 401 y traducción de errores
 │   ├── AlmacenSesion.java Sesión guardada; el token de refresco cifrado con el Android Keystore
 │   └── ErrorApi.java      Error con el código estable del Problema (RFC 9457)
@@ -89,7 +90,11 @@ app/src/main/java/es/upm/tfg/app/
     ├── Dialogos.java      Confirmar, informar y pedir una cantidad con ayuda en vivo
     ├── TiendaActivity / HuchasActivity            Pantallas del hijo
     ├── TiendaAdultoActivity                       Tienda y ahorro del adulto
-    ├── FichaHijoActivity                          Nivel, etapa, paga y mecánicas de un hijo (adulto)
+    ├── AdultoActivity                             Inicio del adulto: lo pendiente y una tarjeta por hijo
+    ├── FamiliaActivity                            Miembros, alta de hijos, retos y cuestionario (adulto)
+    ├── FichaHijoActivity                          Animal, vincular móvil, nivel, etapa, paga y mecánicas de un hijo
+    ├── BarraHijo / BarraAdulto / Pestanas         Barras inferiores y cambio de pestaña sin apilar
+    ├── Avatares / SelectorAvatar / AltaHijo       Los 8 animales, su selector y el diálogo de alta de hijo
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
@@ -181,6 +186,17 @@ app/src/main/java/es/upm/tfg/app/
   vuelve al Inicio y desde él sale, como recomienda la guía de navegación de Android. Inicio, Tareas y Yo
   comparten `HijoViewModel`. La barra es blanca y sin elevación, porque la elevación de Material 3 la
   teñiría de azul.
+- **Inicio del adulto: primero lo que le espera** (iteración 4): el adulto entra para hacer algo, así que
+  arriba van las tareas por aprobar, las compras por entregar y los pagos en euros pendientes, cada uno con
+  su botón, y la barra superior dice cuántos hay. Debajo, una tarjeta por hijo con su monedero, lo que
+  tiene en huchas y si tiene reto (`Resumenes`). Las pestañas del adulto (Inicio, Tareas, Tienda y
+  Familia) usan el mismo `Pestanas` que las del hijo. Las compras y pagos siguen también en la pestaña
+  Tienda, donde está el contexto completo.
+- **Avatares de animales** (iteración 4): el hijo no sube fotos (privacidad del menor); elige uno de 8
+  animales dibujados en vectores (`drawable/avatar_1` a `avatar_8`). Se guarda el código (`avatar-3`) en el
+  campo `avatar` que ya tenía el contrato, así que no hizo falta tocar el servidor. Cada animal tiene su
+  nombre para TalkBack y el elegido se marca con un anillo, no solo con color. El código de vinculación se
+  enseña grande y en letra de ancho fijo para copiarlo sin confundir caracteres.
 
 ## Limitaciones conocidas
 
@@ -188,7 +204,7 @@ app/src/main/java/es/upm/tfg/app/
   Tampoco hay en la app historial de precios, invitación de otros adultos ni baja de miembros.
 - No hay notificaciones: los datos se actualizan al abrir la app, al deslizar hacia abajo o con
   el menú *Actualizar*.
-- La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual y las
-  pestañas del hijo; faltan el nuevo inicio del adulto, la guía de bienvenida y las huchas como tarros.
+- La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
+  pestañas del hijo y el inicio del adulto; faltan la guía de bienvenida y las huchas como tarros.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.

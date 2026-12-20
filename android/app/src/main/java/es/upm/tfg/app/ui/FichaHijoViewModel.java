@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
@@ -55,6 +56,8 @@ public class FichaHijoViewModel extends ModeloBase {
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
             new Estado(false, null, Collections.emptyList(), null, Collections.emptyList(), null));
+    private final MutableLiveData<String> avatar = new MutableLiveData<>();
+    private final MutableLiveData<UnaVez<Dto.CodigoAcceso>> codigo = new MutableLiveData<>();
     private long hijoId;
 
     public FichaHijoViewModel(@NonNull Application app) {
@@ -62,8 +65,38 @@ public class FichaHijoViewModel extends ModeloBase {
     }
 
     /** El hijo de la ficha; se fija al crear la pantalla. */
-    void hijo(long id) {
+    void hijo(long id, String avatarInicial) {
         hijoId = id;
+        if (avatar.getValue() == null) {
+            avatar.setValue(avatarInicial);
+        }
+    }
+
+    LiveData<String> avatar() {
+        return avatar;
+    }
+
+    /** Código de vinculación recién generado, para enseñarlo una vez. */
+    LiveData<UnaVez<Dto.CodigoAcceso>> codigo() {
+        return codigo;
+    }
+
+    void generarCodigo() {
+        cliente.enviar(cliente.api().generarCodigoVinculacion(familiaId, hijoId), new ClienteApi.Resultado<Dto.CodigoAcceso>() {
+            @Override
+            public void ok(Dto.CodigoAcceso c) {
+                codigo.setValue(new UnaVez<>(c));
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                avisar(e);
+            }
+        });
+    }
+
+    void cambiarAvatar(String nuevo) {
+        accion(cliente.api().editarMiembro(familiaId, hijoId, new Dto.CambioAvatar(nuevo)), m -> avatar.setValue(m.avatar));
     }
 
     LiveData<Estado> estado() {

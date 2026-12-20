@@ -18,15 +18,14 @@ import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
-import es.upm.tfg.app.databinding.DialogoHijoBinding;
 import es.upm.tfg.app.databinding.DialogoMotivoBinding;
 
-/** Pantalla del adulto: revisar las tareas entregadas y ver los monederos de los hijos. */
+/**
+ * Inicio del adulto (pestaña Inicio): primero lo que espera por él, cada cosa con su botón
+ * (aprobar o devolver una tarea, entregar una compra, marcar un pago), y debajo una tarjeta por hijo
+ * que abre su ficha.
+ */
 public class AdultoActivity extends AppCompatActivity {
-
-    /** Los mismos límites que valida el servidor (AltaHijoPeticion). */
-    private static final int ANIO_MINIMO = 2005;
-    private static final int ANIO_MAXIMO = 2022;
 
     private ActivityAdultoBinding vista;
     private AdultoViewModel modelo;
@@ -42,21 +41,38 @@ public class AdultoActivity extends AppCompatActivity {
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
-        setTitle(R.string.titulo_adulto);
+        setTitle(getString(R.string.hola_adulto, Navegacion.app(this).almacen().sesion().nombre));
+        BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_inicio);
 
         modelo = new ViewModelProvider(this).get(AdultoViewModel.class);
-        AdaptadorRevisiones revisiones = new AdaptadorRevisiones(modelo::aprobar, this::pedirMotivo);
-        AdaptadorMonederos monederos = new AdaptadorMonederos(modelo::generarCodigo, this::abrirFicha);
-        vista.revisiones.setLayoutManager(new LinearLayoutManager(this));
-        vista.revisiones.setAdapter(revisiones);
-        vista.monederos.setLayoutManager(new LinearLayoutManager(this));
-        vista.monederos.setAdapter(monederos);
+        AdaptadorPendientes pendientes = new AdaptadorPendientes(new AdaptadorPendientes.Acciones() {
+            @Override
+            public void aprobar(Dto.Asignacion a) {
+                modelo.aprobar(a);
+            }
+
+            @Override
+            public void devolver(Dto.Asignacion a) {
+                pedirMotivo(a);
+            }
+
+            @Override
+            public void entregar(Dto.Compra c) {
+                modelo.entregar(c);
+            }
+
+            @Override
+            public void pagado(Dto.PagoPendiente p) {
+                modelo.marcarPagado(p);
+            }
+        });
+        AdaptadorHijos hijos = new AdaptadorHijos(this::abrirFicha);
+        vista.pendientes.setLayoutManager(new LinearLayoutManager(this));
+        vista.pendientes.setAdapter(pendientes);
+        vista.hijos.setLayoutManager(new LinearLayoutManager(this));
+        vista.hijos.setAdapter(hijos);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.irTienda.setOnClickListener(v -> startActivity(new Intent(this, TiendaAdultoActivity.class)));
-        vista.irTareas.setOnClickListener(v -> startActivity(new Intent(this, TareasActivity.class)));
-        vista.irRetos.setOnClickListener(v -> startActivity(new Intent(this, RetosActivity.class)));
-        vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
-        vista.anadirHijo.setOnClickListener(v -> pedirHijo());
+        vista.anadirHijo.setOnClickListener(v -> AltaHijo.pedir(this, modelo::altaHijo));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -64,9 +80,15 @@ public class AdultoActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
-            revisiones.submitList(e.porRevisar);
-            monederos.submitList(e.monederos);
-            vista.nadaPorRevisar.setVisibility(!e.cargando && e.error == null && e.porRevisar.isEmpty() ? View.VISIBLE : View.GONE);
+            pendientes.submitList(e.pendientes);
+            hijos.submitList(e.hijos);
+            boolean listo = e.cargado && e.error == null;
+            vista.nadaPendiente.setVisibility(listo && e.pendientes.isEmpty() ? View.VISIBLE : View.GONE);
+            vista.sinHijos.setVisibility(listo && e.hijos.isEmpty() ? View.VISIBLE : View.GONE);
+            if (e.cargado) {
+                vista.barra.setSubtitle(e.pendientes.isEmpty() ? getString(R.string.todo_al_dia)
+                        : getResources().getQuantityString(R.plurals.cosas_pendientes, e.pendientes.size(), e.pendientes.size()));
+            }
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
         });
@@ -74,11 +96,6 @@ public class AdultoActivity extends AppCompatActivity {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {
                 Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-        });
-        modelo.codigo().observe(this, c -> {
-            if (c.tomar()) {
-                mostrarCodigo(c);
             }
         });
         if (estado == null) {
@@ -92,45 +109,14 @@ public class AdultoActivity extends AppCompatActivity {
         modelo.cargar();
     }
 
-    private void abrirFicha(AdultoViewModel.Fila<Dto.Cuenta> hijo) {
-        startActivity(new Intent(this, FichaHijoActivity.class)
-                .putExtra(FichaHijoActivity.EXTRA_HIJO, (long) hijo.dato.titularId)
-                .putExtra(FichaHijoActivity.EXTRA_NOMBRE, hijo.nombreHijo));
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_inicio);
     }
 
-    private void mostrarCodigo(AdultoViewModel.CodigoNuevo c) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.codigo_titulo, c.nombreHijo))
-                .setMessage(c.codigo.codigo + "\n\n" + getString(R.string.codigo_mensaje, Textos.hora(c.codigo.expiraEn)))
-                .setPositiveButton(R.string.aceptar, null)
-                .show();
-    }
-
-    /**
-     * Alta de un hijo: nombre, año de nacimiento (opcional; no se guarda la fecha completa) y el
-     * consentimiento del adulto para tratar los datos del menor, que el servidor exige.
-     */
-    private void pedirHijo() {
-        DialogoHijoBinding d = DialogoHijoBinding.inflate(getLayoutInflater());
-        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.anadir_hijo)
-                .setView(d.getRoot())
-                .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.anadir, null);
-        Dialogos.aceptarSiValido(dialogo.show(), () -> {
-            String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
-            String textoAnio = AccesoAdultoActivity.texto(d.anio.getText());
-            Integer anio = textoAnio.isEmpty() ? null : (int) Dialogos.numero(textoAnio);
-            boolean anioValido = anio == null || (anio >= ANIO_MINIMO && anio <= ANIO_MAXIMO);
-            d.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
-            d.campoAnio.setError(anioValido ? null : getString(R.string.anio_nacimiento_ayuda));
-            d.consentimiento.setError(d.consentimiento.isChecked() ? null : getString(R.string.falta_consentimiento));
-            if (nombre.isEmpty() || !anioValido || !d.consentimiento.isChecked()) {
-                return false;
-            }
-            modelo.altaHijo(nombre, anio);
-            return true;
-        });
+    private void abrirFicha(AdultoViewModel.ResumenHijo r) {
+        FichaHijoActivity.abrir(this, r.hijo);
     }
 
     /** Al devolver una tarea el servidor exige un motivo, que el hijo verá en su lista. */
