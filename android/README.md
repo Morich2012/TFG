@@ -104,6 +104,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Bellota                                    La bellota de la maqueta (la usan el tarro y el confeti)
     ├── Confeti                                    Lluvia de papelitos y bellotas
     ├── Celebracion                                Celebración a pantalla completa con «tachán» (res/raw)
+    ├── Felicitar                                  Diálogo «Felicítale»: frases hechas o texto propio
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
     ├── PresupuestoActivity                        Presupuesto de esta semana, la siguiente y la pasada
@@ -157,6 +158,13 @@ app/src/main/java/es/upm/tfg/app/
   llenas, retos superados y logros desde la última vez, para que le feliciten en persona; sale del
   historial de experiencia, sin cambios en el servidor, y desaparece al pulsar «Visto». Una hucha
   llena en menos de 7 días no sale, igual que no da puntos (regla del servidor contra las trampas).
+- **Felicítale** (iteración 4): desde «Para celebrar» (al enviarla, la tarjeta se marca como vista) o
+  desde la ficha del hijo, el adulto elige una de 12 frases (orgullo, esfuerzo, ánimo y planes juntos;
+  sin género, sirven para cualquier adulto) o escribe la suya, hasta 140 caracteres. El hijo la ve en
+  su inicio dicha por su ardilla, con confeti pequeño; al tocarla queda leída y pasa a «Tus
+  felicitaciones» en «Yo». El hijo no responde, para no guardar texto libre del menor; el servidor
+  las borra al año. La explicación del diálogo recuerda que elogiar el esfuerzo ayuda más que elogiar
+  el resultado.
 - **Gráfica accesible** (iteración 4): sin librerías, dibujada con `Canvas`. Barras finas apiladas
   (monedero abajo, huchas arriba) con un hueco entre tramos; azul y naranja, dos tonos que se
   distinguen con los tipos de daltonismo más comunes (comprobado con un validador de paleta). El
@@ -242,6 +250,6 @@ app/src/main/java/es/upm/tfg/app/
   el menú *Actualizar*.
 - La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
   pestañas del hijo y el inicio del adulto, la guía de bienvenida, las pantallas vacías, los tarros y
-  las celebraciones; faltan «Felicítale», la tienda más visual y el presupuesto con sobres.
+  las celebraciones; faltan la tienda más visual y el presupuesto con sobres.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.

@@ -92,6 +92,9 @@ public class FichaHijoActivity extends AppCompatActivity {
         vista.cambiarAvatar.setOnClickListener(v -> pedirAvatar());
         vista.avatar.setOnClickListener(v -> pedirAvatar());
         vista.vincular.setOnClickListener(v -> modelo.generarCodigo());
+        vista.felicitar.setOnClickListener(v -> Felicitar.pedir(this, nombre, texto -> modelo.felicitar(texto,
+                () -> Toast.makeText(this, getString(R.string.felicitacion_enviada, nombre), Toast.LENGTH_SHORT)
+                        .show())));
         AdaptadorTarjetas progreso = new AdaptadorTarjetas();
         AdaptadorTarjetas mecanicas = new AdaptadorTarjetas();
         vista.progreso.setLayoutManager(new LinearLayoutManager(this));

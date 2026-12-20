@@ -174,6 +174,22 @@ public class AdultoViewModel extends AndroidViewModel {
         }
     }
 
+    /** Manda una felicitación; al llegar, {@code enviada} (p. ej. para avisar y quitar la tarjeta). */
+    void felicitar(long hijoId, String texto, Runnable enviada) {
+        cliente.enviar(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto)),
+                new ClienteApi.Resultado<Dto.Felicitacion>() {
+                    @Override
+                    public void ok(Dto.Felicitacion f) {
+                        enviada.run();
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        aviso.setValue(new Aviso(e));
+                    }
+                });
+    }
+
     /** Los padres ya lo han visto: no vuelve a salir. */
     void visto(MomentosHijo m) {
         String antes = vistos().getString(claveVisto(m.hijo.id), null);

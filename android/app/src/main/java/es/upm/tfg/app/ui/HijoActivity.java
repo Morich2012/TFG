@@ -97,6 +97,7 @@ public class HijoActivity extends AppCompatActivity {
                 vista.raiz.post(() -> guia(false));
             }
         });
+        modelo.felicitaciones().observe(this, this::pintarFelicitacion);
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {
@@ -207,6 +208,26 @@ public class HijoActivity extends AppCompatActivity {
         }
         long ahorro = Finanzas.ahorroDePaga(p.cantidad, p.ahorro());
         return "MENSUAL".equals(p.periodicidad) ? ahorro / 4 : ahorro;
+    }
+
+    /** La última felicitación que se ha recibido con confeti, para no lanzarlo cada vez que se recarga. */
+    private long felicitacionCelebrada = -1;
+
+    /** La felicitación sin leer más reciente, dicha por la ardilla; al tocarla se lee y sale la siguiente. */
+    private void pintarFelicitacion(List<Dto.Felicitacion> lista) {
+        if (lista.isEmpty()) {
+            vista.felicitacion.setVisibility(View.GONE);
+            return;
+        }
+        Dto.Felicitacion f = lista.get(0);
+        vista.felicitacion.setText(getString(R.string.te_dice, f.autorNombre) + "\n«" + f.texto + "»\n"
+                + getString(R.string.felicitacion_toca));
+        vista.felicitacion.setVisibility(View.VISIBLE);
+        vista.felicitacion.setOnClickListener(v -> modelo.leer(f));
+        if (f.id != felicitacionCelebrada && !celebrando) {
+            felicitacionCelebrada = f.id;
+            Confeti.lanzar(this);
+        }
     }
 
     /** true mientras hay celebraciones por enseñar: la guía espera a que terminen. */

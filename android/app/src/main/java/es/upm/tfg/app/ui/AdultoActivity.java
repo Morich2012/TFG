@@ -203,6 +203,15 @@ public class AdultoActivity extends AppCompatActivity {
             b.principal.setText(R.string.momento_visto);
             b.principal.setContentDescription(getString(R.string.momento_visto_descripcion, m.hijo.nombre));
             b.principal.setOnClickListener(v -> modelo.visto(m));
+            b.secundaria.setVisibility(View.VISIBLE);
+            b.secundaria.setText(R.string.felicitale);
+            b.secundaria.setContentDescription(getString(R.string.felicitale_a, m.hijo.nombre));
+            b.secundaria.setOnClickListener(v -> Felicitar.pedir(this, m.hijo.nombre,
+                    texto -> modelo.felicitar(m.hijo.id, texto, () -> {
+                        Toast.makeText(this, getString(R.string.felicitacion_enviada, m.hijo.nombre),
+                                Toast.LENGTH_SHORT).show();
+                        modelo.visto(m);
+                    })));
             vista.momentos.addView(b.getRoot());
         }
     }

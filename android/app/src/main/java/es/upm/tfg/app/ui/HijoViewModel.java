@@ -91,6 +91,70 @@ public class HijoViewModel extends AndroidViewModel {
         return estado;
     }
 
+    /** Felicitaciones sin leer, de la más nueva a la más antigua. */
+    private final MutableLiveData<List<Dto.Felicitacion>> felicitaciones =
+            new MutableLiveData<>(Collections.emptyList());
+
+    LiveData<List<Dto.Felicitacion>> felicitaciones() {
+        return felicitaciones;
+    }
+
+    /** Todas las del último año (leídas o no), para el historial de «Yo». */
+    private final MutableLiveData<List<Dto.Felicitacion>> historial = new MutableLiveData<>(Collections.emptyList());
+
+    LiveData<List<Dto.Felicitacion>> historial() {
+        return historial;
+    }
+
+    void cargarHistorial() {
+        cliente.enviar(cliente.api().listarFelicitaciones(familiaId, miembroId, false),
+                new ClienteApi.Resultado<List<Dto.Felicitacion>>() {
+                    @Override
+                    public void ok(List<Dto.Felicitacion> lista) {
+                        historial.setValue(lista);
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        // sin historial: no es imprescindible
+                    }
+                });
+    }
+
+    /** Aparte del resto: si falla, el inicio se enseña igual, sin felicitación. */
+    private void cargarFelicitaciones() {
+        cliente.enviar(cliente.api().listarFelicitaciones(familiaId, miembroId, true),
+                new ClienteApi.Resultado<List<Dto.Felicitacion>>() {
+                    @Override
+                    public void ok(List<Dto.Felicitacion> lista) {
+                        felicitaciones.setValue(lista);
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        // sin felicitaciones; el resto de la pantalla ya avisa si no hay conexión
+                    }
+                });
+    }
+
+    /** La marca como leída (queda en «Yo») y la quita del inicio sin esperar al servidor. */
+    void leer(Dto.Felicitacion f) {
+        List<Dto.Felicitacion> lista = new ArrayList<>(felicitaciones.getValue());
+        lista.remove(f);
+        felicitaciones.setValue(lista);
+        cliente.enviar(cliente.api().leerFelicitacion(familiaId, f.id), new ClienteApi.Resultado<Dto.Felicitacion>() {
+            @Override
+            public void ok(Dto.Felicitacion leida) {
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                aviso.setValue(new Aviso(e));
+                cargarFelicitaciones();
+            }
+        });
+    }
+
     LiveData<Aviso> aviso() {
         return aviso;
     }
@@ -98,6 +162,7 @@ public class HijoViewModel extends AndroidViewModel {
     void cargar() {
         Estado antes = estado.getValue();
         estado.setValue(antes.conCarga(true, null));
+        cargarFelicitaciones();
         Long[] saldo = {antes.saldo};
         List<Dto.Cuenta> huchas = new ArrayList<>(antes.huchas);
         List<Dto.Asignacion> tareas = new ArrayList<>(antes.tareas);
