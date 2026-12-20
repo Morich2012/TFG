@@ -135,9 +135,10 @@ public class TiendaActivity extends AppCompatActivity {
                     .detalle(detalle.toString())
                     .progreso(llega ? null : (int) (Math.max(0, e.saldo) * 100 / r.precio))
                     .principal(getString(R.string.comprar), () -> confirmarCompra(r, e), llega && !agotada);
-            if (!llega && !agotada && BarraHijo.puedeCrearHuchas()) {
-                t.secundaria(getString(R.string.ahorrar_para_esto), () -> modelo.ahorrarPara(r, () -> {
+            if (!llega && !agotada && BarraHijo.puedeCrearHuchas() && !yaAhorraPara(r, e)) {
+                t.secundaria(getString(R.string.ahorrar_para_esto), () -> modelo.ahorrarPara(r, id -> {
                     Toast.makeText(this, getString(R.string.hucha_creada_para, r.nombre), Toast.LENGTH_SHORT).show();
+                    HuchasActivity.mostrarAlLlegar(id);
                     BarraHijo.abrir(this, R.id.nav_huchas);
                 }));
             }
@@ -157,6 +158,16 @@ public class TiendaActivity extends AppCompatActivity {
                     .crear());
         }
         return lista;
+    }
+
+    /** Si ya tiene una hucha con el nombre de la recompensa (para no crear dos iguales). */
+    private static boolean yaAhorraPara(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        for (Dto.Cuenta h : e.huchas) {
+            if (r.nombre.equalsIgnoreCase(h.nombre)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Cómo quedaría su partida del presupuesto con la compra, o null si no hay nada que decir. */

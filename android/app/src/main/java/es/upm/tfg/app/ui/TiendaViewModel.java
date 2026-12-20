@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import android.app.Application;
 
@@ -169,9 +170,10 @@ public class TiendaViewModel extends ModeloBase {
     }
 
     /** «Ahorrar para esto»: una hucha con el nombre, el icono y el precio de la recompensa como meta. */
-    void ahorrarPara(Dto.Recompensa r, Runnable creada) {
+    void ahorrarPara(Dto.Recompensa r, Consumer<Long> creada) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        accion(cliente.api().crearHucha(familiaId, new Dto.NuevaHucha(r.nombre, r.precio, r.icono)), h -> creada.run());
+        accion(cliente.api().crearHucha(familiaId, new Dto.NuevaHucha(r.nombre, r.precio, r.icono)),
+                h -> creada.accept(h.id));
     }
 
     /** Compra al precio que el hijo ha visto; si ha cambiado, el servidor responde PRECIO_CAMBIADO. */
