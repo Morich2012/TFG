@@ -1,14 +1,14 @@
 package es.upm.tfg.app.ui;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,11 +16,11 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.databinding.ActivityPresupuestoBinding;
+import es.upm.tfg.app.databinding.DialogoRepartirBinding;
+import es.upm.tfg.app.databinding.FilaSobreBinding;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Presupuestos;
@@ -104,14 +104,28 @@ public class PresupuestoActivity extends AppCompatActivity {
         return true;
     }
 
+    /**
+     * Cómo le fue la semana pasada. Al hijo se lo dice la ardilla (qué sobres cumplió, en cuál se pasó
+     * y qué probar esta semana); a los padres, una frase.
+     */
     private String textoPasada(Dto.Presupuesto p) {
         if (p == null || p.cumplido == null) {
             return null;
         }
-        return getString(p.cumplido ? R.string.presupuesto_pasada_cumplida : R.string.presupuesto_pasada_no);
+        if (soloVer) {
+            return getString(p.cumplido ? R.string.presupuesto_pasada_cumplida : R.string.presupuesto_pasada_no);
+        }
+        Presupuestos.Resumen r = Presupuestos.resumen(p);
+        if (r.pasados.isEmpty()) {
+            return getString(R.string.cierre_cumplido);
+        }
+        Dto.PartidaPresupuesto peor = r.pasados.get(0);
+        String exceso = Textos.monedas(this, peor.gastado - peor.limite);
+        return r.cumplidos.isEmpty() ? getString(R.string.cierre_pasado, exceso, peor.categoria.nombre)
+                : getString(R.string.cierre_parcial, String.join("», «", r.cumplidos), exceso, peor.categoria.nombre);
     }
 
-    /** Una cabecera con el estado de la semana y una tarjeta por partida. */
+    /** Una cabecera con el estado de la semana y un sobre por partida. */
     private List<Tarjeta> semana(PresupuestoViewModel.Estado e, Dto.Presupuesto p, String semana, boolean esActual) {
         List<Tarjeta> lista = new ArrayList<>();
         String titulo = getString(esActual ? R.string.esta_semana : R.string.semana_que_viene);
@@ -121,23 +135,53 @@ public class PresupuestoActivity extends AppCompatActivity {
         } else {
             cabecera.cifra(getString(R.string.presupuesto_total, Textos.monedas(this, Presupuestos.total(p))))
                     .detalle(estado(p, esActual));
+            if (esActual && !soloVer) {
+                int dias = Presupuestos.diasQuedan(LocalDate.now());
+                cabecera.ardilla(getString(R.string.resumen_semana, Textos.monedas(this, Presupuestos.gastado(p)),
+                        Textos.monedas(this, Presupuestos.total(p)),
+                        getResources().getQuantityString(R.plurals.quedan_dias, dias, dias)));
+            }
         }
         if (!soloVer) {
             cabecera.principal(getString(p == null ? R.string.presupuesto_hacer : R.string.cambiar),
-                    () -> editar(e, p, semana, esActual), true);
+                    () -> repartir(e, p, semana, esActual), true);
         }
         lista.add(cabecera.crear());
         if (p != null) {
             for (Dto.PartidaPresupuesto x : p.partidas) {
+                String aviso = esActual && !soloVer ? avisoSobre(x) : null;
                 lista.add(Tarjeta.de(semana + "-" + x.categoria.id, x.categoria.nombre)
+                        .icono(Iconos.categoria(x.categoria.icono), R.drawable.fondo_sobre)
                         .cifra(getString(R.string.presupuesto_gastado, Textos.monedas(this, x.gastado),
                                 Textos.monedas(this, x.limite)))
-                        .detalle(detalle(x))
-                        .progreso(Presupuestos.barra(x))
+                        .detalle(detalle(x, aviso == null))
+                        .progreso(Presupuestos.barra(x), colorSobre(x))
+                        .ardilla(aviso)
                         .crear());
             }
         }
         return lista;
+    }
+
+    /** Verde con margen, naranja desde el 80 % y rojo al pasarse (el texto dice lo mismo: no solo el color). */
+    private static int colorSobre(Dto.PartidaPresupuesto x) {
+        if (x.gastado > x.limite) {
+            return R.color.aviso;
+        }
+        return Presupuestos.barra(x) >= Presupuestos.AVISO_PORCENTAJE ? R.color.acento : R.color.bien;
+    }
+
+    /** Lo que dice la ardilla en un sobre casi vacío o pasado; null si va bien. Sin regañar. */
+    private String avisoSobre(Dto.PartidaPresupuesto x) {
+        if (x.gastado > x.limite) {
+            return x.limite == 0
+                    ? getString(R.string.sobre_sin_partida, Textos.monedas(this, x.gastado), x.categoria.nombre)
+                    : getString(R.string.sobre_pasado, Textos.monedas(this, x.gastado - x.limite), x.categoria.nombre);
+        }
+        if (x.limite > 0 && Presupuestos.barra(x) >= Presupuestos.AVISO_PORCENTAJE) {
+            return getString(R.string.sobre_casi_vacio, Textos.monedas(this, x.limite - x.gastado), x.categoria.nombre);
+        }
+        return null;
     }
 
     private String estado(Dto.Presupuesto p, boolean esActual) {
@@ -148,65 +192,92 @@ public class PresupuestoActivity extends AppCompatActivity {
         return texto;
     }
 
-    private String detalle(Dto.PartidaPresupuesto x) {
+    private String detalle(Dto.PartidaPresupuesto x, boolean conCuidado) {
         if (x.gastado > x.limite) {
             return x.limite == 0 ? getString(R.string.presupuesto_sin_partida)
                     : getString(R.string.presupuesto_te_pasas, Textos.monedas(this, x.gastado - x.limite));
         }
-        long queda = x.limite - x.gastado;
-        String texto = getString(R.string.presupuesto_queda, Textos.monedas(this, queda));
-        if (Presupuestos.barra(x) >= Presupuestos.AVISO_PORCENTAJE) {
+        String texto = getString(R.string.presupuesto_queda, Textos.monedas(this, x.limite - x.gastado));
+        if (conCuidado && Presupuestos.barra(x) >= Presupuestos.AVISO_PORCENTAJE) {
             texto += " " + getString(R.string.presupuesto_cuidado);
         }
         return texto;
     }
 
     /**
-     * Un campo por categoría con su límite; vacío = sin partida. En la semana en curso solo se
-     * pueden bajar (lo comprueba el servidor; aquí se explica).
+     * Reparto en sobres: arriba lo que tiene (su paga de la semana o, sin paga, su monedero) y lo que
+     * queda para ahorrar; un sobre por categoría con − y +, y la ardilla comentando el reparto. En la
+     * semana en curso los sobres solo bajan (regla del servidor contra las trampas): el + se apaga.
      */
-    private void editar(PresupuestoViewModel.Estado e, Dto.Presupuesto p, String semana, boolean esActual) {
-        int margen = Math.round(24 * getResources().getDisplayMetrics().density);
-        LinearLayout campos = new LinearLayout(this);
-        campos.setOrientation(LinearLayout.VERTICAL);
-        campos.setPadding(margen, margen / 3, margen, 0);
-        TextView ayuda = new TextView(this);
-        ayuda.setText(esActual && p != null ? R.string.presupuesto_solo_bajar : R.string.presupuesto_ayuda);
-        campos.addView(ayuda);
-        List<TextInputEditText> entradas = new ArrayList<>();
+    private void repartir(PresupuestoViewModel.Estado e, Dto.Presupuesto p, String semana, boolean esActual) {
+        DialogoRepartirBinding d = DialogoRepartirBinding.inflate(getLayoutInflater());
+        boolean soloBajar = esActual && p != null;
+        long base = e.pagaSemanal > 0 ? e.pagaSemanal : Math.max(0, e.monedero);
+        long paso = base >= 50 ? 5 : 1;
+        Map<Long, Long> limites = new LinkedHashMap<>();
+        Map<Long, Long> maximos = new HashMap<>();
         for (Dto.Categoria c : e.categorias) {
-            TextInputLayout capa = new TextInputLayout(this);
-            capa.setHint(c.nombre);
-            TextInputEditText entrada = new TextInputEditText(capa.getContext());
-            entrada.setInputType(InputType.TYPE_CLASS_NUMBER);
             Dto.PartidaPresupuesto x = p == null ? null : Presupuestos.partida(p, c.id);
-            if (x != null) {
-                entrada.setText(String.valueOf(x.limite));
-            }
-            capa.addView(entrada);
-            campos.addView(capa);
-            entradas.add(entrada);
+            long actual = x == null ? 0 : x.limite;
+            limites.put(c.id, actual);
+            maximos.put(c.id, soloBajar ? actual : Long.MAX_VALUE);
         }
-        ScrollView desplazable = new ScrollView(this);
-        desplazable.addView(campos);
+        d.ayuda.setText(soloBajar ? R.string.presupuesto_solo_bajar : R.string.sobres_ayuda);
+        List<Runnable> pintar = new ArrayList<>();
+        Runnable resumen = () -> {
+            long repartido = 0;
+            for (long l : limites.values()) {
+                repartido += l;
+            }
+            String en = Textos.monedas(this, repartido);
+            d.cuentas.setText(e.pagaSemanal > 0
+                    ? getString(R.string.sobres_cuentas_paga, Textos.monedas(this, base), en,
+                    Textos.monedas(this, Math.max(0, base - repartido)))
+                    : base > 0 ? getString(R.string.sobres_cuentas_monedero, Textos.monedas(this, base), en,
+                    Textos.monedas(this, Math.max(0, base - repartido)))
+                    : getString(R.string.sobres_cuentas_sin_base, en));
+            d.consejo.setText(textoConsejo(Presupuestos.consejo(base, limites, e.pasada)));
+        };
+        for (Dto.Categoria c : e.categorias) {
+            FilaSobreBinding f = FilaSobreBinding.inflate(getLayoutInflater(), d.sobres, true);
+            f.icono.setImageResource(Iconos.categoria(c.icono));
+            f.nombre.setText(c.nombre);
+            f.menos.setContentDescription(getString(R.string.sobres_menos, c.nombre));
+            f.mas.setContentDescription(getString(R.string.sobres_mas, c.nombre));
+            Runnable fila = () -> {
+                long v = limites.get(c.id);
+                f.cantidad.setText(String.valueOf(v));
+                f.cantidad.setContentDescription(getString(R.string.sobres_cantidad, c.nombre, Textos.monedas(this, v)));
+                f.menos.setEnabled(v > 0);
+                f.mas.setEnabled(v < maximos.get(c.id));
+            };
+            f.menos.setOnClickListener(v -> {
+                limites.put(c.id, Math.max(0, limites.get(c.id) - paso));
+                fila.run();
+                resumen.run();
+            });
+            f.mas.setOnClickListener(v -> {
+                limites.put(c.id, Math.min(maximos.get(c.id), limites.get(c.id) + paso));
+                fila.run();
+                resumen.run();
+            });
+            pintar.add(fila);
+        }
+        for (Runnable r : pintar) {
+            r.run();
+        }
+        resumen.run();
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(esActual ? R.string.esta_semana : R.string.semana_que_viene))
-                .setView(desplazable)
+                .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(R.string.guardar, null);
         Dialogos.aceptarSiValido(dialogo.show(), () -> {
             List<Dto.PartidaNueva> partidas = new ArrayList<>();
-            for (int i = 0; i < entradas.size(); i++) {
-                CharSequence texto = entradas.get(i).getText();
-                if (texto == null || texto.toString().trim().isEmpty()) {
-                    continue;
+            for (Map.Entry<Long, Long> x : limites.entrySet()) {
+                if (x.getValue() > 0) {
+                    partidas.add(new Dto.PartidaNueva(x.getKey(), x.getValue()));
                 }
-                long limite = Dialogos.numero(texto);
-                if (limite < 0) {
-                    entradas.get(i).setError(getString(R.string.presupuesto_limite_invalido));
-                    return false;
-                }
-                partidas.add(new Dto.PartidaNueva(e.categorias.get(i).id, limite));
             }
             if (partidas.isEmpty()) {
                 Toast.makeText(this, R.string.presupuesto_vacio, Toast.LENGTH_LONG).show();
@@ -215,5 +286,16 @@ public class PresupuestoActivity extends AppCompatActivity {
             modelo.definir(semana, partidas);
             return true;
         });
+    }
+
+    private String textoConsejo(Presupuestos.Consejo c) {
+        String cantidad = Textos.monedas(this, c.cantidad);
+        return switch (c.tipo) {
+            case NADA -> getString(R.string.consejo_nada);
+            case MAS_DE_LO_QUE_TIENE -> getString(R.string.consejo_mas_de_lo_que_tienes, cantidad);
+            case OLVIDA -> getString(R.string.consejo_olvida, c.categoria.nombre, cantidad);
+            case SOBRA -> getString(R.string.consejo_sobra, cantidad);
+            case JUSTO -> getString(R.string.consejo_justo);
+        };
     }
 }

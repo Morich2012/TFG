@@ -40,6 +40,21 @@ final class Iconos {
         return DIBUJOS[i >= 0 ? i : posicion(porTipo(tipo))];
     }
 
+    /** El dibujo de una categoría de gasto (sus códigos son los de las plantillas del servidor). */
+    static int categoria(String codigo) {
+        if (codigo == null) {
+            return R.drawable.icono_otros;
+        }
+        String c = switch (codigo) {
+            case "caramelo" -> "chuches";
+            case "camiseta" -> "ropa";
+            case "movil" -> "pantalla";
+            default -> codigo;
+        };
+        int i = posicion(c);
+        return i >= 0 ? DIBUJOS[i] : R.drawable.icono_otros;
+    }
+
     static int dibujo(int posicion) {
         return DIBUJOS[posicion];
     }

@@ -28,10 +28,16 @@ public class PresupuestoViewModel extends ModeloBase {
         final Dto.Presupuesto actual;
         final Dto.Presupuesto siguiente;
         final List<Dto.Categoria> categorias;
+        /** Lo que puede repartir cada semana de su paga (0 sin paga). */
+        final long pagaSemanal;
+        /** Su monedero; -1 si no se sabe (los padres no lo cargan aquí). */
+        final long monedero;
         final ErrorApi error;
 
         Estado(boolean cargando, Dto.Presupuesto pasada, Dto.Presupuesto actual, Dto.Presupuesto siguiente,
-                List<Dto.Categoria> categorias, ErrorApi error) {
+                List<Dto.Categoria> categorias, long pagaSemanal, long monedero, ErrorApi error) {
+            this.pagaSemanal = pagaSemanal;
+            this.monedero = monedero;
             this.cargando = cargando;
             this.pasada = pasada;
             this.actual = actual;
@@ -41,12 +47,12 @@ public class PresupuestoViewModel extends ModeloBase {
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, pasada, actual, siguiente, categorias, error);
+            return new Estado(cargando, pasada, actual, siguiente, categorias, pagaSemanal, monedero, error);
         }
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, null, null, null, Collections.emptyList(), null));
+            new Estado(false, null, null, null, Collections.emptyList(), 0, -1, null));
     private long hijoId;
 
     public PresupuestoViewModel(@NonNull Application app) {
@@ -72,13 +78,27 @@ public class PresupuestoViewModel extends ModeloBase {
         estado.setValue(estado.getValue().conCarga(true, null));
         Dto.Presupuesto[] semanas = new Dto.Presupuesto[3];
         List<Dto.Categoria> categorias = new ArrayList<>();
-        Espera espera = new Espera(4, error -> {
+        Dto.ReglaPaga[] paga = {null};
+        long[] monedero = {-1};
+        boolean esElHijo = hijoId == miembroId;
+        Espera espera = new Espera(esElHijo ? 6 : 5, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, semanas[0], semanas[1], semanas[2], categorias, null));
+                estado.setValue(new Estado(false, semanas[0], semanas[1], semanas[2], categorias,
+                        Presupuestos.pagaSemanal(paga[0]), monedero[0], null));
             }
         });
+        cliente.enviar(cliente.api().obtenerPaga(familiaId, hijoId), new RecogerOpcional<>(espera, p -> paga[0] = p));
+        if (esElHijo) {
+            cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas -> {
+                for (Dto.Cuenta c : cuentas) {
+                    if ("MONEDERO".equals(c.tipo)) {
+                        monedero[0] = c.saldo;
+                    }
+                }
+            }));
+        }
         String pasada = Presupuestos.lunes(LocalDate.now()).minusWeeks(1).toString();
         cliente.enviar(cliente.api().obtenerPresupuesto(familiaId, hijoId, pasada),
                 new RecogerOpcional<>(espera, p -> semanas[0] = p));

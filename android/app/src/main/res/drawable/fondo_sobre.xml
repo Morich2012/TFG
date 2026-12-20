@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sobre del presupuesto (bloque 8.5d): cuerpo claro con la solapa; el icono de la categoría va encima. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <path
+        android:fillColor="@color/acento_claro"
+        android:strokeColor="#F2B877"
+        android:strokeWidth="1.5"
+        android:pathData="M8,9 H48 Q53,9 53,14 V44 Q53,49 48,49 H8 Q3,49 3,44 V14 Q3,9 8,9 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F2B877"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:pathData="M4,12 L28,27 L52,12" />
+</vector>

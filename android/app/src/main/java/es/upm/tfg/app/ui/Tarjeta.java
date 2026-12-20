@@ -31,6 +31,10 @@ final class Tarjeta {
     final String ardilla;
     /** Dibujo a la izquierda (p. ej. el icono de una recompensa), o null. */
     final Integer icono;
+    /** Fondo del icono (p. ej. el sobre del presupuesto); null = el cuadrado claro de siempre. */
+    final Integer fondoIcono;
+    /** Color de la barra de progreso; null = el primario. */
+    final Integer colorProgreso;
 
     private Tarjeta(Builder b) {
         clave = b.clave;
@@ -50,6 +54,8 @@ final class Tarjeta {
         alTocarTarro = b.alTocarTarro;
         ardilla = b.ardilla;
         icono = b.icono;
+        fondoIcono = b.fondoIcono;
+        colorProgreso = b.colorProgreso;
     }
 
     static Builder de(String clave, String titulo) {
@@ -63,7 +69,8 @@ final class Tarjeta {
                 && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
                 && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla)
-                && Objects.equals(icono, o.icono);
+                && Objects.equals(icono, o.icono) && Objects.equals(fondoIcono, o.fondoIcono)
+                && Objects.equals(colorProgreso, o.colorProgreso);
     }
 
     static final class Builder {
@@ -82,6 +89,8 @@ final class Tarjeta {
         private boolean tarroBloqueado;
         private String tarroDescripcion;
         private Integer icono;
+        private Integer fondoIcono;
+        private Integer colorProgreso;
         private Runnable alTocarTarro;
         private String ardilla;
 
@@ -133,6 +142,19 @@ final class Tarjeta {
 
         Builder icono(int dibujo) {
             icono = dibujo;
+            return this;
+        }
+
+        /** Icono sobre un fondo propio (el sobre del presupuesto). */
+        Builder icono(int dibujo, int fondo) {
+            icono = dibujo;
+            fondoIcono = fondo;
+            return this;
+        }
+
+        Builder progreso(Integer p, int color) {
+            progreso = p;
+            colorProgreso = color;
             return this;
         }
 

@@ -6,10 +6,12 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import es.upm.tfg.app.R;
 import es.upm.tfg.app.databinding.ItemTarjetaBinding;
 
 /** Pinta una lista de {@link Tarjeta}. Sirve para todas las listas de la iteración 3. */
@@ -45,6 +47,8 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.progreso.setVisibility(t.progreso == null ? View.GONE : View.VISIBLE);
         if (t.progreso != null) {
             b.progreso.setProgress(t.progreso);
+            b.progreso.setIndicatorColor(ContextCompat.getColor(b.progreso.getContext(),
+                    t.colorProgreso == null ? R.color.primario : t.colorProgreso));
         }
         b.secundario.setVisibility(t.textoSecundario == null ? View.GONE : View.VISIBLE);
         b.secundario.setText(t.textoSecundario);
@@ -65,6 +69,15 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.icono.setVisibility(t.icono == null ? View.GONE : View.VISIBLE);
         if (t.icono != null) {
             b.icono.setImageResource(t.icono);
+            b.icono.setBackgroundResource(t.fondoIcono == null ? R.drawable.fondo_icono : t.fondoIcono);
+            float dp = b.icono.getResources().getDisplayMetrics().density;
+            if (t.fondoIcono == null) {
+                int p = Math.round(4 * dp);
+                b.icono.setPadding(p, p, p, p);
+            } else {
+                // Dentro del sobre: por debajo de la solapa.
+                b.icono.setPadding(Math.round(15 * dp), Math.round(20 * dp), Math.round(15 * dp), Math.round(9 * dp));
+            }
         }
         b.ardilla.setVisibility(t.ardilla == null ? View.GONE : View.VISIBLE);
         b.ardilla.setText(t.ardilla);

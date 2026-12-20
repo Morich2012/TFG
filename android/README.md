@@ -250,6 +250,15 @@ app/src/main/java/es/upm/tfg/app/
   más veces le han aprobado («= 3 veces «Hacer la cama»»), porque un niño entiende mejor el esfuerzo que
   los números (`CosteCompra`). Antes de pagar, el diálogo enseña el monedero antes y después y el coste de
   oportunidad: cuántas semanas más tarde llenaría su hucha más cercana a su ritmo y hacia qué fecha.
+- **Presupuesto con sobres y la ardilla** (iteración 4): cada partida es un sobre con el icono de su
+  categoría y una barra verde, naranja desde el 80 % y roja al pasarse (el texto dice lo mismo, para no
+  depender del color). El hijo planifica repartiendo su paga de la semana (la parte que no va sola a la
+  hucha; sin paga, lo que tiene en el monedero) en sobres con − y +; lo que no reparte queda para ahorrar.
+  La ardilla comenta el reparto (si se pasa de lo que tiene, si deja vacío un sobre en el que gastó la
+  semana pasada o cuánto ahorrará), resume la semana («llevas 30 de 50; te quedan 4 días»), avisa en el
+  sobre casi vacío y, al empezar la semana, cuenta cómo fue la anterior. Si se pasa, solo avisa, sin
+  regañar: equivocarse con su dinero también enseña. Empezada la semana los sobres solo bajan (regla del
+  servidor) y el + se apaga.
 
 ## Limitaciones conocidas
 
@@ -259,6 +268,6 @@ app/src/main/java/es/upm/tfg/app/
   el menú *Actualizar*.
 - La interfaz se está rehaciendo por partes (iteración 4, bloque 8): ya están la base visual, las
   pestañas del hijo y el inicio del adulto, la guía de bienvenida, las pantallas vacías, los tarros y
-  las celebraciones y la tienda; falta el presupuesto con sobres.
+  las celebraciones, la tienda y el presupuesto con sobres.
 - En el emulador, el arranque en frío de la versión de depuración tarda unos 5 s (igual que antes del
   bloque 8); queda por medir en un móvil real con la versión firmada.
