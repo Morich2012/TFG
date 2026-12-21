@@ -52,6 +52,33 @@ En un móvil real conectado a la misma wifi hay que indicar la IP del ordenador:
 y añadir esa IP a `app/src/main/res/xml/seguridad_red.xml`, porque la app solo permite HTTP sin
 cifrar hacia el emulador (en producción la API iría por HTTPS).
 
+### APK para las familias
+
+El APK que se reparte va firmado y apunta al servidor con HTTPS (ver `../docs/despliegue.md`). La clave
+de firma **no está en el repositorio**: se crea una vez y se guarda fuera (si se pierde, las familias
+tendrían que desinstalar la app para instalar la siguiente versión).
+
+1. Crear la clave (una sola vez; guardar el `.jks` y la contraseña en un sitio seguro):
+   ```powershell
+   keytool -genkeypair -keystore C:\claves\familias.jks -alias hucha -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12
+   ```
+2. **Desde GitHub** (recomendado): crear tres secretos del repositorio
+   ```powershell
+   gh secret set FIRMA_ALIAS --body hucha
+   gh secret set FIRMA_CONTRASENA          # la pide sin que se vea
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\claves\familias.jks")) | gh secret set FIRMA_KEYSTORE_BASE64
+   ```
+   y lanzar Actions ▸ «APK para las familias» ▸ *Run workflow* con la URL del servidor. El APK queda
+   como artefacto de la ejecución (30 días). Cada ejecución sube el `versionCode`, así que se instala
+   encima del anterior sin perder la sesión.
+3. **Desde el PC:** poner en `%USERPROFILE%\.gradle\gradle.properties` (fuera del repo)
+   `FIRMA_ARCHIVO=C:/claves/familias.jks`, `FIRMA_CONTRASENA=...` y `FIRMA_ALIAS=hucha`, y ejecutar
+   `.\gradlew.bat assembleRelease -PapiUrl=https://SERVIDOR/api/v1/ -PVERSION_CODE=2`.
+
+Sin la clave, `assembleRelease` genera un APK sin firmar, que Android no deja instalar. Las familias lo
+instalan abriendo el archivo en el móvil y permitiendo «instalar apps desconocidas» para el navegador o
+el gestor de archivos.
+
 ## Pruebas
 
 ```bash
