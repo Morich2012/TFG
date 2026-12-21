@@ -18,6 +18,7 @@ automático se ejecuta en cada *pull request* con GitHub Actions, y no se fusion
 | Contrato | Que el código implementa exactamente `openapi.yaml` (rutas, métodos, `operationId`, `x-mecanica`) | `ContratoApiTest` | Cada PR |
 | Base de datos | Disparadores de saldos, libro de solo inserción, restricciones | `LibroContableTest`, `EsquemaIteracion4Test` | Cada PR |
 | Extremo a extremo | Crear una familia completa por la API contra el backend empaquetado | `herramientas/datos_demo.py --estricto` (`demo.yml`) | Cada PR que toca el backend |
+| Rendimiento | Tiempo de respuesta de las 8 lecturas principales (RNF-12: < 1 s; medido: P95 ≤ 13 ms) | `herramientas/medir_tiempos.py` (`demo.yml`) | Cada PR que toca el backend |
 | Manual | Cada bloque de la interfaz en un móvil real (OnePlus, Android 13, letra grande) | adb, capturas | Antes de fusionar los PR de la app |
 | Usuarios | Usabilidad percibida | SUS con 3-5 familias (`docs/evaluacion/`) | 27 dic-4 ene |
 
@@ -73,5 +74,6 @@ pruebas nuevas de la lógica que los causaba.
 - `backend.yml`: `./mvnw verify` (compila y pasa las pruebas de integración) y construye la imagen de
   producción.
 - `android.yml`: `assembleDebug testDebugUnitTest lintDebug` y guarda el APK de depuración.
-- `demo.yml`: prueba de extremo a extremo con el backend empaquetado y PostgreSQL.
+- `demo.yml`: prueba de extremo a extremo con el backend empaquetado y PostgreSQL, y medición de
+  tiempos de respuesta.
 - `apk.yml` (manual): APK firmado para las familias.
