@@ -44,8 +44,7 @@ public class FilaTitulo extends ViewGroup {
         cifra.measure(libre, alto);
         titulo.measure(libre, alto);
         int cifraAncho = cifra.getMeasuredWidth();
-        boolean cabenJuntos = titulo.getMeasuredWidth() + separacion + cifraAncho <= ancho;
-        if (cabenJuntos || cifraAncho <= ancho * CIFRA_MAXIMA) {
+        if (!apilar(titulo.getMeasuredWidth(), cifraAncho, ancho, separacion)) {
             int resto = Math.max(0, ancho - separacion - cifraAncho);
             titulo.measure(MeasureSpec.makeMeasureSpec(resto, MeasureSpec.EXACTLY), alto);
             int h = Math.max(titulo.getMeasuredHeight(), cifra.getMeasuredHeight());
@@ -56,6 +55,15 @@ public class FilaTitulo extends ViewGroup {
             setMeasuredDimension(MeasureSpec.getSize(anchoSpec),
                     titulo.getMeasuredHeight() + cifra.getMeasuredHeight() + getPaddingTop() + getPaddingBottom());
         }
+    }
+
+    /**
+     * Si la cifra tiene que bajar debajo del título: solo cuando no caben en la misma línea y además
+     * la cifra ocupa más del 40 % del ancho (si es corta, es mejor que el título se parta en líneas).
+     */
+    static boolean apilar(int tituloAncho, int cifraAncho, int ancho, int separacion) {
+        boolean cabenJuntos = tituloAncho + separacion + cifraAncho <= ancho;
+        return !cabenJuntos && cifraAncho > ancho * CIFRA_MAXIMA;
     }
 
     @Override
