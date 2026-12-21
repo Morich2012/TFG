@@ -177,6 +177,8 @@
     <string name="falta_consentimiento">Hace falta tu consentimiento</string>
     <string name="falta_motivo">Escribe por qué la devuelves</string>
     <string name="titulo_tareas">Tareas</string>
+    <string name="cambiar_tarea">Cambiar la tarea</string>
+    <string name="cambiar_tarea_aviso">Los cambios valen para lo que venga. Lo que ya tiene asignado conserva la recompensa que pactasteis, y si quitas a un hijo se le borran las pendientes. Cada cuánto se repite no se puede cambiar.</string>
     <string name="nueva_tarea">Nueva tarea</string>
     <string name="sin_tareas_adulto">Aún no hay tareas. Crea una o parte de una plantilla.</string>
     <string name="tareas_sin_hijos">Primero añade a un hijo en la pantalla principal.</string>

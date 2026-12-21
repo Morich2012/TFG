@@ -82,6 +82,11 @@ public class TareasViewModel extends ModeloBase {
         accion(cliente.api().crearTarea(familiaId, tarea), null);
     }
 
+    void editar(Dto.Tarea tarea, Dto.CambiosTarea cambios) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarTarea(familiaId, tarea.id, cambios), null);
+    }
+
     void archivar(Dto.Tarea tarea) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().archivarTarea(familiaId, tarea.id), null);

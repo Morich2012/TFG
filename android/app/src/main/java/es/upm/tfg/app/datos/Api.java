@@ -37,6 +37,11 @@ public interface Api {
     @POST("familias/{familiaId}/tareas")
     Call<Dto.Tarea> crearTarea(@Path("familiaId") long familiaId, @Body Dto.NuevaTarea tarea);
 
+    /** Solo cambian los campos que vienen; lo ya asignado conserva su recompensa pactada. */
+    @PATCH("familias/{familiaId}/tareas/{tareaId}")
+    Call<Dto.Tarea> editarTarea(@Path("familiaId") long familiaId, @Path("tareaId") long tareaId,
+            @Body Dto.CambiosTarea cambios);
+
     @DELETE("familias/{familiaId}/tareas/{tareaId}")
     Call<Void> archivarTarea(@Path("familiaId") long familiaId, @Path("tareaId") long tareaId);
 
