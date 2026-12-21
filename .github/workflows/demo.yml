@@ -1,6 +1,7 @@
 # Prueba de extremo a extremo: arranca el backend con PostgreSQL de verdad y crea la familia de
 # demostración por la API (herramientas/datos_demo.py --estricto). Si una ruta, un cuerpo o una regla
-# de la API cambia sin que cambie el script, falla.
+# de la API cambia sin que cambie el script, falla. Después mide los tiempos de respuesta (RNF-12) y
+# los deja en el resumen de la ejecución.
 name: Demo
 
 on:
@@ -48,7 +49,11 @@ jobs:
           done
           cat backend.log; exit 1
       - name: Crear la familia de demostración
-        run: python3 herramientas/datos_demo.py http://localhost:8080 --estricto
+        run: python3 herramientas/datos_demo.py http://localhost:8080 --estricto --correo ci@example.org
+      - name: Medir los tiempos de respuesta (RNF-12)
+        run: |
+          python3 herramientas/medir_tiempos.py http://localhost:8080 ci@example.org demo-hucha-2026 \
+            | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Registro del backend si falla
         if: failure()
         run: tail -100 backend/backend.log
