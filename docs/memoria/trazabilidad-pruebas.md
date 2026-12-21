@@ -65,10 +65,10 @@ Estado a 21 dic 2026, con los PR #30-#38 abiertos (marcados).
 | RNF-09 | Historial de solo inserción | `LibroContableTest` (`losMovimientosNoSePuedenModificarNiBorrar`); `EsquemaIteracion4Test` (`laExperienciaSeSumaUnaVezYNoSeModifica`) |
 | RNF-10 | Acciones del hijo en tres pasos como máximo | Revisión manual de cada pantalla en el móvil (bloque 8) |
 | RNF-11 | SUS ≥ 68 | Evaluación con familias (`docs/evaluacion/`); `analisis_sus.py` con sus pruebas (#34) |
-| RNF-12 | Respuesta < 1 s | Sin prueba de carga automática; medir en el despliegue (p. ej. tiempos del registro de Caddy durante el piloto) |
+| RNF-12 | Respuesta < 1 s | `herramientas/medir_tiempos.py` en la CI (#37): P95 entre 4 y 13 ms en las 8 lecturas principales (21 dic, sin red). Falta repetirlo contra el servidor real durante el piloto |
 | RNF-13 | Android 8.0 (API 26) | `minSdk = 26` y lint (`NewApi`) en cada PR |
 | RNF-14 | Pruebas e integración continua | `.github/workflows/` (backend, android, demo #37, apk #32) |
 | RNF-15 | Despliegue con Docker | Job `imagen` de `backend.yml` (#31): construye la imagen y valida `despliegue/compose.yaml` |
 
-**Huecos que conviene decir en la memoria:** RNF-12 (rendimiento) no tiene prueba automática, y
-RNF-10 y RF-28 se comprueban a mano. No hay pruebas automáticas de la interfaz (Espresso).
+**Huecos que conviene decir en la memoria:** RNF-12 se ha medido con pocos datos y sin red (no es
+una prueba de carga con muchas familias a la vez), y RNF-10 y RF-28 se comprueban a mano. No hay pruebas automáticas de la interfaz (Espresso).
