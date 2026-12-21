@@ -9,6 +9,7 @@ de `docs/diseno/api/openapi.yaml`.
 |---|---|---|
 | Adulto | Crear familia | Registrar la familia y su adulto administrador, aceptando la privacidad; entra directamente |
 | Adulto | Acceso | Entrar con correo y contraseña |
+| Adulto | Invitar a otro adulto (iteración 4) | El administrador genera en «Familia» un código de invitación (48 h, un solo uso); el otro adulto pulsa en el inicio «Tengo una invitación de otro adulto» y escribe el código, su nombre, su correo y una contraseña, y entra como adulto |
 | Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil; añadir hijos (nombre, año de nacimiento opcional y consentimiento) |
 | Adulto | Tareas | Ver las tareas, crearlas en blanco o desde una plantilla (una vez, cada día o algunos días de la semana, para uno o varios hijos) y archivarlas |
 | Hijo | Vincular | Vincular su móvil con el código de un solo uso que genera un adulto |

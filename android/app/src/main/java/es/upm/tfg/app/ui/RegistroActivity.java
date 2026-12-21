@@ -1,6 +1,10 @@
 package es.upm.tfg.app.ui;
 
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Patterns;
 import android.view.View;
 
@@ -15,12 +19,21 @@ import es.upm.tfg.app.databinding.ActivityRegistroBinding;
 /**
  * Alta de una familia nueva (POST /familias): crea la familia y su adulto administrador y deja la
  * sesión abierta. Así una familia puede empezar a usar la app sin que nadie le prepare los datos.
+ * Con {@link #unirse} es la misma pantalla para un segundo adulto: en lugar del nombre de la
+ * familia escribe el código de invitación (POST /sesiones con CODIGO_INVITACION).
  */
 public class RegistroActivity extends AppCompatActivity {
 
     private static final int MINIMO_CONTRASENA = 8;
+    private static final String EXTRA_INVITACION = "invitacion";
 
     private ActivityRegistroBinding vista;
+    private boolean invitacion;
+
+    /** Abre la pantalla para unirse a una familia con un código de invitación. */
+    static void unirse(Context c) {
+        c.startActivity(new Intent(c, RegistroActivity.class).putExtra(EXTRA_INVITACION, true));
+    }
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -28,6 +41,15 @@ public class RegistroActivity extends AppCompatActivity {
         vista = ActivityRegistroBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
+        invitacion = getIntent().getBooleanExtra(EXTRA_INVITACION, false);
+        if (invitacion) {
+            setTitle(R.string.unirse_titulo);
+            vista.ayuda.setText(R.string.unirse_ayuda);
+            vista.campoFamilia.setHint(getString(R.string.codigo_invitacion));
+            vista.familia.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                    | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            vista.crear.setText(R.string.unirse_boton);
+        }
         vista.crear.setOnClickListener(v -> crear());
     }
 
@@ -37,7 +59,8 @@ public class RegistroActivity extends AppCompatActivity {
         String correo = AccesoAdultoActivity.texto(vista.correo.getText());
         String contrasena = vista.contrasena.getText() == null ? "" : vista.contrasena.getText().toString();
         boolean correoValido = Patterns.EMAIL_ADDRESS.matcher(correo).matches();
-        vista.campoFamilia.setError(familia.isEmpty() ? getString(R.string.falta_nombre) : null);
+        vista.campoFamilia.setError(familia.isEmpty()
+                ? getString(invitacion ? R.string.falta_codigo : R.string.falta_nombre) : null);
         vista.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
         vista.campoCorreo.setError(correoValido ? null : getString(R.string.correo_invalido));
         vista.campoContrasena.setError(contrasena.length() >= MINIMO_CONTRASENA ? null
@@ -49,7 +72,10 @@ public class RegistroActivity extends AppCompatActivity {
         }
         ocupado(true);
         ClienteApi cliente = Navegacion.app(this).cliente();
-        cliente.enviar(cliente.api().registrarFamilia(new Dto.Registro(familia, nombre, correo, contrasena, true)),
+        cliente.enviar(invitacion
+                        ? cliente.api().crearSesion(Dto.PeticionSesion.conCodigoInvitacion(familia.toUpperCase(
+                                java.util.Locale.ROOT), nombre, correo, contrasena, Build.MODEL))
+                        : cliente.api().registrarFamilia(new Dto.Registro(familia, nombre, correo, contrasena, true)),
                 new ClienteApi.Resultado<Dto.Sesion>() {
                     @Override
                     public void ok(Dto.Sesion sesion) {

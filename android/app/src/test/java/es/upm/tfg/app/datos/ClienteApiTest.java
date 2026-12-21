@@ -1,6 +1,7 @@
 package es.upm.tfg.app.datos;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -125,6 +126,26 @@ public class ClienteApiTest {
         RecordedRequest r = servidor.takeRequest();
         assertEquals("POST", r.getMethod());
         assertEquals("/api/v1/familias/1/miembros/2/codigos-vinculacion", r.getPath());
+    }
+
+    @Test
+    public void unSegundoAdultoSeUneConLaInvitacion() throws Exception {
+        servidor.enqueue(json(201, "{\"codigo\":\"ABCD-1234\",\"expiraEn\":\"2026-12-24T18:00:00Z\"}"));
+        servidor.enqueue(json(201, String.format(SESION, "acceso-1", "refresco-1")));
+
+        assertEquals("ABCD-1234", cliente.ejecutar(cliente.api().invitarAdulto(1)).codigo);
+        cliente.ejecutar(cliente.api().crearSesion(Dto.PeticionSesion.conCodigoInvitacion("ABCD-1234", "Papá",
+                "papa@example.org", "contrasena-1", "Pixel")));
+
+        RecordedRequest invitar = servidor.takeRequest();
+        assertEquals("POST", invitar.getMethod());
+        assertEquals("/api/v1/familias/1/invitaciones", invitar.getPath());
+        String cuerpo = servidor.takeRequest().getBody().readUtf8();
+        assertTrue(cuerpo, cuerpo.contains("\"tipo\":\"CODIGO_INVITACION\""));
+        assertTrue(cuerpo, cuerpo.contains("\"codigo\":\"ABCD-1234\""));
+        assertTrue(cuerpo, cuerpo.contains("\"nombre\":\"Papá\""));
+        assertTrue(cuerpo, cuerpo.contains("\"aceptaPrivacidad\":true"));
+        assertFalse(cuerpo, cuerpo.contains("tokenRefresco"));
     }
 
     @Test
