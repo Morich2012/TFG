@@ -229,6 +229,19 @@ paths:
         '400': { $ref: '#/components/responses/Invalida' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+    delete:
+      tags: [Familia]
+      operationId: borrarFamilia
+      summary: Borra la familia y todos sus datos (RGPD art. 17, derecho de supresión)
+      description: |
+        Borra para siempre la familia, sus miembros, cuentas, movimientos, tareas, dispositivos y el
+        resto de sus datos con la función `borrar_familia` de la base de datos. No se puede deshacer.
+        Solo el administrador de la familia.
+      x-roles: [ADULTO_ADMIN]
+      responses:
+        '204': { description: Familia borrada }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
 
   /familias/{familiaId}/miembros:
     parameters:

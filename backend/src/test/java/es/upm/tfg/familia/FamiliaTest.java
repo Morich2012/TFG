@@ -152,6 +152,34 @@ class FamiliaTest extends PruebaIntegracion {
     }
 
     @Test
+    void elAdministradorBorraLaFamiliaConTodosSusDatos() throws Exception {
+        String email = correoNuevo();
+        Sesion admin = registrarFamilia(email, "contrasena-segura");
+        Sesion papa = unirseComoAdulto(admin);
+        long hijo = altaHijo(admin, "Lucía", 2017, "1234");
+        Sesion movilHijo = vincularHijo(admin, hijo);
+        ingresar(admin, hijo, 50);   // con movimientos en el libro, que normalmente no se pueden borrar
+        Sesion otra = registrarFamilia();
+
+        mvc.perform(con(papa, delete(fam(papa)))).andExpect(status().isForbidden());
+        mvc.perform(con(movilHijo, delete(fam(movilHijo)))).andExpect(status().isForbidden());
+        mvc.perform(con(admin, delete(fam(admin)))).andExpect(status().isNoContent());
+
+        long familia = admin.familiaId();
+        for (String tabla : new String[] {"familia WHERE id", "miembro WHERE familia_id", "cuenta WHERE familia_id"}) {
+            assertThat(jdbc.sql("SELECT count(*) FROM " + tabla + " = ?").param(familia).query(Long.class).single())
+                    .as(tabla).isZero();
+        }
+        // Los tokens que quedan ya no sirven y el correo se puede volver a usar.
+        mvc.perform(con(admin, get(fam(admin)))).andExpect(status().isNotFound());
+        mvc.perform(json(post("/api/v1/sesiones"), "{\"tipo\":\"TOKEN_REFRESCO\",\"tokenRefresco\":\"%s\"}"
+                .formatted(movilHijo.tokenRefresco()))).andExpect(status().isUnauthorized());
+        registrarFamilia(email, "contrasena-segura");
+        // Las demás familias no se tocan.
+        mvc.perform(con(otra, get(fam(otra)))).andExpect(status().isOk());
+    }
+
+    @Test
     void soloElAdministradorDaDeBajaYNadieLoDaDeBajaAEl() throws Exception {
         Sesion admin = registrarFamilia();
         Sesion papa = unirseComoAdulto(admin);
