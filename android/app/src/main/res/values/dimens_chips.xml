@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Avatar o icono dentro de un chip de opción (Chips). -->
+    <dimen name="icono_chip">28dp</dimen>
+</resources>

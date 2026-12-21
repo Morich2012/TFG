@@ -5,8 +5,6 @@ import java.util.List;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -34,6 +32,8 @@ public class RetosActivity extends AppCompatActivity {
     /** Solo desde la ficha de un hijo: sus retos. */
     static final String EXTRA_HIJO = "hijo";
     static final String EXTRA_NOMBRE = "nombre";
+    /** Valor del chip «todas las categorías» en los retos en que la categoría es opcional. */
+    private static final long SIN_CATEGORIA = -1;
 
     private ActivityRetosBinding vista;
     private RetosViewModel modelo;
@@ -164,51 +164,50 @@ public class RetosActivity extends AppCompatActivity {
             return;
         }
         DialogoRetoBinding d = DialogoRetoBinding.inflate(getLayoutInflater());
-        List<String> nombres = new ArrayList<>();
         for (Dto.Miembro m : e.hijos) {
-            nombres.add(m.nombre);
+            Chips.opcion(d.hijo, m.nombre, m.id, Avatares.dibujo(m.avatar));
         }
-        d.hijo.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, nombres));
         boolean unSoloHijo = e.hijos.size() == 1;
+        Chips.marcar(d.hijo, e.hijos.get(0).id);
         d.hijo.setVisibility(unSoloHijo ? View.GONE : View.VISIBLE);
         d.tituloHijo.setVisibility(unSoloHijo ? View.GONE : View.VISIBLE);
-        d.tipo.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
-                getResources().getStringArray(R.array.tipos_reto)));
+        String[] nombresTipos = getResources().getStringArray(R.array.tipos_reto);
+        for (int i = 0; i < nombresTipos.length; i++) {
+            Chips.opcion(d.tipo, nombresTipos[i], i);
+        }
+        Chips.marcar(d.tipo, 0);
         String[] explicaciones = getResources().getStringArray(R.array.tipos_reto_explicacion);
         String[] pistas = getResources().getStringArray(R.array.tipos_reto_objetivo);
         d.recompensa.setText("20");
 
         Runnable ajustar = () -> {
-            int i = d.tipo.getSelectedItemPosition();
+            int i = tipoElegido(d);
             String tipo = Retos.TIPOS.get(i);
             d.explicacionTipo.setText(explicaciones[i]);
             boolean objetivo = Retos.conObjetivo(tipo);
             d.campoObjetivo.setVisibility(objetivo ? View.VISIBLE : View.GONE);
             d.campoObjetivo.setHint(pistas[i]);
             Retos.Categoria c = Retos.categoria(tipo);
-            List<String> categorias = new ArrayList<>();
+            Long antes = Chips.elegido(d.categoria);
+            d.categoria.removeAllViews();
             if (c == Retos.Categoria.OPCIONAL) {
-                categorias.add(getString(R.string.reto_todas_categorias));
+                Chips.opcion(d.categoria, getString(R.string.reto_todas_categorias), SIN_CATEGORIA);
             }
             for (Dto.Categoria x : e.categorias) {
-                categorias.add(x.nombre);
+                Chips.opcion(d.categoria, x.nombre, x.id, Iconos.categoria(x.icono));
             }
-            d.categoria.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, categorias));
+            if (antes != null) {
+                Chips.marcar(d.categoria, antes);
+            }
+            if (Chips.elegido(d.categoria) == null && d.categoria.getChildCount() > 0) {
+                d.categoria.check(d.categoria.getChildAt(0).getId());
+            }
             int visible = c == Retos.Categoria.NO ? View.GONE : View.VISIBLE;
             d.categoria.setVisibility(visible);
             d.tituloCategoria.setVisibility(visible);
         };
         ajustar.run();
-        d.tipo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> padre, View v, int posicion, long id) {
-                ajustar.run();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> padre) {
-            }
-        });
+        d.tipo.setOnCheckedStateChangeListener((g, marcados) -> ajustar.run());
 
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.reto_proponer)
@@ -216,7 +215,7 @@ public class RetosActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(R.string.reto_proponer_boton, null);
         Dialogos.aceptarSiValido(dialogo.show(), () -> {
-            String tipo = Retos.TIPOS.get(d.tipo.getSelectedItemPosition());
+            String tipo = Retos.TIPOS.get(tipoElegido(d));
             Long objetivo = null;
             if (Retos.conObjetivo(tipo)) {
                 long o = Dialogos.numero(d.objetivo.getText());
@@ -231,8 +230,8 @@ public class RetosActivity extends AppCompatActivity {
             Long categoria = null;
             Retos.Categoria c = Retos.categoria(tipo);
             if (c != Retos.Categoria.NO) {
-                int i = d.categoria.getSelectedItemPosition() - (c == Retos.Categoria.OPCIONAL ? 1 : 0);
-                categoria = i < 0 ? null : e.categorias.get(i).id;
+                Long elegida = Chips.elegido(d.categoria);
+                categoria = elegida == null || elegida == SIN_CATEGORIA ? null : elegida;
             }
             long recompensa = Dialogos.numero(d.recompensa.getText());
             d.campoRecompensa.setError(recompensa > 0 ? null : getString(R.string.reto_recompensa_invalida));
@@ -241,9 +240,16 @@ public class RetosActivity extends AppCompatActivity {
             }
             String semana = d.semana.getCheckedRadioButtonId() == R.id.siguiente
                     ? Presupuestos.lunes(java.time.LocalDate.now()).plusWeeks(1).toString() : null;
-            long hijo = e.hijos.get(unSoloHijo ? 0 : d.hijo.getSelectedItemPosition()).id;
+            Long elegido = Chips.elegido(d.hijo);
+            long hijo = elegido != null ? elegido : e.hijos.get(0).id;
             modelo.proponer(new Dto.NuevoReto(hijo, tipo, objetivo, categoria, semana, recompensa));
             return true;
         });
+    }
+
+    /** El tipo elegido, como posición en {@link Retos#TIPOS}. */
+    private static int tipoElegido(DialogoRetoBinding d) {
+        Long i = Chips.elegido(d.tipo);
+        return i == null ? 0 : i.intValue();
     }
 }
