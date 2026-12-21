@@ -168,6 +168,17 @@
     <string name="correo_invalido">Escribe un correo válido</string>
     <string name="acepto_privacidad">Acepto que se guarden los datos de la familia para usar la app. De los hijos solo se guarda el nombre y el año de nacimiento.</string>
     <string name="falta_privacidad">Hace falta aceptarlo para crear la familia</string>
+    <string name="leer_privacidad">Leer la política de privacidad</string>
+    <string name="privacidad_menu">Privacidad y datos</string>
+    <string name="privacidad_titulo">Privacidad y datos</string>
+    <string name="privacidad_texto">Esta app es un prototipo de un Trabajo Fin de Grado de la Universidad Politécnica de Madrid (ETSIINF) y solo se usa en una prueba con unas pocas familias.\n\n<b>Qué se guarda.</b> De los adultos: nombre, correo y contraseña (cifrada, nadie puede leerla). De los hijos, solo un nombre o apodo, un dibujo de animal, el año de nacimiento y un PIN cifrado: nada de correo, teléfono, fotos ni ubicación. Además, lo que hacéis en la app: tareas, monedas, huchas, compras de la tienda y respuestas a los cuestionarios.\n\n<b>Para qué.</b> Solo para que la app funcione y, de forma anónima (sin nombres), para evaluar la app en el trabajo. No hay publicidad, no se venden ni se ceden datos y las monedas no son dinero real.\n\n<b>Dónde.</b> En un servidor de la Unión Europea, con la conexión cifrada (HTTPS). En el móvil, la sesión se guarda cifrada.\n\n<b>Cuánto tiempo.</b> Hasta que termine la evaluación; después se borran todas las familias.\n\n<b>Tus derechos.</b> Un adulto puede dar de baja a un miembro (sus datos se anonimizan) y el administrador puede borrar la familia entera desde aquí cuando quiera. Para cualquier duda o para ejercer otros derechos (acceso, rectificación), escribe al responsable de la prueba.</string>
+    <string name="privacidad_borrar">Borrar la familia</string>
+    <string name="borrar_familia_titulo">¿Borrar la familia y todos sus datos?</string>
+    <string name="borrar_familia_texto">Se borran para siempre todos los miembros, monedas, huchas, tareas y el historial de la familia, también en los móviles de los hijos. No se puede deshacer.\n\nPara confirmarlo, escribe BORRAR.</string>
+    <string name="borrar_familia_palabra">BORRAR</string>
+    <string name="borrar_familia_pista">Escribe BORRAR</string>
+    <string name="borrar_familia_no_coincide">Escribe BORRAR en mayúsculas para confirmarlo.</string>
+    <string name="familia_borrada">La familia y todos sus datos se han borrado.</string>
     <string name="anadir_hijo">Añadir hijo</string>
     <string name="anadir">Añadir</string>
     <string name="nombre_hijo">Nombre</string>

@@ -43,6 +43,10 @@ public interface Api {
     @DELETE("sesiones/actual")
     Call<Void> cerrarSesion();
 
+    /** RGPD art. 17: borra la familia y todos sus datos. Solo el administrador. */
+    @DELETE("familias/{familiaId}")
+    Call<Void> borrarFamilia(@Path("familiaId") long familiaId);
+
     @GET("familias/{familiaId}/miembros")
     Call<List<Dto.Miembro>> listarMiembros(@Path("familiaId") long familiaId);
 

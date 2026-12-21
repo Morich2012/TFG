@@ -36,7 +36,8 @@ semanales (RF-24), que no tenían API: el contrato gana 5 operaciones (`proponer
 hermanos (RF-13) y hucha bloqueada con premio por esperar (RF-20): `transferir` y `bloquearHucha`, y
 el contrato queda **completo: 75 de 75**. Bloque 8 (interfaz): las felicitaciones de los adultos a un hijo,
 que la app necesitaba para «Felicítale»: `felicitar`, `listarFelicitaciones` y `leerFelicitacion`, con lo que
-el contrato tiene **78 de 78**.
+el contrato tiene **78 de 78**. Bloque 9 (piloto): `borrarFamilia` (`DELETE /familias/{id}`, solo el
+administrador) para que una familia pueda borrar todos sus datos (RGPD art. 17) con `borrar_familia`: **79 de 79**.
 
 ## Cómo ejecutarlo
 
