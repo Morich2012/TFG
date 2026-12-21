@@ -7,6 +7,7 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 |---|---|---|
 | [`cifras.py`](cifras.py) | Tabla con el tamaño del proyecto: operaciones, tablas, líneas, pruebas, pantallas... | `python docs/memoria/cifras.py` (justo antes de entregar) |
 | [`tabla_operaciones.py`](tabla_operaciones.py) → [`operaciones.md`](operaciones.md) | Todas las operaciones de la API por grupo, con roles y mecánica (anexo de la API) | `python docs/memoria/tabla_operaciones.py > docs/memoria/operaciones.md` |
+| [`borrador-pruebas.md`](borrador-pruebas.md) | Borrador del capítulo de pruebas: estrategia, tabla de pruebas por clase, fallos encontrados en el móvil, CI | Reescribirlo y actualizar las cifras |
 | [`diagramas.md`](diagramas.md) | Arquitectura, capas del backend, despliegue, libro de movimientos, vinculación del móvil y modelo de datos (Mermaid) | Editar y exportar a SVG/PNG |
 
 ## Dónde está el material de cada parte de la memoria
@@ -22,7 +23,7 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 | **Diseño: API (cap. 4.3, pendiente)** | `docs/diseno/api/diseno-rest.md` (reglas con fuentes), `openapi.yaml`, `operaciones.md` | Pasar la tabla de reglas y un resumen de `operaciones.md` al capítulo |
 | Diseño: interfaz | Decisiones del bloque 8 en `android/README.md` (ardilla, colores, tarros, sobres...) | Capturas del móvil (hacerlas con los datos de demostración) |
 | Implementación | Decisiones por iteración en `backend/README.md` y `android/README.md`; historial de PR en GitHub | — |
-| Pruebas | `cifras.py` (número de pruebas), `backend/README.md` § Pruebas, CI en `.github/workflows/` | — |
+| Pruebas | `borrador-pruebas.md`, `cifras.py` (número de pruebas), `backend/README.md` § Pruebas, CI en `.github/workflows/` | — |
 | Despliegue | `docs/despliegue.md`, `despliegue/`, `diagramas.md` (3) | Datos reales del despliegue (región, coste) |
 | Evaluación y resultados | `docs/evaluacion/` (protocolo, SUS, análisis) | Resultados del piloto y de las familias |
 | Capítulo exploratorio blockchain (T9) | `poc/`, `docs/*poc*`, `docs/alternativas-sin-metamask.md` | — |
