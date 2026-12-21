@@ -471,10 +471,34 @@
     <string name="presupuesto_sin_partida">No estaba en tu presupuesto.</string>
     <string name="presupuesto_pasada_cumplida">La semana pasada cumpliste tu presupuesto. ¡Bien planificado!</string>
     <string name="presupuesto_pasada_no">La semana pasada te saliste del presupuesto. Mira en qué se te fue y ajústalo.</string>
-    <string name="presupuesto_ayuda">Escribe cuánto piensas gastar en cada cosa. Deja en blanco lo que no vayas a comprar: si luego gastas en ello, te sales del presupuesto.</string>
     <string name="presupuesto_solo_bajar">La semana ya ha empezado: puedes bajar un límite o quitarlo, pero no subirlo.</string>
-    <string name="presupuesto_limite_invalido">Escribe un número de monedas.</string>
     <string name="presupuesto_vacio">Pon al menos una categoría.</string>
+    <!-- Bloque 8.5d: sobres y la ardilla -->
+    <string name="sobres_cuentas_paga">Tu paga de la semana: %1$s · En sobres: %2$s · Al ahorro: %3$s</string>
+    <string name="sobres_cuentas_monedero">En tu monedero: %1$s · En sobres: %2$s · Te quedan: %3$s</string>
+    <string name="sobres_cuentas_sin_base">En sobres: %1$s</string>
+    <string name="sobres_ayuda">Pon en cada sobre lo que piensas gastar esta semana. Un sobre a 0 significa que no comprarás nada de eso.</string>
+    <string name="signo_menos">−</string>
+    <string name="signo_mas">+</string>
+    <string name="sobres_menos">Quitar de %1$s</string>
+    <string name="sobres_mas">Poner en %1$s</string>
+    <string name="sobres_cantidad">%1$s: %2$s</string>
+    <string name="consejo_nada">Reparte tu dinero en sobres: así decides antes en qué lo vas a gastar.</string>
+    <string name="consejo_mas_de_lo_que_tienes">Has puesto en los sobres %1$s más de lo que tienes. ¿Qué sobre puedes bajar?</string>
+    <string name="consejo_olvida">La semana pasada gastaste %2$s en «%1$s» y ahora ese sobre está vacío. ¿Seguro que no lo necesitarás?</string>
+    <string name="consejo_sobra">Te sobran %1$s sin repartir: se quedan para ahorrar. ¡Bien pensado!</string>
+    <string name="consejo_justo">Lo has repartido todo. Recuerda que también puedes dejar algo para ahorrar.</string>
+    <string name="resumen_semana">Llevas gastado %1$s de %2$s esta semana. %3$s</string>
+    <plurals name="quedan_dias">
+        <item quantity="one">Hoy es el último día.</item>
+        <item quantity="other">Te quedan %1$d días.</item>
+    </plurals>
+    <string name="sobre_casi_vacio">¡Ojo! Solo te quedan %1$s en «%2$s» hasta el lunes.</string>
+    <string name="sobre_pasado">Te has pasado %1$s en «%2$s». No pasa nada: la semana que viene puedes darle más a este sobre o gastar un poco menos.</string>
+    <string name="sobre_sin_partida">Has gastado %1$s en «%2$s», que no tenía sobre. La próxima semana, ¿le haces uno?</string>
+    <string name="cierre_cumplido">¡La semana pasada cumpliste todos tus sobres! Lo que no gastaste sigue siendo tuyo.</string>
+    <string name="cierre_pasado">La semana pasada te pasaste %1$s en «%2$s». Para esta, prueba a darle un poco más a ese sobre o a gastar menos en él.</string>
+    <string name="cierre_parcial">La semana pasada cumpliste en «%1$s», pero te pasaste %2$s en «%3$s». Esta semana, ¿le das un poco más a ese sobre?</string>
     <string name="presupuesto_aviso_queda_poco">Con esta compra llevarás %2$s de %3$s en «%1$s»: casi has llegado a tu límite.</string>
     <string name="presupuesto_aviso_se_pasa">Con esta compra te pasas de tu presupuesto en «%1$s»: llevarías %2$s y tu límite es %3$s.</string>
     <string name="presupuesto_aviso_sin_partida">«%1$s» no está en tu presupuesto de esta semana: si lo compras, te sales del presupuesto.</string>

@@ -40,12 +40,11 @@
                     android:layout_marginBottom="8dp"
                     android:text="@string/presupuesto_explicacion" />
 
-                <TextView
+                <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/pasada"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
