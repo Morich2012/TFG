@@ -22,6 +22,8 @@ decidáis en casa.
    correo y una contraseña. Antes podéis leer la política de privacidad.
 2. En la pestaña «Familia», pulsad «Añadir hijo»: nombre o apodo, año de nacimiento y un animal como
    avatar. **No hace falta ni se guarda** el correo, el teléfono ni fotos del niño.
+3. ¿Sois dos adultos? En «Familia», pulsad «Invitar a otro adulto». El otro adulto instala la app,
+   pulsa «Tengo una invitación de otro adulto» y escribe el código (vale 48 horas).
 
 ## 3. Vincular el móvil de cada hijo (1 minuto por hijo)
 
