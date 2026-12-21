@@ -152,8 +152,9 @@ public class PresupuestoActivity extends AppCompatActivity {
                 String aviso = esActual && !soloVer ? avisoSobre(x) : null;
                 lista.add(Tarjeta.de(semana + "-" + x.categoria.id, x.categoria.nombre)
                         .icono(Iconos.categoria(x.categoria.icono), R.drawable.fondo_sobre)
-                        .cifra(getString(R.string.presupuesto_gastado, Textos.monedas(this, x.gastado),
-                                Textos.monedas(this, x.limite)))
+                        // Corta («3 de 10»): con «monedas» dos veces no cabe el nombre del sobre.
+                        .cifra(getString(R.string.presupuesto_gastado, String.valueOf(x.gastado),
+                                String.valueOf(x.limite)))
                         .detalle(detalle(x, aviso == null))
                         .progreso(Presupuestos.barra(x), colorSobre(x))
                         .ardilla(aviso)

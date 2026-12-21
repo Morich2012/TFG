@@ -1,42 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reparto de la paga en sobres (bloque 8.5d): la ardilla comenta y cada sobre tiene − y +. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Reparto de la paga en sobres (bloque 8.5d): la ardilla y las cuentas quedan fijas arriba, para
+     que se vea el aviso al tocar un sobre de abajo; solo se desplazan los sobres. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="4dp">
 
-    <LinearLayout
+    <es.upm.tfg.app.ui.Vacio
+        android:id="@+id/consejo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="4dp">
+        android:accessibilityLiveRegion="polite" />
 
-        <es.upm.tfg.app.ui.Vacio
-            android:id="@+id/consejo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite" />
+    <TextView
+        android:id="@+id/cuentas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        android:textColor="@color/tinta" />
 
-        <TextView
-            android:id="@+id/cuentas"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
-            android:textColor="@color/tinta" />
-
-        <TextView
-            android:id="@+id/ayuda"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodySmall" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fadeScrollbars="false">
 
         <LinearLayout
-            android:id="@+id/sobres"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical" />
-    </LinearLayout>
-</ScrollView>
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ayuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+
+            <LinearLayout
+                android:id="@+id/sobres"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

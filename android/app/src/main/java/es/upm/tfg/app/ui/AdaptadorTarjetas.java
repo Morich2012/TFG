@@ -11,6 +11,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.function.Function;
+
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.databinding.ItemTarjetaBinding;
 
@@ -37,6 +39,22 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         return new Vista(ItemTarjetaBinding.inflate(LayoutInflater.from(padre.getContext()), padre, false));
     }
 
+    /**
+     * Ejecuta la acción de la tarjeta que hay ahora en esa fila. Si el contenido visible no cambia,
+     * DiffUtil no vuelve a pintar la fila, así que la acción se busca al pulsar: si no, usaría los
+     * datos de la carga anterior (p. ej., el estado vacío del principio).
+     */
+    private void ejecutar(Vista v, Function<Tarjeta, Runnable> accion) {
+        int posicion = v.getBindingAdapterPosition();
+        if (posicion == RecyclerView.NO_POSITION) {
+            return;
+        }
+        Runnable r = accion.apply(getItem(posicion));
+        if (r != null) {
+            r.run();
+        }
+    }
+
     @Override
     public void onBindViewHolder(@NonNull Vista v, int posicion) {
         Tarjeta t = getItem(posicion);
@@ -52,19 +70,19 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         }
         b.secundario.setVisibility(t.textoSecundario == null ? View.GONE : View.VISIBLE);
         b.secundario.setText(t.textoSecundario);
-        b.secundario.setOnClickListener(t.secundaria == null ? null : x -> t.secundaria.run());
+        b.secundario.setOnClickListener(t.secundaria == null ? null : x -> ejecutar(v, c -> c.secundaria));
         b.principal.setVisibility(t.textoPrincipal == null ? View.GONE : View.VISIBLE);
         b.principal.setText(t.textoPrincipal);
         b.principal.setEnabled(t.principalActivo);
-        b.principal.setOnClickListener(t.principal == null ? null : x -> t.principal.run());
+        b.principal.setOnClickListener(t.principal == null ? null : x -> ejecutar(v, c -> c.principal));
         b.getRoot().setClickable(t.alPulsar != null);
-        b.getRoot().setOnClickListener(t.alPulsar == null ? null : x -> t.alPulsar.run());
+        b.getRoot().setOnClickListener(t.alPulsar == null ? null : x -> ejecutar(v, c -> c.alPulsar));
         b.tarro.setVisibility(t.tarro == null ? View.GONE : View.VISIBLE);
         if (t.tarro != null) {
             b.tarro.poner(t.tarro, t.tarroBloqueado);
             b.tarro.setContentDescription(t.tarroDescripcion);
             b.tarro.setClickable(t.alTocarTarro != null);
-            b.tarro.setOnClickListener(t.alTocarTarro == null ? null : x -> t.alTocarTarro.run());
+            b.tarro.setOnClickListener(t.alTocarTarro == null ? null : x -> ejecutar(v, c -> c.alTocarTarro));
         }
         b.icono.setVisibility(t.icono == null ? View.GONE : View.VISIBLE);
         if (t.icono != null) {
