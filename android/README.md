@@ -62,7 +62,10 @@ cifrar hacia el emulador (en producción la API iría por HTTPS).
 token, renovación automática cuando caduca, sesión revocada, errores de la API con su código,
 clave de idempotencia al aprobar, código de vinculación y falta de conexión. `FinanzasTest` prueba
 los cálculos que la app enseña al niño (interés simple y compuesto, periodos hasta la meta, paso
-de monedas a euros), que siguen la misma fórmula que el servidor: `floor(base × tipo / 10000)`. El workflow `.github/workflows/android.yml`
+de monedas a euros), que siguen la misma fórmula que el servidor: `floor(base × tipo / 10000)`. De la
+interfaz se prueba la lógica que no necesita un móvil: `EsperaTest` (varias llamadas a la vez avisan una
+sola vez, con el primer error), `IconosTest` (cada código y categoría del servidor tiene dibujo) y
+`TarjetaTest` (qué cuenta como contenido para que la lista repinte). El workflow `.github/workflows/android.yml`
 las pasa en cada pull request y deja el APK de depuración como artefacto.
 
 ## Estructura
