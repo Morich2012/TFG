@@ -148,7 +148,7 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problema' }
         '429':
-          description: 'Demasiados intentos de PIN (`codigo: DEMASIADOS_INTENTOS`)'
+          description: 'Demasiados intentos seguidos: 5 de PIN por dispositivo o 10 de contraseña por correo, con 15 min de espera (`codigo: DEMASIADOS_INTENTOS`)'
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problema' }

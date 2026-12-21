@@ -1,0 +1,50 @@
+# Perfil de producción: se activa con SPRING_PROFILES_ACTIVE=prod (lo hace el Dockerfile).
+# Aquí no hay valores por defecto para los secretos: si falta una variable, el servidor no arranca
+# en lugar de usar la clave pública de desarrollo.
+spring:
+  datasource:
+    url: ${BD_URL}
+    username: ${BD_USUARIO}
+    password: ${BD_CONTRASENA}
+    hikari:
+      # Una instancia pequeña (2 GB) con PostgreSQL al lado: pocas conexiones bastan.
+      maximum-pool-size: 5
+  docker:
+    compose:
+      enabled: false
+  jpa:
+    show-sql: false
+
+server:
+  # Detrás de Caddy (HTTPS): respeta X-Forwarded-Proto/For para las URL de Location y los registros.
+  forward-headers-strategy: framework
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  seguridad:
+    jwt-secreto: ${JWT_SECRETO}
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}
+
+management:
+  endpoint:
+    health:
+      show-details: never
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    root: INFO
+    # Sin SQL ni parámetros en los registros: podrían llevar nombres de los hijos.
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN

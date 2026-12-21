@@ -1,0 +1,18 @@
+# Caddy pide y renueva solo el certificado de Let's Encrypt para el dominio de .env.
+{$DOMINIO} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	# Solo la API y la salud; nada más del backend queda expuesto.
+	@api path /api/* /actuator/health
+	handle @api {
+		reverse_proxy backend:8080
+	}
+	handle {
+		respond "Hucha familiar" 200
+	}
+}

@@ -1,0 +1,52 @@
+# Producción en un único servidor (bloque 9): PostgreSQL + backend + Caddy (HTTPS automático).
+# En el servidor, dentro de esta carpeta y con el archivo .env relleno (copia de .env.ejemplo):
+#   docker compose up -d --build
+# Solo Caddy publica puertos (80 y 443); la base de datos y el backend no se ven desde fuera.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tfg
+      POSTGRES_USER: tfg
+      POSTGRES_PASSWORD: ${BD_CONTRASENA:?Falta BD_CONTRASENA en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tfg -d tfg"]
+      interval: 10s
+      retries: 10
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      BD_URL: jdbc:postgresql://postgres:5432/tfg
+      BD_USUARIO: tfg
+      BD_CONTRASENA: ${BD_CONTRASENA}
+      JWT_SECRETO: ${JWT_SECRETO:?Falta JWT_SECRETO en .env}
+      # Zona de la familia por defecto para las tareas programadas (paga, cierre del domingo).
+      TZ: Europe/Madrid
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO:?Falta DOMINIO en .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-datos:/data
+      - caddy-config:/config
+
+volumes:
+  datos:
+  caddy-datos:
+  caddy-config:

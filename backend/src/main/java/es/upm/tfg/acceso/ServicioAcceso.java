@@ -52,7 +52,7 @@ public class ServicioAcceso {
     private final CodigoAccesoRepositorio codigos;
     private final ServicioTokens tokens;
     private final PasswordEncoder codificador;
-    private final LimitadorIntentosPin limitador;
+    private final LimitadorIntentos limitador;
     private final PropiedadesSeguridad propiedades;
     private final Clock reloj;
     /** Se compara con él cuando el correo no existe, para tardar lo mismo y no revelar qué correos hay. */
@@ -60,7 +60,7 @@ public class ServicioAcceso {
 
     public ServicioAcceso(ServicioFamilia familias, MiembroRepositorio miembros, DispositivoRepositorio dispositivos,
             CodigoAccesoRepositorio codigos, ServicioTokens tokens, PasswordEncoder codificador,
-            LimitadorIntentosPin limitador, PropiedadesSeguridad propiedades, Clock reloj) {
+            LimitadorIntentos limitador, PropiedadesSeguridad propiedades, Clock reloj) {
         this.familias = familias;
         this.miembros = miembros;
         this.dispositivos = dispositivos;
@@ -100,11 +100,19 @@ public class ServicioAcceso {
     }
 
     private Sesion iniciarSesion(SesionConContrasena p) {
-        Miembro m = miembros.findByEmail(normalizar(p.email())).orElse(null);
+        String email = normalizar(p.email());
+        String clave = "correo:" + email;
+        if (limitador.estaBloqueado(clave)) {
+            throw new ErrorApi(CodigoError.DEMASIADOS_INTENTOS,
+                    "Demasiados intentos con este correo. Espera unos minutos y vuelve a probar.");
+        }
+        Miembro m = miembros.findByEmail(email).orElse(null);
         boolean correcta = codificador.matches(p.contrasena(), m == null ? hashFicticio : m.getHashContrasena());
         if (m == null || !correcta || !m.estaActivo()) {
+            limitador.registrarFallo(clave, propiedades.intentosContrasena(), propiedades.bloqueoContrasena());
             throw new ErrorApi(CodigoError.NO_AUTENTICADO, "Correo o contraseña incorrectos");
         }
+        limitador.registrarAcierto(clave);
         return abrirSesion(m, p.nombreDispositivo());
     }
 
@@ -209,14 +217,15 @@ public class ServicioAcceso {
     }
 
     private void comprobarPin(Dispositivo d, Miembro m, String pin) {
-        if (limitador.estaBloqueado(d.getId())) {
+        String clave = "pin:" + d.getId();
+        if (limitador.estaBloqueado(clave)) {
             throw new ErrorApi(CodigoError.DEMASIADOS_INTENTOS, "Has fallado el PIN demasiadas veces. Espera un poco.");
         }
         if (m.getHashPin() == null || !codificador.matches(pin, m.getHashPin())) {
-            limitador.registrarFallo(d.getId());
+            limitador.registrarFallo(clave, propiedades.intentosPin(), propiedades.bloqueoPin());
             throw new ErrorApi(CodigoError.NO_AUTENTICADO, "PIN incorrecto");
         }
-        limitador.registrarAcierto(d.getId());
+        limitador.registrarAcierto(clave);
     }
 
     private CodigoAcceso canjear(String texto, TipoCodigo tipo) {
