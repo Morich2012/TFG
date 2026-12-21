@@ -9,6 +9,7 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 | [`tabla_operaciones.py`](tabla_operaciones.py) → [`operaciones.md`](operaciones.md) | Todas las operaciones de la API por grupo, con roles y mecánica (anexo de la API) | `python docs/memoria/tabla_operaciones.py > docs/memoria/operaciones.md` |
 | [`borrador-pruebas.md`](borrador-pruebas.md) | Borrador del capítulo de pruebas: estrategia, tabla de pruebas por clase, fallos encontrados en el móvil, CI | Reescribirlo y actualizar las cifras |
 | [`borrador-impacto.md`](borrador-impacto.md) | Borrador del análisis de impacto (social, ético, privacidad, ambiental), limitaciones y trabajo futuro | Reescribirlo y comprobar las citas ⚠ |
+| [`trazabilidad-pruebas.md`](trazabilidad-pruebas.md) | La columna «pruebas» de la matriz de requisitos: cada RF y RNF con las pruebas que lo comprueban, y los huecos | Al añadir pruebas |
 | [`diagramas.md`](diagramas.md) | Arquitectura, capas del backend, despliegue, libro de movimientos, vinculación del móvil y modelo de datos (Mermaid) | Editar y exportar a SVG/PNG |
 
 ## Dónde está el material de cada parte de la memoria
