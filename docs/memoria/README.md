@@ -8,6 +8,7 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 | [`cifras.py`](cifras.py) | Tabla con el tamaño del proyecto: operaciones, tablas, líneas, pruebas, pantallas... | `python docs/memoria/cifras.py` (justo antes de entregar) |
 | [`tabla_operaciones.py`](tabla_operaciones.py) → [`operaciones.md`](operaciones.md) | Todas las operaciones de la API por grupo, con roles y mecánica (anexo de la API) | `python docs/memoria/tabla_operaciones.py > docs/memoria/operaciones.md` |
 | [`borrador-pruebas.md`](borrador-pruebas.md) | Borrador del capítulo de pruebas: estrategia, tabla de pruebas por clase, fallos encontrados en el móvil, CI | Reescribirlo y actualizar las cifras |
+| [`borrador-impacto.md`](borrador-impacto.md) | Borrador del análisis de impacto (social, ético, privacidad, ambiental), limitaciones y trabajo futuro | Reescribirlo y comprobar las citas ⚠ |
 | [`diagramas.md`](diagramas.md) | Arquitectura, capas del backend, despliegue, libro de movimientos, vinculación del móvil y modelo de datos (Mermaid) | Editar y exportar a SVG/PNG |
 
 ## Dónde está el material de cada parte de la memoria
@@ -27,5 +28,5 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 | Despliegue | `docs/despliegue.md`, `despliegue/`, `diagramas.md` (3) | Datos reales del despliegue (región, coste) |
 | Evaluación y resultados | `docs/evaluacion/` (protocolo, SUS, análisis) | Resultados del piloto y de las familias |
 | Capítulo exploratorio blockchain (T9) | `poc/`, `docs/*poc*`, `docs/alternativas-sin-metamask.md` | — |
-| Impacto (social, ambiental, ético) | Privacidad del menor (`docs/evaluacion/consentimiento.md`, política en la app), RGPD (`borrar_familia`) | Redactarlo |
-| Conclusiones y trabajo futuro | Mecánicas no implementadas (`implementada = FALSE` en la tabla `mecanica`), limitaciones de los README | Redactarlo |
+| Impacto (social, ambiental, ético) | `borrador-impacto.md`; privacidad del menor (`docs/evaluacion/consentimiento.md`, política en la app), RGPD (`borrar_familia`) | Redactarlo |
+| Conclusiones y trabajo futuro | `borrador-impacto.md` (§5-6); mecánicas no implementadas (`implementada = FALSE` en la tabla `mecanica`), limitaciones de los README | Redactarlo |
