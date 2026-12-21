@@ -137,16 +137,7 @@ public class TransferirActivity extends AppCompatActivity {
         pintados.addAll(ids);
         vista.hermanos.removeAllViews();
         for (Dto.Miembro m : e.hermanos) {
-            Chip c = new Chip(this);
-            c.setId(View.generateViewId());
-            c.setTag(m.id);
-            c.setText(m.nombre);
-            c.setCheckable(true);
-            c.setChipIconResource(Avatares.dibujo(m.avatar));
-            c.setChipIconVisible(true);
-            c.setChipIconSizeResource(R.dimen.avatar_chip);
-            c.setCheckedIconVisible(false);
-            vista.hermanos.addView(c);
+            Chip c = Chips.opcion(vista.hermanos, m.nombre, m.id, Avatares.dibujo(m.avatar));
             if (m.id == (elegido == null ? -1 : elegido) || e.hermanos.size() == 1) {
                 vista.hermanos.check(c.getId());
             }
