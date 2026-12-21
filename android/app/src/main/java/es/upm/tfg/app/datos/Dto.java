@@ -641,6 +641,19 @@ public final class Dto {
     }
 
     /** Cuerpo de PUT .../mecanicas/{codigo}: ACTIVADA, DESACTIVADA o AUTOMATICA. */
+    /** Esquema AjustePeticion: cantidad positiva = ingreso, negativa = retirada; concepto obligatorio. */
+    public static class Ajuste {
+        public final long hijoId;
+        public final long cantidad;
+        public final String concepto;
+
+        public Ajuste(long hijoId, long cantidad, String concepto) {
+            this.hijoId = hijoId;
+            this.cantidad = cantidad;
+            this.concepto = concepto;
+        }
+    }
+
     public static class AjusteMecanica {
         public final String ajuste;
 

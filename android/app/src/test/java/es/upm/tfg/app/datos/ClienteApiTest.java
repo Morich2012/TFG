@@ -116,6 +116,25 @@ public class ClienteApiTest {
     }
 
     @Test
+    public void elAdultoQuitaMonedasConMotivoYDaDeBajaAUnHijo() throws Exception {
+        servidor.enqueue(json(201, "{\"id\":9,\"cantidad\":5}"));
+        servidor.enqueue(new MockResponse().setResponseCode(204));
+
+        cliente.ejecutar(cliente.api().ajusteManual(1, "clave-1", new Dto.Ajuste(2, -5, "Se rompió la taza")));
+        cliente.ejecutar(cliente.api().bajaMiembro(1, 2));
+
+        RecordedRequest ajuste = servidor.takeRequest();
+        assertEquals("/api/v1/familias/1/ajustes", ajuste.getPath());
+        assertEquals("clave-1", ajuste.getHeader("Idempotency-Key"));
+        String cuerpo = ajuste.getBody().readUtf8();
+        assertTrue(cuerpo, cuerpo.contains("\"cantidad\":-5"));
+        assertTrue(cuerpo, cuerpo.contains("\"hijoId\":2"));
+        RecordedRequest baja = servidor.takeRequest();
+        assertEquals("DELETE", baja.getMethod());
+        assertEquals("/api/v1/familias/1/miembros/2", baja.getPath());
+    }
+
+    @Test
     public void elAdultoGeneraElCodigoDeVinculacionDelHijo() throws Exception {
         servidor.enqueue(json(201, "{\"codigo\":\"K7M2-9QXP\",\"expiraEn\":\"2026-11-29T18:10:00Z\"}"));
 
