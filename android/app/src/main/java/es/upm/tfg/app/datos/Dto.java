@@ -544,6 +544,13 @@ public final class Dto {
         public boolean archivada;
     }
 
+    /** Esquema PrecioHistorico. motivo: ALTA, EDICION, INFLACION o DEMANDA. */
+    public static class PrecioHistorico {
+        public String desde;
+        public long precio;
+        public String motivo;
+    }
+
     /** Esquema TareaPeticion. */
     public static class NuevaTarea {
         public final String titulo;
