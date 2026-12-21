@@ -65,10 +65,15 @@
                         android:layout_marginTop="12dp"
                         android:text="@string/transferir_a" />
 
-                    <Spinner
-                        android:id="@+id/hermano"
+                    <!-- Un chip con el avatar por hermano: más fácil para un niño que un desplegable. -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/hermanos"
                         android:layout_width="match_parent"
-                        android:layout_height="48dp" />
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true"
+                        xmlns:app="http://schemas.android.com/apk/res-auto" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/campo_cantidad"
@@ -84,6 +89,12 @@
                             android:inputType="number"
                             android:maxLength="6" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Cantidades rápidas (solo las que tiene). -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/rapidas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/campo_concepto"
@@ -103,6 +114,20 @@
                             android:inputType="textCapSentences"
                             android:maxLength="140" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Ideas de concepto: tocar una la escribe (y se puede cambiar). -->
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/ideas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <!-- La ardilla dice cómo quedaría el monedero mientras escribe la cantidad. -->
+                    <es.upm.tfg.app.ui.Vacio
+                        android:id="@+id/ardilla"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/enviar"

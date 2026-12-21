@@ -3,6 +3,7 @@
     <!-- Cada animal de la rejilla de avatares: grande para tocarlo bien (mínimo 48 dp). -->
     <dimen name="avatar_elegible">56dp</dimen>
     <dimen name="avatar_margen">4dp</dimen>
+    <dimen name="avatar_chip">28dp</dimen>
     <!-- Hueco entre elementos de una lista hecha a mano (p. ej. las felicitaciones de «Yo»). -->
     <dimen name="separacion_pequena">8dp</dimen>
 </resources>

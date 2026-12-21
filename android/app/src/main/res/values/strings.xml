@@ -586,6 +586,16 @@
     <string name="transferir_concepto_ayuda">Por ejemplo: «Mi mitad del regalo de mamá»</string>
     <string name="transferir_falta_concepto">Escribe para qué es el envío.</string>
     <string name="transferir_enviar">Enviar</string>
+    <string name="transferir_rapida">%1$d</string>
+    <string name="transferir_elige_hermano">Elige a qué hermano se lo envías.</string>
+    <string name="transferir_rapida_descripcion">Poner %1$s</string>
+    <string name="transferir_idea_regalo">Mi parte del regalo</string>
+    <string name="transferir_idea_devolver">Te devuelvo lo que me prestaste</string>
+    <string name="transferir_idea_medias">Para comprarlo a medias</string>
+    <string name="transferir_ardilla_inicio">Elige a quién y cuántas monedas. Te quedan %1$s en el monedero.</string>
+    <string name="transferir_ardilla_queda">Si envías %1$s a %2$s, te quedarán %3$s.</string>
+    <string name="transferir_ardilla_todo">Si envías %1$s a %2$s, te quedarás sin monedas en el monedero. ¿Seguro que no necesitas nada esta semana?</string>
+    <string name="transferir_ardilla_falta">No tienes tantas: te faltan %1$s. Puedes enviar como mucho %2$s.</string>
     <string name="transferir_confirmar_titulo">¿Enviar las monedas?</string>
     <string name="transferir_confirmar">Vas a enviar %1$s a %2$s por «%3$s». Te quedarán %4$s. Una vez enviadas, no se pueden recuperar.</string>
     <string name="transferencia_titulo">Enviado</string>
