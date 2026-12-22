@@ -172,6 +172,9 @@ public class TareasActivity extends AppCompatActivity {
             hijos.add(c);
         }
         if (existente != null) {
+            // El aviso va dentro de la vista: con setMessage y setView a la vez, el diálogo largo
+            // dejaba los botones fuera de la pantalla (probado en el móvil).
+            d.aviso.setVisibility(View.VISIBLE);
             d.titulo.setText(existente.titulo);
             d.recompensa.setText(String.valueOf(existente.recompensa));
             d.periodicidad.check("UNICA".equals(existente.periodicidad) ? R.id.unica
@@ -191,9 +194,6 @@ public class TareasActivity extends AppCompatActivity {
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(existente == null ? R.string.crear : R.string.guardar, null);
-        if (existente != null) {
-            dialogo.setMessage(R.string.cambiar_tarea_aviso);
-        }
         Dialogos.aceptarSiValido(dialogo.show(), () -> {
             String titulo = AccesoAdultoActivity.texto(d.titulo.getText());
             long recompensa = Dialogos.numero(d.recompensa.getText());
