@@ -1,20 +1,26 @@
 package es.upm.tfg.app.ui;
 
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
+
+import es.upm.tfg.app.R;
 
 /**
  * Título a la izquierda y cifra a la derecha, pero sin que la cifra aplaste el título: si los dos
  * caben, van en la misma línea; si no, el título se parte en líneas mientras la cifra ocupe poco
  * (hasta el 40 % del ancho); y si la cifra es larga («40 monedas de 120 monedas» con letra grande),
- * baja debajo del título. Espera dos hijos: el título y la cifra (que puede estar oculta).
+ * baja debajo del título. Espera dos hijos: el título y la cifra (que puede estar oculta). La
+ * «cifra» puede ser también un grupo, como la recompensa y el botón «¡Hecha!» de las tareas; con
+ * {@code app:centrarCifra="true"} se centra en vertical cuando va al lado del título.
  */
 public class FilaTitulo extends ViewGroup {
 
     private static final float CIFRA_MAXIMA = 0.4f;
     private final int separacion;
+    private final boolean centrarCifra;
     private boolean apilada;
 
     public FilaTitulo(Context context) {
@@ -24,6 +30,9 @@ public class FilaTitulo extends ViewGroup {
     public FilaTitulo(Context context, AttributeSet attrs) {
         super(context, attrs);
         separacion = Math.round(12 * getResources().getDisplayMetrics().density);
+        TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.FilaTitulo);
+        centrarCifra = a.getBoolean(R.styleable.FilaTitulo_centrarCifra, false);
+        a.recycle();
     }
 
     @Override
@@ -87,7 +96,8 @@ public class FilaTitulo extends ViewGroup {
             cifra.layout(cx, cy, cx + cw, cy + ch);
         } else {
             int cx = rtl ? x : x + ancho - cw;
-            cifra.layout(cx, y, cx + cw, y + ch);
+            int cy = centrarCifra ? y + Math.max(0, (titulo.getMeasuredHeight() - ch) / 2) : y;
+            cifra.layout(cx, cy, cx + cw, cy + ch);
         }
     }
 }
