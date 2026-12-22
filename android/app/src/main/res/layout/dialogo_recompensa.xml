@@ -80,6 +80,7 @@
         android:text="@string/recompensa_categoria" />
 
     <com.google.android.material.chip.ChipGroup
+        app:chipSpacingVertical="0dp"
         android:id="@+id/categoria"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

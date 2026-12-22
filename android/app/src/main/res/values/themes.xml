@@ -78,6 +78,14 @@
         <item name="android:textSize">16sp</item>
     </style>
 
+    <!-- Opciones en chip de los diálogos (Chips.java): letra del sistema, algo menor que la de los
+         botones, para que quepan textos como «Guardar parte de lo que gane». -->
+    <style name="Texto.Chip" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
     <!-- Barra superior azul. Bordes la estira por detrás de la barra de estado. -->
     <style name="BarraSuperior" parent="Widget.Material3.Toolbar">
         <item name="android:background">@color/primario</item>

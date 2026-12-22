@@ -1,5 +1,6 @@
 package es.upm.tfg.app.ui;
 
+import android.text.TextUtils;
 import android.view.View;
 
 import androidx.annotation.DrawableRes;
@@ -27,6 +28,9 @@ final class Chips {
                 com.google.android.material.R.style.Widget_Material3_Chip_Filter));
         c.setId(View.generateViewId());
         c.setTag(valor);
+        c.setTextAppearanceResource(R.style.Texto_Chip);
+        c.setEllipsize(TextUtils.TruncateAt.END); // con letra muy grande, «…» en vez de cortar la palabra
+        c.setContentDescription(texto);
         c.setText(texto);
         c.setCheckable(true);
         grupo.addView(c);

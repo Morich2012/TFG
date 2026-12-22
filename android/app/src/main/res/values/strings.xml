@@ -554,7 +554,7 @@
         <item>Guardar parte de lo que gane</item>
         <item>No tocar las huchas</item>
         <item>Mantener un saldo mínimo</item>
-        <item>Gastar menos que la semana pasada</item>
+        <item>Gastar menos que antes</item>
     </string-array>
     <string-array name="tipos_reto_explicacion">
         <item>Meter en sus huchas al menos esa cantidad (lo metido menos lo sacado). Necesita tener huchas.</item>
@@ -567,13 +567,13 @@
         <item>Gastar menos que la semana anterior, en una categoría o en total.</item>
     </string-array>
     <string-array name="tipos_reto_objetivo">
-        <item>Monedas que tiene que ahorrar</item>
+        <item>Monedas a ahorrar</item>
         <item>Tareas aprobadas</item>
         <item>-</item>
         <item>-</item>
-        <item>Porcentaje que tiene que guardar</item>
+        <item>Porcentaje a guardar</item>
         <item>-</item>
-        <item>Monedas mínimas en el monedero</item>
+        <item>Mínimo en el monedero</item>
         <item>-</item>
     </string-array>
     <!-- Iteración 4: transferencias y hucha bloqueada -->
