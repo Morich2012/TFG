@@ -421,6 +421,7 @@
     <string name="ajuste_falta_motivo">Escribe un motivo de al menos 3 letras</string>
     <string name="ajuste_dado">Hecho: %1$s más en su monedero.</string>
     <string name="ajuste_quitado">Hecho: %1$s menos en su monedero.</string>
+    <string name="ajuste_sin_saldo">No tiene tantas monedas en el monedero (%1$s).</string>
     <string name="baja_menu">Dar de baja</string>
     <string name="baja_titulo">¿Dar de baja a %1$s?</string>
     <string name="baja_mensaje">Se borran su nombre y sus datos, y su móvil deja de estar vinculado. Su historial de monedas se conserva sin nombre, porque no se puede borrar un movimiento. No se puede deshacer.</string>
