@@ -7,7 +7,8 @@ de `docs/diseno/api/openapi.yaml`.
 
 | Quién | Pantalla | Qué puede hacer |
 |---|---|---|
-| Adulto | Crear familia | Registrar la familia y su adulto administrador, aceptando la privacidad; entra directamente |
+| Adulto | Crear familia | Registrar la familia y su adulto administrador, aceptando la privacidad (con enlace a la política); entra directamente |
+| Todos | Privacidad y datos | En el menú de las pantallas principales: qué se guarda, para qué y cuánto tiempo. El administrador puede **borrar la familia** y todos sus datos (escribiendo BORRAR para confirmar) |
 | Adulto | Acceso | Entrar con correo y contraseña |
 | Adulto | Invitar a otro adulto (iteración 4) | El administrador genera en «Familia» un código de invitación (48 h, un solo uso); el otro adulto pulsa en el inicio «Tengo una invitación de otro adulto» y escribe el código, su nombre, su correo y una contraseña, y entra como adulto |
 | Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil; añadir hijos (nombre, año de nacimiento opcional y consentimiento) |

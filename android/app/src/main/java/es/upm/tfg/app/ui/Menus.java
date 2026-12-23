@@ -19,6 +19,10 @@ final class Menus {
             actualizar.run();
             return true;
         }
+        if (id == R.id.privacidad) {
+            Privacidad.mostrar(a);
+            return true;
+        }
         if (id == R.id.cerrar_sesion) {
             cerrarSesion(a);
             return true;

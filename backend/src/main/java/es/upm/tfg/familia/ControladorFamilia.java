@@ -78,6 +78,13 @@ public class ControladorFamilia {
         return servicio.editarMiembro(UsuarioActual.de(jwt, familiaId), miembroId, cambios);
     }
 
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADULTO_ADMIN')")
+    public void borrarFamilia(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId) {
+        servicio.borrarFamilia(UsuarioActual.de(jwt, familiaId));
+    }
+
     @DeleteMapping("/miembros/{miembroId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADULTO_ADMIN')")

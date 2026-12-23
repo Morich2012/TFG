@@ -2,5 +2,6 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/actualizar" android:title="@string/actualizar" />
     <item android:id="@+id/ver_guia" android:title="@string/ver_guia" android:visible="false" />
+    <item android:id="@+id/privacidad" android:title="@string/privacidad_menu" />
     <item android:id="@+id/cerrar_sesion" android:title="@string/cerrar_sesion" />
 </menu>

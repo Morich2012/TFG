@@ -40,6 +40,7 @@ public class RegistroActivity extends AppCompatActivity {
         super.onCreate(estado);
         vista = ActivityRegistroBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
+        vista.leerPrivacidad.setOnClickListener(v -> Privacidad.mostrar(this));
         Bordes.respetarBarras(vista.raiz);
         invitacion = getIntent().getBooleanExtra(EXTRA_INVITACION, false);
         if (invitacion) {
