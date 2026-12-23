@@ -1,0 +1,59 @@
+# Prueba de extremo a extremo: arranca el backend con PostgreSQL de verdad y crea la familia de
+# demostración por la API (herramientas/datos_demo.py --estricto). Si una ruta, un cuerpo o una regla
+# de la API cambia sin que cambie el script, falla. Después mide los tiempos de respuesta (RNF-12) y
+# los deja en el resumen de la ejecución.
+name: Demo
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'herramientas/**', '.github/workflows/demo.yml']
+  pull_request:
+    paths: ['backend/**', 'herramientas/**', '.github/workflows/demo.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: tfg
+          POSTGRES_USER: tfg
+          POSTGRES_PASSWORD: tfg
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tfg -d tfg" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Compilar el backend
+        working-directory: backend
+        run: ./mvnw -B -q package -DskipTests
+      - name: Arrancar el backend
+        working-directory: backend
+        env:
+          SPRING_DOCKER_COMPOSE_ENABLED: 'false'
+        run: |
+          nohup java -jar target/backend-*.jar > backend.log 2>&1 &
+          for i in $(seq 60); do
+            curl -fs http://localhost:8080/actuator/health && exit 0
+            sleep 2
+          done
+          cat backend.log; exit 1
+      - name: Crear la familia de demostración
+        run: python3 herramientas/datos_demo.py http://localhost:8080 --estricto --correo ci@example.org
+      - name: Medir los tiempos de respuesta (RNF-12)
+        run: |
+          python3 herramientas/medir_tiempos.py http://localhost:8080 ci@example.org demo-hucha-2026 \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Registro del backend si falla
+        if: failure()
+        run: tail -100 backend/backend.log
