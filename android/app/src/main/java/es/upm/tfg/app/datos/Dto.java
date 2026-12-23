@@ -434,6 +434,9 @@ public final class Dto {
         public String tokenRefresco;
         public String codigo;
         public String nombreDispositivo;
+        /** Solo al canjear una invitación: el adulto nuevo se da de alta a la vez. */
+        public String nombre;
+        public Boolean aceptaPrivacidad;
 
         private PeticionSesion(String tipo) {
             this.tipo = tipo;
@@ -450,6 +453,19 @@ public final class Dto {
         public static PeticionSesion conCodigoVinculacion(String codigo, String dispositivo) {
             PeticionSesion p = new PeticionSesion("CODIGO_VINCULACION");
             p.codigo = codigo;
+            p.nombreDispositivo = dispositivo;
+            return p;
+        }
+
+        /** Un segundo adulto se une a la familia con el código que le ha dado el administrador. */
+        public static PeticionSesion conCodigoInvitacion(String codigo, String nombre, String email, String contrasena,
+                String dispositivo) {
+            PeticionSesion p = new PeticionSesion("CODIGO_INVITACION");
+            p.codigo = codigo;
+            p.nombre = nombre;
+            p.email = email;
+            p.contrasena = contrasena;
+            p.aceptaPrivacidad = true;
             p.nombreDispositivo = dispositivo;
             return p;
         }

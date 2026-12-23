@@ -46,6 +46,10 @@ public interface Api {
     @GET("familias/{familiaId}/miembros")
     Call<List<Dto.Miembro>> listarMiembros(@Path("familiaId") long familiaId);
 
+    /** Código para que un segundo adulto se una a la familia (solo el administrador; dura 48 h). */
+    @POST("familias/{familiaId}/invitaciones")
+    Call<Dto.CodigoAcceso> invitarAdulto(@Path("familiaId") long familiaId);
+
     /** Código de un solo uso para vincular el móvil de un hijo (lo genera un adulto). */
     @POST("familias/{familiaId}/miembros/{miembroId}/codigos-vinculacion")
     Call<Dto.CodigoAcceso> generarCodigoVinculacion(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);

@@ -31,6 +31,15 @@
     <string name="devuelta">Te la han devuelto: %1$s</string>
     <string name="titulo_adulto">Familia</string>
     <string name="vincular_movil">Vincular móvil</string>
+    <string name="tengo_invitacion">Tengo una invitación de otro adulto</string>
+    <string name="unirse_titulo">Unirme a una familia</string>
+    <string name="unirse_ayuda">Escribe el código que te ha dado el adulto que creó la familia y tus datos. Entrarás como adulto: podrás aprobar tareas, poner recompensas y ver a los hijos.</string>
+    <string name="unirse_boton">Unirme a la familia</string>
+    <string name="codigo_invitacion">Código de invitación</string>
+    <string name="falta_codigo">Escribe el código</string>
+    <string name="invitar_adulto">Invitar a otro adulto</string>
+    <string name="invitacion_titulo">Invitación para otro adulto</string>
+    <string name="invitacion_mensaje">En su móvil, que instale la app, pulse «Tengo una invitación de otro adulto» y escriba este código. Sirve una vez, hasta el %1$s a las %2$s.</string>
     <string name="codigo_titulo">Código para el móvil de %1$s</string>
     <string name="codigo_mensaje">En el móvil del hijo, abre la app, pulsa «Vincular el móvil de un hijo» y escribe este código. Caduca a las %1$s y solo sirve una vez.</string>
     <string name="aceptar">Aceptar</string>

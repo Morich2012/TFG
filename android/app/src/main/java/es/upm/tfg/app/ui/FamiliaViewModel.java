@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
@@ -29,6 +30,7 @@ public class FamiliaViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, Collections.emptyList(), null));
+    private final MutableLiveData<UnaVez<Dto.CodigoAcceso>> invitacion = new MutableLiveData<>();
 
     public FamiliaViewModel(@NonNull Application app) {
         super(app);
@@ -50,6 +52,25 @@ public class FamiliaViewModel extends ModeloBase {
                 ? new Estado(false, estado.getValue().miembros, error)
                 : new Estado(false, miembros, null)));
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, miembros::addAll));
+    }
+
+    /** Código de invitación recién generado, para enseñarlo una vez. */
+    LiveData<UnaVez<Dto.CodigoAcceso>> invitacion() {
+        return invitacion;
+    }
+
+    void invitarAdulto() {
+        cliente.enviar(cliente.api().invitarAdulto(familiaId), new ClienteApi.Resultado<Dto.CodigoAcceso>() {
+            @Override
+            public void ok(Dto.CodigoAcceso c) {
+                invitacion.setValue(new UnaVez<>(c));
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                avisar(e);
+            }
+        });
     }
 
     void altaHijo(String nombre, Integer anio, String avatar) {
