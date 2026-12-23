@@ -213,6 +213,11 @@ app/src/main/java/es/upm/tfg/app/
   las pantallas usan los estilos de texto del tema y medidas en `sp`, así que respetan el tamaño de letra
   que el usuario elija en Android. La barra superior es azul y se estira por detrás de la barra de estado
   (`Bordes`).
+- **Chips en lugar de desplegables** (bloque 8): para elegir una cosa entre pocas (el hijo de un
+  reto, el tipo de reto, la categoría de una recompensa o de un reto, la hucha de la paga) se
+  enseñan todas las opciones a la vez, con el avatar o el icono, y se elige con un toque (`Chips`,
+  estilo «filtro» de Material 3). Un desplegable esconde las opciones y en el móvil es más lento.
+  Solo queda desplegable el día de la paga mensual (28 opciones).
 - **La ardilla** (iteración 4): mascota original, en vectores (`drawable/ardilla_1` a `ardilla_5`, sin
   imágenes). Crece con el hijo: un dibujo por etapa educativa (`Ardilla.dibujo`), con su descripción para
   TalkBack. También es el icono de la app.

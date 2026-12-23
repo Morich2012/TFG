@@ -232,15 +232,17 @@ public class FichaHijoActivity extends AppCompatActivity {
             d.dia.setSelection(Math.min(diaElegido[0], dias.length) - 1);
         };
         List<Dto.Cuenta> huchas = e.huchas;
-        d.hucha.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
-                nombres(huchas)));
+        for (Dto.Cuenta h : huchas) {
+            Chips.opcion(d.hucha, h.nombre, h.id, Iconos.dibujo(h.icono, null));
+        }
+        if (!huchas.isEmpty()) {
+            Chips.marcar(d.hucha, huchas.get(0).id);
+        }
         if (actual != null) {
             d.cantidad.setText(String.valueOf(actual.cantidad));
             d.periodicidad.check("MENSUAL".equals(actual.periodicidad) ? R.id.mensual : R.id.semanal);
-            for (int i = 0; i < huchas.size(); i++) {
-                if (actual.huchaDestinoId != null && huchas.get(i).id == actual.huchaDestinoId) {
-                    d.hucha.setSelection(i);
-                }
+            if (actual.huchaDestinoId != null) {
+                Chips.marcar(d.hucha, actual.huchaDestinoId);
             }
             d.ahorro.setValue(huchas.isEmpty() ? 0 : Math.round(actual.ahorro() / 10f) * 10);
         }
@@ -300,20 +302,12 @@ public class FichaHijoActivity extends AppCompatActivity {
                 return false;
             }
             int porcentaje = huchas.isEmpty() ? 0 : (int) d.ahorro.getValue();
-            Long hucha = porcentaje == 0 ? null : huchas.get(d.hucha.getSelectedItemPosition()).id;
+            Long hucha = porcentaje == 0 ? null : Chips.elegido(d.hucha);
             boolean mensual = d.periodicidad.getCheckedRadioButtonId() == R.id.mensual;
             modelo.configurarPaga(new Dto.ReglaPaga(cantidad, mensual ? "MENSUAL" : "SEMANAL",
                     d.dia.getSelectedItemPosition() + 1, porcentaje, hucha));
             return true;
         });
-    }
-
-    private static List<String> nombres(List<Dto.Cuenta> cuentas) {
-        List<String> nombres = new ArrayList<>();
-        for (Dto.Cuenta c : cuentas) {
-            nombres.add(c.nombre);
-        }
-        return nombres;
     }
 
     private static long numero(String texto) {
