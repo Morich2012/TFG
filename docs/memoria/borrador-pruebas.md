@@ -42,7 +42,7 @@ prueba siempre por la API, con peticiones HTTP simuladas (MockMvc) y tokens real
 | `HuchasTest` | 7 | Huchas con meta, aportar, retirar, bloqueo con premio |
 | `MecanicasTest` | 7 | Desbloqueo por etapa y nivel, ajustes de los padres, control `x-mecanica` |
 | … | … | (resto: paga, inflación, presupuesto, retos, cuestionarios, felicitaciones, estadísticas) |
-| **Total** | **131** | 25 clases |
+| **Total** | **134** | 25 clases |
 
 `ContratoApiTest` compara el contrato OpenAPI con el que genera la propia aplicación (springdoc): si
 un controlador tiene una ruta o un `operationId` que no está en el contrato, o al revés, falla. Así el
@@ -50,7 +50,7 @@ diseño *contract-first* no se queda en papel.
 
 ## App: pruebas unitarias
 
-58 pruebas en 14 clases. Se prueba la lógica pura, que es la que más se puede equivocar sin que se
+77 pruebas en 19 clases. Se prueba la lógica pura, que es la que más se puede equivocar sin que se
 note: los cálculos financieros que se enseñan al niño (`FinanzasTest`, con la misma fórmula que el
 servidor), el coste de una compra en tareas (`CosteCompraTest`), el reparto del presupuesto y los
 consejos de la ardilla (`PresupuestosTest`, `ConsejosTest`), los retos, los desbloqueos y los
@@ -68,6 +68,14 @@ pruebas nuevas de la lógica que los causaba.
 - **Letra grande (PR #29 y #30):** con el tamaño de letra del sistema aumentado, los nombres se
   partían por la mitad y una cifra larga aplastaba el título. Se rehízo la fila del sobre y se creó
   `FilaTitulo` (con `FilaTituloTest`).
+- **Diálogo sin botones (PR #42):** al cambiar una tarea, el aviso y el formulario juntos hacían el
+  diálogo tan largo que Guardar y Cancelar quedaban fuera de la pantalla (Android no los fija cuando
+  hay mensaje y vista propia a la vez). El aviso pasó a ir dentro del formulario.
+- **Mensaje pensado para otro (PR #41):** al quitar a un hijo más monedas de las que tenía, el adulto
+  leía «Faltan 80 monedas», el texto que el servidor escribe para el niño. Se añadió un punto común
+  para que cada pantalla explique el error a quien lo lee.
+- **Textos cortados (PR #39):** en los chips del diálogo de reto, «Guardar parte de lo que gane» se
+  cortaba a media palabra; se ajustó la letra y los textos.
 
 ## Integración continua
 

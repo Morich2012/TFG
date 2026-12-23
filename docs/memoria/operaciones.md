@@ -1,6 +1,6 @@
 # Operaciones de la API
 
-Generado de `docs/diseno/api/openapi.yaml` con `tabla_operaciones.py`: **78 operaciones**. Roles: Adm = adulto administrador, Ad = adulto, H = hijo; «público» = sin sesión. Mecánica = la que tiene que tener desbloqueada el hijo (`x-mecanica`).
+Generado de `docs/diseno/api/openapi.yaml` con `tabla_operaciones.py`: **79 operaciones**. Roles: Adm = adulto administrador, Ad = adulto, H = hijo; «público» = sin sesión. Mecánica = la que tiene que tener desbloqueada el hijo (`x-mecanica`).
 
 ## Acceso (5)
 
@@ -12,12 +12,13 @@ Generado de `docs/diseno/api/openapi.yaml` con `tabla_operaciones.py`: **78 oper
 | PATCH | `/sesiones/actual` | `editarSesionActual` | Guarda el token de Firebase Cloud Messaging del dispositivo (RF-28) | Adm, Ad, H |  |
 | DELETE | `/sesiones/actual` | `cerrarSesion` | Cierra la sesión del dispositivo actual y revoca su token de refresco | Adm, Ad, H |  |
 
-## Familia (12)
+## Familia (13)
 
 | Método | Ruta | operationId | Qué hace | Roles | Mecánica |
 |---|---|---|---|---|---|
 | GET | `/f/{f}` | `obtenerFamilia` | Datos de la familia | Adm, Ad, H |  |
 | PATCH | `/f/{f}` | `editarFamilia` | Cambia el nombre, la moneda, el tipo de cambio (RF-35) o el premio de las huchas bloqueadas (RF-20) | Adm, Ad |  |
+| DELETE | `/f/{f}` | `borrarFamilia` | Borra la familia y todos sus datos (RGPD art. 17, derecho de supresión) | Adm |  |
 | GET | `/f/{f}/miembros` | `listarMiembros` | Miembros de la familia (nombre, avatar, rol, nivel y etapa) | Adm, Ad, H |  |
 | POST | `/f/{f}/miembros` | `altaHijo` | Da de alta a un hijo sin correo (RF-03) | Adm, Ad |  |
 | GET | `/f/{f}/miembros/{miembroId}` | `obtenerMiembro` | Un miembro de la familia | Adm, Ad, H |  |
