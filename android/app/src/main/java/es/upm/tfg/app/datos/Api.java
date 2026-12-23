@@ -82,6 +82,15 @@ public interface Api {
     Call<Dto.Familia> editarFamilia(@Path("familiaId") long familiaId, @Body Dto.CambiosFamilia cambios);
 
     /** Un hijo envía monedas a un hermano (RF-13). */
+    /** Ingreso (cantidad positiva) o retirada (negativa) manual en el monedero de un hijo (RF-12). */
+    @POST("familias/{familiaId}/ajustes")
+    Call<Dto.Movimiento> ajusteManual(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.Ajuste ajuste);
+
+    /** Baja de un hijo: se anonimiza y se desvinculan sus móviles (solo el administrador, RF-05). */
+    @DELETE("familias/{familiaId}/miembros/{miembroId}")
+    Call<Void> bajaMiembro(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
     @POST("familias/{familiaId}/transferencias")
     Call<Dto.Movimiento> transferir(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
             @Body Dto.Transferencia transferencia);

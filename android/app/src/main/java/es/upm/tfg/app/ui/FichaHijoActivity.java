@@ -6,11 +6,14 @@ import java.util.List;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -22,6 +25,7 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.databinding.ActivityFichaHijoBinding;
+import es.upm.tfg.app.databinding.DialogoAjusteBinding;
 import es.upm.tfg.app.databinding.DialogoAvatarBinding;
 import es.upm.tfg.app.databinding.DialogoCodigoBinding;
 import es.upm.tfg.app.databinding.DialogoPagaBinding;
@@ -46,6 +50,8 @@ public class FichaHijoActivity extends AppCompatActivity {
 
     /** Mismo orden que las opciones del diálogo de ajuste. */
     private static final String[] AJUSTES = {"AUTOMATICA", "ACTIVADA", "DESACTIVADA"};
+    /** El servidor pide al menos 3 letras de motivo en un ajuste manual. */
+    private static final int MINIMO_CONCEPTO = 3;
 
     private ActivityFichaHijoBinding vista;
     private FichaHijoViewModel modelo;
@@ -128,6 +134,12 @@ public class FichaHijoActivity extends AppCompatActivity {
                 Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
+        modelo.mensaje().observe(this, m -> {
+            String texto = m.tomar();
+            if (texto != null) {
+                Toast.makeText(this, texto, Toast.LENGTH_LONG).show();
+            }
+        });
         if (estado == null) {
             modelo.cargar();
         }
@@ -148,6 +160,56 @@ public class FichaHijoActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(R.string.aceptar, (x, y) -> modelo.cambiarAvatar(selector.codigo()))
                 .show();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.ficha_hijo, menu);
+        // Solo el administrador da de baja (el servidor lo exige: x-roles ADULTO_ADMIN).
+        menu.findItem(R.id.baja).setVisible("ADULTO_ADMIN".equals(Navegacion.app(this).almacen().sesion().rol));
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.ajustar) {
+            pedirAjuste();
+            return true;
+        }
+        if (item.getItemId() == R.id.baja) {
+            confirmarBaja();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    /** Dar o quitar monedas a mano (un regalo, arreglar un error), siempre con un motivo. */
+    private void pedirAjuste() {
+        DialogoAjusteBinding d = DialogoAjusteBinding.inflate(getLayoutInflater());
+        MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.ajuste_titulo, nombre))
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, null);
+        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+            long cantidad = Dialogos.numero(d.cantidad.getText());
+            String concepto = AccesoAdultoActivity.texto(d.concepto.getText());
+            d.campoCantidad.setError(cantidad > 0 ? null : getString(R.string.falta_cantidad));
+            d.campoConcepto.setError(concepto.length() >= MINIMO_CONCEPTO ? null : getString(R.string.ajuste_falta_motivo));
+            if (cantidad <= 0 || concepto.length() < MINIMO_CONCEPTO) {
+                return false;
+            }
+            modelo.ajustar(d.sentido.getCheckedRadioButtonId() == R.id.quitar ? -cantidad : cantidad, concepto);
+            return true;
+        });
+    }
+
+    private void confirmarBaja() {
+        Dialogos.confirmar(this, getString(R.string.baja_titulo, nombre), getString(R.string.baja_mensaje),
+                getString(R.string.baja_boton), () -> modelo.darDeBaja(() -> {
+                    Toast.makeText(this, getString(R.string.baja_hecha, nombre), Toast.LENGTH_LONG).show();
+                    finish();
+                }));
     }
 
     @Override

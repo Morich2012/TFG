@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
@@ -136,6 +137,28 @@ public class FichaHijoViewModel extends ModeloBase {
 
     void felicitar(String texto, Runnable enviada) {
         accion(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto)), f -> enviada.run());
+    }
+
+    /** Da (positiva) o quita (negativa) monedas del monedero con un motivo. */
+    void ajustar(long cantidad, String concepto) {
+        String operacion = "ajuste";
+        accion(cliente.api().ajusteManual(familiaId, clave(operacion), new Dto.Ajuste(hijoId, cantidad, concepto)),
+                operacion, m -> mostrarMensaje(getApplication().getString(cantidad > 0 ? R.string.ajuste_dado
+                        : R.string.ajuste_quitado, Textos.monedas(getApplication(), Math.abs(cantidad)))));
+    }
+
+    /** Quitar más de lo que tiene: el servidor dice «Faltan 80 monedas»; al adulto, de quién. */
+    @Override
+    protected ErrorApi explicar(String operacion, ErrorApi e) {
+        if ("ajuste".equals(operacion) && "SALDO_INSUFICIENTE".equals(e.codigo())) {
+            return new ErrorApi(e.codigo(), getApplication().getString(R.string.ajuste_sin_saldo,
+                    String.valueOf(e.getMessage()).toLowerCase(java.util.Locale.ROOT)));
+        }
+        return e;
+    }
+
+    void darDeBaja(Runnable hecho) {
+        accion(cliente.api().bajaMiembro(familiaId, hijoId), x -> hecho.run());
     }
 
     void quitarPaga() {
