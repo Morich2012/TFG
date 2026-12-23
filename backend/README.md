@@ -81,6 +81,16 @@ Si el puerto 5432 ya lo usa un PostgreSQL instalado en el equipo, arranca con ot
 Desde IntelliJ: abre la carpeta `backend` como proyecto Maven y ejecuta `TfgApplication` (con Docker
 abierto).
 
+### En producción
+
+[`Dockerfile`](Dockerfile) construye la imagen (JRE 21, usuario sin privilegios) y arranca con el perfil
+`prod` ([`application-prod.yaml`](src/main/resources/application-prod.yaml)): la base de datos y la clave
+de los JWT llegan por variables de entorno (`BD_URL`, `BD_USUARIO`, `BD_CONTRASENA`, `JWT_SECRETO`) y no
+tienen valor por defecto, así que sin ellas no arranca; Swagger está apagado y Actuator solo expone
+`health`. El servidor completo (PostgreSQL + backend + Caddy con HTTPS) está en
+[`../despliegue`](../despliegue) y la guía paso a paso en [`docs/despliegue.md`](../docs/despliegue.md).
+La CI construye también la imagen y valida el compose de producción.
+
 ## Pruebas
 
 ```bash
@@ -93,7 +103,7 @@ prueban la API de punta a punta con MockMvc. GitHub Actions las pasa en cada pus
 
 | Prueba | Qué comprueba |
 |---|---|
-| `AccesoTest` | Registro, login, rotación del token de refresco, cierre de sesión, vinculación con QR de un solo uso, invitación del segundo adulto, límite de intentos de PIN, permisos por rol |
+| `AccesoTest` | Registro, login, rotación del token de refresco, cierre de sesión, vinculación con QR de un solo uso, invitación del segundo adulto, límite de intentos de PIN y de contraseña (10 fallos seguidos por correo → 15 min), permisos por rol |
 | `FamiliaTest` | Editar familia, alta de hijo (monedero, solo año de nacimiento, consentimiento), aislamiento entre familias (404), reglas de edición, baja con anonimización, revocar dispositivo |
 | `ServicioEtapasTest` | Etapa según edad y nivel, etapa fijada por los padres |
 | `LibroContableTest` | Reglas del dinero en la base de datos: saldos por disparador, sin saldo negativo, libro de solo inserción, saldo protegido, sentido de cada tipo, correcciones completas, titular de la misma familia, borrado de una familia entera y solo de la marcada |

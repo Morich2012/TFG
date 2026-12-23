@@ -5,9 +5,9 @@ name: Backend
 on:
   push:
     branches: [main]
-    paths: ['backend/**', 'docs/diseno/**', '.github/workflows/backend.yml']
+    paths: ['backend/**', 'docs/diseno/**', 'despliegue/**', '.github/workflows/backend.yml']
   pull_request:
-    paths: ['backend/**', 'docs/diseno/**', '.github/workflows/backend.yml']
+    paths: ['backend/**', 'docs/diseno/**', 'despliegue/**', '.github/workflows/backend.yml']
 
 permissions:
   contents: read
@@ -33,3 +33,16 @@ jobs:
         with:
           name: informes-pruebas
           path: backend/target/surefire-reports/
+
+  # Comprueba que la imagen de producción se construye y que el compose del despliegue es válido.
+  imagen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Construir la imagen del backend
+        run: docker build -t tfg-backend backend
+      - name: Validar el compose de producción
+        working-directory: despliegue
+        run: |
+          printf 'DOMINIO=ejemplo.org\nBD_CONTRASENA=x\nJWT_SECRETO=x\n' > .env
+          docker compose config -q

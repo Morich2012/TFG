@@ -212,6 +212,39 @@ class AccesoTest extends PruebaIntegracion {
     }
 
     @Test
+    void laContrasenaSeBloqueaTrasDiezFallosSeguidos() throws Exception {
+        String email = correoNuevo();
+        registrarFamilia(email, "contrasena-segura");
+        String mala = "{\"tipo\":\"CONTRASENA\",\"email\":\"%s\",\"contrasena\":\"no-es-esta\"}".formatted(email);
+        for (int i = 0; i < 10; i++) {
+            mvc.perform(json(post("/api/v1/sesiones"), mala)).andExpect(status().isUnauthorized());
+        }
+        // Bloqueado aunque ahora acierte, y también si escribe el correo en mayúsculas.
+        mvc.perform(json(post("/api/v1/sesiones"),
+                "{\"tipo\":\"CONTRASENA\",\"email\":\"%s\",\"contrasena\":\"contrasena-segura\"}"
+                        .formatted(email.toUpperCase())))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.codigo").value("DEMASIADOS_INTENTOS"));
+    }
+
+    @Test
+    void unAciertoBorraLosFallosDeContrasena() throws Exception {
+        String email = correoNuevo();
+        registrarFamilia(email, "contrasena-segura");
+        String mala = "{\"tipo\":\"CONTRASENA\",\"email\":\"%s\",\"contrasena\":\"no-es-esta\"}".formatted(email);
+        String buena = "{\"tipo\":\"CONTRASENA\",\"email\":\"%s\",\"contrasena\":\"contrasena-segura\",\"nombreDispositivo\":\"m\"}"
+                .formatted(email);
+        for (int i = 0; i < 9; i++) {
+            mvc.perform(json(post("/api/v1/sesiones"), mala)).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(json(post("/api/v1/sesiones"), buena)).andExpect(status().isCreated());
+        for (int i = 0; i < 9; i++) {
+            mvc.perform(json(post("/api/v1/sesiones"), mala)).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(json(post("/api/v1/sesiones"), buena)).andExpect(status().isCreated());
+    }
+
+    @Test
     void unSegundoAdultoSeUneConUnaInvitacion() throws Exception {
         Sesion admin = registrarFamilia();
         String codigo = JsonPath.read(mvc.perform(con(admin, post(fam(admin) + "/invitaciones")))

@@ -33,6 +33,9 @@ app:
     duracion-codigo-invitacion: 48h
     intentos-pin: 5
     bloqueo-pin: 15m
+    # Contraseña del adulto: tras 10 fallos seguidos con el mismo correo, 15 min sin poder entrar.
+    intentos-contrasena: 10
+    bloqueo-contrasena: 15m
 
 springdoc:
   # Documentación en http://localhost:8080/swagger-ui.html. En producción: SPRINGDOC_ENABLED=false
