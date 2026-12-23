@@ -266,7 +266,7 @@
     <string name="hito_falta">Le falta a: %1$s</string>
     <string name="subes_de_nivel">¡Nivel %1$d!</string>
     <string name="novedades">¡Novedades!</string>
-    <string name="novedad_mecanica">🔓 %1$s: aprenderás %2$s.</string>
+    <string name="novedad_mecanica">🔓 %1$s. Lo que aprendes: %2$s.</string>
     <string name="novedad_logro">★ %1$s: %2$s.</string>
     <string name="genial">¡Genial!</string>
     <string name="novedad_reto">🏁 Reto superado: %1$s.</string>

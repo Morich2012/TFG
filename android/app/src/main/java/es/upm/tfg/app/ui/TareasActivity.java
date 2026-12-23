@@ -81,6 +81,13 @@ public class TareasActivity extends AppCompatActivity {
         }
     }
 
+    /** Al volver (p. ej., desde otra app o tras aprobar en Inicio), las tareas pueden haber cambiado. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        modelo.cargar();
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);

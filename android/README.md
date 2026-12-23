@@ -142,6 +142,10 @@ app/src/main/java/es/upm/tfg/app/
   elige antes de guardarlo.
 - **Listas genéricas**: las tres pantallas nuevas usan una sola fila (`Tarjeta` +
   `item_tarjeta.xml`) en lugar de un adaptador por tipo de dato.
+  Las acciones de cada tarjeta se buscan al pulsar (no al pintar): si el contenido visible no
+  cambia, `DiffUtil` no repinta la fila y el botón usaría los datos de la carga anterior. El título
+  y la cifra van en `FilaTitulo`: en la misma línea si caben y, con letra grande, la cifra baja
+  debajo del título en lugar de aplastarlo.
 - **Mecánicas cercanas y lejanas** (iteración 4): una mecánica bloqueada se enseña con candado si
   se abre como mucho tres niveles por encima del actual, en la etapa del hijo o la siguiente; si
   está más lejos o la han desactivado los padres, no aparece, porque una lista larga de cosas que
