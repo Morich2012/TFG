@@ -560,6 +560,18 @@ public final class Dto {
         public boolean archivada;
     }
 
+    /** Esquema TareaCambios: solo lo que cambia (los null no se envían). La periodicidad no se cambia. */
+    public static class CambiosTarea {
+        public String titulo;
+        public Long recompensa;
+        public List<String> diasSemana;
+        public List<Long> hijos;
+
+        public boolean vacio() {
+            return titulo == null && recompensa == null && diasSemana == null && hijos == null;
+        }
+    }
+
     /** Esquema TareaPeticion. */
     public static class NuevaTarea {
         public final String titulo;

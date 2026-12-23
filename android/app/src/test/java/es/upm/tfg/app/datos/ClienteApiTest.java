@@ -105,6 +105,20 @@ public class ClienteApiTest {
     }
 
     @Test
+    public void cambiarUnaTareaSoloEnviaLoQueCambia() throws Exception {
+        servidor.enqueue(json(200, "{\"id\":4,\"titulo\":\"Poner la mesa\",\"recompensa\":8}"));
+        Dto.CambiosTarea cambios = new Dto.CambiosTarea();
+        cambios.recompensa = 8L;
+
+        cliente.ejecutar(cliente.api().editarTarea(1, 4, cambios));
+
+        RecordedRequest r = servidor.takeRequest();
+        assertEquals("PATCH", r.getMethod());
+        assertEquals("/api/v1/familias/1/tareas/4", r.getPath());
+        assertEquals("{\"recompensa\":8}", r.getBody().readUtf8());
+    }
+
+    @Test
     public void laAprobacionEnviaLaClaveDeIdempotencia() throws Exception {
         servidor.enqueue(json(200, "{\"id\":5,\"estado\":\"APROBADA\"}"));
 

@@ -140,6 +140,9 @@ app/src/main/java/es/upm/tfg/app/
   o con error; solo se reutiliza si no hubo conexión.
 - **Formularios**: los diálogos no se cierran si falta un dato o no es válido; marcan el campo
   con el error (`Dialogos.aceptarSiValido`).
+- **Cambiar sin romper lo pactado** (iteración 4): una tarea se cambia con el mismo diálogo que se
+  crea, ya relleno; solo se envía lo que cambia (`PATCH`) y no se puede cambiar cada cuánto se
+  repite. El diálogo avisa de que lo ya asignado conserva su recompensa (lo garantiza el servidor).
 - **Educación financiera antes que puntos**: la app no se limita a restar monedas. Antes de
   comprar enseña cuánto quedaría y qué parte de la hucha más cercana supone; después muestra el
   coste de oportunidad que calcula el servidor; las huchas proyectan el saldo a 10 periodos y
