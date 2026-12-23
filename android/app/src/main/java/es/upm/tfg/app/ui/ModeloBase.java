@@ -78,6 +78,14 @@ abstract class ModeloBase extends AndroidViewModel {
         accion(llamada, null, alTerminar);
     }
 
+    /**
+     * Para cambiar el texto de un error según quién lo lee: el servidor habla al hijo («Faltan 80
+     * monedas»), pero a veces el que actúa es el adulto. Por defecto, el texto del servidor.
+     */
+    protected ErrorApi explicar(String operacion, ErrorApi e) {
+        return e;
+    }
+
     /** Igual, olvidando la clave de {@code operacion} cuando el servidor responde. */
     protected <T> void accion(Call<T> llamada, String operacion, Consumer<T> alTerminar) {
         cliente.enviar(llamada, new ClienteApi.Resultado<T>() {
@@ -95,7 +103,7 @@ abstract class ModeloBase extends AndroidViewModel {
                 if (!ErrorApi.SIN_CONEXION.equals(e.codigo())) {
                     claves.remove(operacion);
                 }
-                avisar(e);
+                avisar(explicar(operacion, e));
                 cargar();
             }
         });

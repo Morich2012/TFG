@@ -148,7 +148,7 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problema' }
         '429':
-          description: 'Demasiados intentos de PIN (`codigo: DEMASIADOS_INTENTOS`)'
+          description: 'Demasiados intentos seguidos: 5 de PIN por dispositivo o 10 de contraseña por correo, con 15 min de espera (`codigo: DEMASIADOS_INTENTOS`)'
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problema' }
@@ -227,6 +227,19 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Familia' }
         '400': { $ref: '#/components/responses/Invalida' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    delete:
+      tags: [Familia]
+      operationId: borrarFamilia
+      summary: Borra la familia y todos sus datos (RGPD art. 17, derecho de supresión)
+      description: |
+        Borra para siempre la familia, sus miembros, cuentas, movimientos, tareas, dispositivos y el
+        resto de sus datos con la función `borrar_familia` de la base de datos. No se puede deshacer.
+        Solo el administrador de la familia.
+      x-roles: [ADULTO_ADMIN]
+      responses:
+        '204': { description: Familia borrada }
         '403': { $ref: '#/components/responses/Prohibido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 

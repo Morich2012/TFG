@@ -103,6 +103,13 @@ public final class Dto {
     }
 
     /** Esquema Categoria (RF-16). */
+    /** Esquema PrecioHistorico. motivo: ALTA, EDICION, INFLACION o DEMANDA. */
+    public static class PrecioHistorico {
+        public String desde;
+        public long precio;
+        public String motivo;
+    }
+
     public static class Categoria {
         public long id;
         public String nombre;
@@ -434,6 +441,9 @@ public final class Dto {
         public String tokenRefresco;
         public String codigo;
         public String nombreDispositivo;
+        /** Solo al canjear una invitación: el adulto nuevo se da de alta a la vez. */
+        public String nombre;
+        public Boolean aceptaPrivacidad;
 
         private PeticionSesion(String tipo) {
             this.tipo = tipo;
@@ -450,6 +460,19 @@ public final class Dto {
         public static PeticionSesion conCodigoVinculacion(String codigo, String dispositivo) {
             PeticionSesion p = new PeticionSesion("CODIGO_VINCULACION");
             p.codigo = codigo;
+            p.nombreDispositivo = dispositivo;
+            return p;
+        }
+
+        /** Un segundo adulto se une a la familia con el código que le ha dado el administrador. */
+        public static PeticionSesion conCodigoInvitacion(String codigo, String nombre, String email, String contrasena,
+                String dispositivo) {
+            PeticionSesion p = new PeticionSesion("CODIGO_INVITACION");
+            p.codigo = codigo;
+            p.nombre = nombre;
+            p.email = email;
+            p.contrasena = contrasena;
+            p.aceptaPrivacidad = true;
             p.nombreDispositivo = dispositivo;
             return p;
         }
@@ -542,6 +565,18 @@ public final class Dto {
         public String fechaLimite;
         public List<Long> hijos;
         public boolean archivada;
+    }
+
+    /** Esquema TareaCambios: solo lo que cambia (los null no se envían). La periodicidad no se cambia. */
+    public static class CambiosTarea {
+        public String titulo;
+        public Long recompensa;
+        public List<String> diasSemana;
+        public List<Long> hijos;
+
+        public boolean vacio() {
+            return titulo == null && recompensa == null && diasSemana == null && hijos == null;
+        }
     }
 
     /** Esquema TareaPeticion. */
@@ -641,6 +676,19 @@ public final class Dto {
     }
 
     /** Cuerpo de PUT .../mecanicas/{codigo}: ACTIVADA, DESACTIVADA o AUTOMATICA. */
+    /** Esquema AjustePeticion: cantidad positiva = ingreso, negativa = retirada; concepto obligatorio. */
+    public static class Ajuste {
+        public final long hijoId;
+        public final long cantidad;
+        public final String concepto;
+
+        public Ajuste(long hijoId, long cantidad, String concepto) {
+            this.hijoId = hijoId;
+            this.cantidad = cantidad;
+            this.concepto = concepto;
+        }
+    }
+
     public static class AjusteMecanica {
         public final String ajuste;
 

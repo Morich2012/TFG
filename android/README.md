@@ -7,9 +7,12 @@ de `docs/diseno/api/openapi.yaml`.
 
 | Quién | Pantalla | Qué puede hacer |
 |---|---|---|
-| Adulto | Crear familia | Registrar la familia y su adulto administrador, aceptando la privacidad; entra directamente |
+| Adulto | Crear familia | Registrar la familia y su adulto administrador, aceptando la privacidad (con enlace a la política); entra directamente |
+| Todos | Privacidad y datos | En el menú de las pantallas principales: qué se guarda, para qué y cuánto tiempo. El administrador puede **borrar la familia** y todos sus datos (escribiendo BORRAR para confirmar) |
 | Adulto | Acceso | Entrar con correo y contraseña |
+| Adulto | Invitar a otro adulto (iteración 4) | El administrador genera en «Familia» un código de invitación (48 h, un solo uso); el otro adulto pulsa en el inicio «Tengo una invitación de otro adulto» y escribe el código, su nombre, su correo y una contraseña, y entra como adulto |
 | Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil; añadir hijos (nombre, año de nacimiento opcional y consentimiento) |
+| Adulto | Ficha del hijo: monedas y baja (iteración 4) | En el menú de la ficha: dar o quitar monedas con un motivo que el hijo ve en su historial (un regalo, arreglar un error); el administrador puede dar de baja a un hijo (se anonimiza y se desvincula su móvil; su historial se conserva sin nombre) |
 | Adulto | Tareas | Ver las tareas, crearlas en blanco o desde una plantilla (una vez, cada día o algunos días de la semana, para uno o varios hijos) y archivarlas |
 | Hijo | Vincular | Vincular su móvil con el código de un solo uso que genera un adulto |
 | Hijo | Inicio | Ver su saldo y sus tareas de hoy, marcarlas como hechas y ver por qué le han devuelto una |
@@ -23,7 +26,7 @@ de `docs/diseno/api/openapi.yaml`.
 | Adulto | Paga e inflación (iteración 4) | En la ficha del hijo, poner, cambiar o quitar su paga (cantidad, cada semana o cada mes, qué día y qué parte va sola a una de sus huchas, con un ejemplo en vivo del reparto); en Tienda y ahorro, fijar la inflación mensual de los precios con un ejemplo de lo que costará un premio de 100 dentro de un año |
 | Hijo | Paga e inflación (iteración 4) | En el inicio, cuánto cobra en su próxima paga, cuándo y qué parte irá a su hucha; en la tienda, cuánto suben los precios cada mes, qué costará dentro de un año lo que hoy cuesta 100, por qué ayuda ahorrar con interés y cuándo es la próxima subida |
 | Hijo | Presupuesto (iteración 4) | Repartir lo que piensa gastar esta semana o la siguiente entre categorías; ver cuánto lleva y cuánto le queda de cada partida, con aviso cuando queda poco, y cómo le fue la semana pasada. Al comprar en la tienda, si la compra le deja cerca del límite, le pasa de él o es de algo que no estaba en el presupuesto, se lo dice antes de confirmar. El adulto lo ve (sin cambiarlo) desde la ficha del hijo |
-| Hijo | Enviar a un hermano (iteración 4) | Elegir hermano, monedas y para qué es (obligatorio); se confirma antes de enviar, porque no hay vuelta atrás. Aparece en el inicio cuando tiene la mecánica de transferencias |
+| Hijo | Enviar a un hermano (iteración 4) | Elige al hermano por su avatar, la cantidad (con botones rápidos de 5, 10 y 20) y para qué es (obligatorio, con ideas que se tocan); la ardilla dice cómo le quedaría el monedero mientras escribe. Se confirma antes de enviar, porque no hay vuelta atrás. Aparece en el inicio cuando tiene la mecánica de transferencias |
 | Hijo y adulto | Hucha bloqueada (iteración 4) | El hijo toca una hucha con dinero para bloquearla de 1 a 26 semanas y ve en vivo hasta cuándo y qué premio gana (la misma cuenta que el servidor). Una hucha bloqueada enseña su fecha y su premio; sacar o cerrar avisa de que se pierde. El adulto elige el premio semanal en «Tienda y ahorro» |
 | Hijo y adulto | Retos (iteración 4) | El adulto propone a un hijo un reto para esta semana o la siguiente (ahorrar una cantidad, completar tareas, cumplir el presupuesto, no gastar en una categoría, guardar parte de lo que gane, no tocar las huchas, mantener un saldo mínimo o gastar menos que la semana pasada) con un premio en monedas, y retira los que aún no se han aceptado. El hijo acepta los suyos, ve cómo va el de esta semana y el resultado de los anteriores. Se abre desde el inicio de cada uno y desde la ficha del hijo |
 | Hijo | Barra inferior (iteración 4) | Cinco pestañas: Inicio, Tareas, Tienda, Huchas y Yo. Tienda y Huchas, si aún no están desbloqueadas, dicen al tocarlas cuándo se abren |
@@ -52,6 +55,33 @@ En un móvil real conectado a la misma wifi hay que indicar la IP del ordenador:
 y añadir esa IP a `app/src/main/res/xml/seguridad_red.xml`, porque la app solo permite HTTP sin
 cifrar hacia el emulador (en producción la API iría por HTTPS).
 
+### APK para las familias
+
+El APK que se reparte va firmado y apunta al servidor con HTTPS (ver `../docs/despliegue.md`). La clave
+de firma **no está en el repositorio**: se crea una vez y se guarda fuera (si se pierde, las familias
+tendrían que desinstalar la app para instalar la siguiente versión).
+
+1. Crear la clave (una sola vez; guardar el `.jks` y la contraseña en un sitio seguro):
+   ```powershell
+   keytool -genkeypair -keystore C:\claves\familias.jks -alias hucha -keyalg RSA -keysize 2048 -validity 3650 -storetype PKCS12
+   ```
+2. **Desde GitHub** (recomendado): crear tres secretos del repositorio
+   ```powershell
+   gh secret set FIRMA_ALIAS --body hucha
+   gh secret set FIRMA_CONTRASENA          # la pide sin que se vea
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\claves\familias.jks")) | gh secret set FIRMA_KEYSTORE_BASE64
+   ```
+   y lanzar Actions ▸ «APK para las familias» ▸ *Run workflow* con la URL del servidor. El APK queda
+   como artefacto de la ejecución (30 días). Cada ejecución sube el `versionCode`, así que se instala
+   encima del anterior sin perder la sesión.
+3. **Desde el PC:** poner en `%USERPROFILE%\.gradle\gradle.properties` (fuera del repo)
+   `FIRMA_ARCHIVO=C:/claves/familias.jks`, `FIRMA_CONTRASENA=...` y `FIRMA_ALIAS=hucha`, y ejecutar
+   `.\gradlew.bat assembleRelease -PapiUrl=https://SERVIDOR/api/v1/ -PVERSION_CODE=2`.
+
+Sin la clave, `assembleRelease` genera un APK sin firmar, que Android no deja instalar. Las familias lo
+instalan abriendo el archivo en el móvil y permitiendo «instalar apps desconocidas» para el navegador o
+el gestor de archivos.
+
 ## Pruebas
 
 ```bash
@@ -62,7 +92,10 @@ cifrar hacia el emulador (en producción la API iría por HTTPS).
 token, renovación automática cuando caduca, sesión revocada, errores de la API con su código,
 clave de idempotencia al aprobar, código de vinculación y falta de conexión. `FinanzasTest` prueba
 los cálculos que la app enseña al niño (interés simple y compuesto, periodos hasta la meta, paso
-de monedas a euros), que siguen la misma fórmula que el servidor: `floor(base × tipo / 10000)`. El workflow `.github/workflows/android.yml`
+de monedas a euros), que siguen la misma fórmula que el servidor: `floor(base × tipo / 10000)`. De la
+interfaz se prueba la lógica que no necesita un móvil: `EsperaTest` (varias llamadas a la vez avisan una
+sola vez, con el primer error), `IconosTest` (cada código y categoría del servidor tiene dibujo) y
+`TarjetaTest` (qué cuenta como contenido para que la lista repinte). El workflow `.github/workflows/android.yml`
 las pasa en cada pull request y deja el APK de depuración como artefacto.
 
 ## Estructura
@@ -135,6 +168,9 @@ app/src/main/java/es/upm/tfg/app/
   o con error; solo se reutiliza si no hubo conexión.
 - **Formularios**: los diálogos no se cierran si falta un dato o no es válido; marcan el campo
   con el error (`Dialogos.aceptarSiValido`).
+- **Cambiar sin romper lo pactado** (iteración 4): una tarea se cambia con el mismo diálogo que se
+  crea, ya relleno; solo se envía lo que cambia (`PATCH`) y no se puede cambiar cada cuánto se
+  repite. El diálogo avisa de que lo ya asignado conserva su recompensa (lo garantiza el servidor).
 - **Educación financiera antes que puntos**: la app no se limita a restar monedas. Antes de
   comprar enseña cuánto quedaría y qué parte de la hucha más cercana supone; después muestra el
   coste de oportunidad que calcula el servidor; las huchas proyectan el saldo a 10 periodos y
@@ -142,6 +178,10 @@ app/src/main/java/es/upm/tfg/app/
   elige antes de guardarlo.
 - **Listas genéricas**: las tres pantallas nuevas usan una sola fila (`Tarjeta` +
   `item_tarjeta.xml`) en lugar de un adaptador por tipo de dato.
+  Las acciones de cada tarjeta se buscan al pulsar (no al pintar): si el contenido visible no
+  cambia, `DiffUtil` no repinta la fila y el botón usaría los datos de la carga anterior. El título
+  y la cifra van en `FilaTitulo`: en la misma línea si caben y, con letra grande, la cifra baja
+  debajo del título en lugar de aplastarlo.
 - **Mecánicas cercanas y lejanas** (iteración 4): una mecánica bloqueada se enseña con candado si
   se abre como mucho tres niveles por encima del actual, en la etapa del hijo o la siguiente; si
   está más lejos o la han desactivado los padres, no aparece, porque una lista larga de cosas que
@@ -186,6 +226,11 @@ app/src/main/java/es/upm/tfg/app/
   regla de inflación o no tiene paga, el servidor responde 404 y la app lo trata como «sin regla»
   (`ModeloBase.RecogerOpcional`).
 
+- **La inflación en algo que quiere** (iteración 4): con la inflación activa, al ir a comprar se
+  pide el historial de precios de esa recompensa y, si ha subido, la pausa antes de pagar dice
+  cuánto costaba cuando llegó a la tienda y cuánto cuesta ahora (`Precios`, con pruebas). Un
+  porcentaje se olvida; «el helado costaba 12 y ahora 13» se entiende. Si el historial no llega, se
+  compra igual, sin ese dato.
 - **Presupuesto que avisa antes, no después** (iteración 4): el presupuesto no bloquea compras, porque
   equivocarse con poco dinero también enseña; pero el aviso llega en la confirmación de la compra, cuando
   todavía se puede cambiar de idea, y no cuando ya se ha gastado. Si la semana ya ha empezado, el
@@ -206,6 +251,11 @@ app/src/main/java/es/upm/tfg/app/
   las pantallas usan los estilos de texto del tema y medidas en `sp`, así que respetan el tamaño de letra
   que el usuario elija en Android. La barra superior es azul y se estira por detrás de la barra de estado
   (`Bordes`).
+- **Chips en lugar de desplegables** (bloque 8): para elegir una cosa entre pocas (el hijo de un
+  reto, el tipo de reto, la categoría de una recompensa o de un reto, la hucha de la paga) se
+  enseñan todas las opciones a la vez, con el avatar o el icono, y se elige con un toque (`Chips`,
+  estilo «filtro» de Material 3). Un desplegable esconde las opciones y en el móvil es más lento.
+  Solo queda desplegable el día de la paga mensual (28 opciones).
 - **La ardilla** (iteración 4): mascota original, en vectores (`drawable/ardilla_1` a `ardilla_5`, sin
   imágenes). Crece con el hijo: un dibujo por etapa educativa (`Ardilla.dibujo`), con su descripción para
   TalkBack. También es el icono de la app.

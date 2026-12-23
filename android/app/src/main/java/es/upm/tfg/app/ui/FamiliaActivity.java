@@ -20,10 +20,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityFamiliaBinding;
+import es.upm.tfg.app.databinding.DialogoCodigoBinding;
 import es.upm.tfg.app.databinding.ItemMiembroBinding;
 
 /**
@@ -54,6 +57,24 @@ public class FamiliaActivity extends AppCompatActivity {
         vista.miembros.setAdapter(miembros);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.anadirHijo.setOnClickListener(v -> AltaHijo.pedir(this, modelo::altaHijo));
+        // Solo el administrador invita (el servidor lo exige: x-roles ADULTO_ADMIN).
+        boolean admin = "ADULTO_ADMIN".equals(Navegacion.app(this).almacen().sesion().rol);
+        vista.invitarAdulto.setVisibility(admin ? View.VISIBLE : View.GONE);
+        vista.invitarAdulto.setOnClickListener(v -> modelo.invitarAdulto());
+        modelo.invitacion().observe(this, c -> {
+            Dto.CodigoAcceso codigo = c.tomar();
+            if (codigo != null) {
+                DialogoCodigoBinding dialogo = DialogoCodigoBinding.inflate(getLayoutInflater());
+                dialogo.codigo.setText(codigo.codigo);
+                dialogo.mensaje.setText(getString(R.string.invitacion_mensaje, Textos.fecha(codigo.expiraEn),
+                        Textos.hora(codigo.expiraEn)));
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.invitacion_titulo)
+                        .setView(dialogo.getRoot())
+                        .setPositiveButton(R.string.aceptar, null)
+                        .show();
+            }
+        });
         vista.irRetos.setOnClickListener(v -> startActivity(new Intent(this, RetosActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
 

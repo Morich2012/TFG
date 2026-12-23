@@ -1,6 +1,7 @@
 package es.upm.tfg.app.ui;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import android.content.Intent;
@@ -22,7 +23,7 @@ import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityTareasBinding;
 import es.upm.tfg.app.databinding.DialogoTareaBinding;
 
-/** Tareas de la familia para el adulto: lista, alta (en blanco o desde plantilla) y archivar. */
+/** Tareas de la familia para el adulto: lista, alta (en blanco o desde plantilla), cambiar y archivar. */
 public class TareasActivity extends AppCompatActivity {
 
     /** Valores del contrato (DiaSemana), en el orden en que se muestran. */
@@ -51,7 +52,7 @@ public class TareasActivity extends AppCompatActivity {
         vista.tareas.setLayoutManager(new LinearLayoutManager(this));
         vista.tareas.setAdapter(tareas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.nueva.setOnClickListener(v -> pedirTarea(modelo.estado().getValue(), null));
+        vista.nueva.setOnClickListener(v -> pedirTarea(modelo.estado().getValue(), null, null));
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
 
         modelo.estado().observe(this, e -> {
@@ -81,6 +82,13 @@ public class TareasActivity extends AppCompatActivity {
         }
     }
 
+    /** Al volver (p. ej., desde otra app o tras aprobar en Inicio), las tareas pueden haber cambiado. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        modelo.cargar();
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -100,6 +108,7 @@ public class TareasActivity extends AppCompatActivity {
             lista.add(Tarjeta.de("t" + t.id, t.titulo)
                     .cifra("+" + t.recompensa)
                     .detalle(cuando(t) + " · " + String.join(", ", nombres))
+                    .principal(getString(R.string.cambiar), () -> pedirTarea(e, null, t), true)
                     .secundaria(getString(R.string.archivar), () -> Dialogos.confirmar(this,
                             getString(R.string.archivar_tarea_titulo, t.titulo), getString(R.string.archivar_tarea_mensaje),
                             getString(R.string.archivar), () -> modelo.archivar(t)))
@@ -135,12 +144,17 @@ public class TareasActivity extends AppCompatActivity {
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.desde_plantilla)
-                .setItems(nombres, (d, i) -> pedirTarea(e, e.plantillas.get(i)))
+                .setItems(nombres, (d, i) -> pedirTarea(e, e.plantillas.get(i), null))
                 .show();
     }
 
     /** Alta de una tarea: qué, cuánto paga, cuándo se repite y para qué hijos. */
-    private void pedirTarea(TareasViewModel.Estado e, Dto.PlantillaTarea plantilla) {
+    /**
+     * Alta de una tarea (en blanco o desde una plantilla) o cambio de una que ya existe
+     * ({@code existente}): al cambiarla no se puede tocar cada cuánto se repite, y solo se envía lo
+     * que cambia; lo ya asignado conserva su recompensa (lo decide el servidor).
+     */
+    private void pedirTarea(TareasViewModel.Estado e, Dto.PlantillaTarea plantilla, Dto.Tarea existente) {
         DialogoTareaBinding d = DialogoTareaBinding.inflate(getLayoutInflater());
         if (plantilla != null) {
             d.titulo.setText(plantilla.titulo);
@@ -164,11 +178,29 @@ public class TareasActivity extends AppCompatActivity {
             d.hijos.addView(c);
             hijos.add(c);
         }
+        if (existente != null) {
+            // El aviso va dentro de la vista: con setMessage y setView a la vez, el diálogo largo
+            // dejaba los botones fuera de la pantalla (probado en el móvil).
+            d.aviso.setVisibility(View.VISIBLE);
+            d.titulo.setText(existente.titulo);
+            d.recompensa.setText(String.valueOf(existente.recompensa));
+            d.periodicidad.check("UNICA".equals(existente.periodicidad) ? R.id.unica
+                    : "SEMANAL".equals(existente.periodicidad) ? R.id.semanal : R.id.diaria);
+            for (int i = 0; i < d.periodicidad.getChildCount(); i++) {
+                d.periodicidad.getChildAt(i).setEnabled(false);
+            }
+            for (int i = 0; i < DIAS.length; i++) {
+                dias.get(i).setChecked(existente.diasSemana != null && existente.diasSemana.contains(DIAS[i]));
+            }
+            for (int i = 0; i < hijos.size(); i++) {
+                hijos.get(i).setChecked(existente.hijos != null && existente.hijos.contains(e.hijos.get(i).id));
+            }
+        }
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.nueva_tarea)
+                .setTitle(existente == null ? R.string.nueva_tarea : R.string.cambiar_tarea)
                 .setView(d.getRoot())
                 .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.crear, null);
+                .setPositiveButton(existente == null ? R.string.crear : R.string.guardar, null);
         Dialogos.aceptarSiValido(dialogo.show(), () -> {
             String titulo = AccesoAdultoActivity.texto(d.titulo.getText());
             long recompensa = Dialogos.numero(d.recompensa.getText());
@@ -193,6 +225,22 @@ public class TareasActivity extends AppCompatActivity {
             d.errorHijos.setVisibility(elegidos.isEmpty() ? View.VISIBLE : View.GONE);
             if (titulo.isEmpty() || recompensa <= 0 || faltanDias || elegidos.isEmpty()) {
                 return false;
+            }
+            if (existente != null) {
+                Dto.CambiosTarea cambios = new Dto.CambiosTarea();
+                cambios.titulo = titulo.equals(existente.titulo) ? null : titulo;
+                cambios.recompensa = recompensa == existente.recompensa ? null : recompensa;
+                if ("SEMANAL".equals(periodicidad) && (existente.diasSemana == null
+                        || !new HashSet<>(existente.diasSemana).equals(new HashSet<>(diasElegidos)))) {
+                    cambios.diasSemana = diasElegidos;
+                }
+                if (existente.hijos == null || !new HashSet<>(existente.hijos).equals(new HashSet<>(elegidos))) {
+                    cambios.hijos = elegidos;
+                }
+                if (!cambios.vacio()) {
+                    modelo.editar(existente, cambios);
+                }
+                return true;
             }
             modelo.crear(new Dto.NuevaTarea(titulo, recompensa, periodicidad,
                     "SEMANAL".equals(periodicidad) ? diasElegidos : null, elegidos,

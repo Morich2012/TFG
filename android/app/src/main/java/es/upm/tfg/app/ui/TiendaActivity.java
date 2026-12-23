@@ -18,6 +18,7 @@ import es.upm.tfg.app.datos.CosteCompra;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
+import es.upm.tfg.app.datos.Precios;
 import es.upm.tfg.app.datos.Presupuestos;
 import es.upm.tfg.app.datos.Ritmos;
 import es.upm.tfg.app.databinding.ActivityTiendaBinding;
@@ -193,11 +194,28 @@ public class TiendaActivity extends AppCompatActivity {
      * queda y, si tiene presupuesto, cómo queda su partida (RF-21).
      */
     private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        if (e.inflacion != null && Boolean.TRUE.equals(e.inflacion.activa)) {
+            // Con inflación, primero se mira cuánto ha subido para enseñárselo en la misma pausa.
+            modelo.subidaPorInflacion(r, subida -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    confirmarCompra(r, e, subida);
+                }
+            });
+        } else {
+            confirmarCompra(r, e, null);
+        }
+    }
+
+    private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e, Precios.Subida subida) {
         String mensaje = getString(R.string.comprar_antes_despues, Textos.monedas(this, e.saldo),
                 Textos.monedas(this, e.saldo - r.precio));
         String efecto = efectoEnHucha(r, e);
         if (efecto != null) {
             mensaje += "\n\n" + efecto;
+        }
+        if (subida != null && subida.ahora == r.precio) {
+            mensaje += "\n\n" + getString(R.string.inflacion_compra, Textos.fecha(subida.desde),
+                    Textos.monedas(this, subida.antes), Textos.monedas(this, subida.ahora));
         }
         mensaje += "\n\n" + getString(R.string.comprar_pregunta);
         String aviso = avisoPresupuesto(r, e.presupuesto);

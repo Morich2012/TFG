@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FilaTitulo: si la cifra (cuando va en la misma línea) se centra en vertical con el título
+         en lugar de alinearse arriba. Para filas con botón, como las tareas del hijo. -->
+    <declare-styleable name="FilaTitulo">
+        <attr name="centrarCifra" format="boolean" />
+    </declare-styleable>
+</resources>

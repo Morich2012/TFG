@@ -29,5 +29,6 @@ public class InicioActivity extends AppCompatActivity {
         vista.adulto.setOnClickListener(v -> startActivity(new Intent(this, AccesoAdultoActivity.class)));
         vista.registro.setOnClickListener(v -> startActivity(new Intent(this, RegistroActivity.class)));
         vista.hijo.setOnClickListener(v -> startActivity(new Intent(this, VincularActivity.class)));
+        vista.invitacion.setOnClickListener(v -> RegistroActivity.unirse(this));
     }
 }

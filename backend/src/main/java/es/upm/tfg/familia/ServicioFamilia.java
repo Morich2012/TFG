@@ -3,6 +3,7 @@ package es.upm.tfg.familia;
 import java.util.List;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,15 +24,18 @@ public class ServicioFamilia {
     private final ServicioEtapas etapas;
     private final PasswordEncoder codificador;
     private final ApplicationEventPublisher eventos;
+    private final JdbcTemplate jdbc;
 
     public ServicioFamilia(FamiliaRepositorio familias, MiembroRepositorio miembros, ServicioCuentas cuentas,
-            ServicioEtapas etapas, PasswordEncoder codificador, ApplicationEventPublisher eventos) {
+            ServicioEtapas etapas, PasswordEncoder codificador, ApplicationEventPublisher eventos,
+            JdbcTemplate jdbc) {
         this.familias = familias;
         this.miembros = miembros;
         this.cuentas = cuentas;
         this.etapas = etapas;
         this.codificador = codificador;
         this.eventos = eventos;
+        this.jdbc = jdbc;
     }
 
     /** Crea la familia con su cuenta BANCO (la que emite las monedas). */
@@ -121,6 +125,18 @@ public class ServicioFamilia {
         }
         m.anonimizar(codificador.encode(Secretos.tokenAleatorio()));
         eventos.publishEvent(new MiembroDadoDeBaja(m.getId(), m.getFamiliaId()));
+    }
+
+    /**
+     * Derecho de supresión (RGPD art. 17): borra la familia y todo lo suyo (miembros, cuentas,
+     * movimientos, tareas, dispositivos...) con la función {@code borrar_familia} de la base de datos,
+     * la única que puede borrar del libro de movimientos. No se puede deshacer. Los tokens de acceso
+     * que queden vivos (15 min como mucho) ya no sirven: la familia no existe y todo responde 404.
+     */
+    @Transactional
+    public void borrarFamilia(UsuarioActual u) {
+        Familia familia = familia(u);
+        jdbc.query("SELECT borrar_familia(?)", fila -> { }, familia.getId());
     }
 
     /** Miembro activo de la familia del token o 404 (nunca 403, para no revelar que existe). */

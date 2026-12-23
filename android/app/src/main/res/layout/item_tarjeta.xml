@@ -44,25 +44,23 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <!-- La cifra va a la derecha si cabe y, si es larga, debajo del título (letra grande). -->
+                <es.upm.tfg.app.ui.FilaTitulo
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:id="@+id/titulo"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
 
                     <TextView
                         android:id="@+id/cifra"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
                         android:textAppearance="?attr/textAppearanceTitleMedium" />
-                </LinearLayout>
+                </es.upm.tfg.app.ui.FilaTitulo>
 
                 <TextView
                     android:id="@+id/detalle"

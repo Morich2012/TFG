@@ -16,6 +16,7 @@ import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.CosteCompra;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
+import es.upm.tfg.app.datos.Precios;
 import es.upm.tfg.app.datos.Ritmos;
 
 /**
@@ -177,6 +178,25 @@ public class TiendaViewModel extends ModeloBase {
     }
 
     /** Compra al precio que el hijo ha visto; si ha cambiado, el servidor responde PRECIO_CAMBIADO. */
+    /**
+     * Cuánto ha subido por la inflación una recompensa; null si no ha subido o si no se ha podido
+     * saber (la compra sigue igual: es un dato para aprender, no hace falta para comprar).
+     */
+    void subidaPorInflacion(Dto.Recompensa r, Consumer<Precios.Subida> listo) {
+        cliente.enviar(cliente.api().historialPrecios(familiaId, r.id),
+                new ClienteApi.Resultado<List<Dto.PrecioHistorico>>() {
+                    @Override
+                    public void ok(List<Dto.PrecioHistorico> historial) {
+                        listo.accept(Precios.porInflacion(historial));
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        listo.accept(null);
+                    }
+                });
+    }
+
     void comprar(Dto.Recompensa r) {
         estado.setValue(estado.getValue().conCarga(true, null));
         String operacion = "comprar " + r.id + " a " + r.precio;

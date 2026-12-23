@@ -1,0 +1,4 @@
+# Scripts y archivos que se usan en Linux (servidor, contenedores): siempre con LF.
+*.sh text eol=lf
+mvnw text eol=lf
+Caddyfile text eol=lf

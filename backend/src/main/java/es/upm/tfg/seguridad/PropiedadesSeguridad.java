@@ -12,5 +12,7 @@ public record PropiedadesSeguridad(
         Duration duracionCodigoVinculacion,
         Duration duracionCodigoInvitacion,
         int intentosPin,
-        Duration bloqueoPin) {
+        Duration bloqueoPin,
+        int intentosContrasena,
+        Duration bloqueoContrasena) {
 }

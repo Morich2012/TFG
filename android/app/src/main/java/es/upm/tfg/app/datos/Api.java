@@ -37,14 +37,27 @@ public interface Api {
     @POST("familias/{familiaId}/tareas")
     Call<Dto.Tarea> crearTarea(@Path("familiaId") long familiaId, @Body Dto.NuevaTarea tarea);
 
+    /** Solo cambian los campos que vienen; lo ya asignado conserva su recompensa pactada. */
+    @PATCH("familias/{familiaId}/tareas/{tareaId}")
+    Call<Dto.Tarea> editarTarea(@Path("familiaId") long familiaId, @Path("tareaId") long tareaId,
+            @Body Dto.CambiosTarea cambios);
+
     @DELETE("familias/{familiaId}/tareas/{tareaId}")
     Call<Void> archivarTarea(@Path("familiaId") long familiaId, @Path("tareaId") long tareaId);
 
     @DELETE("sesiones/actual")
     Call<Void> cerrarSesion();
 
+    /** RGPD art. 17: borra la familia y todos sus datos. Solo el administrador. */
+    @DELETE("familias/{familiaId}")
+    Call<Void> borrarFamilia(@Path("familiaId") long familiaId);
+
     @GET("familias/{familiaId}/miembros")
     Call<List<Dto.Miembro>> listarMiembros(@Path("familiaId") long familiaId);
+
+    /** Código para que un segundo adulto se una a la familia (solo el administrador; dura 48 h). */
+    @POST("familias/{familiaId}/invitaciones")
+    Call<Dto.CodigoAcceso> invitarAdulto(@Path("familiaId") long familiaId);
 
     /** Código de un solo uso para vincular el móvil de un hijo (lo genera un adulto). */
     @POST("familias/{familiaId}/miembros/{miembroId}/codigos-vinculacion")
@@ -78,6 +91,15 @@ public interface Api {
     Call<Dto.Familia> editarFamilia(@Path("familiaId") long familiaId, @Body Dto.CambiosFamilia cambios);
 
     /** Un hijo envía monedas a un hermano (RF-13). */
+    /** Ingreso (cantidad positiva) o retirada (negativa) manual en el monedero de un hijo (RF-12). */
+    @POST("familias/{familiaId}/ajustes")
+    Call<Dto.Movimiento> ajusteManual(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.Ajuste ajuste);
+
+    /** Baja de un hijo: se anonimiza y se desvinculan sus móviles (solo el administrador, RF-05). */
+    @DELETE("familias/{familiaId}/miembros/{miembroId}")
+    Call<Void> bajaMiembro(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
     @POST("familias/{familiaId}/transferencias")
     Call<Dto.Movimiento> transferir(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
             @Body Dto.Transferencia transferencia);
@@ -92,6 +114,11 @@ public interface Api {
 
     @GET("familias/{familiaId}/recompensas")
     Call<List<Dto.Recompensa>> listarRecompensas(@Path("familiaId") long familiaId);
+
+    /** Cómo ha cambiado el precio de una recompensa (alta, edición, inflación), RF-17. */
+    @GET("familias/{familiaId}/recompensas/{recompensaId}/precios")
+    Call<List<Dto.PrecioHistorico>> historialPrecios(@Path("familiaId") long familiaId,
+            @Path("recompensaId") long recompensaId);
 
     @POST("familias/{familiaId}/recompensas")
     Call<Dto.Recompensa> crearRecompensa(@Path("familiaId") long familiaId, @Body Dto.NuevaRecompensa recompensa);

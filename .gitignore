@@ -7,3 +7,6 @@ target/
 .idea/
 .vscode/
 *.iml
+
+# La plantilla de variables del despliegue sí se sube (sin secretos).
+!despliegue/.env.ejemplo

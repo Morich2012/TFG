@@ -31,6 +31,15 @@
     <string name="devuelta">Te la han devuelto: %1$s</string>
     <string name="titulo_adulto">Familia</string>
     <string name="vincular_movil">Vincular móvil</string>
+    <string name="tengo_invitacion">Tengo una invitación de otro adulto</string>
+    <string name="unirse_titulo">Unirme a una familia</string>
+    <string name="unirse_ayuda">Escribe el código que te ha dado el adulto que creó la familia y tus datos. Entrarás como adulto: podrás aprobar tareas, poner recompensas y ver a los hijos.</string>
+    <string name="unirse_boton">Unirme a la familia</string>
+    <string name="codigo_invitacion">Código de invitación</string>
+    <string name="falta_codigo">Escribe el código</string>
+    <string name="invitar_adulto">Invitar a otro adulto</string>
+    <string name="invitacion_titulo">Invitación para otro adulto</string>
+    <string name="invitacion_mensaje">En su móvil, que instale la app, pulse «Tengo una invitación de otro adulto» y escriba este código. Sirve una vez, hasta el %1$s a las %2$s.</string>
     <string name="codigo_titulo">Código para el móvil de %1$s</string>
     <string name="codigo_mensaje">En el móvil del hijo, abre la app, pulsa «Vincular el móvil de un hijo» y escribe este código. Caduca a las %1$s y solo sirve una vez.</string>
     <string name="aceptar">Aceptar</string>
@@ -168,6 +177,17 @@
     <string name="correo_invalido">Escribe un correo válido</string>
     <string name="acepto_privacidad">Acepto que se guarden los datos de la familia para usar la app. De los hijos solo se guarda el nombre y el año de nacimiento.</string>
     <string name="falta_privacidad">Hace falta aceptarlo para crear la familia</string>
+    <string name="leer_privacidad">Leer la política de privacidad</string>
+    <string name="privacidad_menu">Privacidad y datos</string>
+    <string name="privacidad_titulo">Privacidad y datos</string>
+    <string name="privacidad_texto">Esta app es un prototipo de un Trabajo Fin de Grado de la Universidad Politécnica de Madrid (ETSIINF) y solo se usa en una prueba con unas pocas familias.\n\n<b>Qué se guarda.</b> De los adultos: nombre, correo y contraseña (cifrada, nadie puede leerla). De los hijos, solo un nombre o apodo, un dibujo de animal, el año de nacimiento y un PIN cifrado: nada de correo, teléfono, fotos ni ubicación. Además, lo que hacéis en la app: tareas, monedas, huchas, compras de la tienda y respuestas a los cuestionarios.\n\n<b>Para qué.</b> Solo para que la app funcione y, de forma anónima (sin nombres), para evaluar la app en el trabajo. No hay publicidad, no se venden ni se ceden datos y las monedas no son dinero real.\n\n<b>Dónde.</b> En un servidor de la Unión Europea, con la conexión cifrada (HTTPS). En el móvil, la sesión se guarda cifrada.\n\n<b>Cuánto tiempo.</b> Hasta que termine la evaluación; después se borran todas las familias.\n\n<b>Tus derechos.</b> Un adulto puede dar de baja a un miembro (sus datos se anonimizan) y el administrador puede borrar la familia entera desde aquí cuando quiera. Para cualquier duda o para ejercer otros derechos (acceso, rectificación), escribe al responsable de la prueba.</string>
+    <string name="privacidad_borrar">Borrar la familia</string>
+    <string name="borrar_familia_titulo">¿Borrar la familia y todos sus datos?</string>
+    <string name="borrar_familia_texto">Se borran para siempre todos los miembros, monedas, huchas, tareas y el historial de la familia, también en los móviles de los hijos. No se puede deshacer.\n\nPara confirmarlo, escribe BORRAR.</string>
+    <string name="borrar_familia_palabra">BORRAR</string>
+    <string name="borrar_familia_pista">Escribe BORRAR</string>
+    <string name="borrar_familia_no_coincide">Escribe BORRAR en mayúsculas para confirmarlo.</string>
+    <string name="familia_borrada">La familia y todos sus datos se han borrado.</string>
     <string name="anadir_hijo">Añadir hijo</string>
     <string name="anadir">Añadir</string>
     <string name="nombre_hijo">Nombre</string>
@@ -177,6 +197,8 @@
     <string name="falta_consentimiento">Hace falta tu consentimiento</string>
     <string name="falta_motivo">Escribe por qué la devuelves</string>
     <string name="titulo_tareas">Tareas</string>
+    <string name="cambiar_tarea">Cambiar la tarea</string>
+    <string name="cambiar_tarea_aviso">Los cambios valen para lo que venga. Lo que ya tiene asignado conserva la recompensa que pactasteis, y si quitas a un hijo se le borran las pendientes. Cada cuánto se repite no se puede cambiar.</string>
     <string name="nueva_tarea">Nueva tarea</string>
     <string name="sin_tareas_adulto">Aún no hay tareas. Crea una o parte de una plantilla.</string>
     <string name="tareas_sin_hijos">Primero añade a un hijo en la pantalla principal.</string>
@@ -266,7 +288,7 @@
     <string name="hito_falta">Le falta a: %1$s</string>
     <string name="subes_de_nivel">¡Nivel %1$d!</string>
     <string name="novedades">¡Novedades!</string>
-    <string name="novedad_mecanica">🔓 %1$s: aprenderás %2$s.</string>
+    <string name="novedad_mecanica">🔓 %1$s. Lo que aprendes: %2$s.</string>
     <string name="novedad_logro">★ %1$s: %2$s.</string>
     <string name="genial">¡Genial!</string>
     <string name="novedad_reto">🏁 Reto superado: %1$s.</string>
@@ -411,6 +433,22 @@
     <string name="area_RR">Riesgo y recompensa</string>
     <string name="area_PF">Panorama financiero</string>
     <!-- Iteración 4: paga e inflación -->
+    <string name="ajuste_menu">Dar o quitar monedas</string>
+    <string name="ajuste_titulo">Monedas de %1$s</string>
+    <string name="ajuste_explicacion">Para un regalo o para arreglar un error. Lo verá en su historial con el motivo que escribas.</string>
+    <string name="ajuste_dar">Dar</string>
+    <string name="ajuste_quitar">Quitar</string>
+    <string name="ajuste_cantidad">Monedas</string>
+    <string name="ajuste_concepto">Motivo (p. ej. regalo de cumpleaños)</string>
+    <string name="ajuste_falta_motivo">Escribe un motivo de al menos 3 letras</string>
+    <string name="ajuste_dado">Hecho: %1$s más en su monedero.</string>
+    <string name="ajuste_quitado">Hecho: %1$s menos en su monedero.</string>
+    <string name="ajuste_sin_saldo">No tiene tantas monedas en el monedero (%1$s).</string>
+    <string name="baja_menu">Dar de baja</string>
+    <string name="baja_titulo">¿Dar de baja a %1$s?</string>
+    <string name="baja_mensaje">Se borran su nombre y sus datos, y su móvil deja de estar vinculado. Su historial de monedas se conserva sin nombre, porque no se puede borrar un movimiento. No se puede deshacer.</string>
+    <string name="baja_boton">Dar de baja</string>
+    <string name="baja_hecha">%1$s ya no está en la familia.</string>
     <string name="paga">Paga</string>
     <string name="paga_sin">Sin paga. Una paga fija enseña a planificar: sabe cuánto va a tener y cuándo.</string>
     <string name="paga_poner">Poner paga</string>
@@ -449,6 +487,7 @@
     <string name="inflacion_tipo" formatted="false">Subida (% al mes)</string>
     <string name="inflacion_tipo_invalido">Escribe un porcentaje entre 0,01 y 20 con hasta dos decimales.</string>
     <string name="inflacion_ejemplo">Dentro de un año, un premio de 100 monedas costará %1$d.</string>
+    <string name="inflacion_compra">📈 Cuando llegó a la tienda, el %1$s, costaba %2$s; ahora cuesta %3$s. Es la inflación: con las mismas monedas, cada mes compras un poco menos.</string>
     <string name="inflacion_hijo">Los precios de la tienda suben un %1$s cada mes: dentro de un año, lo que hoy cuesta 100 costará %2$d. Si guardas el dinero en una hucha con interés, no pierde valor tan rápido. Próxima subida: %3$s.</string>
     <!-- Iteración 4: presupuesto -->
     <string name="titulo_presupuesto">Presupuesto</string>
@@ -554,7 +593,7 @@
         <item>Guardar parte de lo que gane</item>
         <item>No tocar las huchas</item>
         <item>Mantener un saldo mínimo</item>
-        <item>Gastar menos que la semana pasada</item>
+        <item>Gastar menos que antes</item>
     </string-array>
     <string-array name="tipos_reto_explicacion">
         <item>Meter en sus huchas al menos esa cantidad (lo metido menos lo sacado). Necesita tener huchas.</item>
@@ -567,13 +606,13 @@
         <item>Gastar menos que la semana anterior, en una categoría o en total.</item>
     </string-array>
     <string-array name="tipos_reto_objetivo">
-        <item>Monedas que tiene que ahorrar</item>
+        <item>Monedas a ahorrar</item>
         <item>Tareas aprobadas</item>
         <item>-</item>
         <item>-</item>
-        <item>Porcentaje que tiene que guardar</item>
+        <item>Porcentaje a guardar</item>
         <item>-</item>
-        <item>Monedas mínimas en el monedero</item>
+        <item>Mínimo en el monedero</item>
         <item>-</item>
     </string-array>
     <!-- Iteración 4: transferencias y hucha bloqueada -->
@@ -586,6 +625,16 @@
     <string name="transferir_concepto_ayuda">Por ejemplo: «Mi mitad del regalo de mamá»</string>
     <string name="transferir_falta_concepto">Escribe para qué es el envío.</string>
     <string name="transferir_enviar">Enviar</string>
+    <string name="transferir_rapida">%1$d</string>
+    <string name="transferir_elige_hermano">Elige a qué hermano se lo envías.</string>
+    <string name="transferir_rapida_descripcion">Poner %1$s</string>
+    <string name="transferir_idea_regalo">Mi parte del regalo</string>
+    <string name="transferir_idea_devolver">Te devuelvo lo que me prestaste</string>
+    <string name="transferir_idea_medias">Para comprarlo a medias</string>
+    <string name="transferir_ardilla_inicio">Elige a quién y cuántas monedas. Te quedan %1$s en el monedero.</string>
+    <string name="transferir_ardilla_queda">Si envías %1$s a %2$s, te quedarán %3$s.</string>
+    <string name="transferir_ardilla_todo">Si envías %1$s a %2$s, te quedarás sin monedas en el monedero. ¿Seguro que no necesitas nada esta semana?</string>
+    <string name="transferir_ardilla_falta">No tienes tantas: te faltan %1$s. Puedes enviar como mucho %2$s.</string>
     <string name="transferir_confirmar_titulo">¿Enviar las monedas?</string>
     <string name="transferir_confirmar">Vas a enviar %1$s a %2$s por «%3$s». Te quedarán %4$s. Una vez enviadas, no se pueden recuperar.</string>
     <string name="transferencia_titulo">Enviado</string>
