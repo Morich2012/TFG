@@ -198,6 +198,11 @@ app/src/main/java/es/upm/tfg/app/
   regla de inflación o no tiene paga, el servidor responde 404 y la app lo trata como «sin regla»
   (`ModeloBase.RecogerOpcional`).
 
+- **La inflación en algo que quiere** (iteración 4): con la inflación activa, al ir a comprar se
+  pide el historial de precios de esa recompensa y, si ha subido, la pausa antes de pagar dice
+  cuánto costaba cuando llegó a la tienda y cuánto cuesta ahora (`Precios`, con pruebas). Un
+  porcentaje se olvida; «el helado costaba 12 y ahora 13» se entiende. Si el historial no llega, se
+  compra igual, sin ese dato.
 - **Presupuesto que avisa antes, no después** (iteración 4): el presupuesto no bloquea compras, porque
   equivocarse con poco dinero también enseña; pero el aviso llega en la confirmación de la compra, cuando
   todavía se puede cambiar de idea, y no cuando ya se ha gastado. Si la semana ya ha empezado, el

@@ -103,6 +103,13 @@ public final class Dto {
     }
 
     /** Esquema Categoria (RF-16). */
+    /** Esquema PrecioHistorico. motivo: ALTA, EDICION, INFLACION o DEMANDA. */
+    public static class PrecioHistorico {
+        public String desde;
+        public long precio;
+        public String motivo;
+    }
+
     public static class Categoria {
         public long id;
         public String nombre;

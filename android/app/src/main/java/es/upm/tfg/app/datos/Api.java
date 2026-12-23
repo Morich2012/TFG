@@ -111,6 +111,11 @@ public interface Api {
     @GET("familias/{familiaId}/recompensas")
     Call<List<Dto.Recompensa>> listarRecompensas(@Path("familiaId") long familiaId);
 
+    /** Cómo ha cambiado el precio de una recompensa (alta, edición, inflación), RF-17. */
+    @GET("familias/{familiaId}/recompensas/{recompensaId}/precios")
+    Call<List<Dto.PrecioHistorico>> historialPrecios(@Path("familiaId") long familiaId,
+            @Path("recompensaId") long recompensaId);
+
     @POST("familias/{familiaId}/recompensas")
     Call<Dto.Recompensa> crearRecompensa(@Path("familiaId") long familiaId, @Body Dto.NuevaRecompensa recompensa);
 
