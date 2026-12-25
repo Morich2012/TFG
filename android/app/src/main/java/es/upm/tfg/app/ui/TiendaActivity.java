@@ -18,6 +18,7 @@ import es.upm.tfg.app.datos.CosteCompra;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Finanzas;
+import es.upm.tfg.app.datos.Packs;
 import es.upm.tfg.app.datos.Precios;
 import es.upm.tfg.app.datos.Presupuestos;
 import es.upm.tfg.app.datos.Ritmos;
@@ -117,6 +118,9 @@ public class TiendaActivity extends AppCompatActivity {
      */
     private List<Tarjeta> tarjetasRecompensas(TiendaViewModel.Estado e) {
         List<Tarjeta> lista = new ArrayList<>();
+        if (e.comparacion != null) {
+            lista.add(tarjetaComparacion(e.comparacion));
+        }
         for (Dto.Recompensa r : e.recompensas) {
             if (r.suscripcion) {
                 lista.add(tarjetaSuscripcion(r, e));
@@ -139,6 +143,12 @@ public class TiendaActivity extends AppCompatActivity {
             } else if (r.existencias != null) {
                 detalle.append('\n').append(agotada ? getString(R.string.agotada) : getString(R.string.quedan, r.existencias));
             }
+            if (r.tienePack()) {
+                long ahorro = Packs.ahorro(r.precio, r.packUnidades, r.packPrecio);
+                detalle.append('\n').append(getString(ahorro > 0 ? R.string.pack_ahorra : ahorro < 0 ? R.string.pack_mas_caro
+                                : R.string.pack_igual, String.valueOf(r.packUnidades), Textos.monedas(this, r.packPrecio),
+                        Packs.unitario(r.packPrecio, r.packUnidades), Textos.monedas(this, Math.abs(ahorro))));
+            }
             Dto.Deseo deseo = e.deseos.get(r.id);
             if (deseo != null) {
                 detalle.append('\n').append(deseo.disponible ? getString(R.string.deseo_listo)
@@ -149,7 +159,7 @@ public class TiendaActivity extends AppCompatActivity {
                     .cifra(Textos.monedas(this, r.precio))
                     .detalle(detalle.toString())
                     .progreso(llega ? null : (int) (Math.max(0, e.saldo) * 100 / r.precio))
-                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e),
+                    .principal(getString(R.string.comprar), () -> elegirUnidadOPack(r, e),
                             llega && !agotada && (deseo == null || deseo.disponible));
             if (deseo != null) {
                 // En la lista: pasada la espera, la pregunta es si aún lo quiere.
@@ -168,6 +178,50 @@ public class TiendaActivity extends AppCompatActivity {
             lista.add(t.crear());
         }
         return lista;
+    }
+
+    /** La comparación del día: sin responder, las dos ofertas; respondida, el resultado. */
+    private Tarjeta tarjetaComparacion(Dto.Comparacion c) {
+        String ofertas = getString(R.string.comparacion_ofertas, String.valueOf(c.a.unidades), c.producto, Textos.monedas(this, c.a.precio),
+                String.valueOf(c.b.unidades), Textos.monedas(this, c.b.precio));
+        Tarjeta.Builder t = Tarjeta.de("comparacion", getString(R.string.comparacion_titulo)).icono(R.drawable.ic_reto);
+        if (c.respuesta == null) {
+            return t.detalle(ofertas).principal(getString(R.string.responder), () -> responder(c), true).crear();
+        }
+        return t.detalle(ofertas + "\n" + getString(Boolean.TRUE.equals(c.acertada) ? R.string.comparacion_hecha_bien
+                : R.string.comparacion_hecha_mal, c.correcta)).crear();
+    }
+
+    private void responder(Dto.Comparacion c) {
+        String[] opciones = {
+            getString(R.string.comparacion_opcion, "A", String.valueOf(c.a.unidades), c.producto, Textos.monedas(this, c.a.precio)),
+            getString(R.string.comparacion_opcion, "B", String.valueOf(c.b.unidades), c.producto, Textos.monedas(this, c.b.precio))
+        };
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.comparacion_pregunta)
+                .setItems(opciones, (d, i) -> modelo.responderComparacion(c, i == 0 ? "A" : "B"))
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
+    }
+
+    /** Si la recompensa tiene pack y le llega, elige entre una unidad o el pack (con su precio por unidad). */
+    private void elegirUnidadOPack(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        boolean packPosible = r.tienePack() && e.saldo >= r.packPrecio
+                && (r.existencias == null || r.existencias >= r.packUnidades);
+        if (!packPosible) {
+            confirmarCompra(r, e, false);
+            return;
+        }
+        String[] opciones = {
+            getString(R.string.comprar_una, Textos.monedas(this, r.precio)),
+            getString(R.string.comprar_pack, String.valueOf(r.packUnidades), Textos.monedas(this, r.packPrecio),
+                    Packs.unitario(r.packPrecio, r.packUnidades))
+        };
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.comprar_cuantas, r.nombre))
+                .setItems(opciones, (d, i) -> confirmarCompra(r, e, i == 1))
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
     }
 
     /**
@@ -270,27 +324,31 @@ public class TiendaActivity extends AppCompatActivity {
      * La pausa antes de pagar: ¿lo necesito o solo me apetece? (compra impulsiva). Dice con qué se
      * queda y, si tiene presupuesto, cómo queda su partida (RF-21).
      */
-    private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e) {
+    private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e, boolean pack) {
         if (e.inflacion != null && Boolean.TRUE.equals(e.inflacion.activa)) {
             // Con inflación, primero se mira cuánto ha subido para enseñárselo en la misma pausa.
             modelo.subidaPorInflacion(r, subida -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    confirmarCompra(r, e, subida);
+                    confirmarCompra(r, e, subida, pack);
                 }
             });
         } else {
-            confirmarCompra(r, e, null);
+            confirmarCompra(r, e, null, pack);
         }
     }
 
-    private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e, Precios.Subida subida) {
+    private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e, Precios.Subida subida, boolean pack) {
+        long precio = pack ? r.packPrecio : r.precio;
         String mensaje = getString(R.string.comprar_antes_despues, Textos.monedas(this, e.saldo),
-                Textos.monedas(this, e.saldo - r.precio));
+                Textos.monedas(this, e.saldo - precio));
+        if (pack) {
+            mensaje += "\n\n" + getString(R.string.pack_pregunta, String.valueOf(r.packUnidades));
+        }
         String efecto = efectoEnHucha(r, e);
         if (efecto != null) {
             mensaje += "\n\n" + efecto;
         }
-        if (subida != null && subida.ahora == r.precio) {
+        if (subida != null && subida.ahora == r.precio && !pack) {
             mensaje += "\n\n" + getString(R.string.inflacion_compra, Textos.fecha(subida.desde),
                     Textos.monedas(this, subida.antes), Textos.monedas(this, subida.ahora));
         }
@@ -302,9 +360,10 @@ public class TiendaActivity extends AppCompatActivity {
         if (aviso != null) {
             mensaje += "\n\n" + aviso;
         }
-        Dialogos.confirmar(this, getString(R.string.comprar_titulo, r.nombre, Textos.monedas(this, r.precio)),
+        Dialogos.confirmar(this, getString(R.string.comprar_titulo, pack ? getString(R.string.pack_de, String.valueOf(r.packUnidades), r.nombre)
+                        : r.nombre, Textos.monedas(this, precio)),
                 mensaje,
-                getString(R.string.comprar), () -> modelo.comprar(r));
+                getString(R.string.comprar), () -> modelo.comprar(r, pack));
     }
 
     /**

@@ -55,7 +55,15 @@ public class ServicioRecompensas {
         List<RecompensaDto> lista = jdbc.sql(SELECT_RECOMPENSA
                         + " WHERE r.familia_id = ? AND r.archivada_en IS NULL ORDER BY r.precio, r.nombre")
                 .param(u.familiaId()).query(ServicioRecompensas::dto).list();
-        return conEscasez(u) ? lista.stream().map(RecompensaDto::conEscasez).toList() : lista;
+        if (conEscasez(u)) {
+            lista = lista.stream().map(RecompensaDto::conEscasez).toList();
+        }
+        return conPacks(u) ? lista : lista.stream().map(RecompensaDto::sinPack).toList();
+    }
+
+    /** Los adultos y los hijos con la mecánica COMPARAR_PRECIOS ven y compran los packs. */
+    boolean conPacks(UsuarioActual u) {
+        return u.esAdulto() || mecanicas.activa(u.miembroId(), "COMPARAR_PRECIOS");
     }
 
     /** Si al hijo del token se le aplica el precio por escasez. */
@@ -69,13 +77,14 @@ public class ServicioRecompensas {
         comprobarCategoria(u, p.categoriaId());
         comprobarDineroReal(p.tipo(), precio, mpe);
         String icono = p.icono() != null ? p.icono() : iconoDePlantilla(p.plantillaId());
+        comprobarPack(Boolean.TRUE.equals(p.suscripcion()), p.packUnidades(), p.packPrecio(), p.tipo(), mpe);
         long id = jdbc.sql("""
                 INSERT INTO recompensa (familia_id, nombre, descripcion, tipo, categoria_id, precio, existencias,
-                                        icono, creada_por, suscripcion)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""")
+                                        icono, creada_por, suscripcion, pack_unidades, pack_precio)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""")
                 .params(u.familiaId(), p.nombre().strip(), vacioANull(p.descripcion()), p.tipo().name(),
                         p.categoriaId(), precio, p.existencias(), icono, u.miembroId(),
-                        Boolean.TRUE.equals(p.suscripcion()))
+                        Boolean.TRUE.equals(p.suscripcion()), p.packUnidades(), p.packPrecio())
                 .query(Long.class).single();
         guardarPrecio(id, precio, "ALTA");
         return obtener(u.familiaId(), id);
@@ -96,13 +105,18 @@ public class ServicioRecompensas {
             comprobarCategoria(u, c.categoriaId());
         }
         comprobarDineroReal(c.tipo() != null ? c.tipo() : actual.tipo(), precio != null ? precio : actual.precio(), mpe);
+        boolean suscripcion = c.suscripcion() != null ? c.suscripcion() : actual.suscripcion();
+        Integer packUnidades = c.packUnidades() != null ? c.packUnidades() : actual.packUnidades();
+        Long packPrecio = c.packPrecio() != null ? c.packPrecio() : actual.packPrecio();
+        comprobarPack(suscripcion, packUnidades, packPrecio, c.tipo() != null ? c.tipo() : actual.tipo(), mpe);
         jdbc.sql("""
                 UPDATE recompensa SET nombre = COALESCE(:nombre, nombre),
                        descripcion = COALESCE(:descripcion, descripcion), tipo = COALESCE(:tipo, tipo),
                        categoria_id = COALESCE(:categoria, categoria_id), precio = COALESCE(:precio, precio),
                        precio_exacto = CASE WHEN CAST(:precio AS BIGINT) IS NULL THEN precio_exacto END,
                        existencias = COALESCE(:existencias, existencias), icono = COALESCE(:icono, icono),
-                       suscripcion = COALESCE(:suscripcion, suscripcion)
+                       suscripcion = COALESCE(:suscripcion, suscripcion),
+                       pack_unidades = COALESCE(:packUnidades, pack_unidades), pack_precio = COALESCE(:packPrecio, pack_precio)
                  WHERE id = :id AND familia_id = :familia""")
                 .param("nombre", c.nombre() == null ? null : c.nombre().strip())
                 .param("descripcion", c.descripcion())
@@ -112,6 +126,8 @@ public class ServicioRecompensas {
                 .param("existencias", c.existencias())
                 .param("icono", c.icono())
                 .param("suscripcion", c.suscripcion())
+                .param("packUnidades", c.packUnidades())
+                .param("packPrecio", c.packPrecio())
                 .param("id", recompensaId).param("familia", u.familiaId())
                 .update();
         if (precio != null && precio != actual.precio()) {
@@ -169,6 +185,17 @@ public class ServicioRecompensas {
         }
     }
 
+    /** Un pack no tiene sentido en una suscripción, y en dinero real también da céntimos exactos. */
+    private static void comprobarPack(boolean suscripcion, Integer unidades, Long precio, TipoRecompensa tipo, int mpe) {
+        if (unidades == null) {
+            return;
+        }
+        if (suscripcion) {
+            throw ErrorApi.datosInvalidos("Una suscripción no puede venderse en packs");
+        }
+        comprobarDineroReal(tipo, precio, mpe);
+    }
+
     /** Una recompensa en dinero real tiene que poder pagarse en céntimos exactos. */
     private static void comprobarDineroReal(TipoRecompensa tipo, long precio, int mpe) {
         if (tipo == TipoRecompensa.DINERO_REAL && !TipoDeCambio.centimosExactos(precio, mpe)) {
@@ -192,6 +219,7 @@ public class ServicioRecompensas {
 
     private static final String SELECT_RECOMPENSA = """
             SELECT r.id, r.nombre, r.descripcion, r.tipo, r.precio, r.existencias, r.icono, r.archivada_en, r.suscripcion,
+                   r.pack_unidades, r.pack_precio,
                    c.id AS cat_id, c.nombre AS cat_nombre, c.icono AS cat_icono, f.monedas_por_euro
               FROM recompensa r
               JOIN categoria c ON c.id = r.categoria_id
@@ -205,6 +233,7 @@ public class ServicioRecompensas {
                 new CategoriaDto(rs.getLong("cat_id"), rs.getString("cat_nombre"), rs.getString("cat_icono")),
                 precio, TipoDeCambio.aEuros(precio, rs.getInt("monedas_por_euro")),
                 (Integer) rs.getObject("existencias"), rs.getString("icono"), rs.getObject("archivada_en") != null,
-                rs.getBoolean("suscripcion"), precio, false);
+                rs.getBoolean("suscripcion"), precio, false, (Integer) rs.getObject("pack_unidades"),
+                (Long) rs.getObject("pack_precio"));
     }
 }

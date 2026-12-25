@@ -181,6 +181,11 @@ public class ServicioMecanicas {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    /** Vuelve a leer el catálogo la próxima vez (para las pruebas que lo cambian). */
+    void olvidarCatalogo() {
+        catalogo = null;
+    }
+
     /** En el orden en que se desbloquean: por etapa, nivel y código. */
     private Map<String, Mecanica> catalogo() {
         Map<String, Mecanica> actual = catalogo;

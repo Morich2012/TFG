@@ -347,6 +347,11 @@ app/src/main/java/es/upm/tfg/app/
 - **Oferta y demanda** (25 dic): el adulto puede poner las unidades disponibles de una recompensa (el campo explica
   la regla). Cuando quedan 2 o menos, el hijo con la mecánica lo ve: «¡Solo quedan 2! Como quedan pocas, cuesta
   un 20 % más (normalmente 10). Si esperas a que repongan, volverá a su precio».
+- **Comparar precios** (25 dic): el adulto puede añadir un pack a una recompensa («5 por 12»). El hijo con la
+  mecánica lo ve en la tarjeta con el precio por unidad («2,4 cada uno: ahorras 3 frente a comprarlos sueltos», o
+  «¡Ojo! Sale más caro»), elige al comprar entre una unidad o el pack, y la pausa le pregunta si va a usar las 5.
+  Arriba de la tienda tiene el reto del día «¿cuál sale más barato?»: al responder le explica el truco (dividir el
+  precio entre las unidades) y, si acierta, gana 10 puntos (`Packs`, con su prueba).
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).

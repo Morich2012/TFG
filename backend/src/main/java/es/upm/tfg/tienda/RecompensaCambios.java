@@ -2,6 +2,8 @@ package es.upm.tfg.tienda;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -23,7 +25,14 @@ public record RecompensaCambios(
         @DecimalMin(value = "0.01") @Digits(integer = 6, fraction = 2) BigDecimal precioEuros,
         @PositiveOrZero Integer existencias,
         @Size(min = 1, max = 40) String icono,
-        Boolean suscripcion) {
+        Boolean suscripcion,
+        @Min(2) @Max(100) Integer packUnidades,
+        @Positive Long packPrecio) {
+
+    @AssertTrue(message = "un pack necesita unidades y precio")
+    public boolean isPackCompleto() {
+        return (packUnidades == null) == (packPrecio == null);
+    }
 
     @AssertTrue(message = "indica el precio en monedas o en euros, pero no los dos")
     public boolean isUnSoloPrecio() {
@@ -32,6 +41,7 @@ public record RecompensaCambios(
 
     boolean vacio() {
         return nombre == null && descripcion == null && tipo == null && categoriaId == null && precio == null
-                && precioEuros == null && existencias == null && icono == null && suscripcion == null;
+                && precioEuros == null && existencias == null && icono == null && suscripcion == null
+                && packUnidades == null;
     }
 }
