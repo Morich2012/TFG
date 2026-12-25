@@ -1034,4 +1034,8 @@ A devolver: %3$s el %4$s</string>
     <string name="prestamo_devuelto_msg">Has devuelto %1$s a %2$s. ¡Buen pagador!</string>
     <string name="pendiente_prestamo">%1$s presta %3$s a %2$s</string>
     <string name="pendiente_prestamo_detalle">Lo devolverá con intereses: %1$s el %2$s (%3$s de intereses).</string>
+
+    <!-- Avisos (notificaciones locales) -->
+    <string name="canal_avisos">Avisos de la familia</string>
+    <string name="canal_avisos_descripcion">Tareas por revisar, pagos, compras entregadas, préstamos…</string>
 </resources>

@@ -915,6 +915,36 @@ paths:
         '409': { $ref: '#/components/responses/SaldoInsuficiente' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/avisos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Familia]
+      operationId: listarAvisos
+      summary: Lo que ha pasado desde una fecha, para las notificaciones locales de la app
+      description: |
+        La app lo pregunta cada 15 minutos (WorkManager) y muestra una notificación por aviso; así
+        no hace falta ningún servicio de terceros ni guardar identificadores del móvil. Se calculan
+        con lo que ya guarda cada módulo. Un hijo: dinero que le llega de otros, compras entregadas,
+        tareas que debe repetir, préstamos que le piden y servicios que le contratan. Un adulto: lo
+        que espera su respuesta. Como mucho 20, del más reciente al más antiguo.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Avisos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Aviso' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /familias/{familiaId}/bote:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -3326,6 +3356,18 @@ components:
       required: [recompensaId]
       properties:
         recompensaId: { $ref: '#/components/schemas/Id' }
+    Aviso:
+      type: object
+      required: [clave, tipo, titulo, texto, cuando]
+      properties:
+        clave: { type: string, description: 'Única (tipo e id): la app no avisa dos veces', examples: [mov123] }
+        tipo:
+          type: string
+          enum: [DINERO, COMPRA_ENTREGADA, TAREA_RECHAZADA, PRESTAMO_PEDIDO, SERVICIO_CONTRATADO, TAREA_HECHA,
+                 COMPRA_PEDIDA, PRESTAMO_ACEPTADO, ADELANTO_PEDIDO, SERVICIO_HECHO, DONACION]
+        titulo: { type: string }
+        texto: { type: string }
+        cuando: { type: string, format: date-time }
     EstadoPrestamo:
       type: string
       enum: [PROPUESTO, ACEPTADO, ACTIVO, VENCIDO, DEVUELTO, RECHAZADO, CANCELADO]

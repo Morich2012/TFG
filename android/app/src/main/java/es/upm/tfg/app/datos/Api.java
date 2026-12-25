@@ -150,6 +150,9 @@ public interface Api {
     Call<Dto.Adelanto> resolverAdelanto(@Path("familiaId") long familiaId, @Path("adelantoId") long adelantoId,
             @Body Dto.ResolucionAdelanto resolucion);
 
+    @GET("familias/{familiaId}/avisos")
+    Call<List<Dto.Aviso>> listarAvisos(@Path("familiaId") long familiaId, @Query("desde") String desde);
+
     @POST("familias/{familiaId}/prestamos")
     Call<Dto.Prestamo> pedirPrestamo(@Path("familiaId") long familiaId, @Body Dto.NuevoPrestamo prestamo);
 

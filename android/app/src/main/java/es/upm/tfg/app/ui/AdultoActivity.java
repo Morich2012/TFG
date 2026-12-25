@@ -44,6 +44,7 @@ public class AdultoActivity extends AppCompatActivity {
             Navegacion.volverAlInicio(this, false);
             return;
         }
+        PermisoAvisos.pedirSiFalta(this);
         vista = ActivityAdultoBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);

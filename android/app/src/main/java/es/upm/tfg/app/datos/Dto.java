@@ -222,6 +222,15 @@ public final class Dto {
         }
     }
 
+    /** Esquema Aviso: algo que contar con una notificación local. */
+    public static class Aviso {
+        public String clave;
+        public String tipo;
+        public String titulo;
+        public String texto;
+        public String cuando;
+    }
+
     /** Esquema Prestamo (mecánica PRESTAMOS). */
     public static class Prestamo {
         public long id;

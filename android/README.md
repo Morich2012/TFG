@@ -361,6 +361,12 @@ app/src/main/java/es/upm/tfg/app/
   rechaza (sabiendo que no podrá usar esas monedas mientras tanto) y el adulto lo aprueba desde los pendientes del
   Inicio o desde Tareas. Cada uno ve lo que debe y lo que le deben, y quien lo pidió puede devolverlo antes
   (`PrestamosActivity`, `PrestamosViewModel`).
+- **Avisos sin Firebase** (26 dic): `AvisosWorker` (WorkManager, cada 15 minutos y solo con red) pregunta a
+  `GET /avisos` qué ha pasado desde la última vez y enseña una notificación local por cada aviso nuevo
+  («Te han llegado 20 monedas: Regar las plantas», «Lucía ha hecho «Poner la mesa»: revísala»). Recuerda las
+  últimas 100 claves para no repetir y lleva la cuenta por miembro. En Android 13 o superior pide el permiso de
+  notificaciones una sola vez, al entrar (`PermisoAvisos`). Sin servicios de terceros: a cambio, el aviso puede
+  tardar hasta 15 minutos (`Avisos`, con su prueba).
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).
