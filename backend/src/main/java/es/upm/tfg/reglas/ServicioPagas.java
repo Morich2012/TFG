@@ -44,6 +44,10 @@ import es.upm.tfg.seguridad.UsuarioActual;
  * con un movimiento PAGA del banco a la hucha; el resto, al monedero. Si la hucha ya está cerrada,
  * todo va al monedero. Solo cobra el hijo con la mecánica PAGA activa (los padres pueden
  * desactivarla); si no la tiene, el periodo se da por liquidado sin pago.</p>
+ *
+ * <p><b>Adelanto.</b> Si el hijo tiene un adelanto aprobado ({@link ServicioAdelantos}), la paga entra
+ * rebajada en lo adelantado más la comisión, primero de la parte del monedero y luego de la de la hucha,
+ * y el adelanto queda devuelto. Como se pide como mucho la mitad de la paga, siempre cabe.</p>
  */
 @Service
 public class ServicioPagas {
@@ -220,12 +224,28 @@ public class ServicioPagas {
         if (!huchaAbierta) {
             ahorro = 0;
         }
+        // Adelanto aprobado (V14): se descuenta de esta paga, primero de la parte del monedero.
+        long alMonedero = r.cantidad() - ahorro;
+        var adelanto = jdbc.sql("""
+                SELECT id, cantidad + comision AS deuda FROM adelanto_paga
+                 WHERE hijo_id = ? AND estado = 'APROBADO' FOR UPDATE""")
+                .param(r.hijoId()).query().listOfRows().stream().findFirst();
+        if (adelanto.isPresent()) {
+            long deuda = ((Number) adelanto.get().get("deuda")).longValue();
+            long delMonedero = Math.min(deuda, alMonedero);
+            alMonedero -= delMonedero;
+            ahorro -= Math.min(deuda - delMonedero, ahorro);
+            concepto += " (menos " + deuda + " del adelanto)";
+            jdbc.sql("""
+                    UPDATE adelanto_paga SET estado = 'DEVUELTO', liquidacion_id = ?, devuelto_en = now() WHERE id = ?""")
+                    .params(liquidacion, adelanto.get().get("id")).update();
+        }
         if (ahorro > 0) {
             libro.registrar(NuevoMovimiento.de(r.familiaId(), banco, r.huchaDestinoId(), ahorro, TipoMovimiento.PAGA,
                     concepto + " (" + r.porcentajeAhorro() + " % a la hucha)", null).originadoPor(ORIGEN, liquidacion));
         }
-        if (r.cantidad() - ahorro > 0) {
-            libro.registrar(NuevoMovimiento.de(r.familiaId(), banco, monedero, r.cantidad() - ahorro,
+        if (alMonedero > 0) {
+            libro.registrar(NuevoMovimiento.de(r.familiaId(), banco, monedero, alMonedero,
                     TipoMovimiento.PAGA, concepto, null).originadoPor(ORIGEN, liquidacion));
         }
         return true;

@@ -1013,6 +1013,78 @@ paths:
         '204': { description: Paga eliminada }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/adelantos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Reglas]
+      operationId: listarAdelantos
+      summary: Adelantos de paga (un hijo ve solo los suyos)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: estado
+          in: query
+          schema: { type: string, enum: [PEDIDO, APROBADO, RECHAZADO, DEVUELTO], default: PEDIDO }
+      responses:
+        '200':
+          description: Adelantos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Adelanto' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Reglas]
+      operationId: pedirAdelanto
+      summary: El hijo pide parte de su próxima paga
+      description: |
+        Como mucho la mitad de la paga activa y uno a la vez. La comisión es el 10 %
+        redondeado hacia arriba; la próxima paga llegará rebajada en `aDevolver`. 409 sin paga
+        o con otro adelanto abierto; 400 si pasa del máximo.
+      x-roles: [HIJO]
+      x-mecanica: ADELANTO_PAGA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CantidadPeticion' }
+      responses:
+        '201':
+          description: Adelanto pedido, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Adelanto' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/adelantos/{adelantoId}/resolucion:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: adelantoId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Reglas]
+      operationId: resolverAdelanto
+      summary: El adulto aprueba o rechaza un adelanto
+      description: Aprobarlo crea un movimiento ADELANTO_PAGA del banco al monedero.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolucionAdelanto' }
+      responses:
+        '200':
+          description: Adelanto resuelto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Adelanto' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /familias/{familiaId}/reglas/interes:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2096,7 +2168,7 @@ components:
       type: string
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
              BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
-             RECOMPENSA_RETO, DONACION]
+             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -2471,6 +2543,24 @@ components:
         icono: { type: string }
 
     # ---- Reglas
+    Adelanto:
+      type: object
+      required: [id, hijoId, cantidad, comision, aDevolver, estado]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        cantidad: { $ref: '#/components/schemas/Monedas' }
+        comision: { type: integer, format: int64, minimum: 0, description: 10 % redondeado hacia arriba }
+        aDevolver: { type: integer, format: int64, description: Lo que se descontará de la próxima paga }
+        estado: { type: string, enum: [PEDIDO, APROBADO, RECHAZADO, DEVUELTO] }
+        creadoEn: { type: string, format: date-time }
+        resueltoEn: { type: [string, 'null'], format: date-time }
+        devueltoEn: { type: [string, 'null'], format: date-time }
+    ResolucionAdelanto:
+      type: object
+      required: [aprobado]
+      properties:
+        aprobado: { type: boolean }
     ReglaPaga:
       type: object
       required: [cantidad, periodicidad, dia]

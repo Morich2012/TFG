@@ -139,6 +139,12 @@
                                 app:icon="@drawable/ic_enviar" />
 
                             <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_adelanto"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_adelanto"
+                                app:icon="@drawable/ic_moneda" />
+
+                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_cuestionario"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_cuestionario"

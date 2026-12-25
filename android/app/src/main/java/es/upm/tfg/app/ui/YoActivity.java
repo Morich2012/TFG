@@ -96,6 +96,7 @@ public class YoActivity extends AppCompatActivity {
         }
         boton(vista.irPresupuesto, R.drawable.ic_presupuesto, e, "PRESUPUESTO", PresupuestoActivity.class);
         boton(vista.irTransferir, R.drawable.ic_enviar, e, "TRANSFERENCIAS", TransferirActivity.class);
+        boton(vista.irAdelanto, R.drawable.ic_moneda, e, "ADELANTO_PAGA", AdelantoActivity.class);
 
         StringBuilder texto = new StringBuilder();
         for (Dto.MecanicaMiembro m : Desbloqueos.proximas(e.mecanicas, nivel, etapa)) {

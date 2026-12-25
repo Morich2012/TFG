@@ -74,6 +74,11 @@ public class AdultoActivity extends AppCompatActivity {
             }
 
             @Override
+            public void adelanto(Dto.Adelanto a, boolean aprobado) {
+                modelo.resolverAdelanto(a, aprobado);
+            }
+
+            @Override
             public void donacionEntregada(Dto.Donacion d, Dto.Miembro hijo) {
                 // «La familia duplica»: por defecto se propone poner lo mismo que el hijo.
                 new MaterialAlertDialogBuilder(AdultoActivity.this)

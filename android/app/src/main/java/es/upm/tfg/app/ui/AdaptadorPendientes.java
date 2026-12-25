@@ -29,6 +29,8 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
         void pagado(Dto.PagoPendiente p);
 
         void donacionEntregada(Dto.Donacion d, Dto.Miembro hijo);
+
+        void adelanto(Dto.Adelanto a, boolean aprobado);
     }
 
     private final Acciones acciones;
@@ -66,6 +68,7 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
             b.detalle.setText(c.getString(R.string.tarea_de, p.hijo.nombre, Textos.monedas(c, p.tarea.recompensa)));
             b.principal.setText(R.string.aprobar);
             b.principal.setOnClickListener(x -> acciones.aprobar(p.tarea));
+            b.secundaria.setText(R.string.devolver); // la vista se reutiliza: puede venir de un adelanto
             b.secundaria.setVisibility(View.VISIBLE);
             b.secundaria.setOnClickListener(x -> acciones.devolver(p.tarea));
         } else if (p.compra != null) {
@@ -73,6 +76,15 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
             b.detalle.setText(c.getString(R.string.pendiente_compra, p.hijo.nombre));
             b.principal.setText(R.string.entregar);
             b.principal.setOnClickListener(x -> acciones.entregar(p.compra));
+        } else if (p.adelanto != null) {
+            b.titulo.setText(c.getString(R.string.pendiente_adelanto, p.hijo.nombre, Textos.monedas(c, p.adelanto.cantidad)));
+            b.detalle.setText(c.getString(R.string.pendiente_adelanto_detalle, Textos.monedas(c, p.adelanto.comision),
+                    Textos.monedas(c, p.adelanto.aDevolver)));
+            b.principal.setText(R.string.aprobar);
+            b.principal.setOnClickListener(x -> acciones.adelanto(p.adelanto, true));
+            b.secundaria.setText(R.string.rechazar);
+            b.secundaria.setVisibility(View.VISIBLE);
+            b.secundaria.setOnClickListener(x -> acciones.adelanto(p.adelanto, false));
         } else if (p.donacion != null) {
             b.titulo.setText(c.getString(R.string.pendiente_donacion, p.hijo.nombre, Finanzas.euros(p.donacion.importeCentimos)));
             b.detalle.setText(c.getString(R.string.pendiente_donacion_detalle, p.donacion.causa));
