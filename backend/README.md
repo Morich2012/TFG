@@ -63,7 +63,10 @@ respuesta trae `alMes` (×52/12) y `alAnio` (×52): **91 de 91**. **Mis servicio
 `V16`, paquete `servicios`): el hijo publica lo que ofrece y su precio (`ofrecerServicio`, de 1 a 1000;
 `retirarServicio`); un adulto lo contrata al precio publicado (`contratarServicio`); el hijo lo marca `HECHO` y el
 adulto lo paga (`PAGADO`, movimiento `SERVICIO` del banco al monedero) o lo cancela (`cambiarEstadoContrato`).
-Primer cobro: logro «Mi primer negocio»: **97 de 97**.
+Primer cobro: logro «Mi primer negocio»: **97 de 97**. **Oferta y demanda** (`OFERTA_DEMANDA`, «precio y escasez»,
+`V17`, sin cambios de esquema): si una recompensa tiene existencias limitadas y quedan 2 o menos, `listarRecompensas`
+y `comprar` aplican un 20 % más (hacia arriba, clase `Escasez`) a los hijos con la mecánica; la respuesta trae
+`precioBase` y `escasez`. El precio guardado no cambia, así que reponer existencias lo devuelve a su valor.
 
 ## Cómo ejecutarlo
 
@@ -160,7 +163,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones, V16 servicios
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones, V16 servicios, V17 oferta y demanda
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual

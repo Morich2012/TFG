@@ -210,6 +210,9 @@ public final class Dto {
         public String icono;
         /** El precio es por semana: se suscribe en vez de comprar. */
         public boolean suscripcion;
+        /** Sin el recargo de escasez; {@code escasez}: quedan pocas y {@code precio} lleva un 20 % más. */
+        public long precioBase;
+        public boolean escasez;
     }
 
     /** Esquema Servicio: lo que un hijo ofrece y por cuánto. */
@@ -516,10 +519,13 @@ public final class Dto {
         public final Long plantillaId;
         public final String icono;
         public final boolean suscripcion;
+        /** null = ilimitadas. */
+        public final Integer existencias;
 
         public NuevaRecompensa(String nombre, String tipo, long categoriaId, long precio, Long plantillaId,
-                String icono, boolean suscripcion) {
+                String icono, boolean suscripcion, Integer existencias) {
             this.suscripcion = suscripcion;
+            this.existencias = existencias;
             this.icono = icono;
             this.nombre = nombre;
             this.tipo = tipo;
@@ -769,6 +775,7 @@ public final class Dto {
         public Long precio;
         public String icono;
         public Boolean suscripcion;
+        public Integer existencias;
     }
 
     /** Esquema HuchaCambios: solo se envían los campos que no son null. */

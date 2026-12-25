@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.upm.tfg.comun.ErrorApi;
 import es.upm.tfg.cuentas.CategoriaDto;
+import es.upm.tfg.progreso.ServicioMecanicas;
 import es.upm.tfg.seguridad.UsuarioActual;
 
 /**
@@ -26,8 +27,10 @@ public class ServicioRecompensas {
 
     private final TipoDeCambio cambio;
     private final JdbcClient jdbc;
+    private final ServicioMecanicas mecanicas;
 
-    public ServicioRecompensas(TipoDeCambio cambio, JdbcClient jdbc) {
+    public ServicioRecompensas(TipoDeCambio cambio, JdbcClient jdbc, ServicioMecanicas mecanicas) {
+        this.mecanicas = mecanicas;
         this.cambio = cambio;
         this.jdbc = jdbc;
     }
@@ -43,11 +46,21 @@ public class ServicioRecompensas {
                 .list();
     }
 
-    /** Las recompensas a la venta, de la más barata a la más cara. */
+    /**
+     * Las recompensas a la venta, de la más barata a la más cara. Un hijo con la mecánica
+     * OFERTA_DEMANDA las ve con el recargo de escasez ({@link Escasez}).
+     */
     @Transactional(readOnly = true)
     public List<RecompensaDto> listar(UsuarioActual u) {
-        return jdbc.sql(SELECT_RECOMPENSA + " WHERE r.familia_id = ? AND r.archivada_en IS NULL ORDER BY r.precio, r.nombre")
+        List<RecompensaDto> lista = jdbc.sql(SELECT_RECOMPENSA
+                        + " WHERE r.familia_id = ? AND r.archivada_en IS NULL ORDER BY r.precio, r.nombre")
                 .param(u.familiaId()).query(ServicioRecompensas::dto).list();
+        return conEscasez(u) ? lista.stream().map(RecompensaDto::conEscasez).toList() : lista;
+    }
+
+    /** Si al hijo del token se le aplica el precio por escasez. */
+    boolean conEscasez(UsuarioActual u) {
+        return !u.esAdulto() && mecanicas.activa(u.miembroId(), "OFERTA_DEMANDA");
     }
 
     public RecompensaDto crear(UsuarioActual u, RecompensaPeticion p) {
@@ -192,6 +205,6 @@ public class ServicioRecompensas {
                 new CategoriaDto(rs.getLong("cat_id"), rs.getString("cat_nombre"), rs.getString("cat_icono")),
                 precio, TipoDeCambio.aEuros(precio, rs.getInt("monedas_por_euro")),
                 (Integer) rs.getObject("existencias"), rs.getString("icono"), rs.getObject("archivada_en") != null,
-                rs.getBoolean("suscripcion"));
+                rs.getBoolean("suscripcion"), precio, false);
     }
 }
