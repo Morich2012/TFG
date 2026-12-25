@@ -336,6 +336,11 @@ app/src/main/java/es/upm/tfg/app/
   cuánto puede pedir (la mitad de su paga) y, mientras escribe, «Recibes 8 ahora y el lunes te quitan 9: cobrarás
   11 en vez de 20» (`Adelantos`, las mismas cuentas que el servidor). Antes de pedirlo pregunta si
   puede esperar («esperar te sale gratis»). El adulto lo aprueba o rechaza en su Inicio.
+- **Suscripciones** (25 dic): en la tienda, las recompensas semanales se ven como «5 monedas/semana · unas 22 al
+  mes y 260 al año». «Suscribirme» explica que se cobra sola cada lunes y cuánto suman todas sus suscripciones;
+  la tarjeta dice el próximo cobro y lo pagado, con «Darme de baja» (y «Reactivar» si se pausó por falta de
+  saldo). El adulto marca la casilla «Suscripción» al crear o editar la recompensa (`Suscripciones`: las mismas
+  cuentas que el servidor).
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).

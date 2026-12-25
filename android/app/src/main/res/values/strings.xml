@@ -867,4 +867,23 @@
     <string name="donacion_pendiente">Última donación: %1$s. Tus padres aún tienen que entregarla.</string>
     <string name="donacion_entregada">Última donación: %1$s, ya entregada. ¡Gracias!</string>
     <string name="donacion_duplicada">Última donación: %1$s, y tus padres pusieron otros %2$s. ¡En total, %3$s!</string>
+
+    <!-- Suscripciones -->
+    <string name="recompensa_suscripcion">Suscripción: el precio es por semana y se cobra cada lunes</string>
+    <string name="precio_semanal">%1$s/semana</string>
+    <string name="suscripcion_suma">Unas %1$s al mes y %2$s al año</string>
+    <string name="suscripcion_bloqueada">Las suscripciones aún no están desbloqueadas para ti.</string>
+    <string name="suscripcion_pausada">Pausada: un lunes no te llegó el saldo. Reactívala cuando tengas para pagar la semana.</string>
+    <string name="suscripcion_activa">Suscrito. Próximo cobro: %1$s. Llevas pagado: %2$s.</string>
+    <string name="suscribirme">Suscribirme</string>
+    <string name="reactivar">Reactivar</string>
+    <string name="darme_de_baja">Darme de baja</string>
+    <string name="suscribirse_titulo">Suscribirte a «%1$s»</string>
+    <string name="suscribirse_explicacion">Pagas %1$s ahora y otra vez cada lunes, sin tener que hacer nada, hasta que te des de baja. Parece poco, pero suma: unas %2$s al mes y %3$s al año.</string>
+    <string name="suscripciones_en_total">Con esta, tus suscripciones te costarán %1$s a la semana: unas %2$s al mes.</string>
+    <string name="suscribirse_pregunta">¿Lo vas a usar todas las semanas?</string>
+    <string name="suscrito">Te has suscrito a «%1$s». El próximo cobro es el %2$s. Puedes darte de baja cuando quieras desde la tienda.</string>
+    <string name="suscripcion_baja_titulo">Darte de baja de «%1$s»</string>
+    <string name="suscripcion_baja_explicacion">Dejarás de pagar %1$s cada semana (%2$s al año). Lo de esta semana no se devuelve.</string>
+    <string name="suscripcion_baja">Te has dado de baja de «%1$s»: te ahorras %2$s al año. Revisar lo que pagas cada semana es de buenos ahorradores.</string>
 </resources>

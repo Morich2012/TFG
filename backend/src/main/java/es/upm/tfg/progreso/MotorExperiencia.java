@@ -12,6 +12,7 @@ import es.upm.tfg.reglas.InteresLiquidado;
 import es.upm.tfg.tareas.TareaAprobada;
 import es.upm.tfg.tienda.CompraRealizada;
 import es.upm.tfg.tienda.DeseoPensado;
+import es.upm.tfg.tienda.SuscripcionCancelada;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -99,6 +100,15 @@ public class MotorExperiencia {
     @EventListener
     public void deseoPensado(DeseoPensado e) {
         experiencia.conceder(e.familiaId(), e.hijoId(), "DESEO_PENSADO");
+    }
+
+    @EventListener
+    public void suscripcionCancelada(SuscripcionCancelada e) {
+        Long cobros = jdbc.sql("SELECT count(*) FROM compra WHERE suscripcion_id = ? AND estado <> 'CANCELADA'")
+                .param(e.suscripcionId()).query(Long.class).single();
+        if (cobros > 0) {
+            experiencia.conceder(e.familiaId(), e.hijoId(), "SIN_ATADURAS");
+        }
     }
 
     @EventListener

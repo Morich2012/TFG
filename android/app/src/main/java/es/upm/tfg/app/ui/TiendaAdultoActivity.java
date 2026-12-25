@@ -172,7 +172,8 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                     + (r.existencias == null ? "" : " · " + getString(R.string.quedan, r.existencias));
             lista.add(Tarjeta.de("r" + r.id, r.nombre)
                     .icono(Iconos.dibujo(r.icono, r.tipo))
-                    .cifra(Textos.monedas(this, r.precio))
+                    .cifra(r.suscripcion ? getString(R.string.precio_semanal, Textos.monedas(this, r.precio))
+                            : Textos.monedas(this, r.precio))
                     .detalle(detalle)
                     .secundaria(getString(R.string.retirar), () -> Dialogos.confirmar(this,
                             getString(R.string.retirar_titulo, r.nombre), getString(R.string.retirar_mensaje),
@@ -248,6 +249,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         if (existente != null) {
             d.nombre.setText(existente.nombre);
             d.precio.setText(String.valueOf(existente.precio));
+            d.suscripcion.setChecked(existente.suscripcion);
             d.tipo.check("DINERO_REAL".equals(existente.tipo) ? R.id.tipo_dinero
                     : "ACTIVIDAD".equals(existente.tipo) ? R.id.tipo_actividad : R.id.tipo_regalo);
             if (existente.categoria != null) {
@@ -281,11 +283,12 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                         ? null : categoria;
                 cambios.precio = precio == existente.precio ? null : precio;
                 cambios.icono = iconos.codigo().equals(existente.icono) ? null : iconos.codigo();
+                cambios.suscripcion = d.suscripcion.isChecked() == existente.suscripcion ? null : d.suscripcion.isChecked();
                 modelo.editarRecompensa(existente, cambios);
                 return true;
             }
             modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria, precio,
-                    plantilla == null ? null : plantilla.id, iconos.codigo()));
+                    plantilla == null ? null : plantilla.id, iconos.codigo(), d.suscripcion.isChecked()));
             return true;
         });
     }

@@ -21,6 +21,7 @@ import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.Precios;
 import es.upm.tfg.app.datos.Presupuestos;
 import es.upm.tfg.app.datos.Ritmos;
+import es.upm.tfg.app.datos.Suscripciones;
 import es.upm.tfg.app.databinding.ActivityTiendaBinding;
 
 /**
@@ -117,6 +118,10 @@ public class TiendaActivity extends AppCompatActivity {
     private List<Tarjeta> tarjetasRecompensas(TiendaViewModel.Estado e) {
         List<Tarjeta> lista = new ArrayList<>();
         for (Dto.Recompensa r : e.recompensas) {
+            if (r.suscripcion) {
+                lista.add(tarjetaSuscripcion(r, e));
+                continue;
+            }
             boolean agotada = r.existencias != null && r.existencias == 0;
             boolean llega = e.saldo >= r.precio;
             StringBuilder detalle = new StringBuilder(llega
@@ -159,6 +164,61 @@ public class TiendaActivity extends AppCompatActivity {
             lista.add(t.crear());
         }
         return lista;
+    }
+
+    /**
+     * Una recompensa semanal: lo que suma al mes y al año, y suscribirse, darse de baja o
+     * reactivarla si se pausó por falta de saldo.
+     */
+    private Tarjeta tarjetaSuscripcion(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        Dto.Suscripcion s = e.suscripciones.get(r.id);
+        StringBuilder detalle = new StringBuilder(getString(R.string.suscripcion_suma,
+                Textos.monedas(this, Suscripciones.alMes(r.precio)), Textos.monedas(this, Suscripciones.alAnio(r.precio))));
+        Tarjeta.Builder t = Tarjeta.de("r" + r.id, r.nombre)
+                .icono(Iconos.dibujo(r.icono, r.tipo))
+                .cifra(getString(R.string.precio_semanal, Textos.monedas(this, r.precio)));
+        if (s == null) {
+            boolean llega = e.saldo >= r.precio;
+            if (!e.puedeSuscribir) {
+                detalle.append('\n').append(getString(R.string.suscripcion_bloqueada));
+            } else if (!llega) {
+                detalle.append('\n').append(getString(R.string.te_faltan, Textos.faltan(this, r.precio - e.saldo)));
+            }
+            t.principal(getString(R.string.suscribirme), () -> confirmarSuscripcion(r, e), e.puedeSuscribir && llega);
+        } else if ("PAUSADA".equals(s.estado)) {
+            detalle.append('\n').append(getString(R.string.suscripcion_pausada));
+            t.principal(getString(R.string.reactivar), () -> modelo.cambiarSuscripcion(s, false), e.saldo >= r.precio)
+                    .secundaria(getString(R.string.darme_de_baja), () -> confirmarBaja(s));
+        } else {
+            detalle.append('\n').append(getString(R.string.suscripcion_activa, Textos.dia(s.proximoCobro),
+                    Textos.monedas(this, s.gastado)));
+            t.secundaria(getString(R.string.darme_de_baja), () -> confirmarBaja(s));
+        }
+        return t.detalle(detalle.toString()).crear();
+    }
+
+    private void confirmarSuscripcion(Dto.Recompensa r, TiendaViewModel.Estado e) {
+        long semanal = r.precio;
+        for (Dto.Suscripcion s : e.suscripciones.values()) {
+            if (!"CANCELADA".equals(s.estado)) {
+                semanal += s.precioSemanal;
+            }
+        }
+        String mensaje = getString(R.string.suscribirse_explicacion, Textos.monedas(this, r.precio),
+                Textos.monedas(this, Suscripciones.alMes(r.precio)), Textos.monedas(this, Suscripciones.alAnio(r.precio)));
+        if (semanal > r.precio) {
+            mensaje += "\n\n" + getString(R.string.suscripciones_en_total, Textos.monedas(this, semanal),
+                    Textos.monedas(this, Suscripciones.alMes(semanal)));
+        }
+        mensaje += "\n\n" + getString(R.string.suscribirse_pregunta);
+        Dialogos.confirmar(this, getString(R.string.suscribirse_titulo, r.nombre), mensaje,
+                getString(R.string.suscribirme), () -> modelo.suscribirse(r));
+    }
+
+    private void confirmarBaja(Dto.Suscripcion s) {
+        Dialogos.confirmar(this, getString(R.string.suscripcion_baja_titulo, s.nombreRecompensa),
+                getString(R.string.suscripcion_baja_explicacion, Textos.monedas(this, s.precioSemanal), Textos.monedas(this, s.alAnio)),
+                getString(R.string.darme_de_baja), () -> modelo.cambiarSuscripcion(s, true));
     }
 
     private List<Tarjeta> tarjetasCompras(TiendaViewModel.Estado e) {
