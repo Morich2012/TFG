@@ -43,6 +43,8 @@ public class AdultoViewModel extends AndroidViewModel {
         final Dto.Adelanto adelanto;
         /** Un servicio que el hijo dice haber hecho (los pendientes nuevos se añaden con su constructor). */
         Dto.Contrato contrato;
+        /** Un préstamo entre hermanos ya aceptado, a falta de que un adulto lo apruebe. */
+        Dto.Prestamo prestamo;
         final Dto.Miembro hijo;
 
         Pendiente(Dto.Asignacion tarea, Dto.Compra compra, Dto.PagoPendiente pago, Dto.Miembro hijo) {
@@ -62,6 +64,11 @@ public class AdultoViewModel extends AndroidViewModel {
             this.contrato = contrato;
         }
 
+        Pendiente(Dto.Prestamo prestamo, Dto.Miembro hijo) {
+            this(null, null, null, null, null, hijo);
+            this.prestamo = prestamo;
+        }
+
         private Pendiente(Dto.Asignacion tarea, Dto.Compra compra, Dto.PagoPendiente pago, Dto.Donacion donacion,
                 Dto.Adelanto adelanto, Dto.Miembro hijo) {
             this.adelanto = adelanto;
@@ -75,7 +82,7 @@ public class AdultoViewModel extends AndroidViewModel {
         String clave() {
             return tarea != null ? "t" + tarea.id : compra != null ? "c" + compra.id
                     : pago != null ? "p" + pago.id : donacion != null ? "d" + donacion.id
-                    : adelanto != null ? "a" + adelanto.id : "s" + contrato.id;
+                    : adelanto != null ? "a" + adelanto.id : prestamo != null ? "l" + prestamo.id : "s" + contrato.id;
         }
     }
 
@@ -236,7 +243,8 @@ public class AdultoViewModel extends AndroidViewModel {
         List<Dto.Donacion> donaciones = new ArrayList<>();
         List<Dto.Adelanto> adelantos = new ArrayList<>();
         List<Dto.Contrato> contratos = new ArrayList<>();
-        Espera espera = new Espera(9, error -> {
+        List<Dto.Prestamo> prestamos = new ArrayList<>();
+        Espera espera = new Espera(10, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
                 return;
@@ -264,6 +272,9 @@ public class AdultoViewModel extends AndroidViewModel {
             for (Dto.Contrato c : contratos) {
                 pendientes.add(new Pendiente(c, hijo(porId, c.hijoId)));
             }
+            for (Dto.Prestamo l : prestamos) {
+                pendientes.add(new Pendiente(l, hijo(porId, l.prestatarioId)));
+            }
             Map<Long, Long> monederos = Resumenes.monederos(cuentas);
             Map<Long, Long> huchas = Resumenes.enHuchas(cuentas);
             List<ResumenHijo> hijos = new ArrayList<>();
@@ -290,6 +301,7 @@ public class AdultoViewModel extends AndroidViewModel {
         cliente.enviar(cliente.api().listarDonaciones(familiaId, "PENDIENTE"), new Recoger<>(espera, donaciones::addAll));
         cliente.enviar(cliente.api().listarAdelantos(familiaId, "PEDIDO"), new Recoger<>(espera, adelantos::addAll));
         cliente.enviar(cliente.api().listarContratos(familiaId, "HECHO"), new Recoger<>(espera, contratos::addAll));
+        cliente.enviar(cliente.api().listarPrestamos(familiaId, "ACEPTADO"), new Recoger<>(espera, prestamos::addAll));
     }
 
     /** Un hijo que ya no está en la lista (dado de baja) se pinta con su id y el primer avatar. */
@@ -319,6 +331,11 @@ public class AdultoViewModel extends AndroidViewModel {
 
     void pagarServicio(Dto.Contrato c) {
         accion(cliente.api().cambiarEstadoContrato(familiaId, c.id, new Dto.EstadoContrato("PAGADO")), null);
+    }
+
+    void resolverPrestamo(Dto.Prestamo l, boolean aprobado) {
+        accion(cliente.api().cambiarEstadoPrestamo(familiaId, l.id, new Dto.EstadoPrestamo(aprobado ? "ACTIVO" : "RECHAZADO")),
+                null);
     }
 
     void resolverAdelanto(Dto.Adelanto a, boolean aprobado) {

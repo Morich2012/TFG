@@ -988,4 +988,50 @@
     <string name="bote_gastar_explicacion">En el bote hay %1$s. Lo gastado pasa a la familia y lo compráis fuera de la app; tus hijos verán en qué se ha usado.</string>
     <string name="bote_no_llega">En el bote solo hay %1$s</string>
     <string name="bote_gastado">Gastado: %2$s en «%1$s». Los hijos que aportaron ganan el logro «Lo que es de todos».</string>
+
+    <!-- Préstamos entre hermanos -->
+    <string name="titulo_prestamos">Préstamos entre hermanos</string>
+    <string name="titulo_prestamos_adulto">Préstamos entre hermanos</string>
+    <string name="prestamos_explicacion_hijo">Si te falta algo, puedes pedírselo prestado a un hermano. Acordáis cuánto, qué intereses le pagarás por dejártelo y cuándo se lo devuelves. Tu hermano tiene que aceptar y un adulto aprobarlo. Ese día se devuelve solo: guarda el dinero para entonces.</string>
+    <string name="prestamos_explicacion_adulto">Tus hijos pueden prestarse dinero con intereses y una fecha de devolución. Cuando el hermano acepta, te toca aprobarlo: mira que el trato sea justo. En la fecha la devolución se cobra sola; si no tiene saldo, queda vencida hasta que lo tenga.</string>
+    <string name="prestamo_pedir">Pedir prestado</string>
+    <string name="sin_prestamos">Aún no hay préstamos.</string>
+    <string name="prestamo_sin_hermanos">No tienes hermanos en la familia a los que pedir.</string>
+    <string name="prestamo_a_quien">¿A quién se lo pides?</string>
+    <string name="prestamo_pedir_a">Pedir prestado a %1$s</string>
+    <string name="prestamo_ayuda">Los intereses son lo que pagas a tu hermano por dejarte el dinero: como mucho, la mitad de lo que pides.</string>
+    <string name="prestamo_cantidad">Cuánto pides</string>
+    <string name="prestamo_intereses">Intereses (monedas de más)</string>
+    <string name="prestamo_dias">Lo devuelves dentro de (días)</string>
+    <string name="prestamo_motivo">Para qué (opcional)</string>
+    <string name="prestamo_resumen">Devolverás %1$s el %2$s: un %3$s %% más de lo que te prestan.</string>
+    <string name="prestamo_cantidad_error">De 1 a 1000</string>
+    <string name="prestamo_intereses_error">Como mucho, la mitad de lo que pides</string>
+    <string name="prestamo_dias_error">De 1 a 60 días</string>
+    <string name="prestamo_proponer">Proponer</string>
+    <string name="prestamo_pedido">Se lo has propuesto a %1$s. Si acepta, un adulto tiene que aprobarlo.</string>
+    <string name="prestamo_de_a">%1$s presta a %2$s</string>
+    <string name="prestamo_me_presta">%1$s te presta</string>
+    <string name="prestamo_le_presto">Prestas a %1$s</string>
+    <string name="prestamo_condiciones">Prestado: %1$s · intereses: %2$s
+A devolver: %3$s el %4$s</string>
+    <string name="prestamo_propuesto_yo">Esperando a que %1$s acepte.</string>
+    <string name="prestamo_propuesto_otro">Te lo han pedido: ¿aceptas?</string>
+    <string name="prestamo_aceptado">Aceptado: falta que un adulto lo apruebe.</string>
+    <string name="prestamo_activo_debo">Se te cobrará solo el %1$s.</string>
+    <string name="prestamo_activo_me_deben">Te lo devolverán el %1$s.</string>
+    <string name="prestamo_vencido_debo">¡Ya ha vencido y no tenías bastante! Se cobrará en cuanto lo tengas.</string>
+    <string name="prestamo_vencido_me_deben">Ha vencido y aún no te lo han podido devolver.</string>
+    <string name="prestamo_devuelto">Devuelto.</string>
+    <string name="prestamo_rechazado">Rechazado.</string>
+    <string name="prestamo_cancelado">Cancelado.</string>
+    <string name="prestamo_aceptar_titulo">¿Prestar %2$s a %1$s?</string>
+    <string name="prestamo_aceptar_explicacion">Si un adulto lo aprueba, saldrán %1$s de tu monedero y te devolverán %2$s en la fecha. Mientras tanto no podrás usarlas.</string>
+    <string name="prestamo_cancelar">Ya no lo necesito</string>
+    <string name="prestamo_devolver_ya">Devolver ya</string>
+    <string name="prestamo_devolver_titulo">¿Devolver %1$s ahora?</string>
+    <string name="prestamo_devolver_explicacion">Pagas ya a %1$s lo prestado más los intereses acordados.</string>
+    <string name="prestamo_devuelto_msg">Has devuelto %1$s a %2$s. ¡Buen pagador!</string>
+    <string name="pendiente_prestamo">%1$s presta %3$s a %2$s</string>
+    <string name="pendiente_prestamo_detalle">Lo devolverá con intereses: %1$s el %2$s (%3$s de intereses).</string>
 </resources>

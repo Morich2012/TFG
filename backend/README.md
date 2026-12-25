@@ -78,7 +78,13 @@ bienes comunes», `V19`, paquete `bote`): un adulto crea el bote común con `con
 abajo) con un movimiento `IMPUESTO` del monedero a una cuenta nueva de tipo `BOTE` (de la familia, sin titular), en la
 misma transacción que el pago. `obtenerBote` enseña a toda la familia el saldo y lo que ha aportado cada hijo;
 `gastarBote` (adulto, con `Idempotency-Key`) lo pasa al banco (`GASTO_COMUN`) y da el logro «Lo que es de todos» a
-quienes aportaron: **102 de 102**.
+quienes aportaron: **102 de 102**. **Préstamos entre hermanos** (`PRESTAMOS`, «crédito y negociación», `V20`, paquete
+`prestamos`): un hijo pide prestado a un hermano (`pedirPrestamo`: cantidad, intereses en monedas hasta la mitad y fecha
+de devolución entre mañana y 60 días). El hermano acepta, un adulto lo aprueba (`cambiarEstadoPrestamo` a `ACTIVO`,
+movimiento `PRESTAMO` de monedero a monedero) y en la fecha `LiquidadorReglas` cobra lo prestado más los intereses
+(`DEVOLUCION_PRESTAMO`); si no hay saldo queda `VENCIDO` y se reintenta cada hora, sin pagos a medias. Quien lo pidió puede
+devolverlo antes; devolverlo a tiempo da el logro «Buen pagador»: **105 de 105**. Con esto están implementadas todas las
+mecánicas del catálogo (`MecanicasTest` usa una de prueba para el caso «Próximamente»).
 
 ## Cómo ejecutarlo
 
@@ -175,7 +181,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones, V16 servicios, V17 oferta y demanda, V18 comparar precios, V19 bote común
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones, V16 servicios, V17 oferta y demanda, V18 comparar precios, V19 bote común, V20 préstamos
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual

@@ -987,6 +987,95 @@ paths:
         '403': { $ref: '#/components/responses/Prohibido' }
         '409': { $ref: '#/components/responses/SaldoInsuficiente' }
 
+  /familias/{familiaId}/prestamos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    post:
+      tags: [Cuentas]
+      operationId: pedirPrestamo
+      summary: Un hijo pide prestado a un hermano, con intereses y fecha de devolución
+      description: |
+        Mecánica PRESTAMOS («crédito y negociación»). El hermano también tiene que tener la
+        mecánica. Intereses en monedas, como mucho la mitad de lo prestado; la devolución, entre
+        mañana y dentro de 60 días. Queda PROPUESTO hasta que el hermano lo acepta.
+      x-roles: [HIJO]
+      x-mecanica: PRESTAMOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrestamoPeticion' }
+      responses:
+        '201':
+          description: Préstamo propuesto
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Prestamo' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+    get:
+      tags: [Cuentas]
+      operationId: listarPrestamos
+      summary: Préstamos de la familia (un hijo, los suyos como prestatario o prestamista)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/EstadoPrestamo' }
+      responses:
+        '200':
+          description: Del más reciente al más antiguo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Prestamo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/prestamos/{prestamoId}/estado:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: prestamoId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Cuentas]
+      operationId: cambiarEstadoPrestamo
+      summary: Aceptar, aprobar, rechazar, cancelar o devolver antes un préstamo
+      description: |
+        El hermano que presta: ACEPTADO o RECHAZADO (desde PROPUESTO). Un adulto: ACTIVO (desde
+        ACEPTADO; mueve el dinero con un movimiento PRESTAMO) o RECHAZADO. Quien lo pidió:
+        CANCELADO (antes de activarse) o DEVUELTO (paga ya lo prestado más los intereses). En la
+        fecha, el sistema cobra la devolución (DEVOLUCION_PRESTAMO); sin saldo queda VENCIDO y se
+        reintenta cada hora. Devolver a tiempo da el logro «Buen pagador».
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { type: string, enum: [ACEPTADO, RECHAZADO, ACTIVO, CANCELADO, DEVUELTO] }
+      responses:
+        '200':
+          description: El préstamo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Prestamo' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/SaldoInsuficiente' }
+
   /familias/{familiaId}/donaciones:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2514,7 +2603,8 @@ components:
       type: string
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
              BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
-             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO, IMPUESTO, GASTO_COMUN]
+             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO, IMPUESTO, GASTO_COMUN,
+             PRESTAMO, DEVOLUCION_PRESTAMO]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -3236,6 +3326,35 @@ components:
       required: [recompensaId]
       properties:
         recompensaId: { $ref: '#/components/schemas/Id' }
+    EstadoPrestamo:
+      type: string
+      enum: [PROPUESTO, ACEPTADO, ACTIVO, VENCIDO, DEVUELTO, RECHAZADO, CANCELADO]
+    PrestamoPeticion:
+      type: object
+      required: [prestamistaId, cantidad, intereses, fechaDevolucion]
+      properties:
+        prestamistaId: { $ref: '#/components/schemas/Id' }
+        cantidad: { type: integer, format: int64, minimum: 1, maximum: 1000 }
+        intereses: { type: integer, format: int64, minimum: 0, description: Como mucho la mitad de cantidad }
+        fechaDevolucion: { type: string, format: date }
+        motivo: { type: string, maxLength: 80 }
+    Prestamo:
+      type: object
+      required: [id, prestatarioId, prestamistaId, cantidad, intereses, aDevolver, fechaDevolucion, estado, creadoEn]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        prestatarioId: { $ref: '#/components/schemas/Id' }
+        prestatario: { type: string }
+        prestamistaId: { $ref: '#/components/schemas/Id' }
+        prestamista: { type: string }
+        cantidad: { type: integer, format: int64 }
+        intereses: { type: integer, format: int64 }
+        aDevolver: { type: integer, format: int64 }
+        fechaDevolucion: { type: string, format: date }
+        motivo: { type: [string, 'null'] }
+        estado: { $ref: '#/components/schemas/EstadoPrestamo' }
+        creadoEn: { type: string, format: date-time }
+        devueltoEn: { type: [string, 'null'], format: date-time }
     Bote:
       type: object
       required: [configurado, porcentaje, saldo, totalAportado, aportaciones, gastos]

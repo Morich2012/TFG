@@ -33,6 +33,8 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
         void adelanto(Dto.Adelanto a, boolean aprobado);
 
         void pagarServicio(Dto.Contrato c);
+
+        void prestamo(Dto.Prestamo l, boolean aprobado);
     }
 
     private final Acciones acciones;
@@ -84,6 +86,16 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
             b.principal.setText(R.string.pagar);
             b.principal.setOnClickListener(x -> acciones.pagarServicio(p.contrato));
             b.secundaria.setVisibility(View.GONE);
+        } else if (p.prestamo != null) {
+            b.titulo.setText(c.getString(R.string.pendiente_prestamo, p.prestamo.prestamista, p.prestamo.prestatario,
+                    Textos.monedas(c, p.prestamo.cantidad)));
+            b.detalle.setText(c.getString(R.string.pendiente_prestamo_detalle, Textos.monedas(c, p.prestamo.aDevolver),
+                    Textos.diaLargo(java.time.LocalDate.parse(p.prestamo.fechaDevolucion)), Textos.monedas(c, p.prestamo.intereses)));
+            b.principal.setText(R.string.aprobar);
+            b.principal.setOnClickListener(x -> acciones.prestamo(p.prestamo, true));
+            b.secundaria.setText(R.string.rechazar);
+            b.secundaria.setVisibility(View.VISIBLE);
+            b.secundaria.setOnClickListener(x -> acciones.prestamo(p.prestamo, false));
         } else if (p.adelanto != null) {
             b.titulo.setText(c.getString(R.string.pendiente_adelanto, p.hijo.nombre, Textos.monedas(c, p.adelanto.cantidad)));
             b.detalle.setText(c.getString(R.string.pendiente_adelanto_detalle, Textos.monedas(c, p.adelanto.comision),

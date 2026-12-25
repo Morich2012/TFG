@@ -179,7 +179,8 @@ class MecanicasTest extends PruebaIntegracion {
         assertThat(estado(json, "HUCHA_META")).isEqualTo("DESBLOQUEADA");       // etapa 1
         assertThat(estado(json, "HUCHA_BLOQUEADA")).isEqualTo("DESBLOQUEADA");  // etapa 2
         assertThat(desbloqueo(json, "INTERES_COMPUESTO")).isEqualTo("Se desbloquea en el nivel 10"); // etapa 3
-        assertThat(desbloqueo(json, "PRESTAMOS")).isEqualTo("Próximamente");
+        assertThat(desbloqueo(json, "PRESTAMOS")).isEqualTo("Se desbloquea en el nivel 12");
+        assertThat(desbloqueo(json, "PRUEBA_SIN_HACER")).isEqualTo("Próximamente");
 
         fijarEtapa(adulto, hijo, "1").andExpect(jsonPath("$.etapa").value(1));
         json = mecanicas(lucia, hijo);
@@ -206,7 +207,7 @@ class MecanicasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.experienciaSiguienteNivel").value(100))
                 .andExpect(jsonPath("$.etapa").value(1))
                 .andExpect(jsonPath("$.nombreEtapa").value("Mi primer dinero"))
-                .andExpect(jsonPath("$.logros.length()").value(17))
+                .andExpect(jsonPath("$.logros.length()").value(18))
                 .andExpect(jsonPath("$.logros[0].conseguidoEn").doesNotExist());
     }
 

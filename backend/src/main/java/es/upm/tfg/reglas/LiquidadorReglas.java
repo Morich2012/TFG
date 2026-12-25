@@ -1,5 +1,6 @@
 package es.upm.tfg.reglas;
 
+import es.upm.tfg.prestamos.ServicioPrestamos;
 import es.upm.tfg.tienda.ServicioSuscripciones;
 import es.upm.tfg.cuentas.ServicioDesbloqueos;
 import es.upm.tfg.presupuesto.ServicioPresupuestos;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component;
  * El actor Sistema de las reglas periódicas: cada hora (y al arrancar) paga las pagas del día
  * (CU-09), liquida el interés de los periodos cerrados (CU-23), paga el premio de las huchas
  * bloqueadas que llegan a su fecha (RF-20), sube los precios por la inflación
- * (CU-15), cobra las suscripciones del lunes, cierra las semanas de presupuesto terminadas (CU-25) y los retos de esas semanas (RF-24). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
+ * (CU-15), cobra las suscripciones del lunes, las devoluciones de los préstamos, cierra las semanas de presupuesto terminadas (CU-25) y los retos de esas semanas (RF-24). Como cada familia tiene su zona horaria, no basta con una ejecución a medianoche del
  * servidor; repetir no es un problema porque {@code liquidacion} lo impide.
  *
  * <p>Se desactiva con {@code app.liquidaciones.activo=false} (lo hacen las pruebas, que llaman a los
@@ -35,11 +36,13 @@ class LiquidadorReglas {
     private final ServicioRetos retos;
     private final ServicioDesbloqueos desbloqueos;
     private final ServicioSuscripciones suscripciones;
+    private final ServicioPrestamos prestamos;
 
     LiquidadorReglas(ServicioPagas pagas, ServicioIntereses intereses, ServicioInflacion inflacion,
             ServicioPresupuestos presupuestos, ServicioRetos retos, ServicioDesbloqueos desbloqueos,
-            ServicioSuscripciones suscripciones) {
+            ServicioSuscripciones suscripciones, ServicioPrestamos prestamos) {
         this.suscripciones = suscripciones;
+        this.prestamos = prestamos;
         this.desbloqueos = desbloqueos;
         this.pagas = pagas;
         this.intereses = intereses;
@@ -76,6 +79,11 @@ class LiquidadorReglas {
         n = suscripciones.cobrarPendientes();
         if (n > 0) {
             log.info("Suscripciones cobradas: {}", n);
+        }
+        // Tras la paga: la devolución de un préstamo puede contar con ella.
+        n = prestamos.cobrarPendientes();
+        if (n > 0) {
+            log.info("Préstamos devueltos: {}", n);
         }
         n = presupuestos.cerrarPendientes();
         if (n > 0) {

@@ -356,6 +356,11 @@ app/src/main/java/es/upm/tfg/app/
   qué porcentaje se retiene de cada tarea y una meta. El hijo con la mecánica lo abre desde Yo y ve «de cada tarea
   que te pagan, el 10 % va al bote: de una tarea de 10, 1 moneda», la barra hasta la meta, quién ha aportado y en
   qué se ha gastado. Solo el adulto lo gasta (`BoteActivity`, `BoteViewModel`).
+- **Préstamos entre hermanos** (26 dic): desde Yo, el hijo pide prestado a un hermano. Elige cantidad, intereses y
+  días, y un resumen le dice en vivo «devolverás 22 monedas el 2 de enero: un 10 % más». El hermano lo acepta o lo
+  rechaza (sabiendo que no podrá usar esas monedas mientras tanto) y el adulto lo aprueba desde los pendientes del
+  Inicio o desde Tareas. Cada uno ve lo que debe y lo que le deben, y quien lo pidió puede devolverlo antes
+  (`PrestamosActivity`, `PrestamosViewModel`).
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).
