@@ -1398,6 +1398,8 @@ paths:
         monedero → BANCO con la categoría de la recompensa, resta una existencia y crea la
         compra PEDIDA. Si la recompensa es de DINERO_REAL, crea además el pago pendiente
         (RF-36). Publica COMPRA_REALIZADA (presupuesto, logros, aviso a los adultos).
+        Si la recompensa está en la lista de deseos del hijo, responde 409 hasta que pase la
+        espera; después, el deseo queda COMPRADO.
       x-roles: [HIJO]
       x-mecanica: TIENDA
       parameters:
@@ -1485,6 +1487,75 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Compra' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/deseos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Tienda]
+      operationId: listarDeseos
+      summary: Lista de deseos (un hijo ve solo la suya)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: estado
+          in: query
+          schema: { type: string, enum: [ESPERANDO, COMPRADO, DESCARTADO], default: ESPERANDO }
+        - name: hijoId
+          in: query
+          description: Solo para adultos; un hijo siempre ve los suyos.
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Deseos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Deseo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Tienda]
+      operationId: apuntarDeseo
+      summary: El hijo apunta algo de la tienda en su lista de deseos
+      description: |
+        Desde ese momento no puede comprarlo hasta que pasen `diasEsperaDeseos` días
+        (`comprar` responde 409 con la fecha). Lo que no está en la lista se sigue
+        pudiendo comprar. 409 si ya está en la lista o la recompensa está archivada.
+      x-roles: [HIJO]
+      x-mecanica: LISTA_DESEOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeseoPeticion' }
+      responses:
+        '201':
+          description: Deseo apuntado, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Deseo' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/deseos/{deseoId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: deseoId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    delete:
+      tags: [Tienda]
+      operationId: descartarDeseo
+      summary: El hijo quita un deseo de su lista
+      description: |
+        Queda como DESCARTADO (no se borra) para contar lo que no ha gastado por pensárselo.
+        Si ya había pasado la espera, da el logro «Me lo he pensado».
+      x-roles: [HIJO]
+      responses:
+        '204': { description: Quitado de la lista }
         '409': { $ref: '#/components/responses/EstadoInvalido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
@@ -2177,6 +2248,11 @@ components:
           minimum: 0
           maximum: 1000
           description: Premio por semana de una hucha bloqueada, en puntos básicos (100 = 1 %).
+        diasEsperaDeseos:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: Días que espera un deseo de la lista antes de poder comprarlo (por defecto 2).
     FamiliaCambios:
       type: object
       minProperties: 1
@@ -2185,6 +2261,7 @@ components:
         nombreMoneda: { type: string, maxLength: 30 }
         monedasPorEuro: { type: integer, minimum: 1 }
         bloqueoPbSemanal: { type: integer, minimum: 0, maximum: 1000 }
+        diasEsperaDeseos: { type: integer, minimum: 1, maximum: 7 }
     Miembro:
       type: object
       required: [id, rol, nombre, avatar]
@@ -2598,6 +2675,26 @@ components:
         creadoEn: { type: string, format: date-time }
         pagadoEn: { type: [string, 'null'], format: date-time }
 
+    Deseo:
+      type: object
+      required: [id, hijoId, recompensaId, nombreRecompensa, precioApuntado, precioActual, disponibleEn, disponible, estado]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        recompensaId: { $ref: '#/components/schemas/Id' }
+        nombreRecompensa: { type: string }
+        precioApuntado: { $ref: '#/components/schemas/Monedas' }
+        precioActual: { $ref: '#/components/schemas/Monedas' }
+        creadoEn: { type: string, format: date-time }
+        disponibleEn: { type: string, format: date-time }
+        disponible: { type: boolean, description: Ya ha pasado la espera }
+        estado: { type: string, enum: [ESPERANDO, COMPRADO, DESCARTADO] }
+        compraId: { type: [integer, 'null'], format: int64 }
+    DeseoPeticion:
+      type: object
+      required: [recompensaId]
+      properties:
+        recompensaId: { $ref: '#/components/schemas/Id' }
     Donacion:
       type: object
       required: [id, hijoId, huchaId, causa, cantidad, importeCentimos, estado]

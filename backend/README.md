@@ -43,7 +43,12 @@ con `causa` ahorra para donar; `donarHucha` lleva las monedas de la hucha al ban
 solo desde una hucha con causa, lo comprueba el disparador) y deja una donación pendiente; `entregarDonacion`
 la cierra cuando el adulto ha llevado los euros y apunta lo que pone la familia (de 0 a lo mismo que el
 hijo: «la familia duplica»); `listarDonaciones` las enseña. Logro «Corazón solidario». Tabla `donacion` en
-`V12`: **82 de 82**.
+`V12`: **82 de 82**. La **lista de deseos con espera** (`LISTA_DESEOS`, concepto «compra impulsiva»): `apuntarDeseo`
+bloquea la compra de esa recompensa durante `familia.diasEsperaDeseos` días (por defecto 2, de 1 a 7, lo cambia
+un adulto con `editarFamilia`); `comprarRecompensa` responde 409 con la fecha mientras espera y, pasada, marca el
+deseo COMPRADO; `descartarDeseo` lo deja DESCARTADO y, si ya había esperado, da el logro «Me lo he pensado»
+(quitarlo enseguida no cuenta). Lo que no está en la lista se sigue comprando igual. Tabla `deseo` en `V13`:
+**85 de 85**.
 
 ## Cómo ejecutarlo
 
@@ -140,7 +145,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual

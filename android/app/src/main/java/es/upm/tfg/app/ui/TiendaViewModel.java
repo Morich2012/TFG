@@ -3,7 +3,9 @@ package es.upm.tfg.app.ui;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import android.app.Application;
@@ -13,7 +15,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import es.upm.tfg.app.datos.ClienteApi;
+import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.CosteCompra;
+import es.upm.tfg.app.datos.Desbloqueos;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Precios;
@@ -41,11 +45,16 @@ public class TiendaViewModel extends ModeloBase {
         final CosteCompra.Tarea tarea;
         /** Monedas por semana que mete en su hucha más cercana (0 si no se sabe). */
         final double ritmo;
+        /** Lista de deseos que esperan, por id de recompensa, y si tiene la mecánica LISTA_DESEOS. */
+        final Map<Long, Dto.Deseo> deseos;
+        final boolean puedeDesear;
         final ErrorApi error;
 
         Estado(boolean cargando, long saldo, int monedasPorEuro, List<Dto.Recompensa> recompensas,
                 List<Dto.Compra> compras, List<Dto.Cuenta> huchas, Dto.ReglaInflacion inflacion, Dto.Presupuesto presupuesto,
-                CosteCompra.Tarea tarea, double ritmo, ErrorApi error) {
+                CosteCompra.Tarea tarea, double ritmo, Map<Long, Dto.Deseo> deseos, boolean puedeDesear, ErrorApi error) {
+            this.deseos = Collections.unmodifiableMap(new HashMap<>(deseos));
+            this.puedeDesear = puedeDesear;
             this.tarea = tarea;
             this.ritmo = ritmo;
             this.cargando = cargando;
@@ -61,7 +70,7 @@ public class TiendaViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, saldo, monedasPorEuro, recompensas, compras, huchas, inflacion, presupuesto,
-                    tarea, ritmo, error);
+                    tarea, ritmo, deseos, puedeDesear, error);
         }
 
         /** La hucha a la que menos le falta para su meta, o null. */
@@ -77,7 +86,8 @@ public class TiendaViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, 0, 10,
-            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null, 0, null));
+            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null, 0,
+            Collections.emptyMap(), false, null));
 
     public TiendaViewModel(@NonNull Application app) {
         super(app);
@@ -100,16 +110,18 @@ public class TiendaViewModel extends ModeloBase {
         Dto.ReglaPaga[] paga = {null};
         List<Dto.Asignacion> aprobadas = new ArrayList<>();
         List<Dto.Movimiento> movimientos = new ArrayList<>();
-        Espera espera = new Espera(8, error -> {
+        Map<Long, Dto.Deseo> deseos = new HashMap<>();
+        boolean[] puedeDesear = {false};
+        Espera espera = new Espera(10, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
                 Estado e = new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
-                        presupuesto[0], CosteCompra.tareaHabitual(aprobadas), 0, null);
+                        presupuesto[0], CosteCompra.tareaHabitual(aprobadas), 0, deseos, puedeDesear[0], null);
                 Dto.Cuenta cercana = e.huchaMasCercana();
                 double ritmo = cercana == null ? 0 : Ritmos.semanal(paga[0], cercana.id, movimientos);
                 estado.setValue(new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
-                        presupuesto[0], e.tarea, ritmo, null));
+                        presupuesto[0], e.tarea, ritmo, deseos, puedeDesear[0], null));
             }
         });
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));
@@ -139,6 +151,15 @@ public class TiendaViewModel extends ModeloBase {
         cliente.enviar(cliente.api().listarRecompensas(familiaId), new Recoger<>(espera, recompensas::addAll));
         cliente.enviar(cliente.api().listarCompras(familiaId, null), new Recoger<>(espera, compras::addAll));
         cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> cambio[0] = f.monedasPorEuro));
+        cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new Recoger<>(espera, lista -> {
+            Dto.MecanicaMiembro m = Desbloqueos.buscar(lista, "LISTA_DESEOS");
+            puedeDesear[0] = m != null && m.desbloqueada();
+        }));
+        cliente.enviar(cliente.api().listarDeseos(familiaId, "ESPERANDO"), new Recoger<>(espera, lista -> {
+            for (Dto.Deseo d : lista) {
+                deseos.put(d.recompensaId, d);
+            }
+        }));
     }
 
     /**
@@ -147,7 +168,7 @@ public class TiendaViewModel extends ModeloBase {
      */
     private void cargarMovimientosCercana(List<Dto.Cuenta> huchas, List<Dto.Movimiento> movimientos, Espera espera) {
         Dto.Cuenta cercana = new Estado(false, 0, 10, Collections.emptyList(), Collections.emptyList(), huchas, null,
-                null, null, 0, null).huchaMasCercana();
+                null, null, 0, Collections.emptyMap(), false, null).huchaMasCercana();
         if (cercana == null) {
             espera.ok();
             return;
@@ -202,6 +223,25 @@ public class TiendaViewModel extends ModeloBase {
         String operacion = "comprar " + r.id + " a " + r.precio;
         accion(cliente.api().comprarRecompensa(familiaId, clave(operacion), new Dto.NuevaCompra(r.id, r.precio)),
                 operacion, compra -> mostrarMensaje(compra.mensajeCosteOportunidad));
+    }
+
+    /** Apunta la recompensa en su lista de deseos: no podrá comprarla hasta que pase la espera. */
+    void apuntarDeseo(Dto.Recompensa r) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().apuntarDeseo(familiaId, new Dto.NuevoDeseo(r.id)),
+                d -> mostrarMensaje(getApplication().getString(R.string.deseo_apuntado, r.nombre,
+                        Textos.fechaHora(d.disponibleEn))));
+    }
+
+    /** Lo quita de la lista; si ya había esperado, le dice lo que se ha ahorrado por pensárselo. */
+    void descartarDeseo(Dto.Deseo d) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().descartarDeseo(familiaId, d.id), x -> {
+            if (d.disponible) {
+                mostrarMensaje(getApplication().getString(R.string.deseo_pensado, d.nombreRecompensa,
+                        Textos.monedas(getApplication(), d.precioActual)));
+            }
+        });
     }
 
     void canjear(long monedas) {

@@ -68,6 +68,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         vista.cambiarInteres.setOnClickListener(v -> pedirInteres(modelo.estado().getValue().interes));
         vista.cambiarInflacion.setOnClickListener(v -> pedirInflacion(modelo.estado().getValue().inflacion));
         vista.cambiarBloqueo.setOnClickListener(v -> pedirBloqueo(modelo.estado().getValue().bloqueoPbSemanal));
+        vista.cambiarEsperaDeseos.setOnClickListener(v -> pedirEsperaDeseos(modelo.estado().getValue().diasEsperaDeseos));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -81,6 +82,8 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                     ? getString(R.string.bloqueo_adulto_resumen, Finanzas.tipo(e.bloqueoPbSemanal),
                             Finanzas.premioBloqueo(100, e.bloqueoPbSemanal, 4))
                     : getString(R.string.bloqueo_adulto_sin_premio));
+            vista.esperaDeseos.setText(getString(R.string.deseos_adulto_resumen,
+                    getResources().getQuantityString(R.plurals.dias, e.diasEsperaDeseos, e.diasEsperaDeseos)));
             porEntregar.submitList(tarjetasCompras(e));
             pagos.submitList(tarjetasPagos(e));
             recompensas.submitList(tarjetasRecompensas(e));
@@ -356,6 +359,24 @@ public class TiendaAdultoActivity extends AppCompatActivity {
             }
             return valido;
         });
+    }
+
+    /** De 1 a 7 días: lo bastante para que se pase un capricho y no tanto que aburra. */
+    private void pedirEsperaDeseos(int actual) {
+        String[] opciones = new String[7];
+        for (int i = 0; i < 7; i++) {
+            opciones[i] = getResources().getQuantityString(R.plurals.dias, i + 1, i + 1);
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.deseos_adulto_titulo)
+                .setSingleChoiceItems(opciones, Math.max(0, Math.min(6, actual - 1)), (d, i) -> {
+                    d.dismiss();
+                    if (i + 1 != actual) {
+                        modelo.configurarEsperaDeseos(i + 1);
+                    }
+                })
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
     }
 
     private void pedirInteres(Dto.ReglaInteres actual) {

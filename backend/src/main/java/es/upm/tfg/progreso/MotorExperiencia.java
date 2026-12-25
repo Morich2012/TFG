@@ -11,6 +11,7 @@ import es.upm.tfg.retos.RetoSuperado;
 import es.upm.tfg.reglas.InteresLiquidado;
 import es.upm.tfg.tareas.TareaAprobada;
 import es.upm.tfg.tienda.CompraRealizada;
+import es.upm.tfg.tienda.DeseoPensado;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -93,6 +94,11 @@ public class MotorExperiencia {
     @EventListener
     public void compraRealizada(CompraRealizada e) {
         experiencia.conceder(e.familiaId(), e.hijoId(), "PRIMERA_COMPRA");
+    }
+
+    @EventListener
+    public void deseoPensado(DeseoPensado e) {
+        experiencia.conceder(e.familiaId(), e.hijoId(), "DESEO_PENSADO");
     }
 
     @EventListener

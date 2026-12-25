@@ -39,9 +39,11 @@ public class ServicioCompras {
     private final TipoDeCambio cambio;
     private final ApplicationEventPublisher eventos;
     private final JdbcClient jdbc;
+    private final ServicioDeseos deseos;
 
     public ServicioCompras(ServicioLibro libro, TipoDeCambio cambio, ApplicationEventPublisher eventos,
-            JdbcClient jdbc) {
+            JdbcClient jdbc, ServicioDeseos deseos) {
+        this.deseos = deseos;
         this.libro = libro;
         this.cambio = cambio;
         this.eventos = eventos;
@@ -74,6 +76,7 @@ public class ServicioCompras {
                     + " pide a tus padres que lo revisen");
         }
         long monedero = libro.monedero(u.familiaId(), u.miembroId()).orElseThrow(ErrorApi::noEncontrado);
+        var deseo = deseos.comprobarAntesDeComprar(u, r.id());
 
         // El id de la compra se pide antes para que el movimiento la referencie (origen_id) y la
         // compra al movimiento (movimiento_id), las dos en la misma transacción.
@@ -85,6 +88,7 @@ public class ServicioCompras {
                 INSERT INTO compra (id, familia_id, recompensa_id, hijo_id, precio_pagado, movimiento_id)
                 OVERRIDING SYSTEM VALUE VALUES (?, ?, ?, ?, ?, ?)""")
                 .params(compraId, u.familiaId(), r.id(), u.miembroId(), r.precio(), cobro.getId()).update();
+        deseo.ifPresent(d -> deseos.marcarComprado(d, compraId));
         if (r.existencias() != null) {
             jdbc.sql("UPDATE recompensa SET existencias = existencias - 1 WHERE id = ?").param(r.id()).update();
         }

@@ -108,6 +108,16 @@ final class Textos {
         }
     }
 
+    /** "sábado 28 de diciembre a las 21:05" a partir de un instante ISO-8601, en la zona del móvil. */
+    static String fechaHora(String instante) {
+        try {
+            return DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'a las' H:mm", Locale.forLanguageTag("es-ES"))
+                    .withZone(ZoneId.systemDefault()).format(OffsetDateTime.parse(instante));
+        } catch (RuntimeException e) {
+            return "—";
+        }
+    }
+
     /** "10 de enero", para que un niño la lea sin pensar. */
     static String diaLargo(LocalDate dia) {
         return DateTimeFormatter.ofPattern("d 'de' MMMM", Locale.forLanguageTag("es-ES")).format(dia);

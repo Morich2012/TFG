@@ -828,4 +828,20 @@
     <string name="entregar_donacion_mensaje">%1$s ha donado %2$s de su hucha a «%3$s». Si la familia pone lo mismo, se donan %4$s en total: así ve que su esfuerzo cuenta el doble.</string>
     <string name="poner_lo_mismo">Poner lo mismo</string>
     <string name="solo_lo_suyo">Solo lo suyo</string>
+
+    <!-- Lista de deseos -->
+    <string name="pensarmelo">Pensármelo</string>
+    <string name="deseo_apuntado">«%1$s» está en tu lista de deseos. Podrás comprarlo el %2$s. Si para entonces aún lo quieres, adelante: muchas ganas de comprar se pasan solas.</string>
+    <string name="deseo_pensado">Has decidido no comprar «%1$s»: te quedas con %2$s. Pensárselo también es saber manejar el dinero.</string>
+    <string name="deseo_esperando">En tu lista de deseos: podrás comprarlo el %1$s</string>
+    <string name="deseo_listo">Ya ha pasado la espera. ¿Lo sigues queriendo?</string>
+    <string name="ya_no_lo_quiero">Ya no lo quiero</string>
+    <string name="quitar_de_la_lista">Quitar de la lista</string>
+    <string name="comprar_pensarlo">¿Dudas? Cancela y pulsa «Pensármelo»: lo apuntas en tu lista y lo decides con calma dentro de unos días.</string>
+    <string name="deseos_adulto_titulo">Lista de deseos</string>
+    <string name="deseos_adulto_resumen">Lo que un hijo apunta en su lista espera %1$s antes de poder comprarlo.</string>
+    <plurals name="dias">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
 </resources>

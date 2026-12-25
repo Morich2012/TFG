@@ -9,9 +9,11 @@ public record FamiliaCambios(
         @Size(min = 1, max = 60) String nombre,
         @Size(min = 1, max = 30) String nombreMoneda,
         @Min(1) Integer monedasPorEuro,
-        @Min(0) @Max(1000) Integer bloqueoPbSemanal) {
+        @Min(0) @Max(1000) Integer bloqueoPbSemanal,
+        @Min(1) @Max(7) Integer diasEsperaDeseos) {
 
     boolean vacio() {
-        return nombre == null && nombreMoneda == null && monedasPorEuro == null && bloqueoPbSemanal == null;
+        return nombre == null && nombreMoneda == null && monedasPorEuro == null && bloqueoPbSemanal == null
+                && diasEsperaDeseos == null;
     }
 }
