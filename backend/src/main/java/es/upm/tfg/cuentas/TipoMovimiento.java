@@ -16,5 +16,7 @@ public enum TipoMovimiento {
     CORRECCION,
     RECOMPENSA_RETO,
     /** De una hucha solidaria al banco: el adulto entrega los euros a la causa (V12). */
-    DONACION
+    DONACION,
+    /** Del banco al monedero: parte de la próxima paga, que llegará rebajada (V14). */
+    ADELANTO_PAGA
 }

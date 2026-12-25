@@ -844,4 +844,24 @@
         <item quantity="one">%d día</item>
         <item quantity="other">%d días</item>
     </plurals>
+
+    <!-- Adelanto de paga -->
+    <string name="titulo_adelanto">Pedir un adelanto</string>
+    <string name="adelanto_explicacion">Un adelanto es dinero prestado: te dan ahora parte de tu próxima paga, y esa paga llega más pequeña. Y pedir prestado cuesta: devuelves un 10 % más (al menos 1 moneda), que se llama comisión.</string>
+    <string name="adelanto_puedes">Tu paga es de %1$s (la próxima, el %2$s). Puedes pedir hasta %3$s, la mitad.</string>
+    <string name="adelanto_sin_paga">Sin paga no hay adelanto: pide a tus padres que te pongan una.</string>
+    <string name="adelanto_paga_pequena">Tu paga es tan pequeña que no da para un adelanto.</string>
+    <string name="adelanto_esperando">Has pedido %1$s. Tus padres lo verán en su inicio y dirán sí o no.</string>
+    <string name="adelanto_aprobado">Te adelantaron %1$s. Tu paga del %2$s llegará con %3$s menos. Hasta entonces no puedes pedir otro.</string>
+    <string name="adelanto_proxima_paga">próximo día de paga</string>
+    <string name="adelanto_cantidad">¿Cuántas monedas necesitas?</string>
+    <string name="adelanto_ayuda">Recibes %1$s ahora y el %2$s te quitan %3$s: te llegarán %4$s en vez de %5$s.</string>
+    <string name="adelanto_maximo">Como mucho %1$s, la mitad de tu paga</string>
+    <string name="adelanto_pedir">Pedir el adelanto</string>
+    <string name="adelanto_confirmar_titulo">Pedir prestado: %1$s</string>
+    <string name="adelanto_pregunta">¿Lo necesitas ahora o puedes esperar a la paga? Esperar te sale gratis.</string>
+    <string name="adelanto_pedido">Pedido. Tus padres lo verán en su inicio; si dicen que sí, tendrás las monedas en el monedero.</string>
+    <string name="pendiente_adelanto">%1$s pide un adelanto de %2$s</string>
+    <string name="pendiente_adelanto_detalle">Se descontará de su próxima paga con %1$s de comisión: %2$s en total.</string>
+    <string name="rechazar">Rechazar</string>
 </resources>

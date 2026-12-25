@@ -138,6 +138,25 @@ public final class Dto {
         }
     }
 
+    /** Esquema Adelanto: parte de la próxima paga pedida ahora. estado: PEDIDO, APROBADO, RECHAZADO o DEVUELTO. */
+    public static class Adelanto {
+        public long id;
+        public long hijoId;
+        public long cantidad;
+        public long comision;
+        public long aDevolver;
+        public String estado;
+    }
+
+    /** Esquema ResolucionAdelanto. */
+    public static class ResolucionAdelanto {
+        public final boolean aprobado;
+
+        public ResolucionAdelanto(boolean aprobado) {
+            this.aprobado = aprobado;
+        }
+    }
+
     /** Esquema Donacion: lo que dona un hijo desde una hucha solidaria y lo que añade la familia. */
     public static class Donacion {
         public long id;

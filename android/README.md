@@ -332,6 +332,10 @@ app/src/main/java/es/upm/tfg/app/
   su lista; la pausa antes de comprar también lo sugiere. Mientras espera, la tarjeta dice hasta cuándo y
   «Comprar» está apagado; pasada la espera pregunta «¿Lo sigues queriendo?» con «Ya no lo quiero», que le
   dice cuántas monedas conserva. El adulto elige la espera (1-7 días) en su Tienda.
+- **Adelanto de paga** (25 dic): en «Yo», «Pedir un adelanto» explica qué es un préstamo y la comisión, dice
+  cuánto puede pedir (la mitad de su paga) y, mientras escribe, «Recibes 8 ahora y el lunes te quitan 9: te
+  llegarán 11 en vez de 20» (`Adelantos`, las mismas cuentas que el servidor). Antes de pedirlo pregunta si
+  puede esperar («esperar te sale gratis»). El adulto lo aprueba o rechaza en su Inicio.
 
 ## Limitaciones conocidas
 
