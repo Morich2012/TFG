@@ -930,4 +930,9 @@
     <string name="pendiente_servicio_detalle">Su servicio: revísalo y págale %1$s.</string>
     <string name="ingreso_servicio">De mis servicios</string>
     <string name="ingreso_adelanto">Adelantos de paga</string>
+
+    <!-- Oferta y demanda -->
+    <string name="recompensa_existencias">Unidades disponibles (vacío: sin límite)</string>
+    <string name="recompensa_existencias_ayuda">Si quedan 2 o menos, los hijos con «Oferta y demanda» pagan un 20 % más: lo escaso es más caro.</string>
+    <string name="escasez_hijo">¡Solo quedan %1$d! Como quedan pocas, cuesta un 20 %% más (normalmente %2$s). Si esperas a que repongan, volverá a su precio.</string>
 </resources>

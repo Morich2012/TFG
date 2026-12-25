@@ -344,6 +344,9 @@ app/src/main/java/es/upm/tfg/app/
 - **Mis servicios** (25 dic): en «Yo», el hijo ofrece un servicio con su precio (el campo le recuerda cuánto le
   paga su tarea habitual, para comparar), ve lo que le han contratado y pulsa «¡Hecho!». El adulto entra desde
   Tareas en «Servicios que ofrecen tus hijos» para contratar, y paga desde ahí o desde los pendientes del Inicio.
+- **Oferta y demanda** (25 dic): el adulto puede poner las unidades disponibles de una recompensa (el campo explica
+  la regla). Cuando quedan 2 o menos, el hijo con la mecánica lo ve: «¡Solo quedan 2! Como quedan pocas, cuesta
+  un 20 % más (normalmente 10). Si esperas a que repongan, volverá a su precio».
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).

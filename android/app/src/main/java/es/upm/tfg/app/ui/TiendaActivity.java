@@ -132,7 +132,11 @@ public class TiendaActivity extends AppCompatActivity {
                 detalle.append('\n').append(getString(R.string.precio_en_tareas,
                         getResources().getQuantityString(R.plurals.veces, (int) veces, (int) veces), e.tarea.titulo));
             }
-            if (r.existencias != null) {
+            if (r.escasez) {
+                // Oferta y demanda: quedan pocas y por eso cuesta más.
+                detalle.append('\n').append(getString(R.string.escasez_hijo, r.existencias,
+                        Textos.monedas(this, r.precioBase)));
+            } else if (r.existencias != null) {
                 detalle.append('\n').append(agotada ? getString(R.string.agotada) : getString(R.string.quedan, r.existencias));
             }
             Dto.Deseo deseo = e.deseos.get(r.id);

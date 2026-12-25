@@ -1379,6 +1379,9 @@ paths:
       tags: [Tienda]
       operationId: listarRecompensas
       summary: Catálogo de la tienda familiar
+      description: |
+        Para un hijo con la mecánica OFERTA_DEMANDA, las recompensas de las que quedan 2 o menos
+        vienen con el recargo de escasez en `precio` (`escasez: true`); `comprar` cobra ese precio.
       x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
       responses:
         '200':
@@ -2948,6 +2951,14 @@ components:
         icono: { type: string }
         archivada: { type: boolean }
         suscripcion: { type: boolean, description: El precio es semanal }
+        precioBase:
+          $ref: '#/components/schemas/Monedas'
+          description: El precio sin recargo de escasez.
+        escasez:
+          type: boolean
+          description: |
+            Quedan 2 o menos y el hijo del token tiene la mecánica OFERTA_DEMANDA: `precio` lleva un
+            20 % más (hacia arriba) y es el que se cobra.
     PrecioHistorico:
       type: object
       properties:

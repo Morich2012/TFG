@@ -40,9 +40,11 @@ public class ServicioCompras {
     private final ApplicationEventPublisher eventos;
     private final JdbcClient jdbc;
     private final ServicioDeseos deseos;
+    private final ServicioRecompensas recompensas;
 
     public ServicioCompras(ServicioLibro libro, TipoDeCambio cambio, ApplicationEventPublisher eventos,
-            JdbcClient jdbc, ServicioDeseos deseos) {
+            JdbcClient jdbc, ServicioDeseos deseos, ServicioRecompensas recompensas) {
+        this.recompensas = recompensas;
         this.deseos = deseos;
         this.libro = libro;
         this.cambio = cambio;
@@ -61,8 +63,14 @@ public class ServicioCompras {
             return c.conMensaje(saldoMonedero(u), null);
         }
         Recompensa r = bloquearRecompensa(u.familiaId(), p.recompensaId());
+        if (recompensas.conEscasez(u)) {
+            r = r.conPrecio(Escasez.precio(r.precio(), r.existencias()));
+        }
         if (r.archivada()) {
             throw ErrorApi.estadoInvalido("«" + r.nombre() + "» ya no está en la tienda");
+        }
+        if (r.existencias() != null && r.existencias() == 0) {
+            throw new ErrorApi(CodigoError.AGOTADA, "No quedan existencias de «" + r.nombre() + "»");
         }
         if (p.precioEsperado() != null && p.precioEsperado() != r.precio()) {
             throw new ErrorApi(CodigoError.PRECIO_CAMBIADO, "«" + r.nombre() + "» ahora cuesta " + r.precio() + " monedas");
@@ -219,6 +227,10 @@ public class ServicioCompras {
 
     record Recompensa(long id, String nombre, TipoRecompensa tipo, long categoriaId, long precio,
             Integer existencias, boolean archivada, boolean suscripcion) {
+
+        Recompensa conPrecio(long nuevo) {
+            return new Recompensa(id, nombre, tipo, categoriaId, nuevo, existencias, archivada, suscripcion);
+        }
     }
 
     /** SELECT ... FOR UPDATE: dos compras simultáneas de la misma recompensa van una detrás de otra. */
