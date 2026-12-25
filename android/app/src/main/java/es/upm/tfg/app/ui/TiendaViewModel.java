@@ -278,14 +278,22 @@ public class TiendaViewModel extends ModeloBase {
                 operacion, compra -> mostrarMensaje(compra.mensajeCosteOportunidad));
     }
 
+    /** El resultado del reto de comparar, con su propio título (no es una pausa antes de gastar). */
+    private final MutableLiveData<UnaVez<String>> resultadoComparacion = new MutableLiveData<>();
+
+    LiveData<UnaVez<String>> resultadoComparacion() {
+        return resultadoComparacion;
+    }
+
     void responderComparacion(Dto.Comparacion c, String respuesta) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().responderComparacion(familiaId, c.id, new Dto.RespuestaComparacion(respuesta)), r -> {
             Dto.Comparacion.Oferta buena = "A".equals(r.correcta) ? r.a : r.b;
             Dto.Comparacion.Oferta mala = "A".equals(r.correcta) ? r.b : r.a;
-            mostrarMensaje(getApplication().getString(Boolean.TRUE.equals(r.acertada) ? R.string.comparacion_acierto
+            resultadoComparacion.setValue(new UnaVez<>(getApplication().getString(Boolean.TRUE.equals(r.acertada)
+                    ? R.string.comparacion_acierto
                             : R.string.comparacion_fallo, r.correcta, Packs.unitario(buena.precio, buena.unidades),
-                    Packs.unitario(mala.precio, mala.unidades)));
+                    Packs.unitario(mala.precio, mala.unidades))));
         });
     }
 

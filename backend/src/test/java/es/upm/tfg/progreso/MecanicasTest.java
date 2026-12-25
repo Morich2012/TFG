@@ -206,7 +206,7 @@ class MecanicasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.experienciaSiguienteNivel").value(100))
                 .andExpect(jsonPath("$.etapa").value(1))
                 .andExpect(jsonPath("$.nombreEtapa").value("Mi primer dinero"))
-                .andExpect(jsonPath("$.logros.length()").value(16))
+                .andExpect(jsonPath("$.logros.length()").value(17))
                 .andExpect(jsonPath("$.logros[0].conseguidoEn").doesNotExist());
     }
 

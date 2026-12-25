@@ -150,6 +150,16 @@ public interface Api {
     Call<Dto.Adelanto> resolverAdelanto(@Path("familiaId") long familiaId, @Path("adelantoId") long adelantoId,
             @Body Dto.ResolucionAdelanto resolucion);
 
+    @GET("familias/{familiaId}/bote")
+    Call<Dto.Bote> obtenerBote(@Path("familiaId") long familiaId);
+
+    @PUT("familias/{familiaId}/bote")
+    Call<Dto.Bote> configurarBote(@Path("familiaId") long familiaId, @Body Dto.ConfigBote config);
+
+    @POST("familias/{familiaId}/bote/gastos")
+    Call<Dto.Bote> gastarBote(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.GastoBote gasto);
+
     @GET("familias/{familiaId}/comparaciones/hoy")
     Call<Dto.Comparacion> obtenerComparacion(@Path("familiaId") long familiaId);
 

@@ -20,5 +20,7 @@ public enum TipoMovimiento {
     /** Del banco al monedero: parte de la próxima paga, que llegará rebajada (V14). */
     ADELANTO_PAGA,
     /** Del banco al monedero: el adulto paga un servicio que ofrecía el hijo (V16). */
-    SERVICIO
+    SERVICIO,
+    IMPUESTO,
+    GASTO_COMUN
 }

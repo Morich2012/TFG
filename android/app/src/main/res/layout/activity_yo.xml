@@ -151,6 +151,12 @@
                                 app:icon="@drawable/ic_nav_tareas" />
 
                             <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_bote"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_bote"
+                                app:icon="@drawable/ic_nav_familia" />
+
+                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_cuestionario"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_cuestionario"

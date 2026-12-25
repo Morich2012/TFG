@@ -72,7 +72,13 @@ y `comprar` aplican un 20 % más (hacia arriba, clase `Escasez`) a los hijos con
 hijos con la mecánica, la compra guarda sus `unidades`, descuenta esas existencias y las repone si se cancela. Además,
 `obtenerComparacion` da cada día una comparación «¿cuál sale más barata por unidad?» que genera el servidor (sin
 empates; a veces el pack grande es el más caro) y `responderComparacion` la corrige una sola vez: acertar da 10 puntos
-y cinco aciertos, el logro «Ojo de comprador»: **99 de 99**.
+y cinco aciertos, el logro «Ojo de comprador»: **99 de 99**. **El Estado familiar** (`ESTADO_FAMILIAR`, «impuestos y
+bienes comunes», `V19`, paquete `bote`): un adulto crea el bote común con `configurarBote` (para qué es, porcentaje de
+0 a 50 y meta opcional); desde entonces, al aprobar una tarea de un hijo con la mecánica se retiene ese porcentaje (hacia
+abajo) con un movimiento `IMPUESTO` del monedero a una cuenta nueva de tipo `BOTE` (de la familia, sin titular), en la
+misma transacción que el pago. `obtenerBote` enseña a toda la familia el saldo y lo que ha aportado cada hijo;
+`gastarBote` (adulto, con `Idempotency-Key`) lo pasa al banco (`GASTO_COMUN`) y da el logro «Lo que es de todos» a
+quienes aportaron: **102 de 102**.
 
 ## Cómo ejecutarlo
 
@@ -169,7 +175,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones, V16 servicios, V17 oferta y demanda, V18 comparar precios
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones, V16 servicios, V17 oferta y demanda, V18 comparar precios, V19 bote común
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual
