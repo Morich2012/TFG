@@ -108,6 +108,7 @@ CREATE TABLE prestamo (
     estado              VARCHAR(12)  NOT NULL DEFAULT 'PROPUESTO'
                         CHECK (estado IN ('PROPUESTO', 'ACEPTADO', 'ACTIVO', 'VENCIDO', 'DEVUELTO', 'RECHAZADO', 'CANCELADO')),
     creado_en           TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    aceptado_en         TIMESTAMPTZ,
     aprobado_por        BIGINT       REFERENCES miembro(id) ON DELETE SET NULL,
     prestado_mov_id     BIGINT       REFERENCES movimiento(id),
     devuelto_mov_id     BIGINT       REFERENCES movimiento(id),

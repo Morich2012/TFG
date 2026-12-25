@@ -112,7 +112,7 @@ public class ServicioPrestamos {
             case "ACEPTADO" -> {
                 exigir(esPrestamista, "Solo acepta el hermano que presta");
                 exigirEstado(estado, "PROPUESTO");
-                actualizar(id, "ACEPTADO");
+                jdbc.sql("UPDATE prestamo SET estado = 'ACEPTADO', aceptado_en = now() WHERE id = ?").param(id).update();
             }
             case "RECHAZADO" -> {
                 if (u.esAdulto()) {
