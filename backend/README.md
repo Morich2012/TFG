@@ -84,7 +84,11 @@ de devolución entre mañana y 60 días). El hermano acepta, un adulto lo aprueb
 movimiento `PRESTAMO` de monedero a monedero) y en la fecha `LiquidadorReglas` cobra lo prestado más los intereses
 (`DEVOLUCION_PRESTAMO`); si no hay saldo queda `VENCIDO` y se reintenta cada hora, sin pagos a medias. Quien lo pidió puede
 devolverlo antes; devolverlo a tiempo da el logro «Buen pagador»: **105 de 105**. Con esto están implementadas todas las
-mecánicas del catálogo (`MecanicasTest` usa una de prueba para el caso «Próximamente»).
+mecánicas del catálogo (`MecanicasTest` usa una de prueba para el caso «Próximamente»). **Avisos** (paquete `avisos`,
+sin migración): `listarAvisos?desde=` calcula, con lo que ya guarda cada módulo, lo que ha pasado desde esa fecha para
+quien pregunta (al hijo, el dinero que le llega de otros, compras entregadas, tareas que repetir, préstamos que le piden
+y servicios que le contratan; al adulto, lo que espera su respuesta). La app lo consulta cada 15 minutos y lo enseña
+como notificación local, sin Firebase ni identificadores del móvil en el servidor: **106 de 106**.
 
 ## Cómo ejecutarlo
 

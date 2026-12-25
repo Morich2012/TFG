@@ -55,6 +55,7 @@ public class HijoActivity extends AppCompatActivity {
             Navegacion.volverAlInicio(this, false);
             return;
         }
+        PermisoAvisos.pedirSiFalta(this);
         vista = ActivityHijoBinding.inflate(getLayoutInflater());
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
