@@ -65,6 +65,12 @@
                     app:icon="@drawable/ic_nav_tareas" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ir_prestamos"
+                    style="@style/FilaAcceso"
+                    android:text="@string/titulo_prestamos_adulto"
+                    app:icon="@drawable/ic_moneda" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/ir_bote"
                     style="@style/FilaAcceso"
                     android:text="@string/titulo_bote_adulto"

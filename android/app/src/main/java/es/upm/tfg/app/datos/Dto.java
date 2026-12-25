@@ -222,6 +222,47 @@ public final class Dto {
         }
     }
 
+    /** Esquema Prestamo (mecánica PRESTAMOS). */
+    public static class Prestamo {
+        public long id;
+        public long prestatarioId;
+        public String prestatario;
+        public long prestamistaId;
+        public String prestamista;
+        public long cantidad;
+        public long intereses;
+        public long aDevolver;
+        public String fechaDevolucion;
+        public String motivo;
+        public String estado;
+    }
+
+    /** Esquema PrestamoPeticion. */
+    public static class NuevoPrestamo {
+        public final long prestamistaId;
+        public final long cantidad;
+        public final long intereses;
+        public final String fechaDevolucion;
+        public final String motivo;
+
+        public NuevoPrestamo(long prestamistaId, long cantidad, long intereses, String fechaDevolucion, String motivo) {
+            this.prestamistaId = prestamistaId;
+            this.cantidad = cantidad;
+            this.intereses = intereses;
+            this.fechaDevolucion = fechaDevolucion;
+            this.motivo = motivo;
+        }
+    }
+
+    /** Cuerpo de PUT /prestamos/{id}/estado. */
+    public static class EstadoPrestamo {
+        public final String estado;
+
+        public EstadoPrestamo(String estado) {
+            this.estado = estado;
+        }
+    }
+
     /** Esquema Bote: el bote común (mecánica ESTADO_FAMILIAR). */
     public static class Bote {
         public boolean configurado;

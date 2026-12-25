@@ -21,6 +21,12 @@ public enum TipoMovimiento {
     ADELANTO_PAGA,
     /** Del banco al monedero: el adulto paga un servicio que ofrecía el hijo (V16). */
     SERVICIO,
+    /** Del monedero del hijo al bote común (V19). */
     IMPUESTO,
-    GASTO_COMUN
+    /** Del bote común al banco: la familia lo gasta (V19). */
+    GASTO_COMUN,
+    /** De un monedero a otro: un hermano presta a otro (V20). */
+    PRESTAMO,
+    /** De un monedero a otro: se devuelve lo prestado más los intereses (V20). */
+    DEVOLUCION_PRESTAMO
 }

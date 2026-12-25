@@ -74,6 +74,11 @@ public class AdultoActivity extends AppCompatActivity {
             }
 
             @Override
+            public void prestamo(Dto.Prestamo l, boolean aprobado) {
+                modelo.resolverPrestamo(l, aprobado);
+            }
+
+            @Override
             public void pagarServicio(Dto.Contrato c) {
                 modelo.pagarServicio(c);
             }

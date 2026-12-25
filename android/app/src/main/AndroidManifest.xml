@@ -42,6 +42,7 @@
         <activity android:name=".ui.AdelantoActivity" />
         <activity android:name=".ui.ServiciosActivity" />
         <activity android:name=".ui.BoteActivity" />
+        <activity android:name=".ui.PrestamosActivity" />
         <activity android:name=".ui.CuestionarioActivity" />
     </application>
 </manifest>
