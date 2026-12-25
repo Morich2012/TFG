@@ -150,6 +150,25 @@ public interface Api {
     Call<Dto.Adelanto> resolverAdelanto(@Path("familiaId") long familiaId, @Path("adelantoId") long adelantoId,
             @Body Dto.ResolucionAdelanto resolucion);
 
+    @GET("familias/{familiaId}/servicios")
+    Call<List<Dto.Servicio>> listarServicios(@Path("familiaId") long familiaId);
+
+    @POST("familias/{familiaId}/servicios")
+    Call<Dto.Servicio> ofrecerServicio(@Path("familiaId") long familiaId, @Body Dto.NuevoServicio servicio);
+
+    @DELETE("familias/{familiaId}/servicios/{servicioId}")
+    Call<Void> retirarServicio(@Path("familiaId") long familiaId, @Path("servicioId") long servicioId);
+
+    @POST("familias/{familiaId}/servicios/{servicioId}/contratos")
+    Call<Dto.Contrato> contratarServicio(@Path("familiaId") long familiaId, @Path("servicioId") long servicioId);
+
+    @GET("familias/{familiaId}/contratos")
+    Call<List<Dto.Contrato>> listarContratos(@Path("familiaId") long familiaId, @Query("estado") String estado);
+
+    @PUT("familias/{familiaId}/contratos/{contratoId}/estado")
+    Call<Dto.Contrato> cambiarEstadoContrato(@Path("familiaId") long familiaId, @Path("contratoId") long contratoId,
+            @Body Dto.EstadoContrato estado);
+
     @GET("familias/{familiaId}/suscripciones")
     Call<List<Dto.Suscripcion>> listarSuscripciones(@Path("familiaId") long familiaId, @Query("estado") String estado);
 

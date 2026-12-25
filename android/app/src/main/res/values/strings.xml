@@ -886,4 +886,48 @@
     <string name="suscripcion_baja_titulo">Darte de baja de «%1$s»</string>
     <string name="suscripcion_baja_explicacion">Dejarás de pagar %1$s cada semana (%2$s al año). Lo de esta semana no se devuelve.</string>
     <string name="suscripcion_baja">Te has dado de baja de «%1$s»: te ahorras %2$s al año. Revisar lo que pagas cada semana es de buenos ahorradores.</string>
+
+    <!-- Mis servicios -->
+    <string name="titulo_servicios_hijo">Mis servicios</string>
+    <string name="titulo_servicios_adulto">Servicios que ofrecen tus hijos</string>
+    <string name="servicios_explicacion_hijo">Emprender es ofrecer algo que sabes hacer y decidir cuánto cobras. Tú pones el precio: si es muy caro, quizá no te lo contraten; si es muy barato, trabajas mucho por poco.</string>
+    <string name="servicios_explicacion_adulto">Aquí tus hijos ofrecen lo que saben hacer, con el precio que ellos deciden. Contrátalo si te interesa y págalo cuando lo hayan hecho: así aprenden a emprender y a poner precio a su trabajo.</string>
+    <string name="servicio_ofrecer">Ofrecer un servicio</string>
+    <string name="servicio_ayuda">¿Qué sabes hacer que pueda servir en casa? Lavar el coche, enseñar a usar el móvil a los abuelos, ordenar la estantería…</string>
+    <string name="servicio_nombre">¿Qué ofreces?</string>
+    <string name="servicio_descripcion">¿Qué incluye? (opcional)</string>
+    <string name="servicio_precio">Precio en monedas</string>
+    <string name="servicio_precio_referencia">Para comparar: «%1$s» te paga %2$s</string>
+    <string name="servicio_precio_maximo">Como mucho 1000 monedas</string>
+    <string name="servicio_publicado">«%1$s» ya está en tu oferta. Tus padres lo verán y podrán contratarlo.</string>
+    <string name="servicios_contratados">Contratados</string>
+    <string name="servicios_en_oferta">En oferta</string>
+    <string name="sin_contratos_hijo">Aún no te han contratado nada. Si pasa tiempo, piensa si el precio o lo que ofreces convencen.</string>
+    <string name="sin_contratos_adulto">No hay servicios contratados pendientes.</string>
+    <string name="sin_servicios_hijo">No ofreces nada todavía. ¡Anímate con tu primer servicio!</string>
+    <string name="sin_servicios_adulto">Tus hijos aún no ofrecen ningún servicio.</string>
+    <plurals name="servicio_veces">
+        <item quantity="one">Te lo han pagado %1$d vez</item>
+        <item quantity="other">Te lo han pagado %1$d veces</item>
+    </plurals>
+    <string name="servicio_de">%1$s · %2$s</string>
+    <string name="contratar">Contratar</string>
+    <string name="contratar_titulo">Contratar «%1$s»</string>
+    <string name="contratar_explicacion">%1$s lo hará y te avisará. Cuando lo confirmes, le pagarás %2$s, el precio de ahora.</string>
+    <string name="contrato_esperando_hijo">¡Te lo han contratado! Hazlo y pulsa «¡Hecho!».</string>
+    <string name="contrato_hecho_hijo">Hecho. Esperando a que tus padres lo revisen y te paguen.</string>
+    <string name="contrato_esperando_adulto">Contratado: %1$s aún no lo ha hecho.</string>
+    <string name="contrato_hecho_adulto">%1$s dice que ya está hecho.</string>
+    <string name="ya_esta_hecho">¡Hecho!</string>
+    <string name="pagar">Pagar</string>
+    <string name="cancelar_contrato">Cancelar</string>
+    <string name="cancelar_contrato_titulo">Cancelar «%1$s»</string>
+    <string name="cancelar_contrato_mensaje">No se le pagará nada. Si ya lo ha hecho, explícale por qué.</string>
+    <string name="servicio_retirar_titulo">Retirar «%1$s»</string>
+    <string name="servicio_retirar_mensaje">Dejarás de ofrecerlo. Lo que ya te hayan contratado lo puedes terminar y cobrar.</string>
+    <string name="servicio_pagado_adulto">Has pagado «%1$s»: %2$s a su monedero.</string>
+    <string name="pendiente_servicio">%1$s ha hecho «%2$s»</string>
+    <string name="pendiente_servicio_detalle">Su servicio: revísalo y págale %1$s.</string>
+    <string name="ingreso_servicio">De mis servicios</string>
+    <string name="ingreso_adelanto">Adelantos de paga</string>
 </resources>

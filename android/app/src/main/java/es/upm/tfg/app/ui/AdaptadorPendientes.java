@@ -31,6 +31,8 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
         void donacionEntregada(Dto.Donacion d, Dto.Miembro hijo);
 
         void adelanto(Dto.Adelanto a, boolean aprobado);
+
+        void pagarServicio(Dto.Contrato c);
     }
 
     private final Acciones acciones;
@@ -76,6 +78,12 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
             b.detalle.setText(c.getString(R.string.pendiente_compra, p.hijo.nombre));
             b.principal.setText(R.string.entregar);
             b.principal.setOnClickListener(x -> acciones.entregar(p.compra));
+        } else if (p.contrato != null) {
+            b.titulo.setText(c.getString(R.string.pendiente_servicio, p.hijo.nombre, p.contrato.nombreServicio));
+            b.detalle.setText(c.getString(R.string.pendiente_servicio_detalle, Textos.monedas(c, p.contrato.precio)));
+            b.principal.setText(R.string.pagar);
+            b.principal.setOnClickListener(x -> acciones.pagarServicio(p.contrato));
+            b.secundaria.setVisibility(View.GONE);
         } else if (p.adelanto != null) {
             b.titulo.setText(c.getString(R.string.pendiente_adelanto, p.hijo.nombre, Textos.monedas(c, p.adelanto.cantidad)));
             b.detalle.setText(c.getString(R.string.pendiente_adelanto_detalle, Textos.monedas(c, p.adelanto.comision),
