@@ -213,6 +213,38 @@ public final class Dto {
         /** Sin el recargo de escasez; {@code escasez}: quedan pocas y {@code precio} lleva un 20 % más. */
         public long precioBase;
         public boolean escasez;
+        /** Pack opcional: {@code packUnidades} por {@code packPrecio} (solo con COMPARAR_PRECIOS). */
+        public Integer packUnidades;
+        public Long packPrecio;
+
+        public boolean tienePack() {
+            return packUnidades != null && packPrecio != null;
+        }
+    }
+
+    /** Esquema Comparacion: la del día. respuesta, acertada y correcta, null hasta responder. */
+    public static class Comparacion {
+        public long id;
+        public String producto;
+        public Oferta a;
+        public Oferta b;
+        public String respuesta;
+        public Boolean acertada;
+        public String correcta;
+
+        public static class Oferta {
+            public int unidades;
+            public long precio;
+        }
+    }
+
+    /** Esquema RespuestaComparacion. */
+    public static class RespuestaComparacion {
+        public final String respuesta;
+
+        public RespuestaComparacion(String respuesta) {
+            this.respuesta = respuesta;
+        }
     }
 
     /** Esquema Servicio: lo que un hijo ofrece y por cuánto. */
@@ -313,6 +345,7 @@ public final class Dto {
         public Long pagoPendienteId;
         public Long saldoRestante;
         public String mensajeCosteOportunidad;
+        public int unidades = 1;
     }
 
     /** Esquema PagoPendiente: euros que un adulto debe dar en mano a un hijo. */
@@ -521,11 +554,15 @@ public final class Dto {
         public final boolean suscripcion;
         /** null = ilimitadas. */
         public final Integer existencias;
+        public final Integer packUnidades;
+        public final Long packPrecio;
 
         public NuevaRecompensa(String nombre, String tipo, long categoriaId, long precio, Long plantillaId,
-                String icono, boolean suscripcion, Integer existencias) {
+                String icono, boolean suscripcion, Integer existencias, Integer packUnidades, Long packPrecio) {
             this.suscripcion = suscripcion;
             this.existencias = existencias;
+            this.packUnidades = packUnidades;
+            this.packPrecio = packPrecio;
             this.icono = icono;
             this.nombre = nombre;
             this.tipo = tipo;
@@ -539,10 +576,16 @@ public final class Dto {
     public static class NuevaCompra {
         public final long recompensaId;
         public final long precioEsperado;
+        public final boolean pack;
 
         public NuevaCompra(long recompensaId, long precioEsperado) {
+            this(recompensaId, precioEsperado, false);
+        }
+
+        public NuevaCompra(long recompensaId, long precioEsperado, boolean pack) {
             this.recompensaId = recompensaId;
             this.precioEsperado = precioEsperado;
+            this.pack = pack;
         }
     }
 
@@ -776,6 +819,8 @@ public final class Dto {
         public String icono;
         public Boolean suscripcion;
         public Integer existencias;
+        public Integer packUnidades;
+        public Long packPrecio;
     }
 
     /** Esquema HuchaCambios: solo se envían los campos que no son null. */

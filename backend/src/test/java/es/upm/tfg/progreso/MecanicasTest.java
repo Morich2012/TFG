@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.time.ZoneId;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -30,6 +31,21 @@ class MecanicasTest extends PruebaIntegracion {
 
     @Autowired
     ServicioIntereses intereses;
+
+    @Autowired
+    ServicioMecanicas mecanicas;
+
+    /**
+     * Una mecánica del catálogo sin implementar, para probar NO_DISPONIBLE ahora que todas las del
+     * diseño lo están. Va al final del orden (etapa 3, nivel 20) para no cambiar el resto.
+     */
+    @BeforeEach
+    void mecanicaSinHacer() {
+        jdbc.sql("""
+                INSERT INTO mecanica (codigo, nombre, concepto, area_pisa, etapa, nivel_minimo, implementada)
+                VALUES ('PRUEBA_SIN_HACER', 'Prueba', 'Prueba', 'PF', 3, 20, FALSE) ON CONFLICT DO NOTHING""").update();
+        mecanicas.olvidarCatalogo();
+    }
 
     /** Año de nacimiento de un hijo que cumple {@code edad} años este año. */
     private static int nacidoHace(int edad) {
@@ -78,7 +94,7 @@ class MecanicasTest extends PruebaIntegracion {
         assertThat(desbloqueo(json, "INTERES_SIMPLE")).isEqualTo("Se desbloquea a partir de los 9 años, en el nivel 5");
         assertThat(estado(json, "HUCHA_SOLIDARIA")).isEqualTo("BLOQUEADA");
         assertThat(desbloqueo(json, "HUCHA_SOLIDARIA")).isEqualTo("Se desbloquea en el nivel 3");
-        assertThat(estado(json, "COMPARAR_PRECIOS")).isEqualTo("NO_DISPONIBLE");
+        assertThat(estado(json, "PRUEBA_SIN_HACER")).isEqualTo("NO_DISPONIBLE");
         // El catálogo va en el orden en que se desbloquea.
         assertThat(com.jayway.jsonpath.JsonPath.<String>read(json, "$[0].codigo")).isIn("MONEDERO", "PAGA", "TAREAS", "TIENDA");
 
@@ -132,7 +148,7 @@ class MecanicasTest extends PruebaIntegracion {
         Sesion otra = registrarFamilia();
         ajustar(otra, hijo, "HUCHA_META", "ACTIVADA").andExpect(status().isNotFound());
         ajustar(adulto, hijo, "NO_EXISTE", "ACTIVADA").andExpect(status().isNotFound());
-        ajustar(adulto, hijo, "COMPARAR_PRECIOS", "ACTIVADA")
+        ajustar(adulto, hijo, "PRUEBA_SIN_HACER", "ACTIVADA")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("ESTADO_INVALIDO"));
         ajustar(adulto, adulto.miembroId(), "HUCHA_META", "ACTIVADA").andExpect(status().isBadRequest());
@@ -144,7 +160,7 @@ class MecanicasTest extends PruebaIntegracion {
         Sesion adulto = registrarFamilia();
         String json = mecanicas(adulto, adulto.miembroId());
         assertThat(estado(json, "INTERES_COMPUESTO")).isEqualTo("DESBLOQUEADA");
-        assertThat(estado(json, "PRESTAMOS")).isEqualTo("NO_DISPONIBLE");
+        assertThat(estado(json, "PRUEBA_SIN_HACER")).isEqualTo("NO_DISPONIBLE");
     }
 
     @Test
@@ -190,7 +206,7 @@ class MecanicasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.experienciaSiguienteNivel").value(100))
                 .andExpect(jsonPath("$.etapa").value(1))
                 .andExpect(jsonPath("$.nombreEtapa").value("Mi primer dinero"))
-                .andExpect(jsonPath("$.logros.length()").value(15))
+                .andExpect(jsonPath("$.logros.length()").value(16))
                 .andExpect(jsonPath("$.logros[0].conseguidoEn").doesNotExist());
     }
 

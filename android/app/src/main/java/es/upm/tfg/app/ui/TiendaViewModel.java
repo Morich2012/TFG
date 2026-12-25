@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import es.upm.tfg.app.datos.Packs;
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.CosteCompra;
@@ -51,12 +52,16 @@ public class TiendaViewModel extends ModeloBase {
         /** Sus suscripciones vivas, por id de recompensa, y si tiene la mecánica SUSCRIPCIONES. */
         final Map<Long, Dto.Suscripcion> suscripciones;
         final boolean puedeSuscribir;
+        /** La comparación de precios del día, o null si no tiene la mecánica COMPARAR_PRECIOS. */
+        final Dto.Comparacion comparacion;
         final ErrorApi error;
 
         Estado(boolean cargando, long saldo, int monedasPorEuro, List<Dto.Recompensa> recompensas,
                 List<Dto.Compra> compras, List<Dto.Cuenta> huchas, Dto.ReglaInflacion inflacion, Dto.Presupuesto presupuesto,
                 CosteCompra.Tarea tarea, double ritmo, Map<Long, Dto.Deseo> deseos, boolean puedeDesear,
-                Map<Long, Dto.Suscripcion> suscripciones, boolean puedeSuscribir, ErrorApi error) {
+                Map<Long, Dto.Suscripcion> suscripciones, boolean puedeSuscribir, Dto.Comparacion comparacion,
+                ErrorApi error) {
+            this.comparacion = comparacion;
             this.suscripciones = Collections.unmodifiableMap(new HashMap<>(suscripciones));
             this.puedeSuscribir = puedeSuscribir;
             this.deseos = Collections.unmodifiableMap(new HashMap<>(deseos));
@@ -76,7 +81,7 @@ public class TiendaViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, saldo, monedasPorEuro, recompensas, compras, huchas, inflacion, presupuesto,
-                    tarea, ritmo, deseos, puedeDesear, suscripciones, puedeSuscribir, error);
+                    tarea, ritmo, deseos, puedeDesear, suscripciones, puedeSuscribir, comparacion, error);
         }
 
         /** La hucha a la que menos le falta para su meta, o null. */
@@ -93,7 +98,7 @@ public class TiendaViewModel extends ModeloBase {
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, 0, 10,
             Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null, 0,
-            Collections.emptyMap(), false, Collections.emptyMap(), false, null));
+            Collections.emptyMap(), false, Collections.emptyMap(), false, null, null));
 
     public TiendaViewModel(@NonNull Application app) {
         super(app);
@@ -120,17 +125,19 @@ public class TiendaViewModel extends ModeloBase {
         boolean[] puedeDesear = {false};
         Map<Long, Dto.Suscripcion> suscripciones = new HashMap<>();
         boolean[] puedeSuscribir = {false};
-        Espera espera = new Espera(11, error -> {
+        Dto.Comparacion[] comparacion = {null};
+        Espera espera = new Espera(12, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
                 Estado e = new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
                         presupuesto[0], CosteCompra.tareaHabitual(aprobadas), 0, deseos, puedeDesear[0], suscripciones,
-                        puedeSuscribir[0], null);
+                        puedeSuscribir[0], comparacion[0], null);
                 Dto.Cuenta cercana = e.huchaMasCercana();
                 double ritmo = cercana == null ? 0 : Ritmos.semanal(paga[0], cercana.id, movimientos);
                 estado.setValue(new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
-                        presupuesto[0], e.tarea, ritmo, deseos, puedeDesear[0], suscripciones, puedeSuscribir[0], null));
+                        presupuesto[0], e.tarea, ritmo, deseos, puedeDesear[0], suscripciones, puedeSuscribir[0],
+                        comparacion[0], null));
             }
         });
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));
@@ -160,6 +167,34 @@ public class TiendaViewModel extends ModeloBase {
         cliente.enviar(cliente.api().listarRecompensas(familiaId), new Recoger<>(espera, recompensas::addAll));
         cliente.enviar(cliente.api().listarCompras(familiaId, null), new Recoger<>(espera, compras::addAll));
         cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> cambio[0] = f.monedasPorEuro));
+        cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new ClienteApi.Resultado<List<Dto.MecanicaMiembro>>() {
+            @Override
+            public void ok(List<Dto.MecanicaMiembro> lista) {
+                Dto.MecanicaMiembro c = Desbloqueos.buscar(lista, "COMPARAR_PRECIOS");
+                if (c == null || !c.desbloqueada()) {
+                    espera.ok();
+                    return;
+                }
+                // Si falla, la tienda sigue sin la comparación.
+                cliente.enviar(cliente.api().obtenerComparacion(familiaId), new ClienteApi.Resultado<Dto.Comparacion>() {
+                    @Override
+                    public void ok(Dto.Comparacion r) {
+                        comparacion[0] = r;
+                        espera.ok();
+                    }
+
+                    @Override
+                    public void error(ErrorApi e) {
+                        espera.ok();
+                    }
+                });
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                espera.error(e);
+            }
+        });
         cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new Recoger<>(espera, lista -> {
             Dto.MecanicaMiembro m = Desbloqueos.buscar(lista, "LISTA_DESEOS");
             puedeDesear[0] = m != null && m.desbloqueada();
@@ -184,7 +219,7 @@ public class TiendaViewModel extends ModeloBase {
      */
     private void cargarMovimientosCercana(List<Dto.Cuenta> huchas, List<Dto.Movimiento> movimientos, Espera espera) {
         Dto.Cuenta cercana = new Estado(false, 0, 10, Collections.emptyList(), Collections.emptyList(), huchas, null,
-                null, null, 0, Collections.emptyMap(), false, Collections.emptyMap(), false, null).huchaMasCercana();
+                null, null, 0, Collections.emptyMap(), false, Collections.emptyMap(), false, null, null).huchaMasCercana();
         if (cercana == null) {
             espera.ok();
             return;
@@ -234,11 +269,24 @@ public class TiendaViewModel extends ModeloBase {
                 });
     }
 
-    void comprar(Dto.Recompensa r) {
+    /** {@code pack}: comprar el pack de la recompensa (COMPARAR_PRECIOS) en vez de una unidad. */
+    void comprar(Dto.Recompensa r, boolean pack) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        String operacion = "comprar " + r.id + " a " + r.precio;
-        accion(cliente.api().comprarRecompensa(familiaId, clave(operacion), new Dto.NuevaCompra(r.id, r.precio)),
+        long precio = pack ? r.packPrecio : r.precio;
+        String operacion = "comprar " + r.id + (pack ? " pack" : "") + " a " + precio;
+        accion(cliente.api().comprarRecompensa(familiaId, clave(operacion), new Dto.NuevaCompra(r.id, precio, pack)),
                 operacion, compra -> mostrarMensaje(compra.mensajeCosteOportunidad));
+    }
+
+    void responderComparacion(Dto.Comparacion c, String respuesta) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().responderComparacion(familiaId, c.id, new Dto.RespuestaComparacion(respuesta)), r -> {
+            Dto.Comparacion.Oferta buena = "A".equals(r.correcta) ? r.a : r.b;
+            Dto.Comparacion.Oferta mala = "A".equals(r.correcta) ? r.b : r.a;
+            mostrarMensaje(getApplication().getString(Boolean.TRUE.equals(r.acertada) ? R.string.comparacion_acierto
+                            : R.string.comparacion_fallo, r.correcta, Packs.unitario(buena.precio, buena.unidades),
+                    Packs.unitario(mala.precio, mala.unidades)));
+        });
     }
 
     /** Apunta la recompensa en su lista de deseos: no podrá comprarla hasta que pase la espera. */

@@ -8,10 +8,10 @@ import java.time.OffsetDateTime;
  */
 public record CompraDto(long id, long recompensaId, String nombreRecompensa, long hijoId, long precioPagado,
         EstadoCompra estado, OffsetDateTime pedidaEn, OffsetDateTime resueltaEn, Long pagoPendienteId,
-        Long saldoRestante, String mensajeCosteOportunidad) {
+        Long saldoRestante, String mensajeCosteOportunidad, int unidades) {
 
     CompraDto conMensaje(long saldo, String mensaje) {
         return new CompraDto(id, recompensaId, nombreRecompensa, hijoId, precioPagado, estado, pedidaEn, resueltaEn,
-                pagoPendienteId, saldo, mensaje);
+                pagoPendienteId, saldo, mensaje, unidades);
     }
 }

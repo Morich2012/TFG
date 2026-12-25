@@ -935,4 +935,28 @@
     <string name="recompensa_existencias">Unidades disponibles (vacío: sin límite)</string>
     <string name="recompensa_existencias_ayuda">Si quedan 2 o menos, los hijos con «Oferta y demanda» pagan un 20 % más: lo escaso es más caro.</string>
     <string name="escasez_hijo">¡Solo quedan %1$d! Como quedan pocas, cuesta un 20 %% más (normalmente %2$s). Si esperas a que repongan, volverá a su precio.</string>
+
+    <!-- Comparar precios -->
+    <string name="pack_unidades">Pack: unidades</string>
+    <string name="pack_precio">Precio del pack</string>
+    <string name="pack_ayuda">Opcional. Por ejemplo, 5 por 12. Los hijos con «Comparar precios» verán cuánto sale cada unidad.</string>
+    <string name="pack_unidades_error">De 2 a 100</string>
+    <string name="pack_sin_suscripcion">Una suscripción no se vende en packs</string>
+    <string name="pack_ahorra">Pack de %1$s por %2$s: %3$s cada uno. Ahorras %4$s frente a comprarlos sueltos.</string>
+    <string name="pack_mas_caro">Pack de %1$s por %2$s: %3$s cada uno. ¡Ojo! Sale %4$s más caro que comprarlos sueltos.</string>
+    <string name="pack_igual">Pack de %1$s por %2$s: %3$s cada uno, lo mismo que sueltos.</string>
+    <string name="comprar_cuantas">¿Cuántos «%1$s»?</string>
+    <string name="comprar_una">Uno por %1$s</string>
+    <string name="comprar_pack">Pack de %1$s por %2$s (%3$s cada uno)</string>
+    <string name="pack_de">pack de %1$s «%2$s»</string>
+    <string name="pack_pregunta">El pack solo compensa si vas a usar los %1$s. ¿Los vas a usar?</string>
+    <string name="comparacion_titulo">Reto: ¿cuál sale más barato?</string>
+    <string name="comparacion_ofertas">A: %1$s %2$s por %3$s · B: %4$s por %5$s</string>
+    <string name="comparacion_pregunta">¿Cuál sale más barato por unidad?</string>
+    <string name="comparacion_opcion">%1$s: %2$s %3$s por %4$s</string>
+    <string name="responder">Responder</string>
+    <string name="comparacion_acierto">¡Bien! La %1$s sale a %2$s cada uno y la otra a %3$s. Divide el precio entre las unidades y lo sabrás siempre. +10 puntos.</string>
+    <string name="comparacion_fallo">Era la %1$s: sale a %2$s cada uno y la otra a %3$s. El truco: divide el precio entre las unidades. Mañana, otra.</string>
+    <string name="comparacion_hecha_bien">¡Acertaste! Era la %1$s. Mañana, otra.</string>
+    <string name="comparacion_hecha_mal">Era la %1$s. Mañana, otra.</string>
 </resources>

@@ -253,6 +253,10 @@ public class TiendaAdultoActivity extends AppCompatActivity {
             if (existente.existencias != null) {
                 d.existencias.setText(String.valueOf(existente.existencias));
             }
+            if (existente.tienePack()) {
+                d.packUnidades.setText(String.valueOf(existente.packUnidades));
+                d.packPrecio.setText(String.valueOf(existente.packPrecio));
+            }
             d.tipo.check("DINERO_REAL".equals(existente.tipo) ? R.id.tipo_dinero
                     : "ACTIVIDAD".equals(existente.tipo) ? R.id.tipo_actividad : R.id.tipo_regalo);
             if (existente.categoria != null) {
@@ -280,6 +284,16 @@ public class TiendaAdultoActivity extends AppCompatActivity {
             }
             String textoExistencias = AccesoAdultoActivity.texto(d.existencias.getText());
             Integer existencias = textoExistencias.isEmpty() ? null : (int) Dialogos.numero(textoExistencias);
+            long packUnidades = Dialogos.numero(d.packUnidades.getText());
+            long packPrecio = Dialogos.numero(d.packPrecio.getText());
+            boolean hayPack = packUnidades > 0 || packPrecio > 0;
+            String errorPack = !hayPack ? null : packUnidades < 2 || packUnidades > 100 ? getString(R.string.pack_unidades_error)
+                    : packPrecio <= 0 ? getString(R.string.falta_cantidad)
+                    : d.suscripcion.isChecked() ? getString(R.string.pack_sin_suscripcion) : null;
+            d.campoPackUnidades.setError(errorPack);
+            if (errorPack != null) {
+                return false;
+            }
             if (existente != null) {
                 Dto.CambiosRecompensa cambios = new Dto.CambiosRecompensa();
                 cambios.nombre = nombre.equals(existente.nombre) ? null : nombre;
@@ -290,12 +304,17 @@ public class TiendaAdultoActivity extends AppCompatActivity {
                 cambios.icono = iconos.codigo().equals(existente.icono) ? null : iconos.codigo();
                 cambios.suscripcion = d.suscripcion.isChecked() == existente.suscripcion ? null : d.suscripcion.isChecked();
                 cambios.existencias = existencias == null || existencias.equals(existente.existencias) ? null : existencias;
+                if (hayPack && (!existente.tienePack() || existente.packUnidades != packUnidades
+                        || existente.packPrecio != packPrecio)) {
+                    cambios.packUnidades = (int) packUnidades;
+                    cambios.packPrecio = packPrecio;
+                }
                 modelo.editarRecompensa(existente, cambios);
                 return true;
             }
             modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria, precio,
                     plantilla == null ? null : plantilla.id, iconos.codigo(), d.suscripcion.isChecked(),
-                    existencias));
+                    existencias, hayPack ? (int) packUnidades : null, hayPack ? packPrecio : null));
             return true;
         });
     }

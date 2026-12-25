@@ -63,14 +63,24 @@ public class ServicioCompras {
             return c.conMensaje(saldoMonedero(u), null);
         }
         Recompensa r = bloquearRecompensa(u.familiaId(), p.recompensaId());
+        if (p.esPack()) {
+            if (r.packUnidades() == null) {
+                throw ErrorApi.estadoInvalido("«" + r.nombre() + "» no se vende en pack");
+            }
+            if (!recompensas.conPacks(u)) {
+                throw new ErrorApi(CodigoError.MECANICA_BLOQUEADA, "Comparar precios: todavía no puedes comprar packs");
+            }
+            r = r.comoPack();
+        }
         if (recompensas.conEscasez(u)) {
             r = r.conPrecio(Escasez.precio(r.precio(), r.existencias()));
         }
         if (r.archivada()) {
             throw ErrorApi.estadoInvalido("«" + r.nombre() + "» ya no está en la tienda");
         }
-        if (r.existencias() != null && r.existencias() == 0) {
-            throw new ErrorApi(CodigoError.AGOTADA, "No quedan existencias de «" + r.nombre() + "»");
+        if (r.existencias() != null && r.existencias() < r.unidades()) {
+            throw new ErrorApi(CodigoError.AGOTADA, r.existencias() == 0 ? "No quedan existencias de «" + r.nombre() + "»"
+                    : "Solo quedan " + r.existencias() + " de «" + r.nombre() + "»: no llega para el pack");
         }
         if (p.precioEsperado() != null && p.precioEsperado() != r.precio()) {
             throw new ErrorApi(CodigoError.PRECIO_CAMBIADO, "«" + r.nombre() + "» ahora cuesta " + r.precio() + " monedas");
@@ -89,7 +99,7 @@ public class ServicioCompras {
      * suscripciones, con {@code suscripcionId}). Devuelve el id de la compra.
      */
     long cobrar(long familiaId, long hijoId, Recompensa r, String clave, Long suscripcionId) {
-        if (r.existencias() != null && r.existencias() == 0) {
+        if (r.existencias() != null && r.existencias() < r.unidades()) {
             throw new ErrorApi(CodigoError.AGOTADA, "No quedan existencias de «" + r.nombre() + "»");
         }
         int mpe = cambio.monedasPorEuro(familiaId);
@@ -102,16 +112,19 @@ public class ServicioCompras {
         // El id de la compra se pide antes para que el movimiento la referencie (origen_id) y la
         // compra al movimiento (movimiento_id), las dos en la misma transacción.
         long compraId = jdbc.sql("SELECT nextval(pg_get_serial_sequence('compra', 'id'))").query(Long.class).single();
-        String concepto = suscripcionId == null ? r.nombre() : r.nombre() + " (suscripción)";
+        String concepto = suscripcionId != null ? r.nombre() + " (suscripción)"
+                : r.unidades() > 1 ? r.nombre() + " (pack de " + r.unidades() + ")" : r.nombre();
         Movimiento cobro = libro.registrar(NuevoMovimiento.de(familiaId, monedero, libro.banco(familiaId),
                 r.precio(), TipoMovimiento.COMPRA, concepto, hijoId)
                 .conCategoria(r.categoriaId()).originadoPor(ORIGEN, compraId).conClave(clave));
         jdbc.sql("""
-                INSERT INTO compra (id, familia_id, recompensa_id, hijo_id, precio_pagado, movimiento_id, suscripcion_id)
-                OVERRIDING SYSTEM VALUE VALUES (?, ?, ?, ?, ?, ?, ?)""")
-                .params(compraId, familiaId, r.id(), hijoId, r.precio(), cobro.getId(), suscripcionId).update();
+                INSERT INTO compra (id, familia_id, recompensa_id, hijo_id, precio_pagado, movimiento_id, suscripcion_id,
+                                    unidades)
+                OVERRIDING SYSTEM VALUE VALUES (?, ?, ?, ?, ?, ?, ?, ?)""")
+                .params(compraId, familiaId, r.id(), hijoId, r.precio(), cobro.getId(), suscripcionId, r.unidades())
+                .update();
         if (r.existencias() != null) {
-            jdbc.sql("UPDATE recompensa SET existencias = existencias - 1 WHERE id = ?").param(r.id()).update();
+            jdbc.sql("UPDATE recompensa SET existencias = existencias - ? WHERE id = ?").params(r.unidades(), r.id()).update();
         }
         if (r.tipo() == TipoRecompensa.DINERO_REAL) {
             jdbc.sql("""
@@ -177,8 +190,8 @@ public class ServicioCompras {
                 UPDATE compra SET estado = 'CANCELADA', devolucion_id = ?, resuelta_por = ?, resuelta_en = now(),
                        version = version + 1
                  WHERE id = ?""").params(devolucion.getId(), u.miembroId(), compraId).update();
-        jdbc.sql("UPDATE recompensa SET existencias = existencias + 1 WHERE id = ? AND existencias IS NOT NULL")
-                .param(c.get("recompensa_id")).update();
+        jdbc.sql("UPDATE recompensa SET existencias = existencias + ? WHERE id = ? AND existencias IS NOT NULL")
+                .params(c.get("unidades"), c.get("recompensa_id")).update();
         jdbc.sql("DELETE FROM pago_pendiente WHERE compra_id = ? AND estado = 'PENDIENTE'").param(compraId).update();
         return obtener(u.familiaId(), compraId);
     }
@@ -225,31 +238,41 @@ public class ServicioCompras {
                 .params(u.familiaId(), u.miembroId()).query(Long.class).optional().orElse(0L);
     }
 
+    /** {@code unidades}: 1, o las del pack si se compra el pack ({@link #comoPack()}). */
     record Recompensa(long id, String nombre, TipoRecompensa tipo, long categoriaId, long precio,
-            Integer existencias, boolean archivada, boolean suscripcion) {
+            Integer existencias, boolean archivada, boolean suscripcion, Integer packUnidades, Long packPrecio,
+            int unidades) {
 
         Recompensa conPrecio(long nuevo) {
-            return new Recompensa(id, nombre, tipo, categoriaId, nuevo, existencias, archivada, suscripcion);
+            return new Recompensa(id, nombre, tipo, categoriaId, nuevo, existencias, archivada, suscripcion,
+                    packUnidades, packPrecio, unidades);
+        }
+
+        Recompensa comoPack() {
+            return new Recompensa(id, nombre, tipo, categoriaId, packPrecio, existencias, archivada, suscripcion,
+                    packUnidades, packPrecio, packUnidades);
         }
     }
 
     /** SELECT ... FOR UPDATE: dos compras simultáneas de la misma recompensa van una detrás de otra. */
     Recompensa bloquearRecompensa(long familiaId, long recompensaId) {
         return jdbc.sql("""
-                SELECT id, nombre, tipo, categoria_id, precio, existencias, archivada_en, suscripcion FROM recompensa
+                SELECT id, nombre, tipo, categoria_id, precio, existencias, archivada_en, suscripcion, pack_unidades,
+                       pack_precio FROM recompensa
                  WHERE id = ? AND familia_id = ? FOR UPDATE""")
                 .params(recompensaId, familiaId)
                 .query((rs, i) -> new Recompensa(rs.getLong("id"), rs.getString("nombre"),
                         TipoRecompensa.valueOf(rs.getString("tipo")), rs.getLong("categoria_id"), rs.getLong("precio"),
                         (Integer) rs.getObject("existencias"), rs.getObject("archivada_en") != null,
-                        rs.getBoolean("suscripcion")))
+                        rs.getBoolean("suscripcion"), (Integer) rs.getObject("pack_unidades"),
+                        (Long) rs.getObject("pack_precio"), 1))
                 .optional().orElseThrow(ErrorApi::noEncontrado);
     }
 
     /** Bloquea la compra; tiene que estar PEDIDA. */
     private Map<String, Object> bloquearPedida(UsuarioActual u, long compraId) {
         Map<String, Object> c = jdbc.sql("""
-                SELECT c.estado, c.hijo_id, c.precio_pagado, c.recompensa_id, r.nombre, r.categoria_id
+                SELECT c.estado, c.hijo_id, c.precio_pagado, c.recompensa_id, c.unidades, r.nombre, r.categoria_id
                   FROM compra c JOIN recompensa r ON r.id = c.recompensa_id
                  WHERE c.id = ? AND c.familia_id = ? FOR UPDATE OF c""")
                 .params(compraId, u.familiaId()).query().listOfRows().stream().findFirst()
@@ -261,7 +284,7 @@ public class ServicioCompras {
     }
 
     private static final String SELECT_COMPRA = """
-            SELECT c.id, c.recompensa_id, r.nombre, c.hijo_id, c.precio_pagado, c.estado, c.pedida_en, c.resuelta_en,
+            SELECT c.id, c.recompensa_id, r.nombre, c.hijo_id, c.precio_pagado, c.estado, c.pedida_en, c.resuelta_en, c.unidades,
                    (SELECT p.id FROM pago_pendiente p WHERE p.compra_id = c.id) AS pago_id
               FROM compra c
               JOIN recompensa r ON r.id = c.recompensa_id
@@ -271,6 +294,6 @@ public class ServicioCompras {
         return new CompraDto(rs.getLong("id"), rs.getLong("recompensa_id"), rs.getString("nombre"),
                 rs.getLong("hijo_id"), rs.getLong("precio_pagado"), EstadoCompra.valueOf(rs.getString("estado")),
                 rs.getObject("pedida_en", OffsetDateTime.class), rs.getObject("resuelta_en", OffsetDateTime.class),
-                (Long) rs.getObject("pago_id"), null, null);
+                (Long) rs.getObject("pago_id"), null, null, rs.getInt("unidades"));
     }
 }

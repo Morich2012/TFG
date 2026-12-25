@@ -2,6 +2,8 @@ package es.upm.tfg.tienda;
 
 import java.math.BigDecimal;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -25,7 +27,14 @@ public record RecompensaPeticion(
         @PositiveOrZero Integer existencias,
         @Size(min = 1, max = 40) String icono,
         @Positive Long plantillaId,
-        Boolean suscripcion) {
+        Boolean suscripcion,
+        @Min(2) @Max(100) Integer packUnidades,
+        @Positive Long packPrecio) {
+
+    @AssertTrue(message = "un pack necesita unidades y precio")
+    public boolean isPackCompleto() {
+        return (packUnidades == null) == (packPrecio == null);
+    }
 
     @AssertTrue(message = "indica el precio en monedas o en euros, pero no los dos")
     public boolean isUnSoloPrecio() {

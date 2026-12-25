@@ -1494,6 +1494,13 @@ paths:
                   description: |
                     El precio que vio el hijo. Si ha cambiado (inflación), responde 409
                     `PRECIO_CAMBIADO` para que no pague más de lo que creía.
+                pack:
+                  type: boolean
+                  default: false
+                  description: |
+                    Comprar el pack (`packUnidades` por `packPrecio`) en vez de una unidad. Solo con la
+                    mecánica COMPARAR_PRECIOS (si no, 403 MECANICA_BLOQUEADA); `precioEsperado` es
+                    entonces el del pack.
       responses:
         '201':
           description: Compra realizada
@@ -1631,6 +1638,55 @@ paths:
       x-roles: [HIJO]
       responses:
         '204': { description: Quitado de la lista }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/comparaciones/hoy:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Tienda]
+      operationId: obtenerComparacion
+      summary: La comparación de precios del día (¿cuál sale más barata por unidad?)
+      description: |
+        La genera el servidor la primera vez que se pide cada día (en la zona de la familia): dos
+        ofertas del mismo producto sin empate en el precio por unidad. `correcta` solo viene
+        cuando ya está respondida.
+      x-roles: [HIJO]
+      x-mecanica: COMPARAR_PRECIOS
+      responses:
+        '200':
+          description: La comparación de hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comparacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/comparaciones/{comparacionId}/respuesta:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: comparacionId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Tienda]
+      operationId: responderComparacion
+      summary: Responde la comparación del día (una vez)
+      description: Acertar da 10 puntos de experiencia; cinco aciertos, el logro «Ojo de comprador».
+      x-roles: [HIJO]
+      x-mecanica: COMPARAR_PRECIOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RespuestaComparacion' }
+      responses:
+        '200':
+          description: Respondida, con la correcta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comparacion' }
         '409': { $ref: '#/components/responses/EstadoInvalido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
@@ -2933,6 +2989,8 @@ components:
           type: boolean
           default: false
           description: El precio es por semana y el hijo se suscribe en vez de comprar (mecánica SUSCRIPCIONES).
+        packUnidades: { type: integer, minimum: 2, maximum: 100, description: Con packPrecio; no en suscripciones }
+        packPrecio: { $ref: '#/components/schemas/Monedas' }
       oneOf:
         - required: [precio]
         - required: [precioEuros]
@@ -2959,6 +3017,10 @@ components:
           description: |
             Quedan 2 o menos y el hijo del token tiene la mecánica OFERTA_DEMANDA: `precio` lleva un
             20 % más (hacia arriba) y es el que se cobra.
+        packUnidades:
+          type: [integer, 'null']
+          description: Unidades del pack; no viene para los hijos sin la mecánica COMPARAR_PRECIOS.
+        packPrecio: { type: [integer, 'null'], format: int64 }
     PrecioHistorico:
       type: object
       properties:
@@ -2978,6 +3040,7 @@ components:
         pedidaEn: { type: string, format: date-time }
         resueltaEn: { type: [string, 'null'], format: date-time }
         pagoPendienteId: { type: [integer, 'null'], format: int64 }
+        unidades: { type: integer, description: 1, o las del pack }
         saldoRestante: { $ref: '#/components/schemas/Monedas0' }
         mensajeCosteOportunidad:
           type: [string, 'null']
@@ -3011,6 +3074,29 @@ components:
         disponible: { type: boolean, description: Ya ha pasado la espera }
         estado: { type: string, enum: [ESPERANDO, COMPRADO, DESCARTADO] }
         compraId: { type: [integer, 'null'], format: int64 }
+    Comparacion:
+      type: object
+      required: [id, dia, producto, a, b]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        dia: { type: string, format: date }
+        producto: { type: string, examples: [cromos] }
+        a: { $ref: '#/components/schemas/OfertaComparacion' }
+        b: { $ref: '#/components/schemas/OfertaComparacion' }
+        respuesta: { type: [string, 'null'], enum: [A, B, null] }
+        acertada: { type: [boolean, 'null'] }
+        correcta: { type: [string, 'null'], enum: [A, B, null], description: Solo tras responder }
+    OfertaComparacion:
+      type: object
+      required: [unidades, precio]
+      properties:
+        unidades: { type: integer }
+        precio: { $ref: '#/components/schemas/Monedas' }
+    RespuestaComparacion:
+      type: object
+      required: [respuesta]
+      properties:
+        respuesta: { type: string, enum: [A, B] }
     Servicio:
       type: object
       required: [id, hijoId, nombre, precio]
