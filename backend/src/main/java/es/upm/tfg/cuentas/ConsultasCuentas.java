@@ -30,7 +30,7 @@ public class ConsultasCuentas {
 
     private static final String SELECT_CUENTA = """
             SELECT c.id, c.tipo, c.nombre, c.saldo, c.titular_id, c.icono, c.meta, c.fecha_objetivo,
-                   c.bloqueada_hasta, c.bonificacion_prometida, f.monedas_por_euro,
+                   c.bloqueada_hasta, c.bonificacion_prometida, c.causa, f.monedas_por_euro,
                    COALESCE((SELECT sum(m.cantidad) FROM movimiento m
                               WHERE m.cuenta_destino_id = c.id AND m.tipo = 'INTERES'), 0) AS interes
               FROM cuenta c
@@ -153,7 +153,7 @@ public class ConsultasCuentas {
                 (Long) rs.getObject("titular_id"), rs.getString("icono"), meta,
                 rs.getObject("fecha_objetivo", LocalDate.class), rs.getObject("bloqueada_hasta", LocalDate.class),
                 (Long) rs.getObject("bonificacion_prometida"),
-                progreso, rs.getLong("interes"), euros);
+                progreso, rs.getLong("interes"), euros, rs.getString("causa"));
     }
 
     private static MovimientoDto movimientoConSaldo(ResultSet rs, int fila) throws SQLException {

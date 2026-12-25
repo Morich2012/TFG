@@ -161,7 +161,11 @@ public class HuchasActivity extends AppCompatActivity {
         List<Tarjeta> lista = new ArrayList<>();
         for (Dto.Cuenta h : e.huchas) {
             long meta = h.meta == null ? 0 : h.meta;
-            StringBuilder detalle = new StringBuilder(h.saldo >= meta ? getString(R.string.meta_conseguida)
+            StringBuilder detalle = new StringBuilder();
+            if (h.solidaria()) {
+                detalle.append(getString(R.string.solidaria_para, h.causa)).append('\n');
+            }
+            detalle.append(h.saldo >= meta ? getString(R.string.meta_conseguida)
                     : getString(R.string.te_faltan, Textos.faltan(this, meta - h.saldo)));
             if (h.interesGenerado > 0) {
                 detalle.append('\n').append(getString(R.string.interes_ganado, Textos.monedas(this, h.interesGenerado)));
@@ -197,23 +201,29 @@ public class HuchasActivity extends AppCompatActivity {
             int lleno = Finanzas.porcentaje(h.saldo, meta);
             double ritmo = e.ritmos.containsKey(h.id) ? e.ritmos.get(h.id) : 0;
             String descripcion = getString(R.string.tarro_descripcion, h.nombre, lleno);
-            lista.add(Tarjeta.de("h" + h.id, h.nombre)
+            Tarjeta.Builder tarjeta = Tarjeta.de("h" + h.id, h.nombre)
                     .cifra(getString(R.string.de_meta, h.saldo, meta))
                     .tarro(lleno, h.bloqueadaHasta != null,
                             h.saldo < meta ? getString(R.string.tarro_toca, descripcion) : descripcion,
                             h.saldo < meta ? () -> simular(h, meta, ritmo) : null)
                     .ardilla(estimacion(h.saldo, meta, ritmo, e.conPaga.contains(h.id)))
                     .detalle(detalle.toString())
-                    .secundaria(getString(R.string.sacar), () -> pedirRetirada(h))
-                    .principal(getString(R.string.meter), () -> pedirAportacion(h, e.saldo), e.saldo > 0)
-                    .alPulsar(() -> {
-                        if (bloqueable) {
-                            elegir(h, e.bloqueoPbSemanal);
-                        } else {
-                            pedirHucha(h);
-                        }
-                    })
-                    .crear());
+                    .principal(getString(R.string.meter), () -> pedirAportacion(h, e.saldo), e.saldo > 0);
+            if (h.solidaria()) {
+                // En la solidaria lo normal es donar; sacar queda en el menú de la tarjeta.
+                tarjeta.secundaria(getString(R.string.donar), () -> pedirDonacion(h, e.monedasPorEuro))
+                        .alPulsar(() -> elegir(h, bloqueable, e.bloqueoPbSemanal));
+            } else {
+                tarjeta.secundaria(getString(R.string.sacar), () -> pedirRetirada(h))
+                        .alPulsar(() -> {
+                            if (bloqueable) {
+                                elegir(h, true, e.bloqueoPbSemanal);
+                            } else {
+                                pedirHucha(h);
+                            }
+                        });
+            }
+            lista.add(tarjeta.crear());
         }
         return lista;
     }
@@ -273,6 +283,10 @@ public class HuchasActivity extends AppCompatActivity {
         if (existente != null) {
             d.nombre.setText(existente.nombre);
             d.meta.setText(existente.meta == null ? "" : String.valueOf(existente.meta));
+        } else if (modelo.estado().getValue().puedeDonar) {
+            d.solidaria.setVisibility(View.VISIBLE);
+            d.solidaria.setOnCheckedChangeListener((b, marcada) ->
+                    d.campoCausa.setVisibility(marcada ? View.VISIBLE : View.GONE));
         }
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(existente == null ? R.string.nueva_hucha : R.string.editar_hucha)
@@ -284,7 +298,9 @@ public class HuchasActivity extends AppCompatActivity {
             long meta = Dialogos.numero(d.meta.getText());
             d.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
             d.campoMeta.setError(meta > 0 ? null : getString(R.string.falta_cantidad));
-            if (nombre.isEmpty() || meta <= 0) {
+            String causa = d.solidaria.isChecked() ? AccesoAdultoActivity.texto(d.causa.getText()) : null;
+            d.campoCausa.setError(causa != null && causa.isEmpty() ? getString(R.string.falta_causa) : null);
+            if (nombre.isEmpty() || meta <= 0 || causa != null && causa.isEmpty()) {
                 return false;
             }
             if (existente != null) {
@@ -292,7 +308,7 @@ public class HuchasActivity extends AppCompatActivity {
                         existente.meta != null && meta == existente.meta ? null : meta);
                 return true;
             }
-            modelo.crear(nombre, meta);
+            modelo.crear(nombre, meta, causa);
             return true;
         });
     }
@@ -301,7 +317,7 @@ public class HuchasActivity extends AppCompatActivity {
         Dialogos.pedirCantidad(this, getString(R.string.meter_en, h.nombre),
                 getString(R.string.tienes_en_monedero, Textos.monedas(this, saldo)),
                 n -> n > saldo ? getString(R.string.te_faltan, Textos.faltan(this, n - saldo))
-                        : getString(R.string.te_quedarian, Textos.monedas(this, saldo - n)),
+                        : Textos.quedarian(this, saldo - n),
                 getString(R.string.meter), n -> modelo.aportar(h, n), null, null);
     }
 
@@ -326,19 +342,39 @@ public class HuchasActivity extends AppCompatActivity {
         }
     }
 
-    /** Al tocar una hucha que se puede bloquear: bloquearla o editarla. */
-    private void elegir(Dto.Cuenta h, int pbSemanal) {
+    /** Al tocar una hucha: bloquearla (si se puede), sacar (si es solidaria) o editarla. */
+    private void elegir(Dto.Cuenta h, boolean bloqueable, int pbSemanal) {
+        List<CharSequence> opciones = new ArrayList<>();
+        List<Runnable> acciones = new ArrayList<>();
+        if (bloqueable) {
+            opciones.add(getString(R.string.bloquear_hucha));
+            acciones.add(() -> pedirBloqueo(h, pbSemanal));
+        }
+        if (h.solidaria()) {
+            opciones.add(getString(R.string.sacar_o_cerrar));
+            acciones.add(() -> pedirRetirada(h));
+        }
+        opciones.add(getString(R.string.editar_hucha));
+        acciones.add(() -> pedirHucha(h));
         new MaterialAlertDialogBuilder(this)
                 .setTitle(h.nombre)
-                .setItems(new CharSequence[] {getString(R.string.bloquear_hucha), getString(R.string.editar_hucha)},
-                        (d, i) -> {
-                            if (i == 0) {
-                                pedirBloqueo(h, pbSemanal);
-                            } else {
-                                pedirHucha(h);
-                            }
-                        })
+                .setItems(opciones.toArray(new CharSequence[0]), (d, i) -> acciones.get(i).run())
                 .show();
+    }
+
+    /** Donar de una hucha solidaria, viendo cuántos euros son. */
+    private void pedirDonacion(Dto.Cuenta h, int monedasPorEuro) {
+        Dialogos.pedirCantidad(this, getString(R.string.donar_de, h.nombre),
+                getString(R.string.donar_explicacion, Textos.monedas(this, h.saldo), h.causa),
+                n -> {
+                    if (n > h.saldo) {
+                        return getString(R.string.te_faltan, Textos.faltan(this, n - h.saldo));
+                    }
+                    long centimos = Finanzas.centimos(n, monedasPorEuro);
+                    return centimos < 0 ? getString(R.string.donar_no_exacto)
+                            : getString(R.string.donar_ayuda, Finanzas.euros(centimos), h.causa);
+                },
+                getString(R.string.donar), n -> modelo.donar(h, n), null, null);
     }
 
     /**

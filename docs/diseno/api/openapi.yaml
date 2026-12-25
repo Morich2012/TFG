@@ -884,6 +884,86 @@ paths:
               schema: { $ref: '#/components/schemas/Problema' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/huchas/{huchaId}/donaciones:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/HuchaId'
+    post:
+      tags: [Huchas]
+      operationId: donarHucha
+      summary: Un hijo dona monedas de una hucha solidaria
+      description: |
+        Mueve las monedas de la hucha al BANCO (movimiento DONACION) y crea una donación
+        pendiente: un adulto entrega los euros a la causa y puede añadir lo mismo que el hijo.
+        Como en el canje, las monedas deben dar céntimos exactos. 409 si la hucha no es
+        solidaria, no tiene saldo o está bloqueada.
+      x-roles: [HIJO]
+      x-mecanica: HUCHA_SOLIDARIA
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CantidadPeticion' }
+      responses:
+        '201':
+          description: Donación creada, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Donacion' }
+        '409': { $ref: '#/components/responses/SaldoInsuficiente' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/donaciones:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Huchas]
+      operationId: listarDonaciones
+      summary: Donaciones de la familia (un hijo ve solo las suyas)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: estado
+          in: query
+          schema: { type: string, enum: [PENDIENTE, ENTREGADA], default: PENDIENTE }
+      responses:
+        '200':
+          description: Donaciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Donacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/donaciones/{donacionId}/entrega:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: donacionId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Huchas]
+      operationId: entregarDonacion
+      summary: El adulto ha entregado la donación y dice cuánto añade la familia
+      description: La familia puede poner de 0 hasta lo mismo que el hijo («la familia duplica»).
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntregaDonacion' }
+      responses:
+        '200':
+          description: Donación entregada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Donacion' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   # ---------------------------------------------------------------- Reglas
   /familias/{familiaId}/miembros/{miembroId}/paga:
     parameters:
@@ -1944,7 +2024,8 @@ components:
     TipoMovimiento:
       type: string
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
-             BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION]
+             BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
+             RECOMPENSA_RETO, DONACION]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -2235,6 +2316,7 @@ components:
         fechaObjetivo: { type: [string, 'null'], format: date }
         bloqueadaHasta: { type: [string, 'null'], format: date }
         bonificacionPrometida: { type: [integer, 'null'], format: int64 }
+        causa: { type: [string, 'null'], description: Solo en las huchas solidarias }
         interesGenerado: { type: integer, format: int64, description: Total de movimientos INTERES recibidos }
     Movimiento:
       type: object
@@ -2297,6 +2379,11 @@ components:
         meta: { $ref: '#/components/schemas/Monedas' }
         fechaObjetivo: { type: string, format: date }
         icono: { type: string }
+        causa:
+          type: string
+          maxLength: 80
+          description: Si se envía, es una hucha solidaria (x-mecanica HUCHA_SOLIDARIA).
+          examples: [Comedor social del barrio]
     HuchaCambios:
       type: object
       minProperties: 1
@@ -2510,6 +2597,29 @@ components:
         estado: { type: string, enum: [PENDIENTE, PAGADO] }
         creadoEn: { type: string, format: date-time }
         pagadoEn: { type: [string, 'null'], format: date-time }
+
+    Donacion:
+      type: object
+      required: [id, hijoId, huchaId, causa, cantidad, importeCentimos, estado]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        huchaId: { $ref: '#/components/schemas/Id' }
+        causa: { type: string, examples: [Comedor social del barrio] }
+        cantidad: { $ref: '#/components/schemas/Monedas' }
+        importeCentimos: { type: integer, format: int64, minimum: 1, description: Lo que dona el hijo }
+        aportacionFamiliaCentimos:
+          type: [integer, 'null']
+          format: int64
+          description: Lo que añade la familia al entregarla; null mientras está pendiente.
+        estado: { type: string, enum: [PENDIENTE, ENTREGADA] }
+        creadaEn: { type: string, format: date-time }
+        entregadaEn: { type: [string, 'null'], format: date-time }
+    EntregaDonacion:
+      type: object
+      required: [aportacionFamiliaCentimos]
+      properties:
+        aportacionFamiliaCentimos: { type: integer, format: int64, minimum: 0, examples: [500] }
 
     # ---- Presupuesto
     Presupuesto:

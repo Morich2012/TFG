@@ -36,20 +36,20 @@ public class TipoDeCambio {
         return monedas.longValueExact();
     }
 
-    static boolean centimosExactos(long monedas, int monedasPorEuro) {
+    public static boolean centimosExactos(long monedas, int monedasPorEuro) {
         return monedas * 100 % monedasPorEuro == 0;
     }
 
-    static long aCentimos(long monedas, int monedasPorEuro) {
+    public static long aCentimos(long monedas, int monedasPorEuro) {
         return monedas * 100 / monedasPorEuro;
     }
 
-    static BigDecimal aEuros(long monedas, int monedasPorEuro) {
+    public static BigDecimal aEuros(long monedas, int monedasPorEuro) {
         return BigDecimal.valueOf(monedas).divide(BigDecimal.valueOf(monedasPorEuro), 2, RoundingMode.HALF_EVEN);
     }
 
     /** La cantidad válida más cercana: múltiplo de monedasPorEuro / mcd(monedasPorEuro, 100). */
-    static long cantidadValidaCercana(long monedas, int monedasPorEuro) {
+    public static long cantidadValidaCercana(long monedas, int monedasPorEuro) {
         long paso = monedasPorEuro / mcd(monedasPorEuro, 100);
         long abajo = monedas / paso * paso;
         return abajo == 0 ? paso : (monedas - abajo <= abajo + paso - monedas ? abajo : abajo + paso);

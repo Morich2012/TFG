@@ -51,6 +51,8 @@ public class Cuenta {
     private Long bonificacionPrometida;
 
     private String icono;
+    /** Causa de una hucha solidaria (V12); null en las demás. */
+    private String causa;
 
     @Column(updatable = false)
     private Instant creadaEn = Instant.now();
@@ -68,8 +70,9 @@ public class Cuenta {
     }
 
     static Cuenta hucha(long familiaId, long titularId, String nombre, long meta, LocalDate fechaObjetivo,
-            String icono) {
+            String icono, String causa) {
         Cuenta c = new Cuenta(familiaId, TipoCuenta.HUCHA, titularId, nombre);
+        c.causa = causa;
         c.meta = meta;
         c.fechaObjetivo = fechaObjetivo;
         c.icono = icono;
@@ -130,6 +133,10 @@ public class Cuenta {
 
     public Long getSaldo() {
         return saldo;
+    }
+
+    public String getCausa() {
+        return causa;
     }
 
     public Long getMeta() {

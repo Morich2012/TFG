@@ -120,7 +120,7 @@ public class TiendaActivity extends AppCompatActivity {
             boolean agotada = r.existencias != null && r.existencias == 0;
             boolean llega = e.saldo >= r.precio;
             StringBuilder detalle = new StringBuilder(llega
-                    ? getString(R.string.te_quedarian, Textos.monedas(this, e.saldo - r.precio))
+                    ? Textos.quedarian(this, e.saldo - r.precio)
                     : getString(R.string.te_faltan, Textos.faltan(this, r.precio - e.saldo)));
             long veces = e.tarea == null ? -1 : CosteCompra.veces(r.precio, e.tarea.paga);
             if (veces > 0) {

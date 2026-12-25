@@ -24,6 +24,12 @@ final class Textos {
     }
 
     /** «falta 1 moneda» o «faltan 3 monedas», para frases como «Te %1$s» (te_faltan). */
+    /** «Te quedaría 1 moneda» / «Te quedarían 3 monedas». */
+    static String quedarian(Context c, long cantidad) {
+        int plural = (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, cantidad));
+        return c.getResources().getQuantityString(R.plurals.te_quedarian, plural, monedas(c, cantidad));
+    }
+
     static String faltan(Context c, long cantidad) {
         int plural = (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, cantidad));
         return c.getResources().getQuantityString(R.plurals.faltan_monedas, plural, monedas(c, cantidad));

@@ -76,7 +76,9 @@ class MecanicasTest extends PruebaIntegracion {
         assertThat(estado(json, "HUCHA_META")).isEqualTo("BLOQUEADA");
         assertThat(desbloqueo(json, "HUCHA_META")).isEqualTo("Se desbloquea en el nivel 2");
         assertThat(desbloqueo(json, "INTERES_SIMPLE")).isEqualTo("Se desbloquea a partir de los 9 años, en el nivel 5");
-        assertThat(estado(json, "HUCHA_SOLIDARIA")).isEqualTo("NO_DISPONIBLE");
+        assertThat(estado(json, "HUCHA_SOLIDARIA")).isEqualTo("BLOQUEADA");
+        assertThat(desbloqueo(json, "HUCHA_SOLIDARIA")).isEqualTo("Se desbloquea en el nivel 3");
+        assertThat(estado(json, "COMPARAR_PRECIOS")).isEqualTo("NO_DISPONIBLE");
         // El catálogo va en el orden en que se desbloquea.
         assertThat(com.jayway.jsonpath.JsonPath.<String>read(json, "$[0].codigo")).isIn("MONEDERO", "PAGA", "TAREAS", "TIENDA");
 
@@ -130,7 +132,7 @@ class MecanicasTest extends PruebaIntegracion {
         Sesion otra = registrarFamilia();
         ajustar(otra, hijo, "HUCHA_META", "ACTIVADA").andExpect(status().isNotFound());
         ajustar(adulto, hijo, "NO_EXISTE", "ACTIVADA").andExpect(status().isNotFound());
-        ajustar(adulto, hijo, "HUCHA_SOLIDARIA", "ACTIVADA")
+        ajustar(adulto, hijo, "COMPARAR_PRECIOS", "ACTIVADA")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("ESTADO_INVALIDO"));
         ajustar(adulto, adulto.miembroId(), "HUCHA_META", "ACTIVADA").andExpect(status().isBadRequest());
@@ -188,7 +190,7 @@ class MecanicasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.experienciaSiguienteNivel").value(100))
                 .andExpect(jsonPath("$.etapa").value(1))
                 .andExpect(jsonPath("$.nombreEtapa").value("Mi primer dinero"))
-                .andExpect(jsonPath("$.logros.length()").value(11))
+                .andExpect(jsonPath("$.logros.length()").value(12))
                 .andExpect(jsonPath("$.logros[0].conseguidoEn").doesNotExist());
     }
 

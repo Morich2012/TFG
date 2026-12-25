@@ -14,5 +14,7 @@ public enum TipoMovimiento {
     TRANSFERENCIA,
     AJUSTE_MANUAL,
     CORRECCION,
-    RECOMPENSA_RETO
+    RECOMPENSA_RETO,
+    /** De una hucha solidaria al banco: el adulto entrega los euros a la causa (V12). */
+    DONACION
 }

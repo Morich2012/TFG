@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -39,5 +40,30 @@
             android:layout_height="wrap_content"
             android:inputType="number"
             android:maxLength="9" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Hucha solidaria: solo al crearla y con la mecánica desbloqueada. -->
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/solidaria"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/hucha_solidaria_marca"
+        android:visibility="gone" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/campo_causa"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hucha_causa"
+        android:visibility="gone"
+        app:helperText="@string/hucha_causa_ayuda">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/causa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences"
+            android:maxLength="80" />
     </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

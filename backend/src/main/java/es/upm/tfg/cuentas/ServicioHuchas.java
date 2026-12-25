@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.upm.tfg.comun.CodigoError;
 import es.upm.tfg.comun.ErrorApi;
 import es.upm.tfg.familia.CalendarioFamilia;
+import es.upm.tfg.progreso.ServicioMecanicas;
 import es.upm.tfg.seguridad.UsuarioActual;
 
 /**
@@ -29,6 +30,7 @@ public class ServicioHuchas {
     /** Huchas abiertas a la vez por hijo: pocas metas claras enseñan más que muchas a medias. */
     static final int MAXIMO_ABIERTAS = 5;
     private static final String ICONO_POR_DEFECTO = "hucha";
+    private static final String ICONO_SOLIDARIA = "corazon";
     /** Bloqueo entre 1 y 26 semanas completas: lo bastante largo para notar la espera y no eterno. */
     static final int SEMANAS_BLOQUEO_MAXIMO = 26;
 
@@ -39,10 +41,12 @@ public class ServicioHuchas {
     private final ApplicationEventPublisher eventos;
     private final ServicioDesbloqueos desbloqueos;
     private final JdbcClient jdbc;
+    private final ServicioMecanicas mecanicas;
 
     public ServicioHuchas(CuentaRepositorio cuentas, ServicioLibro libro, ConsultasCuentas consultas,
             CalendarioFamilia calendario, ApplicationEventPublisher eventos, ServicioDesbloqueos desbloqueos,
-            JdbcClient jdbc) {
+            JdbcClient jdbc, ServicioMecanicas mecanicas) {
+        this.mecanicas = mecanicas;
         this.cuentas = cuentas;
         this.libro = libro;
         this.consultas = consultas;
@@ -54,12 +58,19 @@ public class ServicioHuchas {
 
     public CuentaDto crear(UsuarioActual u, HuchaPeticion p) {
         comprobarFecha(u, p.fechaObjetivo());
+        String causa = p.causa() == null ? null : p.causa().strip();
+        if (causa != null) {
+            if (causa.isEmpty()) {
+                throw ErrorApi.datosInvalidos("Escribe para qué es la donación");
+            }
+            mecanicas.exigir(u, "HUCHA_SOLIDARIA");
+        }
         if (cuentas.countByTitularIdAndTipoAndCerradaEnIsNull(u.miembroId(), TipoCuenta.HUCHA) >= MAXIMO_ABIERTAS) {
             throw ErrorApi.estadoInvalido("Ya tienes " + MAXIMO_ABIERTAS
                     + " huchas abiertas: llena o cierra una antes de crear otra");
         }
         Cuenta c = Cuenta.hucha(u.familiaId(), u.miembroId(), p.nombre().strip(), p.meta(), p.fechaObjetivo(),
-                p.icono() != null ? p.icono() : ICONO_POR_DEFECTO);
+                p.icono() != null ? p.icono() : causa != null ? ICONO_SOLIDARIA : ICONO_POR_DEFECTO, causa);
         long id = cuentas.saveAndFlush(c).getId();
         eventos.publishEvent(new HuchaCreada(u.familiaId(), id, u.miembroId()));
         return consultas.obtener(u, id);
@@ -181,6 +192,20 @@ public class ServicioHuchas {
         }
         h.cerrar();
         cuentas.saveAndFlush(h);
+    }
+
+    /**
+     * Hucha del hijo lista para sacar dinero sin retirarlo al monedero (para donarlo): cobra el premio
+     * por esperar si ya toca y responde 409 si sigue bloqueada.
+     */
+    Cuenta paraSacar(UsuarioActual u, long huchaId) {
+        Cuenta h = propia(u, huchaId);
+        desbloqueos.liquidarSiToca(h, calendario.hoy(u.familiaId()));
+        if (bloqueada(u, h)) {
+            throw new ErrorApi(CodigoError.HUCHA_BLOQUEADA,
+                    "La hucha está bloqueada hasta el " + h.getBloqueadaHasta() + ": espera a esa fecha para donar");
+        }
+        return h;
     }
 
     /** Hucha abierta del hijo que pregunta, bloqueada para esta transacción; si no, 404. */

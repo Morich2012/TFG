@@ -34,22 +34,34 @@ import es.upm.tfg.app.datos.Resumenes;
  */
 public class AdultoViewModel extends AndroidViewModel {
 
-    /** Algo que el adulto tiene que hacer. Solo uno de los tres datos está puesto. */
+    /** Algo que el adulto tiene que hacer. Solo uno de los cuatro datos está puesto. */
     static final class Pendiente {
         final Dto.Asignacion tarea;
         final Dto.Compra compra;
         final Dto.PagoPendiente pago;
+        final Dto.Donacion donacion;
         final Dto.Miembro hijo;
 
         Pendiente(Dto.Asignacion tarea, Dto.Compra compra, Dto.PagoPendiente pago, Dto.Miembro hijo) {
+            this(tarea, compra, pago, null, hijo);
+        }
+
+        Pendiente(Dto.Donacion donacion, Dto.Miembro hijo) {
+            this(null, null, null, donacion, hijo);
+        }
+
+        private Pendiente(Dto.Asignacion tarea, Dto.Compra compra, Dto.PagoPendiente pago, Dto.Donacion donacion,
+                Dto.Miembro hijo) {
             this.tarea = tarea;
             this.compra = compra;
             this.pago = pago;
+            this.donacion = donacion;
             this.hijo = hijo;
         }
 
         String clave() {
-            return tarea != null ? "t" + tarea.id : compra != null ? "c" + compra.id : "p" + pago.id;
+            return tarea != null ? "t" + tarea.id : compra != null ? "c" + compra.id
+                    : pago != null ? "p" + pago.id : "d" + donacion.id;
         }
     }
 
@@ -207,7 +219,8 @@ public class AdultoViewModel extends AndroidViewModel {
         List<Dto.Compra> compras = new ArrayList<>();
         List<Dto.PagoPendiente> pagos = new ArrayList<>();
         List<Dto.Reto> retos = new ArrayList<>();
-        Espera espera = new Espera(6, error -> {
+        List<Dto.Donacion> donaciones = new ArrayList<>();
+        Espera espera = new Espera(7, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
                 return;
@@ -225,6 +238,9 @@ public class AdultoViewModel extends AndroidViewModel {
             }
             for (Dto.PagoPendiente p : pagos) {
                 pendientes.add(new Pendiente(null, null, p, hijo(porId, p.hijoId)));
+            }
+            for (Dto.Donacion d : donaciones) {
+                pendientes.add(new Pendiente(d, hijo(porId, d.hijoId)));
             }
             Map<Long, Long> monederos = Resumenes.monederos(cuentas);
             Map<Long, Long> huchas = Resumenes.enHuchas(cuentas);
@@ -249,6 +265,7 @@ public class AdultoViewModel extends AndroidViewModel {
         cliente.enviar(cliente.api().listarCompras(familiaId, "PEDIDA"), new Recoger<>(espera, compras::addAll));
         cliente.enviar(cliente.api().listarPagosPendientes(familiaId), new Recoger<>(espera, pagos::addAll));
         cliente.enviar(cliente.api().listarRetos(familiaId, null), new Recoger<>(espera, retos::addAll));
+        cliente.enviar(cliente.api().listarDonaciones(familiaId, "PENDIENTE"), new Recoger<>(espera, donaciones::addAll));
     }
 
     /** Un hijo que ya no está en la lista (dado de baja) se pinta con su id y el primer avatar. */
@@ -274,6 +291,12 @@ public class AdultoViewModel extends AndroidViewModel {
 
     void entregar(Dto.Compra c) {
         accion(cliente.api().entregarCompra(familiaId, c.id), null);
+    }
+
+    /** {@code duplicar}: la familia pone lo mismo que el hijo. */
+    void entregarDonacion(Dto.Donacion d, boolean duplicar) {
+        accion(cliente.api().entregarDonacion(familiaId, d.id,
+                new Dto.EntregaDonacion(duplicar ? d.importeCentimos : 0)), null);
     }
 
     void marcarPagado(Dto.PagoPendiente p) {

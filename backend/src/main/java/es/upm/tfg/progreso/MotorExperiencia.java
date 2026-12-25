@@ -2,6 +2,7 @@ package es.upm.tfg.progreso;
 
 import es.upm.tfg.cuentas.AhorroRealizado;
 import es.upm.tfg.cuentas.EsperaCumplida;
+import es.upm.tfg.cuentas.DonacionRealizada;
 import es.upm.tfg.cuentas.HuchaCreada;
 import es.upm.tfg.cuentas.MetaCumplida;
 import es.upm.tfg.familia.CalendarioFamilia;
@@ -92,6 +93,11 @@ public class MotorExperiencia {
     @EventListener
     public void compraRealizada(CompraRealizada e) {
         experiencia.conceder(e.familiaId(), e.hijoId(), "PRIMERA_COMPRA");
+    }
+
+    @EventListener
+    public void donacionRealizada(DonacionRealizada e) {
+        experiencia.conceder(e.familiaId(), e.hijoId(), "PRIMERA_DONACION");
     }
 
     @EventListener
