@@ -52,14 +52,44 @@ public final class Dto {
         public int monedasPorEuro;
         /** Premio semanal de una hucha bloqueada en puntos básicos (100 = 1 %, RF-20). */
         public int bloqueoPbSemanal;
+        /** Días que espera un deseo de la lista antes de poder comprarlo (1-7). */
+        public int diasEsperaDeseos = 2;
     }
 
     /** Cuerpo de editarFamilia: solo se envían los campos que cambian (Gson omite los null). */
     public static class CambiosFamilia {
         public final Integer bloqueoPbSemanal;
+        public final Integer diasEsperaDeseos;
 
         public CambiosFamilia(Integer bloqueoPbSemanal) {
+            this(bloqueoPbSemanal, null);
+        }
+
+        public CambiosFamilia(Integer bloqueoPbSemanal, Integer diasEsperaDeseos) {
             this.bloqueoPbSemanal = bloqueoPbSemanal;
+            this.diasEsperaDeseos = diasEsperaDeseos;
+        }
+    }
+
+    /** Esquema Deseo: algo de la tienda en la lista de deseos del hijo. estado: ESPERANDO, COMPRADO o DESCARTADO. */
+    public static class Deseo {
+        public long id;
+        public long hijoId;
+        public long recompensaId;
+        public String nombreRecompensa;
+        public long precioApuntado;
+        public long precioActual;
+        public String disponibleEn;
+        public boolean disponible;
+        public String estado;
+    }
+
+    /** Cuerpo de apuntarDeseo. */
+    public static class NuevoDeseo {
+        public final long recompensaId;
+
+        public NuevoDeseo(long recompensaId) {
+            this.recompensaId = recompensaId;
         }
     }
 

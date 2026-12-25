@@ -36,12 +36,15 @@ public class TiendaAdultoViewModel extends ModeloBase {
         final int monedasPorEuro;
         /** Premio semanal de las huchas bloqueadas, en puntos básicos (RF-20). */
         final int bloqueoPbSemanal;
+        /** Días que espera un deseo de la lista de los hijos (LISTA_DESEOS). */
+        final int diasEsperaDeseos;
         final ErrorApi error;
 
         Estado(boolean cargando, Map<Long, String> nombres, List<Dto.Compra> porEntregar, List<Dto.PagoPendiente> pagos,
                 List<Dto.Recompensa> recompensas, List<Dto.Categoria> categorias,
                 List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, Dto.ReglaInflacion inflacion,
-                int monedasPorEuro, int bloqueoPbSemanal, ErrorApi error) {
+                int monedasPorEuro, int bloqueoPbSemanal, int diasEsperaDeseos, ErrorApi error) {
+            this.diasEsperaDeseos = diasEsperaDeseos;
             this.cargando = cargando;
             this.nombres = Collections.unmodifiableMap(new HashMap<>(nombres));
             this.porEntregar = Collections.unmodifiableList(new ArrayList<>(porEntregar));
@@ -58,7 +61,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes,
-                    inflacion, monedasPorEuro, bloqueoPbSemanal, error);
+                    inflacion, monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, error);
         }
 
         String nombre(long id) {
@@ -69,7 +72,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, Collections.emptyMap(),
             Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
-            Collections.emptyList(), null, null, 10, 0, null));
+            Collections.emptyList(), null, null, 10, 0, 2, null));
 
     public TiendaAdultoViewModel(@NonNull Application app) {
         super(app);
@@ -90,13 +93,13 @@ public class TiendaAdultoViewModel extends ModeloBase {
         List<Dto.PlantillaRecompensa> plantillas = new ArrayList<>();
         Dto.ReglaInteres[] interes = {null};
         Dto.ReglaInflacion[] inflacion = {null};
-        int[] cambio = {10, 0};
+        int[] cambio = {10, 0, 2};
         Espera espera = new Espera(9, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
                 estado.setValue(new Estado(false, nombres, compras, pagos, recompensas, categorias, plantillas,
-                        interes[0], inflacion[0], cambio[0], cambio[1], null));
+                        interes[0], inflacion[0], cambio[0], cambio[1], cambio[2], null));
             }
         });
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, lista -> {
@@ -112,6 +115,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
         cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> {
             cambio[0] = f.monedasPorEuro;
             cambio[1] = f.bloqueoPbSemanal;
+            cambio[2] = f.diasEsperaDeseos;
         }));
         cliente.enviar(cliente.api().obtenerInflacion(familiaId), new RecogerOpcional<>(espera, r -> inflacion[0] = r));
         cliente.enviar(cliente.api().obtenerInteres(familiaId), new ClienteApi.Resultado<Dto.ReglaInteres>() {
@@ -175,6 +179,11 @@ public class TiendaAdultoViewModel extends ModeloBase {
     void configurarBloqueo(int pbSemanal) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().editarFamilia(familiaId, new Dto.CambiosFamilia(pbSemanal)), null);
+    }
+
+    void configurarEsperaDeseos(int dias) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarFamilia(familiaId, new Dto.CambiosFamilia(null, dias)), null);
     }
 
     void configurarInteres(Dto.ReglaInteres regla) {

@@ -130,13 +130,26 @@ public class TiendaActivity extends AppCompatActivity {
             if (r.existencias != null) {
                 detalle.append('\n').append(agotada ? getString(R.string.agotada) : getString(R.string.quedan, r.existencias));
             }
+            Dto.Deseo deseo = e.deseos.get(r.id);
+            if (deseo != null) {
+                detalle.append('\n').append(deseo.disponible ? getString(R.string.deseo_listo)
+                        : getString(R.string.deseo_esperando, Textos.fechaHora(deseo.disponibleEn)));
+            }
             Tarjeta.Builder t = Tarjeta.de("r" + r.id, r.nombre)
                     .icono(Iconos.dibujo(r.icono, r.tipo))
                     .cifra(Textos.monedas(this, r.precio))
                     .detalle(detalle.toString())
                     .progreso(llega ? null : (int) (Math.max(0, e.saldo) * 100 / r.precio))
-                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e), llega && !agotada);
-            if (!llega && !agotada && BarraHijo.puedeCrearHuchas() && !yaAhorraPara(r, e)) {
+                    .principal(getString(R.string.comprar), () -> confirmarCompra(r, e),
+                            llega && !agotada && (deseo == null || deseo.disponible));
+            if (deseo != null) {
+                // En la lista: pasada la espera, la pregunta es si aún lo quiere.
+                t.secundaria(getString(deseo.disponible ? R.string.ya_no_lo_quiero : R.string.quitar_de_la_lista),
+                        () -> modelo.descartarDeseo(deseo));
+            } else if (llega && !agotada && e.puedeDesear) {
+                // Justo cuando podría comprarlo por impulso, la opción de esperar.
+                t.secundaria(getString(R.string.pensarmelo), () -> modelo.apuntarDeseo(r));
+            } else if (!llega && !agotada && BarraHijo.puedeCrearHuchas() && !yaAhorraPara(r, e)) {
                 t.secundaria(getString(R.string.ahorrar_para_esto), () -> modelo.ahorrarPara(r, id -> {
                     Toast.makeText(this, getString(R.string.hucha_creada_para, r.nombre), Toast.LENGTH_SHORT).show();
                     HuchasActivity.mostrarAlLlegar(id);
@@ -218,6 +231,9 @@ public class TiendaActivity extends AppCompatActivity {
                     Textos.monedas(this, subida.antes), Textos.monedas(this, subida.ahora));
         }
         mensaje += "\n\n" + getString(R.string.comprar_pregunta);
+        if (e.puedeDesear && !e.deseos.containsKey(r.id)) {
+            mensaje += " " + getString(R.string.comprar_pensarlo);
+        }
         String aviso = avisoPresupuesto(r, e.presupuesto);
         if (aviso != null) {
             mensaje += "\n\n" + aviso;

@@ -69,6 +69,10 @@ public class ServicioFamilia {
             // Solo para los bloqueos nuevos: el premio de los que ya están se fijó al bloquear.
             familia.setBloqueoPbSemanal(cambios.bloqueoPbSemanal());
         }
+        if (cambios.diasEsperaDeseos() != null) {
+            // Solo para los deseos nuevos: los que ya esperan mantienen su fecha.
+            familia.setDiasEsperaDeseos(cambios.diasEsperaDeseos());
+        }
         return FamiliaDto.de(familia);
     }
 

@@ -328,6 +328,10 @@ app/src/main/java/es/upm/tfg/app/
   pasa al menú de la tarjeta). Al donar ve cuántos euros son y que ya no serán suyos. En el Inicio del adulto
   aparece «Lucía dona 0,50 €» con «Entregada», que pregunta si la familia pone lo mismo («Poner lo mismo» o
   «Solo lo suyo»).
+- **Lista de deseos** (25 dic): si le llega para algo, junto a «Comprar» aparece «Pensármelo», que lo apunta en
+  su lista; la pausa antes de comprar también lo sugiere. Mientras espera, la tarjeta dice hasta cuándo y
+  «Comprar» está apagado; pasada la espera pregunta «¿Lo sigues queriendo?» con «Ya no lo quiero», que le
+  dice cuántas monedas conserva. El adulto elige la espera (1-7 días) en su Tienda.
 
 ## Limitaciones conocidas
 

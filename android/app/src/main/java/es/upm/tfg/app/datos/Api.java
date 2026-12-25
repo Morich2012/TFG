@@ -140,6 +140,15 @@ public interface Api {
     @PUT("familias/{familiaId}/compras/{compraId}/cancelacion")
     Call<Dto.Compra> cancelarCompra(@Path("familiaId") long familiaId, @Path("compraId") long compraId);
 
+    @GET("familias/{familiaId}/deseos")
+    Call<List<Dto.Deseo>> listarDeseos(@Path("familiaId") long familiaId, @Query("estado") String estado);
+
+    @POST("familias/{familiaId}/deseos")
+    Call<Dto.Deseo> apuntarDeseo(@Path("familiaId") long familiaId, @Body Dto.NuevoDeseo deseo);
+
+    @DELETE("familias/{familiaId}/deseos/{deseoId}")
+    Call<Void> descartarDeseo(@Path("familiaId") long familiaId, @Path("deseoId") long deseoId);
+
     @POST("familias/{familiaId}/canjes")
     Call<Dto.PagoPendiente> canjearEuros(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
             @Body Dto.Cantidad cantidad);

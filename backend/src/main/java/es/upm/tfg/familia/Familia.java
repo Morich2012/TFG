@@ -27,6 +27,9 @@ public class Familia {
     /** Premio semanal de una hucha bloqueada, en puntos básicos (100 = 1 % por semana, RF-20). */
     private Integer bloqueoPbSemanal = 100;
 
+    /** Días que espera un deseo de la lista antes de poder comprarlo (V13, de 1 a 7). */
+    private Integer diasEsperaDeseos = 2;
+
     /** Zona en la que se calcula "hoy" para las tareas y "esta semana" para el resumen. */
     private String zonaHoraria = "Europe/Madrid";
 
@@ -74,6 +77,14 @@ public class Familia {
 
     public void setBloqueoPbSemanal(Integer bloqueoPbSemanal) {
         this.bloqueoPbSemanal = bloqueoPbSemanal;
+    }
+
+    public int getDiasEsperaDeseos() {
+        return diasEsperaDeseos;
+    }
+
+    public void setDiasEsperaDeseos(Integer diasEsperaDeseos) {
+        this.diasEsperaDeseos = diasEsperaDeseos;
     }
 
     public String getZonaHoraria() {
