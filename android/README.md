@@ -333,9 +333,12 @@ app/src/main/java/es/upm/tfg/app/
   «Comprar» está apagado; pasada la espera pregunta «¿Lo sigues queriendo?» con «Ya no lo quiero», que le
   dice cuántas monedas conserva. El adulto elige la espera (1-7 días) en su Tienda.
 - **Adelanto de paga** (25 dic): en «Yo», «Pedir un adelanto» explica qué es un préstamo y la comisión, dice
-  cuánto puede pedir (la mitad de su paga) y, mientras escribe, «Recibes 8 ahora y el lunes te quitan 9: te
-  llegarán 11 en vez de 20» (`Adelantos`, las mismas cuentas que el servidor). Antes de pedirlo pregunta si
+  cuánto puede pedir (la mitad de su paga) y, mientras escribe, «Recibes 8 ahora y el lunes te quitan 9: cobrarás
+  11 en vez de 20» (`Adelantos`, las mismas cuentas que el servidor). Antes de pedirlo pregunta si
   puede esperar («esperar te sale gratis»). El adulto lo aprueba o rechaza en su Inicio.
+- **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
+  total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
+  queda: 1 moneda»).
 
 ## Limitaciones conocidas
 
