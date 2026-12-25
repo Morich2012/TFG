@@ -212,6 +212,48 @@ public final class Dto {
         public boolean suscripcion;
     }
 
+    /** Esquema Servicio: lo que un hijo ofrece y por cuánto. */
+    public static class Servicio {
+        public long id;
+        public long hijoId;
+        public String nombre;
+        public String descripcion;
+        public long precio;
+        public int vecesPagado;
+    }
+
+    /** Esquema ServicioPeticion. */
+    public static class NuevoServicio {
+        public final String nombre;
+        public final String descripcion;
+        public final long precio;
+
+        public NuevoServicio(String nombre, String descripcion, long precio) {
+            this.nombre = nombre;
+            this.descripcion = descripcion;
+            this.precio = precio;
+        }
+    }
+
+    /** Esquema Contrato. estado: CONTRATADO, HECHO, PAGADO o CANCELADO. */
+    public static class Contrato {
+        public long id;
+        public long servicioId;
+        public String nombreServicio;
+        public long hijoId;
+        public long precio;
+        public String estado;
+    }
+
+    /** Esquema EstadoContrato. */
+    public static class EstadoContrato {
+        public final String estado;
+
+        public EstadoContrato(String estado) {
+            this.estado = estado;
+        }
+    }
+
     /** Esquema Suscripcion. estado: ACTIVA, PAUSADA o CANCELADA. */
     public static class Suscripcion {
         public long id;

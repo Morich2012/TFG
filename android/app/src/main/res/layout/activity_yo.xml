@@ -145,6 +145,12 @@
                                 app:icon="@drawable/ic_moneda" />
 
                             <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_servicios"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_servicios_hijo"
+                                app:icon="@drawable/ic_nav_tareas" />
+
+                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_cuestionario"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_cuestionario"

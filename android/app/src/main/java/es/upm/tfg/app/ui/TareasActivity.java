@@ -54,6 +54,7 @@ public class TareasActivity extends AppCompatActivity {
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.nueva.setOnClickListener(v -> pedirTarea(modelo.estado().getValue(), null, null));
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
+        vista.irServicios.setOnClickListener(v -> startActivity(new Intent(this, ServiciosActivity.class)));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {

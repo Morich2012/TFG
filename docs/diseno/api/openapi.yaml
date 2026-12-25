@@ -1631,6 +1631,142 @@ paths:
         '409': { $ref: '#/components/responses/EstadoInvalido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/servicios:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Tareas]
+      operationId: listarServicios
+      summary: Servicios en oferta (un hijo ve solo los suyos)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: hijoId
+          in: query
+          description: Solo para adultos; un hijo siempre ve los suyos.
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Servicios
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Servicio' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Tareas]
+      operationId: ofrecerServicio
+      summary: El hijo ofrece un servicio con su precio
+      x-roles: [HIJO]
+      x-mecanica: SERVICIOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServicioPeticion' }
+      responses:
+        '201':
+          description: Servicio publicado, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Servicio' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/servicios/{servicioId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: servicioId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    delete:
+      tags: [Tareas]
+      operationId: retirarServicio
+      summary: El hijo retira un servicio de su oferta (lo ya contratado sigue)
+      x-roles: [HIJO]
+      responses:
+        '204': { description: Retirado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/servicios/{servicioId}/contratos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: servicioId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    post:
+      tags: [Tareas]
+      operationId: contratarServicio
+      summary: Un adulto contrata un servicio al precio publicado
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '201':
+          description: Contratado, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contrato' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/contratos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Tareas]
+      operationId: listarContratos
+      summary: Servicios contratados (un hijo ve solo los suyos)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: estado
+          in: query
+          description: Sin estado, los abiertos (CONTRATADO y HECHO).
+          schema: { type: string, enum: [CONTRATADO, HECHO, PAGADO, CANCELADO] }
+        - name: hijoId
+          in: query
+          description: Solo para adultos.
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Contratos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Contrato' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/contratos/{contratoId}/estado:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: contratoId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Tareas]
+      operationId: cambiarEstadoContrato
+      summary: HECHO (el hijo), PAGADO o CANCELADO (un adulto)
+      description: |
+        Pagar solo se puede si está HECHO: movimiento SERVICIO del banco al monedero por el precio
+        acordado. El primer pago da el logro «Mi primer negocio».
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EstadoContrato' }
+      responses:
+        '200':
+          description: Contrato actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contrato' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /familias/{familiaId}/suscripciones:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2247,7 +2383,7 @@ components:
       type: string
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
              BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
-             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA]
+             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -2864,6 +3000,42 @@ components:
         disponible: { type: boolean, description: Ya ha pasado la espera }
         estado: { type: string, enum: [ESPERANDO, COMPRADO, DESCARTADO] }
         compraId: { type: [integer, 'null'], format: int64 }
+    Servicio:
+      type: object
+      required: [id, hijoId, nombre, precio]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        nombre: { type: string }
+        descripcion: { type: [string, 'null'] }
+        precio: { $ref: '#/components/schemas/Monedas' }
+        creadoEn: { type: string, format: date-time }
+        vecesPagado: { type: integer }
+    ServicioPeticion:
+      type: object
+      required: [nombre, precio]
+      properties:
+        nombre: { type: string, maxLength: 80, examples: [Lavar el coche] }
+        descripcion: { type: string, maxLength: 200 }
+        precio: { type: integer, format: int64, minimum: 1, maximum: 1000 }
+    Contrato:
+      type: object
+      required: [id, servicioId, nombreServicio, hijoId, precio, estado]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        servicioId: { $ref: '#/components/schemas/Id' }
+        nombreServicio: { type: string }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        precio: { $ref: '#/components/schemas/Monedas', description: El acordado al contratar }
+        estado: { type: string, enum: [CONTRATADO, HECHO, PAGADO, CANCELADO] }
+        contratadoEn: { type: string, format: date-time }
+        hechoEn: { type: [string, 'null'], format: date-time }
+        resueltoEn: { type: [string, 'null'], format: date-time }
+    EstadoContrato:
+      type: object
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [HECHO, PAGADO, CANCELADO] }
     Suscripcion:
       type: object
       required: [id, hijoId, recompensaId, nombreRecompensa, precioSemanal, alMes, alAnio, estado, proximoCobro]

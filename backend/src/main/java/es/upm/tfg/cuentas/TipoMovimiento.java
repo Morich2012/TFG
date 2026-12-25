@@ -18,5 +18,7 @@ public enum TipoMovimiento {
     /** De una hucha solidaria al banco: el adulto entrega los euros a la causa (V12). */
     DONACION,
     /** Del banco al monedero: parte de la próxima paga, que llegará rebajada (V14). */
-    ADELANTO_PAGA
+    ADELANTO_PAGA,
+    /** Del banco al monedero: el adulto paga un servicio que ofrecía el hijo (V16). */
+    SERVICIO
 }

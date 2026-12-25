@@ -9,6 +9,7 @@ import es.upm.tfg.familia.CalendarioFamilia;
 import es.upm.tfg.presupuesto.PresupuestoCumplido;
 import es.upm.tfg.retos.RetoSuperado;
 import es.upm.tfg.reglas.InteresLiquidado;
+import es.upm.tfg.servicios.ServicioPagado;
 import es.upm.tfg.tareas.TareaAprobada;
 import es.upm.tfg.tienda.CompraRealizada;
 import es.upm.tfg.tienda.DeseoPensado;
@@ -109,6 +110,11 @@ public class MotorExperiencia {
         if (cobros > 0) {
             experiencia.conceder(e.familiaId(), e.hijoId(), "SIN_ATADURAS");
         }
+    }
+
+    @EventListener
+    public void servicioPagado(ServicioPagado e) {
+        experiencia.conceder(e.familiaId(), e.hijoId(), "PRIMER_SERVICIO");
     }
 
     @EventListener

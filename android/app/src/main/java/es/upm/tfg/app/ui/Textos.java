@@ -69,6 +69,10 @@ final class Textos {
                 return c.getString(R.string.ingreso_reto);
             case "AJUSTE_MANUAL":
                 return c.getString(R.string.ingreso_ajuste);
+            case "SERVICIO":
+                return c.getString(R.string.ingreso_servicio);
+            case "ADELANTO_PAGA":
+                return c.getString(R.string.ingreso_adelanto);
             default:
                 return c.getString(R.string.ingreso_otros);
         }
