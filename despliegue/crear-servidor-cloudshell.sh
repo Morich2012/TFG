@@ -20,7 +20,8 @@ MI_IP=${3:?Falta tu IP pública}
 REGION=${REGION:-eu-west-3}     # París (UE). España (eu-south-2) hay que activarla antes en la cuenta.
 TIPO=${TIPO:-t3.small}          # 2 GB: Java y PostgreSQL no caben bien en 1 GB
 NOMBRE=hucha-familiar
-export AWS_DEFAULT_REGION=$REGION
+# CloudShell define AWS_REGION (la región de la consola) y esta manda sobre AWS_DEFAULT_REGION.
+export AWS_REGION=$REGION AWS_DEFAULT_REGION=$REGION
 
 echo "== Región $REGION, tipo $TIPO, dominio $SUBDOMINIO.duckdns.org"
 

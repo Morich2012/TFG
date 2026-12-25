@@ -35,7 +35,10 @@ DuckDNS (paso 3) y apuntar el *token* que enseña la web.
 curl -fsSLO https://raw.githubusercontent.com/Morich2012/TFG/main/despliegue/crear-servidor-cloudshell.sh
 bash crear-servidor-cloudshell.sh SUBDOMINIO TOKEN_DUCKDNS TU_IP
 ```
-Región por defecto: París (`eu-west-3`), porque España hay que activarla antes en la cuenta. Después,
+Región por defecto: París (`eu-west-3`), porque España hay que activarla antes en la cuenta; otra con
+`REGION=eu-north-1 bash crear-servidor-cloudshell.sh ...`. **Servidor del TFG (25 dic 2026):** `t3.small` en
+Estocolmo (`eu-north-1`, UE), `https://hucha-familiar.duckdns.org`; quedó allí porque la primera versión
+del script usaba la región de CloudShell. Después,
 descargar `hucha.pem` (Actions ▸ Download file) y esperar unos 10 minutos a que
 `https://SUBDOMINIO.duckdns.org/actuator/health` diga `UP`. El registro de la instalación queda en el
 servidor en `/var/log/instalacion-hucha.log`.
