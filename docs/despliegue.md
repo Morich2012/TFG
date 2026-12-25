@@ -23,7 +23,24 @@ pocas familias durante unas semanas basta una máquina pequeña (2 GB de RAM).
 4. Arriba a la derecha, elegir una región de la UE, p. ej. **Europa (España) eu-south-2** o
    **Europa (París) eu-west-3**: los datos de las familias se quedan en la UE (RGPD).
 
-## 2. Crear el servidor (EC2)
+## 2 (camino rápido). Crear todo desde CloudShell
+CloudShell es la terminal de la consola web de AWS (icono `>_` arriba a la derecha); ya tiene la sesión
+iniciada. El script `despliegue/crear-servidor-cloudshell.sh` hace los pasos 2-5 de una vez: par de
+claves, grupo de seguridad (80/443 abiertos, 22 solo desde tu IP), IP elástica, actualiza DuckDNS y
+lanza una `t3.small` (Ubuntu 24.04, 20 GB cifrados, IMDSv2) que al arrancar se instala sola: 2 GB de
+intercambio, Docker, el repo, un `.env` con contraseñas aleatorias generadas en el propio servidor,
+`docker compose up -d --build` y la copia de seguridad diaria. Antes hay que crear el subdominio en
+DuckDNS (paso 3) y apuntar el *token* que enseña la web.
+```bash
+curl -fsSLO https://raw.githubusercontent.com/Morich2012/TFG/main/despliegue/crear-servidor-cloudshell.sh
+bash crear-servidor-cloudshell.sh SUBDOMINIO TOKEN_DUCKDNS TU_IP
+```
+Región por defecto: París (`eu-west-3`), porque España hay que activarla antes en la cuenta. Después,
+descargar `hucha.pem` (Actions ▸ Download file) y esperar unos 10 minutos a que
+`https://SUBDOMINIO.duckdns.org/actuator/health` diga `UP`. El registro de la instalación queda en el
+servidor en `/var/log/instalacion-hucha.log`.
+
+## 2. Crear el servidor (EC2) a mano
 1. EC2 ▸ Launch instance:
    - Nombre: `hucha-familiar`.
    - Imagen: **Ubuntu Server 24.04 LTS**.
