@@ -162,7 +162,7 @@ public class HuchasActivity extends AppCompatActivity {
         for (Dto.Cuenta h : e.huchas) {
             long meta = h.meta == null ? 0 : h.meta;
             StringBuilder detalle = new StringBuilder(h.saldo >= meta ? getString(R.string.meta_conseguida)
-                    : getString(R.string.te_faltan, Textos.monedas(this, meta - h.saldo)));
+                    : getString(R.string.te_faltan, Textos.faltan(this, meta - h.saldo)));
             if (h.interesGenerado > 0) {
                 detalle.append('\n').append(getString(R.string.interes_ganado, Textos.monedas(this, h.interesGenerado)));
             }
@@ -170,15 +170,21 @@ public class HuchasActivity extends AppCompatActivity {
                 Dto.ReglaInteres r = e.interes;
                 boolean compuesto = "COMPUESTO".equals(r.modalidad);
                 long tras = Finanzas.saldoTras(h.saldo, h.interesGenerado, r.tipoPb, compuesto, PERIODOS);
-                detalle.append('\n').append(getString(R.string.proyeccion, periodo(r, PERIODOS), Textos.monedas(this, tras)));
-                if (!compuesto) {
-                    long conCompuesto = Finanzas.saldoTras(h.saldo, h.interesGenerado, r.tipoPb, true, PERIODOS);
-                    detalle.append(' ').append(getString(R.string.proyeccion_compuesto, conCompuesto));
-                }
-                if (h.saldo < meta) {
-                    int n = Finanzas.periodosHastaMeta(h.saldo, h.interesGenerado, meta, r.tipoPb, compuesto);
-                    detalle.append('\n').append(n > 0 ? getString(R.string.solo_interes_meta, periodo(r, n))
-                            : getString(R.string.solo_interes_no_llega));
+                long conCompuesto = Finanzas.saldoTras(h.saldo, h.interesGenerado, r.tipoPb, true, PERIODOS);
+                if (conCompuesto == h.saldo) {
+                    // Con tan poco, el interés redondea a 0: mejor explicar cuánto hace falta que proyectar «35 → 35».
+                    detalle.append('\n').append(getString(R.string.interes_aun_cero,
+                            Textos.monedas(this, Finanzas.minimoParaInteres(r.tipoPb))));
+                } else {
+                    detalle.append('\n').append(getString(R.string.proyeccion, periodo(r, PERIODOS), Textos.monedas(this, tras)));
+                    if (!compuesto) {
+                        detalle.append(' ').append(getString(R.string.proyeccion_compuesto, conCompuesto));
+                    }
+                    if (h.saldo < meta) {
+                        int n = Finanzas.periodosHastaMeta(h.saldo, h.interesGenerado, meta, r.tipoPb, compuesto);
+                        detalle.append('\n').append(n > 0 ? getString(R.string.solo_interes_meta, periodo(r, n))
+                                : getString(R.string.solo_interes_no_llega));
+                    }
                 }
             }
             boolean bloqueable = h.bloqueadaHasta == null && e.puedeBloquear && h.saldo > 0;
@@ -245,7 +251,7 @@ public class HuchasActivity extends AppCompatActivity {
         d.cantidad.setValueTo(maximo);
         long inicial = ritmo >= 1 ? Math.round(ritmo) : Math.min(5, maximo);
         d.cantidad.setValue(Math.max(1, Math.min(maximo, inicial)));
-        d.explicacion.setText(getString(R.string.simulador_explicacion, Textos.monedas(this, faltan), h.nombre));
+        d.explicacion.setText(getString(R.string.simulador_explicacion, Textos.faltan(this, faltan), h.nombre));
         Runnable pintar = () -> {
             int porSemana = Math.round(d.cantidad.getValue());
             d.porSemana.setText(getString(R.string.simulador_por_semana, Textos.monedas(this, porSemana)));
@@ -294,7 +300,7 @@ public class HuchasActivity extends AppCompatActivity {
     private void pedirAportacion(Dto.Cuenta h, long saldo) {
         Dialogos.pedirCantidad(this, getString(R.string.meter_en, h.nombre),
                 getString(R.string.tienes_en_monedero, Textos.monedas(this, saldo)),
-                n -> n > saldo ? getString(R.string.te_faltan, Textos.monedas(this, n - saldo))
+                n -> n > saldo ? getString(R.string.te_faltan, Textos.faltan(this, n - saldo))
                         : getString(R.string.te_quedarian, Textos.monedas(this, saldo - n)),
                 getString(R.string.meter), n -> modelo.aportar(h, n), null, null);
     }

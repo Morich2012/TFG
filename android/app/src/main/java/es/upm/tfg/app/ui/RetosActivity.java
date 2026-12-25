@@ -111,7 +111,7 @@ public class RetosActivity extends AppCompatActivity {
                 detalle.append(hijo).append(" · ");
             }
             detalle.append(getString(R.string.reto_semana, Textos.dia(r.semana))).append('\n').append(textoEstado(r));
-            String progreso = TextosReto.progreso(this, r);
+            String progreso = TextosReto.progreso(this, r, adulto);
             if (progreso != null) {
                 detalle.append('\n').append(progreso);
             }

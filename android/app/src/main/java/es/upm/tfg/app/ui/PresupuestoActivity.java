@@ -58,6 +58,7 @@ public class PresupuestoActivity extends AppCompatActivity {
         soloVer = getIntent().hasExtra(EXTRA_HIJO);
         if (soloVer) {
             modelo.hijo(getIntent().getLongExtra(EXTRA_HIJO, -1));
+            vista.explicacion.setText(R.string.presupuesto_explicacion_adulto);
         }
         AdaptadorTarjetas actual = new AdaptadorTarjetas();
         AdaptadorTarjetas siguiente = new AdaptadorTarjetas();
@@ -188,17 +189,17 @@ public class PresupuestoActivity extends AppCompatActivity {
     private String estado(Dto.Presupuesto p, boolean esActual) {
         String texto = getString(esActual ? R.string.presupuesto_abierto : R.string.presupuesto_futuro);
         if (esActual && !p.cuentaParaLogros) {
-            texto += "\n" + getString(R.string.presupuesto_no_cuenta);
+            texto += "\n" + getString(soloVer ? R.string.presupuesto_no_cuenta_adulto : R.string.presupuesto_no_cuenta);
         }
         return texto;
     }
 
     private String detalle(Dto.PartidaPresupuesto x, boolean conCuidado) {
         if (x.gastado > x.limite) {
-            return x.limite == 0 ? getString(R.string.presupuesto_sin_partida)
-                    : getString(R.string.presupuesto_te_pasas, Textos.monedas(this, x.gastado - x.limite));
+            return x.limite == 0 ? getString(soloVer ? R.string.presupuesto_sin_partida_adulto : R.string.presupuesto_sin_partida)
+                    : getString(soloVer ? R.string.presupuesto_te_pasas_adulto : R.string.presupuesto_te_pasas, Textos.monedas(this, x.gastado - x.limite));
         }
-        String texto = getString(R.string.presupuesto_queda, Textos.monedas(this, x.limite - x.gastado));
+        String texto = getString(soloVer ? R.string.presupuesto_queda_adulto : R.string.presupuesto_queda, Textos.monedas(this, x.limite - x.gastado));
         if (conCuidado && Presupuestos.barra(x) >= Presupuestos.AVISO_PORCENTAJE) {
             texto += " " + getString(R.string.presupuesto_cuidado);
         }

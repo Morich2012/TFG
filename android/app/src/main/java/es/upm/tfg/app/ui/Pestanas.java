@@ -6,7 +6,9 @@ import android.content.Intent;
 /**
  * Cambio de pestaña común a las barras del hijo y del adulto. Cada pestaña es una actividad; se
  * abren sin animación y sin apilarse: debajo solo queda el Inicio, así que «atrás» desde cualquier
- * pestaña vuelve al Inicio y desde el Inicio sale de la app.
+ * pestaña vuelve al Inicio y desde el Inicio sale de la app. Las barras no marcan la pestaña nueva
+ * en la pantalla de origen (el escuchador devuelve false): si no, al volver con «atrás» el Inicio
+ * seguiría con otra pestaña marcada y pulsarla no haría nada.
  */
 final class Pestanas {
 

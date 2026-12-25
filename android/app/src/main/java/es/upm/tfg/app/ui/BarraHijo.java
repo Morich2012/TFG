@@ -45,7 +45,7 @@ final class BarraHijo {
                 return false;
             }
             Pestanas.ir(actividad, destino(id), HijoActivity.class);
-            return true;
+            return false; // la pestaña actual sigue marcada si se vuelve con «atrás» (ver Pestanas)
         });
         barra.setOnItemReselectedListener(item -> {
         });

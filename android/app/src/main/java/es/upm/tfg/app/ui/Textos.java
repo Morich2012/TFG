@@ -23,6 +23,12 @@ final class Textos {
         return c.getResources().getQuantityString(R.plurals.monedas, plural, cantidad);
     }
 
+    /** «falta 1 moneda» o «faltan 3 monedas», para frases como «Te %1$s» (te_faltan). */
+    static String faltan(Context c, long cantidad) {
+        int plural = (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, cantidad));
+        return c.getResources().getQuantityString(R.plurals.faltan_monedas, plural, monedas(c, cantidad));
+    }
+
     /** Hora local (HH:mm) de un instante ISO-8601 del servidor, p. ej. la caducidad de un código. */
     static String hora(String instante) {
         try {
@@ -34,6 +40,14 @@ final class Textos {
 
     /** Nombre para el hijo de cada tipo de ingreso de las estadísticas. */
     static String tipoIngreso(Context c, String tipo) {
+        return tipoIngreso(c, tipo, false);
+    }
+
+    /** Igual, pero con «De los adultos de la familia» en vez de «De tus padres» si lo mira un adulto. */
+    static String tipoIngreso(Context c, String tipo, boolean adulto) {
+        if (adulto && "AJUSTE_MANUAL".equals(tipo)) {
+            return c.getString(R.string.ingreso_ajuste_adulto);
+        }
         switch (tipo) {
             case "RECOMPENSA_TAREA":
                 return c.getString(R.string.ingreso_tareas);

@@ -73,4 +73,14 @@ public class FinanzasTest {
         assertEquals(0, Finanzas.premioBloqueo(50, 0, 10));
         assertEquals(300, Finanzas.premioBloqueo(300, 1000, 26)); // tope del 100 %
     }
+
+    @Test
+    public void minimoParaQueElInteresDeUnaMoneda() {
+        assertEquals(50, Finanzas.minimoParaInteres(200));   // 2 %: 49 da 0, 50 da 1
+        assertEquals(0, Finanzas.interes(49, 200));
+        assertEquals(1, Finanzas.interes(50, 200));
+        assertEquals(34, Finanzas.minimoParaInteres(300));   // 3 %: 34 × 3 % = 1,02
+        assertEquals(10_000, Finanzas.minimoParaInteres(1));
+        assertEquals(0, Finanzas.minimoParaInteres(0));
+    }
 }

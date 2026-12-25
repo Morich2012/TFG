@@ -106,7 +106,7 @@ public class TareasHijoActivity extends AppCompatActivity {
         Integer barra = TextosReto.barra(reto);
         vista.retoBarra.setVisibility(barra == null || propuesto ? View.GONE : View.VISIBLE);
         vista.retoBarra.setProgress(barra == null ? 0 : barra);
-        String progreso = propuesto ? null : TextosReto.progreso(this, reto);
+        String progreso = propuesto ? null : TextosReto.progreso(this, reto, false);
         vista.retoProgreso.setVisibility(progreso == null ? View.GONE : View.VISIBLE);
         vista.retoProgreso.setText(progreso);
         vista.retoPremio.setText(getString(R.string.reto_premio_largo, Textos.monedas(this, reto.recompensa)));

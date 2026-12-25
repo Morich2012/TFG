@@ -63,7 +63,7 @@
     <string name="mis_compras">Mis compras</string>
     <string name="sin_compras">Aún no has comprado nada. Piensa bien en qué gastas: lo que no gastas puedes ahorrarlo.</string>
     <string name="te_quedarian">Te quedarían %1$s</string>
-    <string name="te_faltan">Te faltan %1$s</string>
+    <string name="te_faltan">Te %1$s</string>
     <string name="parte_de_hucha">Es el %1$d %% de tu hucha «%2$s»</string>
     <string name="quedan">Quedan %1$d</string>
     <string name="agotada">Agotada</string>
@@ -72,7 +72,12 @@
     <string name="comprar_antes_despues">Ahora tienes %1$s en el monedero; después te quedarían %2$s.</string>
     <string name="comprar_retraso">Si lo compras, llenarías «%1$s» %2$s más tarde, hacia el %3$s.</string>
     <string name="comprar_pregunta">¿Lo necesitas o solo te apetece ahora?</string>
-    <string name="precio_en_tareas">= %1$s «%2$s»</string>
+    <string name="precio_en_tareas">Cuesta lo mismo que %1$s «%2$s»</string>
+    <!-- «falta 1 moneda» / «faltan 3 monedas»: va detrás de «Te» en te_faltan y otras frases -->
+    <plurals name="faltan_monedas">
+        <item quantity="one">falta %1$s</item>
+        <item quantity="other">faltan %1$s</item>
+    </plurals>
     <plurals name="veces">
         <item quantity="one">%1$d vez</item>
         <item quantity="other">%1$d veces</item>
@@ -108,6 +113,7 @@
     <string name="explica_simple">Es interés simple: se calcula solo sobre lo que tú has metido.</string>
     <string name="explica_compuesto">Es interés compuesto: los intereses también ganan intereses.</string>
     <string name="proyeccion">Si no tocas la hucha, en %1$s tendrás %2$s.</string>
+    <string name="interes_aun_cero">Con tan poco, el interés aún no llega a una moneda (se redondea hacia abajo). Cuando tengas %1$s en la hucha, empezará a crecer sola.</string>
     <string name="proyeccion_compuesto">Con interés compuesto serían %1$d.</string>
     <string name="solo_interes_meta">Solo con el interés llegarías a la meta en %1$s.</string>
     <string name="solo_interes_no_llega">Solo con el interés tardarías muchísimo: mejor seguir metiendo monedas.</string>
@@ -634,7 +640,7 @@
     <string name="transferir_ardilla_inicio">Elige a quién y cuántas monedas. Te quedan %1$s en el monedero.</string>
     <string name="transferir_ardilla_queda">Si envías %1$s a %2$s, te quedarán %3$s.</string>
     <string name="transferir_ardilla_todo">Si envías %1$s a %2$s, te quedarás sin monedas en el monedero. ¿Seguro que no necesitas nada esta semana?</string>
-    <string name="transferir_ardilla_falta">No tienes tantas: te faltan %1$s. Puedes enviar como mucho %2$s.</string>
+    <string name="transferir_ardilla_falta">No tienes tantas: te %1$s. Puedes enviar como mucho %2$s.</string>
     <string name="transferir_confirmar_titulo">¿Enviar las monedas?</string>
     <string name="transferir_confirmar">Vas a enviar %1$s a %2$s por «%3$s». Te quedarán %4$s. Una vez enviadas, no se pueden recuperar.</string>
     <string name="transferencia_titulo">Enviado</string>
@@ -683,7 +689,7 @@
         <item quantity="one">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semana.</item>
         <item quantity="other">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semanas.</item>
     </plurals>
-    <string name="consejo_hucha_sin_paga">Te faltan %1$s para «%2$s». Cada moneda que guardas te acerca un poco más.</string>
+    <string name="consejo_hucha_sin_paga">Te %1$s para «%2$s». Cada moneda que guardas te acerca un poco más.</string>
     <string-array name="consejos">
         <item>Antes de comprar algo, espera un día. Si al día siguiente aún lo quieres, es que de verdad lo quieres.</item>
         <item>Guarda primero y gasta después: aparta una parte de lo que ganas antes de pensar en qué gastarlo.</item>
@@ -765,9 +771,37 @@
     <string name="tarro_lejos">A este ritmo tardarías más de un año. Toca el tarro y prueba a meter un poco más cada semana.</string>
     <string name="semanas_y_fecha">%1$s, hacia el %2$s</string>
     <string name="simulador_titulo">¿Y si meto…?</string>
-    <string name="simulador_explicacion">Te faltan %1$s para llenar «%2$s». Mueve la barra para elegir cuánto meterías cada semana.</string>
+    <string name="simulador_explicacion">Te %1$s para llenar «%2$s». Mueve la barra para elegir cuánto meterías cada semana.</string>
     <string name="simulador_por_semana">%1$s a la semana</string>
     <string name="simulador_cantidad">Monedas que meterías cada semana</string>
     <string name="simulador_resultado">Metiendo %1$s cada semana, lo llenas en %2$s.</string>
     <string name="guia_adulto_familia">En Familia ves a todos, propones retos y haces el cuestionario.</string>
+
+    <!-- Las mismas pantallas vistas por un adulto (Números, Presupuesto y Retos de un hijo): en tercera persona. -->
+    <string name="lo_que_tiene">Lo que tiene</string>
+    <string name="de_donde_viene_adulto">De dónde viene su dinero</string>
+    <string name="grafica_descripcion_adulto">Gráfica de saldo: empezó con %1$s en total y ahora tiene %2$s</string>
+    <string name="tasa_ahorro_explicacion_adulto">De cada 10 monedas que ha ganado, no ha gastado %1$d.</string>
+    <string name="interes_generado_explicacion_adulto">Lo que le han dado sus huchas por tener el dinero guardado.</string>
+    <string name="ingreso_ajuste_adulto">De los adultos de la familia</string>
+    <string name="presupuesto_explicacion_adulto">Cada semana decide antes cuánto quiere gastar en cada cosa. Si la termina sin pasarse, gana experiencia; y lo que no gasta lo puede ahorrar.</string>
+    <string name="presupuesto_no_cuenta_adulto">Lo hizo cuando ya había gastado algo, así que esta semana no le da experiencia.</string>
+    <string name="presupuesto_sin_partida_adulto">No estaba en su presupuesto.</string>
+    <string name="presupuesto_te_pasas_adulto">Se ha pasado por %1$s.</string>
+    <string name="presupuesto_queda_adulto">Le quedan %1$s.</string>
+    <string name="reto_lleva_adulto">Lleva %1$s de %2$s.</string>
+    <string name="reto_dentro_presupuesto_adulto">Va dentro de su presupuesto.</string>
+    <string name="reto_fuera_presupuesto_adulto">Ahora mismo está fuera de su presupuesto (o no lo ha hecho).</string>
+    <string name="reto_nada_gastado_adulto">Aún no ha gastado nada ahí.</string>
+    <string name="reto_has_gastado_adulto">Ha gastado %1$s ahí.</string>
+    <string name="reto_tasa_adulto">Ha guardado el %1$d %% de lo que ha ganado; el reto pide el %2$d %%.</string>
+    <string name="reto_huchas_intactas_adulto">No ha sacado nada de sus huchas.</string>
+    <string name="reto_huchas_tocadas_adulto">Ha sacado dinero de una hucha.</string>
+    <string name="reto_saldo_minimo_adulto">Lo más bajo que ha estado su monedero: %1$s.</string>
+    <string name="reto_gastar_menos_adulto">Esta semana lleva %1$s; la pasada gastó %2$s.</string>
+    <string name="reto_va_bien_adulto">Va bien.</string>
+    <string name="reto_va_mal_adulto">Aún no lo tiene.</string>
+    <string name="cerrar_sesion_pregunta">¿Cerrar sesión?</string>
+    <string name="cerrar_sesion_hijo">Para volver a entrar en este móvil, un adulto tendrá que darte un código nuevo.</string>
+    <string name="cerrar_sesion_adulto">Para volver a entrar necesitarás tu correo y tu contraseña.</string>
 </resources>

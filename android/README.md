@@ -297,7 +297,7 @@ app/src/main/java/es/upm/tfg/app/
   el proyecto (planos, con los colores de la ardilla), que elige el adulto al crearla; los de las plantillas
   antiguas se dibujan con el más parecido. Si no le llega, una barra enseña cuánto lleva y «Ahorrar para
   esto» crea una hucha con ese nombre, icono y precio como meta. El precio se traduce además a la tarea que
-  más veces le han aprobado («= 3 veces «Hacer la cama»»), porque un niño entiende mejor el esfuerzo que
+  más veces le han aprobado («Cuesta lo mismo que 3 veces «Hacer la cama»»), porque un niño entiende mejor el esfuerzo que
   los números (`CosteCompra`). Antes de pagar, el diálogo enseña el monedero antes y después y el coste de
   oportunidad: cuántas semanas más tarde llenaría su hucha más cercana a su ritmo y hacia qué fecha.
 - **Presupuesto con sobres y la ardilla** (iteración 4): cada partida es un sobre con el icono de su
@@ -309,6 +309,19 @@ app/src/main/java/es/upm/tfg/app/
   sobre casi vacío y, al empezar la semana, cuenta cómo fue la anterior. Si se pasa, solo avisa, sin
   regañar: equivocarse con su dinero también enseña. Empezada la semana los sobres solo bajan (regla del
   servidor) y el + se apaga.
+- **Arreglos de la revisión de usabilidad** (25 dic, tras hacer las capturas de la memoria; lista completa
+  en `docs/memoria/capturas/README.md`):
+  - La barra inferior no marca la pestaña nueva en la pantalla de origen; antes, al volver con «atrás», el
+    Inicio seguía con otra pestaña marcada y pulsarla no hacía nada (`Pestanas`).
+  - Números, Presupuesto y Retos de un hijo vistos por un adulto usan textos en tercera persona («Le
+    quedan», «ha ganado») en vez de hablarle al niño (variantes `*_adulto` en `strings.xml`).
+  - «Te falta 1 moneda» / «Te faltan 3 monedas» con plural (`Textos.faltan`).
+  - El precio en tareas dice «Cuesta lo mismo que 4 veces…»: antes («= 4 veces…») parecía referirse a lo
+    que falta.
+  - Si la hucha tiene tan poco que el interés redondea a 0, se explica cuánto hace falta para que crezca
+    (`Finanzas.minimoParaInteres`; 50 monedas con un 2 %) en vez de proyectar «35 → 35».
+  - «Enviar a un hermano»: el botón va fijo abajo, siempre visible.
+  - «Cerrar sesión» se confirma; al hijo se le avisa de que necesitará otro código.
 
 ## Limitaciones conocidas
 

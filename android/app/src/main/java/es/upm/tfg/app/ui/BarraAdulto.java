@@ -18,10 +18,11 @@ final class BarraAdulto {
     static void poner(Activity actividad, BottomNavigationView barra, int actual) {
         barra.setSelectedItemId(actual);
         barra.setOnItemSelectedListener(item -> {
-            if (item.getItemId() != actual) {
-                Pestanas.ir(actividad, destino(item.getItemId()), AdultoActivity.class);
+            if (item.getItemId() == actual) {
+                return true;
             }
-            return true;
+            Pestanas.ir(actividad, destino(item.getItemId()), AdultoActivity.class);
+            return false; // la pestaña actual sigue marcada si se vuelve con «atrás» (ver Pestanas)
         });
         barra.setOnItemReselectedListener(item -> {
         });
