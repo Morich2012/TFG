@@ -67,28 +67,41 @@ public class ServicioCompras {
         if (p.precioEsperado() != null && p.precioEsperado() != r.precio()) {
             throw new ErrorApi(CodigoError.PRECIO_CAMBIADO, "«" + r.nombre() + "» ahora cuesta " + r.precio() + " monedas");
         }
+        if (r.suscripcion()) {
+            throw ErrorApi.estadoInvalido("«" + r.nombre() + "» es una suscripción: se paga cada semana");
+        }
+        var deseo = deseos.comprobarAntesDeComprar(u, r.id());
+        long compraId = cobrar(u.familiaId(), u.miembroId(), r, clave, null);
+        deseo.ifPresent(d -> deseos.marcarComprado(d, compraId));
+        return obtener(u.familiaId(), compraId).conMensaje(saldoMonedero(u), costeDeOportunidad(u, r.precio()));
+    }
+
+    /**
+     * Cobra una recompensa ya bloqueada y crea la compra (también los cobros semanales de las
+     * suscripciones, con {@code suscripcionId}). Devuelve el id de la compra.
+     */
+    long cobrar(long familiaId, long hijoId, Recompensa r, String clave, Long suscripcionId) {
         if (r.existencias() != null && r.existencias() == 0) {
             throw new ErrorApi(CodigoError.AGOTADA, "No quedan existencias de «" + r.nombre() + "»");
         }
-        int mpe = cambio.monedasPorEuro(u.familiaId());
+        int mpe = cambio.monedasPorEuro(familiaId);
         if (r.tipo() == TipoRecompensa.DINERO_REAL && !TipoDeCambio.centimosExactos(r.precio(), mpe)) {
             throw ErrorApi.estadoInvalido("El precio de «" + r.nombre() + "» no da céntimos exactos con el cambio actual;"
                     + " pide a tus padres que lo revisen");
         }
-        long monedero = libro.monedero(u.familiaId(), u.miembroId()).orElseThrow(ErrorApi::noEncontrado);
-        var deseo = deseos.comprobarAntesDeComprar(u, r.id());
+        long monedero = libro.monedero(familiaId, hijoId).orElseThrow(ErrorApi::noEncontrado);
 
         // El id de la compra se pide antes para que el movimiento la referencie (origen_id) y la
         // compra al movimiento (movimiento_id), las dos en la misma transacción.
         long compraId = jdbc.sql("SELECT nextval(pg_get_serial_sequence('compra', 'id'))").query(Long.class).single();
-        Movimiento cobro = libro.registrar(NuevoMovimiento.de(u.familiaId(), monedero, libro.banco(u.familiaId()),
-                r.precio(), TipoMovimiento.COMPRA, r.nombre(), u.miembroId())
+        String concepto = suscripcionId == null ? r.nombre() : r.nombre() + " (suscripción)";
+        Movimiento cobro = libro.registrar(NuevoMovimiento.de(familiaId, monedero, libro.banco(familiaId),
+                r.precio(), TipoMovimiento.COMPRA, concepto, hijoId)
                 .conCategoria(r.categoriaId()).originadoPor(ORIGEN, compraId).conClave(clave));
         jdbc.sql("""
-                INSERT INTO compra (id, familia_id, recompensa_id, hijo_id, precio_pagado, movimiento_id)
-                OVERRIDING SYSTEM VALUE VALUES (?, ?, ?, ?, ?, ?)""")
-                .params(compraId, u.familiaId(), r.id(), u.miembroId(), r.precio(), cobro.getId()).update();
-        deseo.ifPresent(d -> deseos.marcarComprado(d, compraId));
+                INSERT INTO compra (id, familia_id, recompensa_id, hijo_id, precio_pagado, movimiento_id, suscripcion_id)
+                OVERRIDING SYSTEM VALUE VALUES (?, ?, ?, ?, ?, ?, ?)""")
+                .params(compraId, familiaId, r.id(), hijoId, r.precio(), cobro.getId(), suscripcionId).update();
         if (r.existencias() != null) {
             jdbc.sql("UPDATE recompensa SET existencias = existencias - 1 WHERE id = ?").param(r.id()).update();
         }
@@ -96,13 +109,12 @@ public class ServicioCompras {
             jdbc.sql("""
                     INSERT INTO pago_pendiente (familia_id, hijo_id, importe_centimos, origen, compra_id, movimiento_id)
                     VALUES (?, ?, ?, 'COMPRA', ?, ?)""")
-                    .params(u.familiaId(), u.miembroId(), TipoDeCambio.aCentimos(r.precio(), mpe), compraId,
-                            cobro.getId())
+                    .params(familiaId, hijoId, TipoDeCambio.aCentimos(r.precio(), mpe), compraId, cobro.getId())
                     .update();
         }
-        eventos.publishEvent(new CompraRealizada(u.familiaId(), compraId, u.miembroId(), r.id(), r.precio(),
+        eventos.publishEvent(new CompraRealizada(familiaId, compraId, hijoId, r.id(), r.precio(),
                 r.categoriaId(), cobro.getId()));
-        return obtener(u.familiaId(), compraId).conMensaje(saldoMonedero(u), costeDeOportunidad(u, r.precio()));
+        return compraId;
     }
 
     /** Un adulto ve todas (o las de un hijo); un hijo, solo las suyas. */
@@ -205,19 +217,20 @@ public class ServicioCompras {
                 .params(u.familiaId(), u.miembroId()).query(Long.class).optional().orElse(0L);
     }
 
-    private record Recompensa(long id, String nombre, TipoRecompensa tipo, long categoriaId, long precio,
-            Integer existencias, boolean archivada) {
+    record Recompensa(long id, String nombre, TipoRecompensa tipo, long categoriaId, long precio,
+            Integer existencias, boolean archivada, boolean suscripcion) {
     }
 
     /** SELECT ... FOR UPDATE: dos compras simultáneas de la misma recompensa van una detrás de otra. */
-    private Recompensa bloquearRecompensa(long familiaId, long recompensaId) {
+    Recompensa bloquearRecompensa(long familiaId, long recompensaId) {
         return jdbc.sql("""
-                SELECT id, nombre, tipo, categoria_id, precio, existencias, archivada_en FROM recompensa
+                SELECT id, nombre, tipo, categoria_id, precio, existencias, archivada_en, suscripcion FROM recompensa
                  WHERE id = ? AND familia_id = ? FOR UPDATE""")
                 .params(recompensaId, familiaId)
                 .query((rs, i) -> new Recompensa(rs.getLong("id"), rs.getString("nombre"),
                         TipoRecompensa.valueOf(rs.getString("tipo")), rs.getLong("categoria_id"), rs.getLong("precio"),
-                        (Integer) rs.getObject("existencias"), rs.getObject("archivada_en") != null))
+                        (Integer) rs.getObject("existencias"), rs.getObject("archivada_en") != null,
+                        rs.getBoolean("suscripcion")))
                 .optional().orElseThrow(ErrorApi::noEncontrado);
     }
 

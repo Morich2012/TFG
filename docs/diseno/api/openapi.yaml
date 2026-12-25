@@ -1631,6 +1631,85 @@ paths:
         '409': { $ref: '#/components/responses/EstadoInvalido' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/suscripciones:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Tienda]
+      operationId: listarSuscripciones
+      summary: Suscripciones (un hijo ve solo las suyas)
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: estado
+          in: query
+          description: Sin estado, las no canceladas.
+          schema: { type: string, enum: [ACTIVA, PAUSADA, CANCELADA] }
+        - name: hijoId
+          in: query
+          description: Solo para adultos; un hijo siempre ve las suyas.
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Suscripciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Suscripcion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Tienda]
+      operationId: suscribirse
+      summary: El hijo se suscribe a una recompensa semanal
+      description: |
+        Cobra la primera semana (una compra normal) y después cada lunes al precio del momento.
+        Si un lunes no le llega el saldo, la suscripción queda PAUSADA. 409 si la recompensa no
+        es una suscripción o ya está suscrito; SALDO_INSUFICIENTE si no puede pagar la primera semana.
+      x-roles: [HIJO]
+      x-mecanica: SUSCRIPCIONES
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SuscripcionPeticion' }
+      responses:
+        '201':
+          description: Suscrito, con la cabecera `Location`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Suscripcion' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/suscripciones/{suscripcionId}/estado:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: suscripcionId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Tienda]
+      operationId: cambiarEstadoSuscripcion
+      summary: Darse de baja (hijo o adulto) o reactivar una pausada (el hijo, pagando la semana)
+      description: |
+        La baja no devuelve la semana pagada. Si el hijo se da de baja de una suscripción que ya
+        había pagado, gana el logro «Sin ataduras».
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EstadoSuscripcion' }
+      responses:
+        '200':
+          description: Suscripción actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Suscripcion' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /familias/{familiaId}/canjes:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2711,6 +2790,10 @@ components:
         existencias: { type: [integer, 'null'], minimum: 0, description: null = ilimitadas }
         icono: { type: string }
         plantillaId: { $ref: '#/components/schemas/Id' }
+        suscripcion:
+          type: boolean
+          default: false
+          description: El precio es por semana y el hijo se suscribe en vez de comprar (mecánica SUSCRIPCIONES).
       oneOf:
         - required: [precio]
         - required: [precioEuros]
@@ -2728,6 +2811,7 @@ components:
         existencias: { type: [integer, 'null'] }
         icono: { type: string }
         archivada: { type: boolean }
+        suscripcion: { type: boolean, description: El precio es semanal }
     PrecioHistorico:
       type: object
       properties:
@@ -2780,6 +2864,32 @@ components:
         disponible: { type: boolean, description: Ya ha pasado la espera }
         estado: { type: string, enum: [ESPERANDO, COMPRADO, DESCARTADO] }
         compraId: { type: [integer, 'null'], format: int64 }
+    Suscripcion:
+      type: object
+      required: [id, hijoId, recompensaId, nombreRecompensa, precioSemanal, alMes, alAnio, estado, proximoCobro]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        hijoId: { $ref: '#/components/schemas/Id' }
+        recompensaId: { $ref: '#/components/schemas/Id' }
+        nombreRecompensa: { type: string }
+        precioSemanal: { $ref: '#/components/schemas/Monedas' }
+        alMes: { type: integer, format: int64, description: 'precioSemanal × 52 / 12, redondeado' }
+        alAnio: { type: integer, format: int64, description: precioSemanal × 52 }
+        estado: { type: string, enum: [ACTIVA, PAUSADA, CANCELADA] }
+        proximoCobro: { type: string, format: date, description: Lunes del próximo cobro }
+        creadaEn: { type: string, format: date-time }
+        cobros: { type: integer, description: Semanas pagadas }
+        gastado: { $ref: '#/components/schemas/Monedas0' }
+    SuscripcionPeticion:
+      type: object
+      required: [recompensaId]
+      properties:
+        recompensaId: { $ref: '#/components/schemas/Id' }
+    EstadoSuscripcion:
+      type: object
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [ACTIVA, CANCELADA] }
     DeseoPeticion:
       type: object
       required: [recompensaId]

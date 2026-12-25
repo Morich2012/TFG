@@ -24,7 +24,8 @@ public record RecompensaPeticion(
         @DecimalMin(value = "0.01") @Digits(integer = 6, fraction = 2) BigDecimal precioEuros,
         @PositiveOrZero Integer existencias,
         @Size(min = 1, max = 40) String icono,
-        @Positive Long plantillaId) {
+        @Positive Long plantillaId,
+        Boolean suscripcion) {
 
     @AssertTrue(message = "indica el precio en monedas o en euros, pero no los dos")
     public boolean isUnSoloPrecio() {

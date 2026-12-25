@@ -58,10 +58,11 @@ public class ServicioRecompensas {
         String icono = p.icono() != null ? p.icono() : iconoDePlantilla(p.plantillaId());
         long id = jdbc.sql("""
                 INSERT INTO recompensa (familia_id, nombre, descripcion, tipo, categoria_id, precio, existencias,
-                                        icono, creada_por)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""")
+                                        icono, creada_por, suscripcion)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id""")
                 .params(u.familiaId(), p.nombre().strip(), vacioANull(p.descripcion()), p.tipo().name(),
-                        p.categoriaId(), precio, p.existencias(), icono, u.miembroId())
+                        p.categoriaId(), precio, p.existencias(), icono, u.miembroId(),
+                        Boolean.TRUE.equals(p.suscripcion()))
                 .query(Long.class).single();
         guardarPrecio(id, precio, "ALTA");
         return obtener(u.familiaId(), id);
@@ -87,7 +88,8 @@ public class ServicioRecompensas {
                        descripcion = COALESCE(:descripcion, descripcion), tipo = COALESCE(:tipo, tipo),
                        categoria_id = COALESCE(:categoria, categoria_id), precio = COALESCE(:precio, precio),
                        precio_exacto = CASE WHEN CAST(:precio AS BIGINT) IS NULL THEN precio_exacto END,
-                       existencias = COALESCE(:existencias, existencias), icono = COALESCE(:icono, icono)
+                       existencias = COALESCE(:existencias, existencias), icono = COALESCE(:icono, icono),
+                       suscripcion = COALESCE(:suscripcion, suscripcion)
                  WHERE id = :id AND familia_id = :familia""")
                 .param("nombre", c.nombre() == null ? null : c.nombre().strip())
                 .param("descripcion", c.descripcion())
@@ -96,6 +98,7 @@ public class ServicioRecompensas {
                 .param("precio", precio)
                 .param("existencias", c.existencias())
                 .param("icono", c.icono())
+                .param("suscripcion", c.suscripcion())
                 .param("id", recompensaId).param("familia", u.familiaId())
                 .update();
         if (precio != null && precio != actual.precio()) {
@@ -113,6 +116,9 @@ public class ServicioRecompensas {
         if (filas == 0) {
             throw ErrorApi.noEncontrado();
         }
+        // Lo que ya no está en la tienda deja de cobrarse.
+        jdbc.sql("UPDATE suscripcion SET estado = 'CANCELADA', cancelada_en = now() WHERE recompensa_id = ? AND estado <> 'CANCELADA'")
+                .param(recompensaId).update();
     }
 
     @Transactional(readOnly = true)
@@ -172,7 +178,7 @@ public class ServicioRecompensas {
     }
 
     private static final String SELECT_RECOMPENSA = """
-            SELECT r.id, r.nombre, r.descripcion, r.tipo, r.precio, r.existencias, r.icono, r.archivada_en,
+            SELECT r.id, r.nombre, r.descripcion, r.tipo, r.precio, r.existencias, r.icono, r.archivada_en, r.suscripcion,
                    c.id AS cat_id, c.nombre AS cat_nombre, c.icono AS cat_icono, f.monedas_por_euro
               FROM recompensa r
               JOIN categoria c ON c.id = r.categoria_id
@@ -185,6 +191,7 @@ public class ServicioRecompensas {
                 TipoRecompensa.valueOf(rs.getString("tipo")),
                 new CategoriaDto(rs.getLong("cat_id"), rs.getString("cat_nombre"), rs.getString("cat_icono")),
                 precio, TipoDeCambio.aEuros(precio, rs.getInt("monedas_por_euro")),
-                (Integer) rs.getObject("existencias"), rs.getString("icono"), rs.getObject("archivada_en") != null);
+                (Integer) rs.getObject("existencias"), rs.getString("icono"), rs.getObject("archivada_en") != null,
+                rs.getBoolean("suscripcion"));
     }
 }

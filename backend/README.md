@@ -53,7 +53,13 @@ de la paga activa y uno abierto a la vez), `resolverAdelanto` (el adulto lo apru
 del banco al monedero, o lo rechaza) y `listarAdelantos`. La siguiente paga entra rebajada en lo adelantado más
 un 10 % de comisión redondeado hacia arriba (primero de la parte del monedero, luego de la de la hucha) y su
 concepto lo dice («menos 11 del adelanto»). Sin logro: pedir prestado no se premia. Tabla `adelanto_paga` en
-`V14`: **88 de 88**.
+`V14`: **88 de 88**. Las **suscripciones** (`SUSCRIPCIONES`, «gasto recurrente», `V15`): el adulto marca una
+recompensa como suscripción (`suscripcion: true`, precio semanal); `suscribirse` cobra la primera semana y el
+liquidador horario cobra cada lunes al precio del momento (`ServicioSuscripciones.cobrarFamilia`). Cada cobro es
+una compra normal (con `compra.suscripcion_id`) que el adulto entrega. Sin saldo o sin existencias pasa a
+`PAUSADA` (no se crean deudas) y el hijo la reactiva pagando la semana; `cambiarEstadoSuscripcion` da de baja
+(logro «Sin ataduras» si ya había pagado alguna semana). Retirar la recompensa cancela sus suscripciones. La
+respuesta trae `alMes` (×52/12) y `alAnio` (×52): **91 de 91**.
 
 ## Cómo ejecutarlo
 
@@ -150,7 +156,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria, V13 lista de deseos, V14 adelanto de paga, V15 suscripciones
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual

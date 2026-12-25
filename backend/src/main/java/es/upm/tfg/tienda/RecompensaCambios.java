@@ -22,7 +22,8 @@ public record RecompensaCambios(
         @Positive Long precio,
         @DecimalMin(value = "0.01") @Digits(integer = 6, fraction = 2) BigDecimal precioEuros,
         @PositiveOrZero Integer existencias,
-        @Size(min = 1, max = 40) String icono) {
+        @Size(min = 1, max = 40) String icono,
+        Boolean suscripcion) {
 
     @AssertTrue(message = "indica el precio en monedas o en euros, pero no los dos")
     public boolean isUnSoloPrecio() {
@@ -31,6 +32,6 @@ public record RecompensaCambios(
 
     boolean vacio() {
         return nombre == null && descripcion == null && tipo == null && categoriaId == null && precio == null
-                && precioEuros == null && existencias == null && icono == null;
+                && precioEuros == null && existencias == null && icono == null && suscripcion == null;
     }
 }

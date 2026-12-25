@@ -208,6 +208,41 @@ public final class Dto {
         public Double precioEuros;
         public Integer existencias;
         public String icono;
+        /** El precio es por semana: se suscribe en vez de comprar. */
+        public boolean suscripcion;
+    }
+
+    /** Esquema Suscripcion. estado: ACTIVA, PAUSADA o CANCELADA. */
+    public static class Suscripcion {
+        public long id;
+        public long hijoId;
+        public long recompensaId;
+        public String nombreRecompensa;
+        public long precioSemanal;
+        public long alMes;
+        public long alAnio;
+        public String estado;
+        public String proximoCobro;
+        public int cobros;
+        public long gastado;
+    }
+
+    /** Cuerpo de POST /suscripciones. */
+    public static class NuevaSuscripcion {
+        public final long recompensaId;
+
+        public NuevaSuscripcion(long recompensaId) {
+            this.recompensaId = recompensaId;
+        }
+    }
+
+    /** Esquema EstadoSuscripcion: ACTIVA o CANCELADA. */
+    public static class EstadoSuscripcion {
+        public final String estado;
+
+        public EstadoSuscripcion(String estado) {
+            this.estado = estado;
+        }
     }
 
     /** Esquema PlantillaRecompensa (RF-37). precioEuros solo viene en las de dinero real. */
@@ -438,9 +473,11 @@ public final class Dto {
         public final long precio;
         public final Long plantillaId;
         public final String icono;
+        public final boolean suscripcion;
 
         public NuevaRecompensa(String nombre, String tipo, long categoriaId, long precio, Long plantillaId,
-                String icono) {
+                String icono, boolean suscripcion) {
+            this.suscripcion = suscripcion;
             this.icono = icono;
             this.nombre = nombre;
             this.tipo = tipo;
@@ -689,6 +726,7 @@ public final class Dto {
         public Long categoriaId;
         public Long precio;
         public String icono;
+        public Boolean suscripcion;
     }
 
     /** Esquema HuchaCambios: solo se envían los campos que no son null. */

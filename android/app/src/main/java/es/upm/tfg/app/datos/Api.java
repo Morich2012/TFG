@@ -150,6 +150,16 @@ public interface Api {
     Call<Dto.Adelanto> resolverAdelanto(@Path("familiaId") long familiaId, @Path("adelantoId") long adelantoId,
             @Body Dto.ResolucionAdelanto resolucion);
 
+    @GET("familias/{familiaId}/suscripciones")
+    Call<List<Dto.Suscripcion>> listarSuscripciones(@Path("familiaId") long familiaId, @Query("estado") String estado);
+
+    @POST("familias/{familiaId}/suscripciones")
+    Call<Dto.Suscripcion> suscribirse(@Path("familiaId") long familiaId, @Body Dto.NuevaSuscripcion peticion);
+
+    @PUT("familias/{familiaId}/suscripciones/{suscripcionId}/estado")
+    Call<Dto.Suscripcion> cambiarEstadoSuscripcion(@Path("familiaId") long familiaId,
+            @Path("suscripcionId") long suscripcionId, @Body Dto.EstadoSuscripcion estado);
+
     @GET("familias/{familiaId}/deseos")
     Call<List<Dto.Deseo>> listarDeseos(@Path("familiaId") long familiaId, @Query("estado") String estado);
 
