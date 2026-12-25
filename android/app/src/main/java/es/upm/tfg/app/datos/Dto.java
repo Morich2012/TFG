@@ -222,6 +222,55 @@ public final class Dto {
         }
     }
 
+    /** Esquema Bote: el bote común (mecánica ESTADO_FAMILIAR). */
+    public static class Bote {
+        public boolean configurado;
+        public String nombre;
+        public int porcentaje;
+        public Long meta;
+        public long saldo;
+        public long totalAportado;
+        public List<Aportacion> aportaciones;
+        public List<Gasto> gastos;
+
+        public static class Aportacion {
+            public long miembroId;
+            public String nombre;
+            public long total;
+        }
+
+        public static class Gasto {
+            public long movimientoId;
+            public String concepto;
+            public long importe;
+            public String fecha;
+        }
+    }
+
+    /** Esquema BoteConfig. */
+    public static class ConfigBote {
+        public final String nombre;
+        public final int porcentaje;
+        public final Long meta;
+
+        public ConfigBote(String nombre, int porcentaje, Long meta) {
+            this.nombre = nombre;
+            this.porcentaje = porcentaje;
+            this.meta = meta;
+        }
+    }
+
+    /** Esquema GastoBote. */
+    public static class GastoBote {
+        public final long importe;
+        public final String concepto;
+
+        public GastoBote(long importe, String concepto) {
+            this.importe = importe;
+            this.concepto = concepto;
+        }
+    }
+
     /** Esquema Comparacion: la del día. respuesta, acertada y correcta, null hasta responder. */
     public static class Comparacion {
         public long id;

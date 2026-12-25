@@ -352,6 +352,10 @@ app/src/main/java/es/upm/tfg/app/
   «¡Ojo! Sale más caro»), elige al comprar entre una unidad o el pack, y la pausa le pregunta si va a usar las 5.
   Arriba de la tienda tiene el reto del día «¿cuál sale más barato?»: al responder le explica el truco (dividir el
   precio entre las unidades) y, si acierta, gana 10 puntos (`Packs`, con su prueba).
+- **Bote común** (25 dic): el adulto lo crea desde Tareas («Bote común (impuesto sobre tareas)»): para qué es,
+  qué porcentaje se retiene de cada tarea y una meta. El hijo con la mecánica lo abre desde Yo y ve «de cada tarea
+  que te pagan, el 10 % va al bote: de una tarea de 10, 1 moneda», la barra hasta la meta, quién ha aportado y en
+  qué se ha gastado. Solo el adulto lo gasta (`BoteActivity`, `BoteViewModel`).
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).

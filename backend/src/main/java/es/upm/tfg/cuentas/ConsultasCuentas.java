@@ -61,7 +61,7 @@ public class ConsultasCuentas {
             sql.append(" AND c.tipo = :tipo");
             p.put("tipo", tipo.name());
         } else {
-            sql.append(" AND c.tipo <> 'BANCO'");
+            sql.append(" AND c.tipo NOT IN ('BANCO', 'BOTE')");
         }
         sql.append(" ORDER BY c.titular_id NULLS FIRST, c.tipo DESC, c.id");
         return jdbc.sql(sql.toString()).params(p).query(ConsultasCuentas::cuenta).list();

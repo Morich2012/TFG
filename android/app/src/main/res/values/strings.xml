@@ -959,4 +959,33 @@
     <string name="comparacion_fallo">Era la %1$s: sale a %2$s cada uno y la otra a %3$s. El truco: divide el precio entre las unidades. Mañana, otra.</string>
     <string name="comparacion_hecha_bien">¡Acertaste! Era la %1$s. Mañana, otra.</string>
     <string name="comparacion_hecha_mal">Era la %1$s. Mañana, otra.</string>
+
+    <!-- El Estado familiar: bote común -->
+    <string name="titulo_bote">Bote común</string>
+    <string name="titulo_bote_adulto">Bote común (impuesto sobre tareas)</string>
+    <string name="bote_crear">Crear el bote común</string>
+    <string name="bote_cambiar">Cambiar porcentaje o meta</string>
+    <string name="bote_gastar">Gastar el bote</string>
+    <string name="bote_aportaciones">Quién ha aportado</string>
+    <string name="bote_gastos">En qué se ha gastado</string>
+    <string name="bote_sin_aportaciones">Aún nadie ha aportado: llegará con las próximas tareas pagadas.</string>
+    <string name="bote_sin_gastos">Todavía no se ha gastado nada.</string>
+    <string name="bote_sin_crear_adulto">Crea un bote para algo que disfrutéis todos (una cena, una excursión) y elige qué parte de cada tarea pagada va a él. Así tus hijos ven para qué sirven los impuestos.</string>
+    <string name="bote_sin_crear_hijo">Tu familia aún no tiene bote común. Cuando lo cree, una parte de lo que te paguen por las tareas irá a algo que disfrutaréis todos.</string>
+    <string name="bote_explicacion_adulto">De cada tarea que pagas a los hijos con esta mecánica se retiene el %1$s %%: de una tarea de 10, %2$s.</string>
+    <string name="bote_explicacion_hijo">De cada tarea que te pagan, el %1$s %% va al bote: de una tarea de 10, %2$s. Es como un impuesto: no es para nadie en concreto, sino para algo de todos.</string>
+    <string name="bote_parado">Ahora no se retiene nada de las tareas.</string>
+    <string name="bote_meta_falta">Faltan %1$s para la meta (%2$s).</string>
+    <string name="bote_meta_cumplida">¡Meta conseguida (%1$s)! Ya se puede gastar.</string>
+    <string name="bote_quien_decide">Lo que hay en el bote lo deciden los adultos, como el dinero de los impuestos lo decide el gobierno.</string>
+    <string name="bote_ayuda">Un porcentaje de entre 0 y 50. Se redondea hacia abajo: con un 10 %, una tarea de 5 no paga nada.</string>
+    <string name="bote_nombre">Para qué es (p. ej. Cena de pizza)</string>
+    <string name="bote_porcentaje">Porcentaje de cada tarea</string>
+    <string name="bote_meta">Meta en monedas (opcional)</string>
+    <string name="bote_porcentaje_error">De 0 a 50</string>
+    <string name="bote_guardado">Guardado: desde ahora se retiene el %1$d %% de cada tarea.</string>
+    <string name="bote_sin_impuesto">Guardado: ya no se retiene nada de las tareas.</string>
+    <string name="bote_gastar_explicacion">En el bote hay %1$s. Lo gastado pasa a la familia y lo compráis fuera de la app; tus hijos verán en qué se ha usado.</string>
+    <string name="bote_no_llega">En el bote solo hay %1$s</string>
+    <string name="bote_gastado">Gastado: %2$s en «%1$s». Los hijos que aportaron ganan el logro «Lo que es de todos».</string>
 </resources>

@@ -915,6 +915,78 @@ paths:
         '409': { $ref: '#/components/responses/SaldoInsuficiente' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/bote:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Cuentas]
+      operationId: obtenerBote
+      summary: El bote común de la familia, con lo que ha aportado cada hijo
+      description: |
+        Mecánica ESTADO_FAMILIAR («impuestos y bienes comunes»). Lo ve toda la familia.
+        `configurado` es false hasta que un adulto lo crea.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      x-mecanica: ESTADO_FAMILIAR
+      responses:
+        '200':
+          description: El bote
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bote' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    put:
+      tags: [Cuentas]
+      operationId: configurarBote
+      summary: Crea el bote o cambia su nombre, el porcentaje que se retiene y la meta
+      description: |
+        Desde entonces, de cada tarea aprobada a un hijo con la mecánica se retiene el porcentaje
+        (hacia abajo) en un movimiento IMPUESTO del monedero al bote, en la misma transacción que
+        el pago. Con 0 no se retiene nada.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BoteConfig' }
+      responses:
+        '200':
+          description: El bote actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bote' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /familias/{familiaId}/bote/gastos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    post:
+      tags: [Cuentas]
+      operationId: gastarBote
+      summary: Un adulto gasta parte del bote en algo para todos
+      description: |
+        Movimiento GASTO_COMUN del bote al banco (lo comprado se paga fuera de la app). Cada hijo
+        que ha aportado recibe el logro «Lo que es de todos».
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GastoBote' }
+      responses:
+        '200':
+          description: El bote tras el gasto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bote' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/SaldoInsuficiente' }
+
   /familias/{familiaId}/donaciones:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2437,12 +2509,12 @@ components:
       description: Dinero y transacciones, Planificación y gestión, Riesgo y recompensa, Panorama financiero.
     TipoCuenta:
       type: string
-      enum: [BANCO, MONEDERO, HUCHA]
+      enum: [BANCO, MONEDERO, HUCHA, BOTE]
     TipoMovimiento:
       type: string
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
              BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
-             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO]
+             RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO, IMPUESTO, GASTO_COMUN]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -3164,6 +3236,49 @@ components:
       required: [recompensaId]
       properties:
         recompensaId: { $ref: '#/components/schemas/Id' }
+    Bote:
+      type: object
+      required: [configurado, porcentaje, saldo, totalAportado, aportaciones, gastos]
+      properties:
+        configurado: { type: boolean }
+        nombre: { type: [string, 'null'], examples: [Cena de pizza] }
+        porcentaje: { type: integer, minimum: 0, maximum: 50 }
+        meta: { type: [integer, 'null'], format: int64 }
+        saldo: { $ref: '#/components/schemas/Monedas' }
+        totalAportado: { type: integer, format: int64, description: Suma de todos los impuestos, también lo ya gastado }
+        aportaciones:
+          type: array
+          items:
+            type: object
+            required: [miembroId, nombre, total]
+            properties:
+              miembroId: { $ref: '#/components/schemas/Id' }
+              nombre: { type: string }
+              total: { type: integer, format: int64 }
+        gastos:
+          type: array
+          description: Los 10 últimos
+          items:
+            type: object
+            required: [movimientoId, concepto, importe, fecha]
+            properties:
+              movimientoId: { $ref: '#/components/schemas/Id' }
+              concepto: { type: string }
+              importe: { type: integer, format: int64 }
+              fecha: { type: string, format: date-time }
+    BoteConfig:
+      type: object
+      required: [nombre, porcentaje]
+      properties:
+        nombre: { type: string, maxLength: 60 }
+        porcentaje: { type: integer, minimum: 0, maximum: 50 }
+        meta: { $ref: '#/components/schemas/Monedas' }
+    GastoBote:
+      type: object
+      required: [importe, concepto]
+      properties:
+        importe: { $ref: '#/components/schemas/Monedas' }
+        concepto: { type: string, maxLength: 80 }
     Donacion:
       type: object
       required: [id, hijoId, huchaId, causa, cantidad, importeCentimos, estado]
