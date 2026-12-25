@@ -196,3 +196,32 @@ de tipos de cuenta y de movimiento:
 | Clan | `evento_muro`, `mensaje`, `participacion` | Tipo de cuenta `MEGAHUCHA` |
 | Aprende | `video`, `visualizacion`, `pregunta_video` | Ninguno |
 | Personalización | `elemento_perfil`, `elemento_miembro` | Ninguno |
+
+## 6. Ampliaciones hechas (V12 a V20)
+
+Borrador. Al final de la iteración 4 se han añadido estas mecánicas, cada una con su migración. Como
+se preveía, el núcleo solo cambia al ampliar los `CHECK` de tipos de cuenta y de movimiento (y la
+función `movimiento_aplicar_saldos()`, que fija el sentido de cada tipo). El esquema completo está en
+[esquema.sql](esquema.sql).
+
+| Migración | Mecánica | Tablas y columnas | Cambio en el núcleo |
+|---|---|---|---|
+| V12 | Hucha solidaria | `cuenta.causa`, `donacion` | Movimiento `DONACION` (hucha → banco) |
+| V13 | Lista de deseos | `deseo`, `familia.dias_espera_deseos` | Ninguno |
+| V14 | Adelanto de paga | `adelanto_paga` | Movimiento `ADELANTO_PAGA` (banco → monedero) |
+| V15 | Suscripciones | `suscripcion`, `recompensa.suscripcion`, `compra.suscripcion_id` | Ninguno (cada cobro es una compra) |
+| V16 | Mis servicios | `servicio`, `contrato_servicio` | Movimiento `SERVICIO` (banco → monedero) |
+| V17 | Oferta y demanda | Ninguna (usa `recompensa.existencias`) | Ninguno |
+| V18 | Comparar precios | `recompensa.pack_unidades`, `recompensa.pack_precio`, `compra.unidades`, `comparacion` | Ninguno |
+| V19 | El Estado familiar | `bote_comun` | Tipo de cuenta `BOTE` (de la familia, sin titular); movimientos `IMPUESTO` (monedero → bote) y `GASTO_COMUN` (bote → banco) |
+| V20 | Préstamos entre hermanos | `prestamo` | Movimientos `PRESTAMO` y `DEVOLUCION_PRESTAMO` (monedero → monedero) |
+
+Reglas de cálculo nuevas:
+
+| Regla | Definición |
+|---|---|
+| Escasez | Con 1 o 2 existencias, precio = `ceil(precio × 1,2)` para los hijos con `OFERTA_DEMANDA`; el precio guardado no cambia |
+| Precio unitario | Se compara sin decimales: A es más barata si `precio_a × unidades_b < precio_b × unidades_a`. La comparación del día nunca empata (`comparacion_sin_empate`) |
+| Impuesto | `floor(pago × porcentaje / 100)`, con porcentaje de 0 a 50, en la misma transacción que el pago de la tarea |
+| Préstamo | Intereses en monedas, como mucho la mitad de lo prestado (`prestamo_intereses_max`); plazo de 1 a 60 días. En la fecha se cobra todo o nada; si no hay saldo queda `VENCIDO` y se reintenta cada hora |
+| Suscripción | Se cobra cada lunes; 52 semanas al año y `round(semanal × 52 / 12)` al mes. Sin saldo o sin existencias se pausa (no hay deudas) |
