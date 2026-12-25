@@ -23,6 +23,7 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -69,11 +70,8 @@ public class AvisosWorker extends Worker {
         // Por miembro: si en el móvil entra otra persona, empieza a contar desde ese momento.
         String claveDesde = "desde_" + sesion.miembroId;
         String claveVistos = "vistos_" + sesion.miembroId;
-        String desde = prefs.getString(claveDesde, null);
-        if (desde == null) {
-            prefs.edit().putString(claveDesde, Instant.now().toString()).apply();
-            return Result.success();
-        }
+        // La primera vez, lo de los últimos 15 minutos (desde que entró), no todo lo antiguo.
+        String desde = prefs.getString(claveDesde, Instant.now().minus(15, ChronoUnit.MINUTES).toString());
         try {
             retrofit2.Response<List<Dto.Aviso>> r = app.cliente().api().listarAvisos(sesion.familiaId, desde).execute();
             if (!r.isSuccessful() || r.body() == null) {
