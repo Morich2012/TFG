@@ -72,7 +72,7 @@
     <string name="agotada">Agotada</string>
     <string name="comprar">Comprar</string>
     <string name="comprar_titulo">¿Comprar %1$s por %2$s?</string>
-    <string name="comprar_antes_despues">Ahora tienes %1$s en el monedero; después te quedarían %2$s.</string>
+    <string name="comprar_antes_despues">Ahora tienes %1$s en el monedero; después tendrías %2$s.</string>
     <string name="comprar_retraso">Si lo compras, llenarías «%1$s» %2$s más tarde, hacia el %3$s.</string>
     <string name="comprar_pregunta">¿Lo necesitas o solo te apetece ahora?</string>
     <string name="precio_en_tareas">Cuesta lo mismo que %1$s «%2$s»</string>
@@ -513,7 +513,7 @@
     <string name="presupuesto_futuro">Hasta el lunes puedes cambiarlo como quieras.</string>
     <string name="presupuesto_no_cuenta">Lo hiciste cuando ya habías gastado algo, así que esta semana no da experiencia. ¡La próxima, planifica antes!</string>
     <string name="presupuesto_gastado">%1$s de %2$s</string>
-    <string name="presupuesto_queda">Te quedan %1$s.</string>
+    <string name="presupuesto_queda">Te queda: %1$s.</string>
     <string name="presupuesto_cuidado">¡Cuidado, queda poco!</string>
     <string name="presupuesto_te_pasas">Te has pasado por %1$s.</string>
     <string name="presupuesto_sin_partida">No estaba en tu presupuesto.</string>
@@ -534,14 +534,14 @@
     <string name="consejo_nada">Reparte tu dinero en sobres: así decides antes en qué lo vas a gastar.</string>
     <string name="consejo_mas_de_lo_que_tienes">Has puesto en los sobres %1$s más de lo que tienes. ¿Qué sobre puedes bajar?</string>
     <string name="consejo_olvida">La semana pasada gastaste %2$s en «%1$s» y ahora ese sobre está vacío. ¿Seguro que no lo necesitarás?</string>
-    <string name="consejo_sobra">Te sobran %1$s sin repartir: se quedan para ahorrar. ¡Bien pensado!</string>
+    <string name="consejo_sobra">Lo que no has repartido (%1$s) se queda para ahorrar. ¡Bien pensado!</string>
     <string name="consejo_justo">Lo has repartido todo. Recuerda que también puedes dejar algo para ahorrar.</string>
     <string name="resumen_semana">Llevas gastado %1$s de %2$s esta semana. %3$s</string>
     <plurals name="quedan_dias">
         <item quantity="one">Hoy es el último día.</item>
         <item quantity="other">Te quedan %1$d días.</item>
     </plurals>
-    <string name="sobre_casi_vacio">¡Ojo! Solo te quedan %1$s en «%2$s» hasta el lunes.</string>
+    <string name="sobre_casi_vacio">¡Ojo! En «%2$s» solo tienes %1$s hasta el lunes.</string>
     <string name="sobre_pasado">Te has pasado %1$s en «%2$s». No pasa nada: la semana que viene puedes darle más a este sobre o gastar un poco menos.</string>
     <string name="sobre_sin_partida">Has gastado %1$s en «%2$s», que no tenía sobre. La próxima semana, ¿le haces uno?</string>
     <string name="cierre_cumplido">¡La semana pasada cumpliste todos tus sobres! Lo que no gastaste sigue siendo tuyo.</string>
@@ -640,7 +640,7 @@
     <string name="transferir_idea_regalo">Mi parte del regalo</string>
     <string name="transferir_idea_devolver">Te devuelvo lo que me prestaste</string>
     <string name="transferir_idea_medias">Para comprarlo a medias</string>
-    <string name="transferir_ardilla_inicio">Elige a quién y cuántas monedas. Te quedan %1$s en el monedero.</string>
+    <string name="transferir_ardilla_inicio">Elige a quién y cuántas monedas. En el monedero tienes %1$s.</string>
     <string name="transferir_ardilla_queda">Si envías %1$s a %2$s, te quedarán %3$s.</string>
     <string name="transferir_ardilla_todo">Si envías %1$s a %2$s, te quedarás sin monedas en el monedero. ¿Seguro que no necesitas nada esta semana?</string>
     <string name="transferir_ardilla_falta">No tienes tantas: te %1$s. Puedes enviar como mucho %2$s.</string>
@@ -768,7 +768,7 @@
     <string name="tarro_descripcion">Tarro de %1$s, lleno al %2$d %%.</string>
     <string name="tarro_toca">%1$s Toca para probar otros ritmos.</string>
     <string name="tarro_lleno">¡Tarro lleno! Puedes seguir ahorrando o sacar las monedas para lo que querías.</string>
-    <string name="tarro_ritmo_paga">Con tu paga entran %1$s a la semana: lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
+    <string name="tarro_ritmo_paga">Tu paga mete %1$s a la semana: lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
     <string name="tarro_ritmo">A tu ritmo de %1$s a la semana lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
     <string name="tarro_sin_ritmo">Estas semanas no has metido nada aquí. Toca el tarro y mira cuándo lo llenarías con un poco cada semana.</string>
     <string name="tarro_lejos">A este ritmo tardarías más de un año. Toca el tarro y prueba a meter un poco más cada semana.</string>
@@ -791,7 +791,7 @@
     <string name="presupuesto_no_cuenta_adulto">Lo hizo cuando ya había gastado algo, así que esta semana no le da experiencia.</string>
     <string name="presupuesto_sin_partida_adulto">No estaba en su presupuesto.</string>
     <string name="presupuesto_te_pasas_adulto">Se ha pasado por %1$s.</string>
-    <string name="presupuesto_queda_adulto">Le quedan %1$s.</string>
+    <string name="presupuesto_queda_adulto">Le queda: %1$s.</string>
     <string name="reto_lleva_adulto">Lleva %1$s de %2$s.</string>
     <string name="reto_dentro_presupuesto_adulto">Va dentro de su presupuesto.</string>
     <string name="reto_fuera_presupuesto_adulto">Ahora mismo está fuera de su presupuesto (o no lo ha hecho).</string>
@@ -817,7 +817,7 @@
     <string name="donar">Donar</string>
     <string name="donar_de">Donar de «%1$s»</string>
     <string name="donar_explicacion">Tienes %1$s en la hucha. Lo que dones ya no será tuyo: tus padres llevarán el dinero a «%2$s» y pueden poner otro tanto.</string>
-    <string name="donar_ayuda">Son %1$s para «%2$s»</string>
+    <string name="donar_ayuda">Equivale a %1$s para «%2$s»</string>
     <string name="donar_no_exacto">Esa cantidad no da céntimos exactos: prueba con otra</string>
     <string name="donacion_hecha">Has donado %1$s a «%2$s». Cuando tus padres la entreguen, la familia puede poner otro tanto. ¡Gracias por ayudar!</string>
     <string name="sacar_o_cerrar">Sacar o cerrar</string>
@@ -855,7 +855,7 @@
     <string name="adelanto_aprobado">Te adelantaron %1$s. Tu paga del %2$s llegará con %3$s menos. Hasta entonces no puedes pedir otro.</string>
     <string name="adelanto_proxima_paga">próximo día de paga</string>
     <string name="adelanto_cantidad">¿Cuántas monedas necesitas?</string>
-    <string name="adelanto_ayuda">Recibes %1$s ahora y el %2$s te quitan %3$s: te llegarán %4$s en vez de %5$s.</string>
+    <string name="adelanto_ayuda">Recibes %1$s ahora y el %2$s te quitan %3$s: cobrarás %4$s en vez de %5$s.</string>
     <string name="adelanto_maximo">Como mucho %1$s, la mitad de tu paga</string>
     <string name="adelanto_pedir">Pedir el adelanto</string>
     <string name="adelanto_confirmar_titulo">Pedir prestado: %1$s</string>
@@ -864,4 +864,7 @@
     <string name="pendiente_adelanto">%1$s pide un adelanto de %2$s</string>
     <string name="pendiente_adelanto_detalle">Se descontará de su próxima paga con %1$s de comisión: %2$s en total.</string>
     <string name="rechazar">Rechazar</string>
+    <string name="donacion_pendiente">Última donación: %1$s. Tus padres aún tienen que entregarla.</string>
+    <string name="donacion_entregada">Última donación: %1$s, ya entregada. ¡Gracias!</string>
+    <string name="donacion_duplicada">Última donación: %1$s, y tus padres pusieron otros %2$s. ¡En total, %3$s!</string>
 </resources>

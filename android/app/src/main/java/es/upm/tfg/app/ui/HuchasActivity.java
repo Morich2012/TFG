@@ -164,6 +164,10 @@ public class HuchasActivity extends AppCompatActivity {
             StringBuilder detalle = new StringBuilder();
             if (h.solidaria()) {
                 detalle.append(getString(R.string.solidaria_para, h.causa)).append('\n');
+                Dto.Donacion d = e.donaciones.get(h.id);
+                if (d != null) {
+                    detalle.append(donacion(d)).append('\n');
+                }
             }
             detalle.append(h.saldo >= meta ? getString(R.string.meta_conseguida)
                     : getString(R.string.te_faltan, Textos.faltan(this, meta - h.saldo)));
@@ -360,6 +364,18 @@ public class HuchasActivity extends AppCompatActivity {
                 .setTitle(h.nombre)
                 .setItems(opciones.toArray(new CharSequence[0]), (d, i) -> acciones.get(i).run())
                 .show();
+    }
+
+    /** La última donación: si los padres aún tienen que entregarla o cuánto pusieron ellos. */
+    private String donacion(Dto.Donacion d) {
+        if (!"ENTREGADA".equals(d.estado)) {
+            return getString(R.string.donacion_pendiente, Finanzas.euros(d.importeCentimos));
+        }
+        long familia = d.aportacionFamiliaCentimos == null ? 0 : d.aportacionFamiliaCentimos;
+        return familia > 0
+                ? getString(R.string.donacion_duplicada, Finanzas.euros(d.importeCentimos), Finanzas.euros(familia),
+                        Finanzas.euros(d.importeCentimos + familia))
+                : getString(R.string.donacion_entregada, Finanzas.euros(d.importeCentimos));
     }
 
     /** Donar de una hucha solidaria, viendo cuántos euros son. */

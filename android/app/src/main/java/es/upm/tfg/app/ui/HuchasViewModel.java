@@ -45,11 +45,14 @@ public class HuchasViewModel extends ModeloBase {
         final Map<Long, Double> ritmos;
         /** Huchas cuyo ritmo sale de la paga. */
         final Set<Long> conPaga;
+        /** La última donación de cada hucha solidaria (por id de hucha), pendiente o entregada. */
+        final Map<Long, Dto.Donacion> donaciones;
         final ErrorApi error;
 
         Estado(boolean cargando, long saldo, List<Dto.Cuenta> huchas, Dto.ReglaInteres interes, boolean puedeBloquear,
                 int bloqueoPbSemanal, boolean puedeDonar, int monedasPorEuro, Map<Long, Double> ritmos,
-                Set<Long> conPaga, ErrorApi error) {
+                Set<Long> conPaga, Map<Long, Dto.Donacion> donaciones, ErrorApi error) {
+            this.donaciones = Collections.unmodifiableMap(new HashMap<>(donaciones));
             this.puedeDonar = puedeDonar;
             this.monedasPorEuro = monedasPorEuro;
             this.cargando = cargando;
@@ -65,7 +68,7 @@ public class HuchasViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, saldo, huchas, interes, puedeBloquear, bloqueoPbSemanal, puedeDonar,
-                    monedasPorEuro, ritmos, conPaga, error);
+                    monedasPorEuro, ritmos, conPaga, donaciones, error);
         }
 
         boolean hayInteres() {
@@ -75,7 +78,7 @@ public class HuchasViewModel extends ModeloBase {
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(
             new Estado(false, 0, Collections.emptyList(), null, false, 0, false, 10, Collections.emptyMap(),
-                    Collections.emptySet(), null));
+                    Collections.emptySet(), Collections.emptyMap(), null));
 
     /** La hucha que acaba de llegar a su meta, para celebrarlo a pantalla completa. */
     private final MutableLiveData<UnaVez<Dto.Cuenta>> llena = new MutableLiveData<>();
@@ -104,7 +107,8 @@ public class HuchasViewModel extends ModeloBase {
         int[] mpe = {10};
         Dto.ReglaPaga[] paga = {null};
         Map<Long, List<Dto.Movimiento>> movimientos = new HashMap<>();
-        Espera espera = new Espera(6, error -> {
+        Map<Long, Dto.Donacion> donaciones = new HashMap<>();
+        Espera espera = new Espera(8, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
                 return;
@@ -118,8 +122,18 @@ public class HuchasViewModel extends ModeloBase {
                 }
             }
             estado.setValue(new Estado(false, saldo[0], huchas, interes[0], puedeBloquear[0], pb[0], puedeDonar[0], mpe[0],
-                    ritmos, conPaga, null));
+                    ritmos, conPaga, donaciones, null));
         });
+        for (String e : new String[] {"PENDIENTE", "ENTREGADA"}) {
+            cliente.enviar(cliente.api().listarDonaciones(familiaId, e), new Recoger<>(espera, lista -> {
+                for (Dto.Donacion d : lista) {
+                    Dto.Donacion antes = donaciones.get(d.huchaId);
+                    if (antes == null || antes.id < d.id) {
+                        donaciones.put(d.huchaId, d);
+                    }
+                }
+            }));
+        }
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));
         cliente.enviar(cliente.api().listarMecanicas(familiaId, miembroId), new Recoger<>(espera, lista -> {
             Dto.MecanicaMiembro m = Desbloqueos.buscar(lista, "HUCHA_BLOQUEADA");
