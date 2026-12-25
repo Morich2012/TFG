@@ -11,8 +11,8 @@ final class TextosReto {
     private TextosReto() {
     }
 
-    /** Cómo va, en palabras, con las cuentas del servidor. */
-    static String progreso(Context c, Dto.Reto r) {
+    /** Cómo va, en palabras, con las cuentas del servidor; en tercera persona si lo mira un adulto. */
+    static String progreso(Context c, Dto.Reto r, boolean adulto) {
         Dto.ProgresoReto p = r.progreso;
         if (p == null) {
             return null;
@@ -21,32 +21,44 @@ final class TextosReto {
         String texto;
         switch (r.tipo) {
             case "AHORRAR_CANTIDAD":
-                texto = c.getString(R.string.reto_lleva, Textos.monedas(c, valor), Textos.monedas(c, r.objetivo));
+                texto = c.getString(t(adulto, R.string.reto_lleva, R.string.reto_lleva_adulto),
+                        Textos.monedas(c, valor), Textos.monedas(c, r.objetivo));
                 break;
             case "COMPLETAR_TAREAS":
                 texto = c.getString(R.string.reto_lleva_tareas, valor, r.objetivo);
                 break;
             case "CUMPLIR_PRESUPUESTO":
-                texto = c.getString(p.vaBien ? R.string.reto_dentro_presupuesto : R.string.reto_fuera_presupuesto);
+                texto = c.getString(p.vaBien
+                        ? t(adulto, R.string.reto_dentro_presupuesto, R.string.reto_dentro_presupuesto_adulto)
+                        : t(adulto, R.string.reto_fuera_presupuesto, R.string.reto_fuera_presupuesto_adulto));
                 break;
             case "NO_GASTAR_EN_CATEGORIA":
-                texto = valor == 0 ? c.getString(R.string.reto_nada_gastado)
-                        : c.getString(R.string.reto_has_gastado, Textos.monedas(c, valor));
+                texto = valor == 0 ? c.getString(t(adulto, R.string.reto_nada_gastado, R.string.reto_nada_gastado_adulto))
+                        : c.getString(t(adulto, R.string.reto_has_gastado, R.string.reto_has_gastado_adulto), Textos.monedas(c, valor));
                 break;
             case "TASA_AHORRO":
-                texto = c.getString(R.string.reto_tasa, valor, r.objetivo);
+                texto = c.getString(t(adulto, R.string.reto_tasa, R.string.reto_tasa_adulto), valor, r.objetivo);
                 break;
             case "NO_TOCAR_HUCHA":
-                texto = c.getString(valor == 0 ? R.string.reto_huchas_intactas : R.string.reto_huchas_tocadas);
+                texto = c.getString(valor == 0
+                        ? t(adulto, R.string.reto_huchas_intactas, R.string.reto_huchas_intactas_adulto)
+                        : t(adulto, R.string.reto_huchas_tocadas, R.string.reto_huchas_tocadas_adulto));
                 break;
             case "SALDO_MINIMO":
-                texto = c.getString(R.string.reto_saldo_minimo, Textos.monedas(c, valor));
+                texto = c.getString(t(adulto, R.string.reto_saldo_minimo, R.string.reto_saldo_minimo_adulto),
+                        Textos.monedas(c, valor));
                 break;
             default:
-                texto = c.getString(R.string.reto_gastar_menos, Textos.monedas(c, valor),
-                        Textos.monedas(c, p.referencia == null ? 0 : p.referencia));
+                texto = c.getString(t(adulto, R.string.reto_gastar_menos, R.string.reto_gastar_menos_adulto),
+                        Textos.monedas(c, valor), Textos.monedas(c, p.referencia == null ? 0 : p.referencia));
         }
-        return texto + " " + c.getString(p.vaBien ? R.string.reto_va_bien : R.string.reto_va_mal);
+        return texto + " " + c.getString(p.vaBien ? t(adulto, R.string.reto_va_bien, R.string.reto_va_bien_adulto)
+                : t(adulto, R.string.reto_va_mal, R.string.reto_va_mal_adulto));
+    }
+
+    /** El texto para el hijo («Llevas…») o, si lo mira un adulto, su versión en tercera persona («Lleva…»). */
+    private static int t(boolean adulto, int hijo, int paraAdulto) {
+        return adulto ? paraAdulto : hijo;
     }
 
     /** Barra solo en los que tienen una cantidad que alcanzar. */

@@ -43,6 +43,14 @@ public final class Finanzas {
     }
 
     /**
+     * Lo mínimo que tiene que haber para que el interés de un periodo llegue a 1 moneda (el servidor
+     * redondea hacia abajo): con un 2 % hacen falta 50. 0 si no hay interés.
+     */
+    public static long minimoParaInteres(int tipoPb) {
+        return tipoPb <= 0 ? 0 : (10_000 + tipoPb - 1) / tipoPb;
+    }
+
+    /**
      * Saldo de la hucha tras {@code periodos} sin tocarla. En simple, cada periodo suma el interés
      * de lo aportado (saldo menos intereses ya cobrados); en compuesto, el del saldo entero.
      */

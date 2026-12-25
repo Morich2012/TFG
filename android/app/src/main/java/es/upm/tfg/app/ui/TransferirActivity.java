@@ -94,6 +94,7 @@ public class TransferirActivity extends AppCompatActivity {
             boolean sinHermanos = !e.cargando && e.error == null && e.hermanos.isEmpty();
             vista.sinHermanos.setVisibility(sinHermanos ? View.VISIBLE : View.GONE);
             vista.formulario.setVisibility(e.hermanos.isEmpty() ? View.GONE : View.VISIBLE);
+            vista.enviar.setVisibility(vista.formulario.getVisibility());
             pintarHermanos(e);
             pintarRapidas(e);
             comentar(e);
@@ -177,7 +178,7 @@ public class TransferirActivity extends AppCompatActivity {
         Dto.Miembro hermano = hermanoElegido(e);
         String texto;
         if (cantidad > e.saldo) {
-            texto = getString(R.string.transferir_ardilla_falta, Textos.monedas(this, cantidad - e.saldo),
+            texto = getString(R.string.transferir_ardilla_falta, Textos.faltan(this, cantidad - e.saldo),
                     Textos.monedas(this, e.saldo));
         } else if (cantidad <= 0 || hermano == null) {
             texto = getString(R.string.transferir_ardilla_inicio, Textos.monedas(this, e.saldo));
@@ -199,7 +200,7 @@ public class TransferirActivity extends AppCompatActivity {
         long cantidad = Dialogos.numero(vista.cantidad.getText());
         String concepto = AccesoAdultoActivity.texto(vista.concepto.getText());
         String errorCantidad = cantidad <= 0 ? getString(R.string.falta_cantidad)
-                : cantidad > e.saldo ? getString(R.string.te_faltan, Textos.monedas(this, cantidad - e.saldo)) : null;
+                : cantidad > e.saldo ? getString(R.string.te_faltan, Textos.faltan(this, cantidad - e.saldo)) : null;
         vista.campoCantidad.setError(errorCantidad);
         vista.campoConcepto.setError(concepto.isEmpty() ? getString(R.string.transferir_falta_concepto) : null);
         if (errorCantidad != null || concepto.isEmpty()) {

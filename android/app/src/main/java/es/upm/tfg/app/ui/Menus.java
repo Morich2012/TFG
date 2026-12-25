@@ -24,7 +24,11 @@ final class Menus {
             return true;
         }
         if (id == R.id.cerrar_sesion) {
-            cerrarSesion(a);
+            // Se confirma: un hijo que cierra sesión sin querer necesita que un adulto le dé otro código.
+            boolean hijo = "HIJO".equals(Navegacion.app(a).almacen().sesion().rol);
+            Dialogos.confirmar(a, a.getString(R.string.cerrar_sesion_pregunta),
+                    a.getString(hijo ? R.string.cerrar_sesion_hijo : R.string.cerrar_sesion_adulto),
+                    a.getString(R.string.cerrar_sesion), () -> cerrarSesion(a));
             return true;
         }
         return false;

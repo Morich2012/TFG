@@ -175,7 +175,7 @@ public class HijoActivity extends AppCompatActivity {
         if (h != null) {
             vista.huchaNombre.setText(h.nombre);
             vista.huchaProgreso.setProgress(Consejos.porcentaje(h));
-            vista.huchaFalta.setText(getString(R.string.te_faltan, Textos.monedas(this, Consejos.falta(h))));
+            vista.huchaFalta.setText(getString(R.string.te_faltan, Textos.faltan(this, Consejos.falta(h))));
         }
         return h;
     }
@@ -193,7 +193,7 @@ public class HijoActivity extends AppCompatActivity {
             texto = getResources().getQuantityString(R.plurals.consejo_hucha, (int) Math.min(semanas, 1000),
                     Textos.monedas(this, porSemana), hucha.nombre, semanas);
         } else if (hucha != null) {
-            texto = getString(R.string.consejo_hucha_sin_paga, Textos.monedas(this, Consejos.falta(hucha)), hucha.nombre);
+            texto = getString(R.string.consejo_hucha_sin_paga, Textos.faltan(this, Consejos.falta(hucha)), hucha.nombre);
         } else {
             String[] consejos = getResources().getStringArray(R.array.consejos);
             texto = consejos[Consejos.delDia(LocalDate.now(), consejos.length)];

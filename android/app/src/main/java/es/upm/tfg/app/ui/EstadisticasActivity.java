@@ -32,6 +32,7 @@ public class EstadisticasActivity extends AppCompatActivity {
     private static final Locale ES = Locale.forLanguageTag("es-ES");
 
     private ActivityEstadisticasBinding vista;
+    private boolean adulto;
     private EstadisticasViewModel modelo;
     private Dto.Estadisticas datos;
 
@@ -47,6 +48,12 @@ public class EstadisticasActivity extends AppCompatActivity {
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        // Un adulto mirando los números de un hijo: textos en tercera persona («ha ganado», no «has ganado»).
+        adulto = !"HIJO".equals(Navegacion.app(this).almacen().sesion().rol);
+        if (adulto) {
+            vista.tituloTienes.setText(R.string.lo_que_tiene);
+            vista.tituloViene.setText(R.string.de_donde_viene_adulto);
+        }
         String nombre = getIntent().getStringExtra(EXTRA_NOMBRE);
         setTitle(nombre == null ? getString(R.string.titulo_numeros) : getString(R.string.numeros_de, nombre));
 
@@ -138,7 +145,7 @@ public class EstadisticasActivity extends AppCompatActivity {
         }
         Dto.PuntoSaldo primero = datos.serieSaldo.get(0);
         Dto.PuntoSaldo ultimo = datos.serieSaldo.get(datos.serieSaldo.size() - 1);
-        return getString(R.string.grafica_descripcion, Textos.monedas(this, primero.monedero + primero.huchas),
+        return getString(adulto ? R.string.grafica_descripcion_adulto : R.string.grafica_descripcion, Textos.monedas(this, primero.monedero + primero.huchas),
                 Textos.monedas(this, ultimo.monedero + ultimo.huchas));
     }
 
@@ -147,12 +154,12 @@ public class EstadisticasActivity extends AppCompatActivity {
         int tasa = (int) Math.round(datos.tasaAhorro * 100);
         t.add(Tarjeta.de("tasa", getString(R.string.tasa_ahorro))
                 .cifra(getString(R.string.porcentaje, tasa))
-                .detalle(getString(R.string.tasa_ahorro_explicacion, Math.round(datos.tasaAhorro * 10)))
+                .detalle(getString(adulto ? R.string.tasa_ahorro_explicacion_adulto : R.string.tasa_ahorro_explicacion, Math.round(datos.tasaAhorro * 10)))
                 .progreso(tasa)
                 .crear());
         t.add(Tarjeta.de("interes", getString(R.string.interes_generado))
                 .cifra(Textos.monedas(this, datos.interesGenerado))
-                .detalle(getString(R.string.interes_generado_explicacion))
+                .detalle(getString(adulto ? R.string.interes_generado_explicacion_adulto : R.string.interes_generado_explicacion))
                 .crear());
         return t;
     }
@@ -164,7 +171,7 @@ public class EstadisticasActivity extends AppCompatActivity {
         }
         List<Tarjeta> t = new ArrayList<>();
         for (Map.Entry<String, Long> e : datos.ingresosPorTipo.entrySet()) {
-            t.add(Tarjeta.de("ingreso-" + e.getKey(), Textos.tipoIngreso(this, e.getKey()))
+            t.add(Tarjeta.de("ingreso-" + e.getKey(), Textos.tipoIngreso(this, e.getKey(), adulto))
                     .cifra(Textos.monedas(this, e.getValue()))
                     .progreso((int) (e.getValue() * 100 / Math.max(1, total)))
                     .crear());

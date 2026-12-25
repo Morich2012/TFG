@@ -67,6 +67,7 @@
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <TextView
+                    android:id="@+id/titulo_tienes"
                     style="@style/TituloSeccion"
                     android:text="@string/lo_que_tienes" />
 
@@ -123,6 +124,7 @@
                     android:nestedScrollingEnabled="false" />
 
                 <TextView
+                    android:id="@+id/titulo_viene"
                     style="@style/TituloSeccion"
                     android:text="@string/de_donde_viene" />
 

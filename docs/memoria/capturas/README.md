@@ -49,11 +49,14 @@ Los pies de foto son una propuesta; el capítulo indica dónde encajan mejor.
 
 ## Problemas vistos al hacer las capturas (para la evaluación heurística)
 
-| # | Dónde | Problema | Heurística de Nielsen | Gravedad (0-4) propuesta |
-|---|---|---|---|---|
-| 1 | Barra inferior del adulto (`fallo-barra-atras.png`) | Inicio → Tareas → «atrás»: vuelve a Inicio, pero la barra sigue marcando «Tareas» y pulsarla no hace nada (hay que ir a otra pestaña y volver) | 1. Visibilidad del estado del sistema | 3 |
-| 2 | «Números», «Presupuesto» y «Retos» vistos por el adulto (`13-`, `14-`, `15-`) | Los textos hablan al niño en segunda persona («De tus padres», «has ganado», «Te quedan», «Llevas») aunque los lea el adulto | 4. Consistencia y estándares | 2 |
-| 3 | Tienda del hijo (`26-tienda-hijo.png`) | «Te faltan 1 moneda»: falta el singular | 4. Consistencia y estándares | 1 |
-| 4 | Tienda del hijo (`26-tienda-hijo.png`) | «= 4 veces Hacer la cama» va justo debajo de «Te faltan 1 moneda» y parece referirse a lo que falta, pero es el precio entero en tareas | 2. Relación con el mundo real | 2 |
-| 5 | Huchas (`27-huchas.png`) | Con saldos pequeños el interés redondea a 0 (35 × 2 % = 0,7 → 0), y el texto dice «en 10 semanas tendrás 35. Con interés compuesto serían 35», que no enseña nada | 2. Relación con el mundo real | 2 |
-| 6 | Enviar a un hermano (`31-enviar-hermano.png`) | El botón «Enviar» queda fuera de la pantalla y hay que desplazarse para verlo | 8. Diseño estético y minimalista | 1 |
+Todos se corrigieron el 25 dic (PR «Arreglos de usabilidad»); las capturas son de antes del arreglo.
+
+| # | Dónde | Problema | Heurística de Nielsen | Gravedad (0-4) propuesta | Arreglo |
+|---|---|---|---|---|---|
+| 1 | Barra inferior del adulto (`fallo-barra-atras.png`) | Inicio → Tareas → «atrás»: vuelve a Inicio, pero la barra sigue marcando «Tareas» y pulsarla no hace nada (hay que ir a otra pestaña y volver) | 1. Visibilidad del estado del sistema | 3 | La pantalla de origen no marca la pestaña nueva |
+| 2 | «Números», «Presupuesto» y «Retos» vistos por el adulto (`13-`, `14-`, `15-`) | Los textos hablan al niño en segunda persona («De tus padres», «has ganado», «Te quedan», «Llevas») aunque los lea el adulto | 4. Consistencia y estándares | 2 | Textos en tercera persona para el adulto |
+| 3 | Tienda del hijo (`26-tienda-hijo.png`) | «Te faltan 1 moneda»: falta el singular | 4. Consistencia y estándares | 1 | «Te falta 1 moneda» |
+| 4 | Tienda del hijo (`26-tienda-hijo.png`) | «= 4 veces Hacer la cama» va justo debajo de «Te faltan 1 moneda» y parece referirse a lo que falta, pero es el precio entero en tareas | 2. Relación con el mundo real | 2 | «Cuesta lo mismo que 4 veces…» |
+| 5 | Huchas (`27-huchas.png`) | Con saldos pequeños el interés redondea a 0 (35 × 2 % = 0,7 → 0), y el texto dice «en 10 semanas tendrás 35. Con interés compuesto serían 35», que no enseña nada | 2. Relación con el mundo real | 2 | Explica que hacen falta 50 monedas para que el interés dé 1 |
+| 6 | Enviar a un hermano (`31-enviar-hermano.png`) | El botón «Enviar» queda fuera de la pantalla y hay que desplazarse para verlo | 8. Diseño estético y minimalista | 1 | Botón fijo abajo, siempre visible |
+| 7 | Menú «Cerrar sesión» del hijo | Cierra la sesión sin confirmar; para volver a entrar necesita que un adulto le genere otro código | 5. Prevención de errores | 2 | Pide confirmación y avisa de que hará falta otro código |
