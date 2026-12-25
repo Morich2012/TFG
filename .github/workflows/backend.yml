@@ -41,6 +41,23 @@ jobs:
       - uses: actions/checkout@v5
       - name: Construir la imagen del backend
         run: docker build -t tfg-backend backend
+      # Las pruebas usan el JDK completo; la imagen, un JRE reducido. Arrancarla de verdad detecta
+      # lo que solo falla ahí (p. ej. un módulo del JDK que el JRE no trae).
+      - name: Arrancar la imagen contra un PostgreSQL de prueba
+        run: |
+          docker network create prueba
+          docker run -d --name bd --network prueba -e POSTGRES_USER=tfg -e POSTGRES_PASSWORD=tfg \
+            -e POSTGRES_DB=tfg postgres:16-alpine
+          until docker exec bd pg_isready -U tfg -d tfg; do sleep 1; done
+          docker run -d --name api --network prueba -p 8080:8080 -e BD_URL=jdbc:postgresql://bd:5432/tfg \
+            -e BD_USUARIO=tfg -e BD_CONTRASENA=tfg -e JWT_SECRETO="$(head -c 48 /dev/urandom | base64 -w0)" \
+            -e DOMINIO=localhost tfg-backend
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/actuator/health | grep -q '"UP"'; then exit 0; fi
+            sleep 3
+          done
+          docker logs api | tail -60
+          exit 1
       - name: Validar el compose de producción
         working-directory: despliegue
         run: |
