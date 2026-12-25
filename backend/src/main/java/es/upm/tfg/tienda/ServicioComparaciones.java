@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -40,7 +41,9 @@ public class ServicioComparaciones {
         this.jdbc = jdbc;
         this.calendario = calendario;
         this.experiencia = experiencia;
-        this.azar = RandomGenerator.getDefault();
+        // SplittableRandom está en java.base: el JRE reducido de la imagen de producción no trae
+        // el módulo jdk.random que necesita RandomGenerator.getDefault().
+        this.azar = new SplittableRandom();
     }
 
     public ComparacionDto deHoy(UsuarioActual u) {
