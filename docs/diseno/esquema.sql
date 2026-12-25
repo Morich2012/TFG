@@ -899,3 +899,643 @@ INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, ico
     ('SEMANA_EN_PRESUPUESTO',  'Cuentas claras',         'Termina una semana dentro del presupuesto',        'Presupuesto',            'PG', 30, 'lista'),
     ('CUATRO_SEMANAS_PRESUPUESTO','Planificador',        'Cuatro semanas seguidas dentro del presupuesto',   'Presupuesto',            'PG', 100,'lista'),
     ('PRIMER_RETO',            'Reto superado',          'Supera tu primer reto semanal',                    'Planificación',          'PG', 30, 'diana');
+
+
+-- =============================================================================
+-- Ampliaciones posteriores (V7 y V12 a V20)
+--
+-- Lo de abajo son las migraciones de Flyway en orden, para que este fichero siga
+-- dando el esquema completo de una vez. De la V7 solo va el cambio de la tabla
+-- pregunta (sus preguntas se cargan en la migración). En la V16 y la V19 se ha
+-- quitado la redefinición del CHECK de tipos de movimiento y de la función
+-- movimiento_aplicar_saldos(): la V20 la redefine con todos los tipos.
+-- =============================================================================
+
+-- V7 · Preguntas de conocimiento y de hábitos
+ALTER TABLE pregunta
+    ADD COLUMN tipo VARCHAR(12) NOT NULL DEFAULT 'CONOCIMIENTO'
+        CHECK (tipo IN ('CONOCIMIENTO', 'HABITO')),
+    ALTER COLUMN opcion_correcta DROP NOT NULL,
+    ADD CONSTRAINT correcta_segun_tipo CHECK ((tipo = 'CONOCIMIENTO') = (opcion_correcta IS NOT NULL));
+
+-- =============================================================================
+-- V12 · Hucha solidaria (mecánica HUCHA_SOLIDARIA, concepto «donación»)
+--
+-- Una hucha con causa (p. ej. «Comedor social») ahorra para donar. Al donar, las
+-- monedas salen de la hucha al banco de la familia (movimiento DONACION) y queda
+-- una donación pendiente: un adulto entrega los euros a la causa fuera de la app y
+-- la marca como entregada. Al entregarla puede poner lo mismo que el hijo
+-- («la familia duplica», como las empresas que igualan lo que dona su plantilla).
+-- No es un pago_pendiente: ahí el adulto le debe dinero al hijo, y aquí no.
+-- =============================================================================
+
+ALTER TABLE cuenta
+    ADD COLUMN causa VARCHAR(80) CHECK (causa IS NULL OR length(btrim(causa)) > 0);
+
+ALTER TABLE cuenta
+    DROP CONSTRAINT campos_de_hucha,
+    ADD CONSTRAINT campos_de_hucha CHECK (tipo = 'HUCHA' OR
+        (meta IS NULL AND fecha_objetivo IS NULL AND bloqueada_hasta IS NULL
+         AND bonificacion_bloqueo_pb IS NULL AND bonificacion_prometida IS NULL AND causa IS NULL));
+
+ALTER TABLE movimiento
+    DROP CONSTRAINT movimiento_tipo_check,
+    ADD CONSTRAINT movimiento_tipo_check CHECK (tipo IN (
+        'RECOMPENSA_TAREA', 'PAGA', 'COMPRA', 'DEVOLUCION_COMPRA',
+        'AHORRO', 'RETIRADA_HUCHA', 'INTERES', 'BONIFICACION_BLOQUEO',
+        'CANJE_EUROS', 'TRANSFERENCIA', 'AJUSTE_MANUAL', 'CORRECCION', 'RECOMPENSA_RETO',
+        'DONACION'));
+
+CREATE TABLE donacion (
+    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id              BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id                 BIGINT       NOT NULL,
+    hucha_id                BIGINT       NOT NULL REFERENCES cuenta(id),
+    causa                   VARCHAR(80)  NOT NULL,       -- copia: la hucha se puede renombrar o cerrar
+    cantidad                BIGINT       NOT NULL CHECK (cantidad > 0),             -- monedas
+    importe_centimos        BIGINT       NOT NULL CHECK (importe_centimos > 0),     -- lo que dona el hijo
+    aportacion_familia_centimos BIGINT   CHECK (aportacion_familia_centimos >= 0),  -- lo que pone la familia
+    movimiento_id           BIGINT       NOT NULL UNIQUE REFERENCES movimiento(id),
+    estado                  VARCHAR(10)  NOT NULL DEFAULT 'PENDIENTE' CHECK (estado IN ('PENDIENTE', 'ENTREGADA')),
+    creada_en               TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    entregada_por           BIGINT       REFERENCES miembro(id) DEFERRABLE INITIALLY DEFERRED,
+    entregada_en            TIMESTAMPTZ,
+    CONSTRAINT donacion_entrega_completa CHECK (
+        (estado = 'ENTREGADA') = (entregada_en IS NOT NULL)
+        AND (estado = 'ENTREGADA') = (aportacion_familia_centimos IS NOT NULL)),
+    CONSTRAINT donacion_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id)
+);
+CREATE INDEX donacion_familia_idx ON donacion(familia_id) WHERE estado = 'PENDIENTE';
+CREATE INDEX donacion_hijo_idx ON donacion(hijo_id);
+
+-- Sentido de DONACION: de la hucha al banco (el dinero sale de la familia hacia la causa).
+CREATE OR REPLACE FUNCTION movimiento_aplicar_saldos() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    origen   cuenta%ROWTYPE;
+    destino  cuenta%ROWTYPE;
+    original movimiento%ROWTYPE;
+    sentido  TEXT;
+    permitido BOOLEAN;
+BEGIN
+    SELECT * INTO origen  FROM cuenta WHERE id = NEW.cuenta_origen_id;
+    SELECT * INTO destino FROM cuenta WHERE id = NEW.cuenta_destino_id;
+    IF origen.familia_id <> NEW.familia_id OR destino.familia_id <> NEW.familia_id
+       OR origen.cerrada_en IS NOT NULL OR destino.cerrada_en IS NOT NULL THEN
+        RAISE EXCEPTION 'Las dos cuentas deben estar abiertas y ser de la familia %', NEW.familia_id
+            USING ERRCODE = 'integrity_constraint_violation';
+    END IF;
+
+    -- Cada tipo de movimiento va en un sentido fijo entre tipos de cuenta.
+    sentido := origen.tipo || '>' || destino.tipo;
+    permitido := CASE NEW.tipo
+        WHEN 'RECOMPENSA_TAREA'     THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'RECOMPENSA_RETO'      THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'PAGA'                 THEN sentido IN ('BANCO>MONEDERO', 'BANCO>HUCHA')
+        WHEN 'COMPRA'               THEN sentido = 'MONEDERO>BANCO'
+        WHEN 'DEVOLUCION_COMPRA'    THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'AHORRO'               THEN sentido = 'MONEDERO>HUCHA'
+        WHEN 'RETIRADA_HUCHA'       THEN sentido = 'HUCHA>MONEDERO'
+        WHEN 'INTERES'              THEN sentido = 'BANCO>HUCHA'
+        WHEN 'BONIFICACION_BLOQUEO' THEN sentido = 'BANCO>HUCHA'
+        WHEN 'CANJE_EUROS'          THEN sentido = 'MONEDERO>BANCO'
+        WHEN 'TRANSFERENCIA'        THEN sentido = 'MONEDERO>MONEDERO'
+        WHEN 'DONACION'             THEN sentido = 'HUCHA>BANCO'
+        WHEN 'AJUSTE_MANUAL'        THEN 'BANCO' IN (origen.tipo, destino.tipo)
+        ELSE TRUE                   -- CORRECCION: se comprueba abajo
+    END;
+    IF NOT permitido THEN
+        RAISE EXCEPTION 'Un movimiento % no puede ir de % a %', NEW.tipo, origen.tipo, destino.tipo
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Ahorrar y retirar solo entre cuentas del mismo titular.
+    IF NEW.tipo IN ('AHORRO', 'RETIRADA_HUCHA') AND origen.titular_id <> destino.titular_id THEN
+        RAISE EXCEPTION 'Solo se puede ahorrar o retirar entre cuentas propias'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Solo se dona desde una hucha con causa.
+    IF NEW.tipo = 'DONACION' AND origen.causa IS NULL THEN
+        RAISE EXCEPTION 'Solo se puede donar desde una hucha solidaria'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Una corrección deshace el original entero: misma cantidad, cuentas al revés.
+    IF NEW.tipo = 'CORRECCION' THEN
+        SELECT * INTO original FROM movimiento WHERE id = NEW.corrige_a_id;
+        IF original.tipo = 'CORRECCION' OR original.familia_id <> NEW.familia_id
+           OR NEW.cantidad <> original.cantidad
+           OR NEW.cuenta_origen_id <> original.cuenta_destino_id
+           OR NEW.cuenta_destino_id <> original.cuenta_origen_id THEN
+            RAISE EXCEPTION 'Una corrección debe anular el movimiento % entero y al revés', NEW.corrige_a_id
+                USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+
+    -- Siempre en orden de id para que dos movimientos cruzados no se bloqueen
+    -- mutuamente (interbloqueo).
+    UPDATE cuenta
+       SET saldo = saldo + CASE WHEN id = NEW.cuenta_destino_id THEN NEW.cantidad
+                                ELSE -NEW.cantidad END
+     WHERE id IN (SELECT c.id FROM cuenta c
+                   WHERE c.id IN (NEW.cuenta_origen_id, NEW.cuenta_destino_id)
+                   ORDER BY c.id
+                   FOR UPDATE);
+    RETURN NEW;
+END $$;
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'HUCHA_SOLIDARIA';
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('PRIMERA_DONACION', 'Corazón solidario', 'Dona lo que has ahorrado en una hucha solidaria', 'Donación', 'PF', 30, 'corazon');
+
+-- =============================================================================
+-- V13 · Lista de deseos con espera (mecánica LISTA_DESEOS, concepto «compra impulsiva»)
+--
+-- El hijo apunta en su lista algo de la tienda que quiere. Desde ese momento no lo
+-- puede comprar hasta que pasen los días de espera de la familia (por defecto 2,
+-- de 1 a 7, los decide un adulto): es la «regla de las 24 horas» de los consejos de
+-- consumo, alargada. Pasada la espera, la app le pregunta «¿Lo sigues queriendo?»:
+--   * si lo compra, el deseo queda COMPRADO y enlazado con la compra;
+--   * si lo quita, queda DESCARTADO y cuenta como monedas que no ha gastado por
+--     pensárselo (logro «Me lo he pensado»).
+-- Se guarda el estado (no se borra) para poder enseñar esas monedas.
+-- =============================================================================
+
+ALTER TABLE familia
+    ADD COLUMN dias_espera_deseos INTEGER NOT NULL DEFAULT 2 CHECK (dias_espera_deseos BETWEEN 1 AND 7);
+
+CREATE TABLE deseo (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id      BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id         BIGINT       NOT NULL,
+    recompensa_id   BIGINT       NOT NULL,
+    precio_apuntado BIGINT       NOT NULL CHECK (precio_apuntado > 0),   -- lo que costaba al apuntarlo
+    creado_en       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    disponible_en   TIMESTAMPTZ  NOT NULL,
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'ESPERANDO' CHECK (estado IN ('ESPERANDO', 'COMPRADO', 'DESCARTADO')),
+    compra_id       BIGINT,
+    resuelto_en     TIMESTAMPTZ,
+    CONSTRAINT deseo_espera_positiva CHECK (disponible_en > creado_en),
+    CONSTRAINT deseo_resuelto CHECK ((estado = 'ESPERANDO') = (resuelto_en IS NULL)),
+    CONSTRAINT deseo_compra_enlazada CHECK ((estado = 'COMPRADO') = (compra_id IS NOT NULL)),
+    CONSTRAINT deseo_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT deseo_recompensa_fk FOREIGN KEY (familia_id, recompensa_id) REFERENCES recompensa(familia_id, id),
+    CONSTRAINT deseo_compra_fk FOREIGN KEY (familia_id, compra_id) REFERENCES compra(familia_id, id)
+);
+-- Un mismo deseo no se apunta dos veces mientras espera.
+CREATE UNIQUE INDEX deseo_uno_esperando_idx ON deseo(hijo_id, recompensa_id) WHERE estado = 'ESPERANDO';
+CREATE INDEX deseo_familia_idx ON deseo(familia_id);
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('DESEO_PENSADO', 'Me lo he pensado', 'Quita de tu lista de deseos algo que, tras esperar, ya no querías', 'Compra impulsiva', 'DT', 30, 'lista');
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'LISTA_DESEOS';
+
+-- =============================================================================
+-- V14 · Adelanto de paga (mecánica ADELANTO_PAGA, concepto «deuda»)
+--
+-- El hijo pide parte de su próxima paga ahora: como mucho la mitad, y solo uno a
+-- la vez. Un adulto lo aprueba (movimiento ADELANTO_PAGA del banco al monedero) o
+-- lo rechaza. La siguiente paga llega con lo adelantado más un 10 % de comisión
+-- descontado (redondeado hacia arriba: al menos 1 moneda). Así ve lo que cuesta
+-- pedir prestado: recibe 10 ahora y el lunes le quitan 11.
+--   * El descuento se hace al pagar (ServicioPagas): la paga entra ya rebajada y
+--     su concepto lo dice; la fila del adelanto apunta a esa liquidación.
+--   * No hay logro: pedir prestado no se premia.
+-- =============================================================================
+
+ALTER TABLE movimiento
+    DROP CONSTRAINT movimiento_tipo_check,
+    ADD CONSTRAINT movimiento_tipo_check CHECK (tipo IN (
+        'RECOMPENSA_TAREA', 'PAGA', 'COMPRA', 'DEVOLUCION_COMPRA',
+        'AHORRO', 'RETIRADA_HUCHA', 'INTERES', 'BONIFICACION_BLOQUEO',
+        'CANJE_EUROS', 'TRANSFERENCIA', 'AJUSTE_MANUAL', 'CORRECCION', 'RECOMPENSA_RETO',
+        'DONACION', 'ADELANTO_PAGA'));
+
+CREATE TABLE adelanto_paga (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id      BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id         BIGINT       NOT NULL,
+    cantidad        BIGINT       NOT NULL CHECK (cantidad > 0),
+    comision        BIGINT       NOT NULL CHECK (comision >= 0),
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'PEDIDO'
+                                 CHECK (estado IN ('PEDIDO', 'APROBADO', 'RECHAZADO', 'DEVUELTO')),
+    creado_en       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    resuelto_por    BIGINT       REFERENCES miembro(id) DEFERRABLE INITIALLY DEFERRED,
+    resuelto_en     TIMESTAMPTZ,
+    movimiento_id   BIGINT       UNIQUE REFERENCES movimiento(id),
+    liquidacion_id  BIGINT       REFERENCES liquidacion(id),
+    devuelto_en     TIMESTAMPTZ,
+    CONSTRAINT adelanto_resuelto CHECK ((estado = 'PEDIDO') = (resuelto_en IS NULL)),
+    CONSTRAINT adelanto_pagado CHECK ((estado IN ('APROBADO', 'DEVUELTO')) = (movimiento_id IS NOT NULL)),
+    CONSTRAINT adelanto_devuelto CHECK ((estado = 'DEVUELTO') = (liquidacion_id IS NOT NULL)
+                                       AND (estado = 'DEVUELTO') = (devuelto_en IS NOT NULL)),
+    CONSTRAINT adelanto_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE
+);
+-- Uno abierto (pedido o sin devolver) por hijo.
+CREATE UNIQUE INDEX adelanto_uno_abierto_idx ON adelanto_paga(hijo_id) WHERE estado IN ('PEDIDO', 'APROBADO');
+CREATE INDEX adelanto_familia_idx ON adelanto_paga(familia_id);
+
+-- Sentido de ADELANTO_PAGA: del banco al monedero, como la paga.
+CREATE OR REPLACE FUNCTION movimiento_aplicar_saldos() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    origen   cuenta%ROWTYPE;
+    destino  cuenta%ROWTYPE;
+    original movimiento%ROWTYPE;
+    sentido  TEXT;
+    permitido BOOLEAN;
+BEGIN
+    SELECT * INTO origen  FROM cuenta WHERE id = NEW.cuenta_origen_id;
+    SELECT * INTO destino FROM cuenta WHERE id = NEW.cuenta_destino_id;
+    IF origen.familia_id <> NEW.familia_id OR destino.familia_id <> NEW.familia_id
+       OR origen.cerrada_en IS NOT NULL OR destino.cerrada_en IS NOT NULL THEN
+        RAISE EXCEPTION 'Las dos cuentas deben estar abiertas y ser de la familia %', NEW.familia_id
+            USING ERRCODE = 'integrity_constraint_violation';
+    END IF;
+
+    -- Cada tipo de movimiento va en un sentido fijo entre tipos de cuenta.
+    sentido := origen.tipo || '>' || destino.tipo;
+    permitido := CASE NEW.tipo
+        WHEN 'RECOMPENSA_TAREA'     THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'RECOMPENSA_RETO'      THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'PAGA'                 THEN sentido IN ('BANCO>MONEDERO', 'BANCO>HUCHA')
+        WHEN 'COMPRA'               THEN sentido = 'MONEDERO>BANCO'
+        WHEN 'DEVOLUCION_COMPRA'    THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'AHORRO'               THEN sentido = 'MONEDERO>HUCHA'
+        WHEN 'RETIRADA_HUCHA'       THEN sentido = 'HUCHA>MONEDERO'
+        WHEN 'INTERES'              THEN sentido = 'BANCO>HUCHA'
+        WHEN 'BONIFICACION_BLOQUEO' THEN sentido = 'BANCO>HUCHA'
+        WHEN 'CANJE_EUROS'          THEN sentido = 'MONEDERO>BANCO'
+        WHEN 'TRANSFERENCIA'        THEN sentido = 'MONEDERO>MONEDERO'
+        WHEN 'DONACION'             THEN sentido = 'HUCHA>BANCO'
+        WHEN 'ADELANTO_PAGA'        THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'AJUSTE_MANUAL'        THEN 'BANCO' IN (origen.tipo, destino.tipo)
+        ELSE TRUE                   -- CORRECCION: se comprueba abajo
+    END;
+    IF NOT permitido THEN
+        RAISE EXCEPTION 'Un movimiento % no puede ir de % a %', NEW.tipo, origen.tipo, destino.tipo
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Ahorrar y retirar solo entre cuentas del mismo titular.
+    IF NEW.tipo IN ('AHORRO', 'RETIRADA_HUCHA') AND origen.titular_id <> destino.titular_id THEN
+        RAISE EXCEPTION 'Solo se puede ahorrar o retirar entre cuentas propias'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Solo se dona desde una hucha con causa.
+    IF NEW.tipo = 'DONACION' AND origen.causa IS NULL THEN
+        RAISE EXCEPTION 'Solo se puede donar desde una hucha solidaria'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Una corrección deshace el original entero: misma cantidad, cuentas al revés.
+    IF NEW.tipo = 'CORRECCION' THEN
+        SELECT * INTO original FROM movimiento WHERE id = NEW.corrige_a_id;
+        IF original.tipo = 'CORRECCION' OR original.familia_id <> NEW.familia_id
+           OR NEW.cantidad <> original.cantidad
+           OR NEW.cuenta_origen_id <> original.cuenta_destino_id
+           OR NEW.cuenta_destino_id <> original.cuenta_origen_id THEN
+            RAISE EXCEPTION 'Una corrección debe anular el movimiento % entero y al revés', NEW.corrige_a_id
+                USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+
+    -- Siempre en orden de id para que dos movimientos cruzados no se bloqueen
+    -- mutuamente (interbloqueo).
+    UPDATE cuenta
+       SET saldo = saldo + CASE WHEN id = NEW.cuenta_destino_id THEN NEW.cantidad
+                                ELSE -NEW.cantidad END
+     WHERE id IN (SELECT c.id FROM cuenta c
+                   WHERE c.id IN (NEW.cuenta_origen_id, NEW.cuenta_destino_id)
+                   ORDER BY c.id
+                   FOR UPDATE);
+    RETURN NEW;
+END $$;
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'ADELANTO_PAGA';
+
+-- =============================================================================
+-- V15 · Suscripciones (mecánica SUSCRIPCIONES, concepto «gasto recurrente»)
+--
+-- Un adulto marca una recompensa de la tienda como suscripción: su precio es por
+-- semana. El hijo se suscribe y paga la primera semana en ese momento; después se
+-- cobra sola cada lunes del monedero, al precio que tenga entonces (si sube por la
+-- inflación, la suscripción también). Cada cobro es una compra normal, que el adulto
+-- entrega como cualquier otra. Si un lunes no le llega el saldo, la suscripción queda
+-- PAUSADA hasta que el hijo la reactive (y pague esa semana). Se da de baja cuando
+-- quiera (CANCELADA). La app le enseña lo que suma: 5 a la semana son unas 20 al
+-- mes y 260 al año.
+-- =============================================================================
+
+ALTER TABLE recompensa ADD COLUMN suscripcion BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE TABLE suscripcion (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id      BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id         BIGINT       NOT NULL,
+    recompensa_id   BIGINT       NOT NULL,
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'ACTIVA' CHECK (estado IN ('ACTIVA', 'PAUSADA', 'CANCELADA')),
+    proximo_cobro   DATE         NOT NULL,                  -- lunes, en la zona de la familia
+    creada_en       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    cancelada_en    TIMESTAMPTZ,
+    CONSTRAINT suscripcion_cancelada CHECK ((estado = 'CANCELADA') = (cancelada_en IS NOT NULL)),
+    CONSTRAINT suscripcion_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT suscripcion_recompensa_fk FOREIGN KEY (familia_id, recompensa_id) REFERENCES recompensa(familia_id, id),
+    CONSTRAINT suscripcion_familia_uq UNIQUE (familia_id, id)
+);
+-- Una sola suscripción viva por hijo y recompensa.
+CREATE UNIQUE INDEX suscripcion_viva_idx ON suscripcion(hijo_id, recompensa_id) WHERE estado <> 'CANCELADA';
+CREATE INDEX suscripcion_cobro_idx ON suscripcion(proximo_cobro) WHERE estado = 'ACTIVA';
+CREATE INDEX suscripcion_familia_idx ON suscripcion(familia_id);
+
+-- Cada cobro semanal es una compra de la suscripción.
+ALTER TABLE compra ADD COLUMN suscripcion_id BIGINT;
+ALTER TABLE compra ADD CONSTRAINT compra_suscripcion_fk FOREIGN KEY (familia_id, suscripcion_id)
+    REFERENCES suscripcion(familia_id, id);
+CREATE INDEX compra_suscripcion_idx ON compra(suscripcion_id) WHERE suscripcion_id IS NOT NULL;
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('SIN_ATADURAS', 'Sin ataduras', 'Date de baja de una suscripción que ya has pagado alguna semana', 'Gasto recurrente', 'PG', 30, 'tijeras');
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'SUSCRIPCIONES';
+
+-- =============================================================================
+-- V16 · Mis servicios (mecánica SERVICIOS, concepto «emprendimiento»)
+--
+-- Al revés que las tareas: es el hijo quien ofrece algo que sabe hacer y pone su
+-- precio (lavar el coche, 15). Un adulto lo contrata al precio publicado; cuando el
+-- hijo dice que lo ha hecho, el adulto lo confirma y se le paga con un movimiento
+-- SERVICIO del banco al monedero. Aprende a decidir qué ofrecer y cuánto cobrar:
+-- si es caro, no se lo contratan.
+--   servicio            el catálogo de cada hijo (se retira, no se borra).
+--   contrato_servicio   CONTRATADO → HECHO → PAGADO, o CANCELADO por el adulto.
+-- =============================================================================
+
+-- (CHECK de tipos de movimiento: ver la V20)
+
+CREATE TABLE servicio (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id      BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id         BIGINT       NOT NULL,
+    nombre          VARCHAR(80)  NOT NULL CHECK (length(btrim(nombre)) > 0),
+    descripcion     VARCHAR(200),
+    precio          BIGINT       NOT NULL CHECK (precio BETWEEN 1 AND 1000),
+    creado_en       TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    retirado_en     TIMESTAMPTZ,
+    CONSTRAINT servicio_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT servicio_familia_uq UNIQUE (familia_id, id)
+);
+CREATE INDEX servicio_familia_idx ON servicio(familia_id) WHERE retirado_en IS NULL;
+CREATE INDEX servicio_hijo_idx ON servicio(hijo_id);
+
+CREATE TABLE contrato_servicio (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id      BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    servicio_id     BIGINT       NOT NULL,
+    hijo_id         BIGINT       NOT NULL,
+    precio          BIGINT       NOT NULL CHECK (precio > 0),       -- el del momento de contratarlo
+    estado          VARCHAR(10)  NOT NULL DEFAULT 'CONTRATADO'
+                                 CHECK (estado IN ('CONTRATADO', 'HECHO', 'PAGADO', 'CANCELADO')),
+    contratado_por  BIGINT       NOT NULL REFERENCES miembro(id) DEFERRABLE INITIALLY DEFERRED,
+    contratado_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    hecho_en        TIMESTAMPTZ,
+    resuelto_por    BIGINT       REFERENCES miembro(id) DEFERRABLE INITIALLY DEFERRED,
+    resuelto_en     TIMESTAMPTZ,
+    movimiento_id   BIGINT       UNIQUE REFERENCES movimiento(id),
+    CONSTRAINT contrato_pagado CHECK ((estado = 'PAGADO') = (movimiento_id IS NOT NULL)),
+    CONSTRAINT contrato_hecho CHECK (estado IN ('CONTRATADO', 'CANCELADO') OR hecho_en IS NOT NULL),
+    CONSTRAINT contrato_servicio_fk FOREIGN KEY (familia_id, servicio_id) REFERENCES servicio(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT contrato_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE
+);
+CREATE INDEX contrato_servicio_familia_idx ON contrato_servicio(familia_id, estado);
+
+-- Sentido de SERVICIO: del banco al monedero, como la recompensa de una tarea.
+-- (función movimiento_aplicar_saldos(): ver la V20)
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('PRIMER_SERVICIO', 'Mi primer negocio', 'Cobra por primera vez un servicio que has ofrecido tú', 'Emprendimiento', 'DT', 40, 'maletin');
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'SERVICIOS';
+
+-- =============================================================================
+-- V17 · Oferta y demanda (mecánica OFERTA_DEMANDA, concepto «precio y escasez»)
+--
+-- No cambia el esquema: las existencias ya estaban en recompensa (V4, NULL =
+-- ilimitadas). Lo nuevo es la regla, que aplica el servidor al vender (Escasez):
+-- cuando quedan 2 o menos, la recompensa cuesta un 20 % más para los hijos que
+-- tienen la mecánica; agotada, no se vende hasta que un adulto reponga. El precio
+-- guardado sigue siendo el de base, así que reponer lo devuelve a su valor.
+-- Sin logro: comprar cuando algo escasea es justo cuando sale más caro.
+-- =============================================================================
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'OFERTA_DEMANDA';
+
+-- =============================================================================
+-- V18 · Comparar precios (mecánica COMPARAR_PRECIOS, concepto «precio unitario»)
+--
+-- Dos partes:
+--   * Packs: una recompensa puede venderse también en pack (5 cromos por 12 en vez
+--     de 1 por 3). La app enseña cuánto sale cada unidad y si de verdad ahorra; el
+--     pack no siempre es más barato, y comprar 5 solo compensa si se van a usar.
+--     La compra guarda cuántas unidades se llevó.
+--   * Comparación del día: cada día el hijo puede responder «¿cuál sale más barato
+--     por unidad?» entre dos ofertas que genera el servidor. Acertar da experiencia;
+--     cinco aciertos, el logro «Ojo de comprador».
+-- =============================================================================
+
+ALTER TABLE recompensa
+    ADD COLUMN pack_unidades INTEGER CHECK (pack_unidades BETWEEN 2 AND 100),
+    ADD COLUMN pack_precio   BIGINT  CHECK (pack_precio > 0),
+    ADD CONSTRAINT recompensa_pack_completo CHECK ((pack_unidades IS NULL) = (pack_precio IS NULL)),
+    ADD CONSTRAINT recompensa_pack_sin_suscripcion CHECK (pack_unidades IS NULL OR NOT suscripcion);
+
+ALTER TABLE compra ADD COLUMN unidades INTEGER NOT NULL DEFAULT 1 CHECK (unidades >= 1);
+
+CREATE TABLE comparacion (
+    id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id      BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    hijo_id         BIGINT       NOT NULL,
+    dia             DATE         NOT NULL,
+    producto        VARCHAR(40)  NOT NULL,
+    unidades_a      INTEGER      NOT NULL CHECK (unidades_a > 0),
+    precio_a        BIGINT       NOT NULL CHECK (precio_a > 0),
+    unidades_b      INTEGER      NOT NULL CHECK (unidades_b > 0),
+    precio_b        BIGINT       NOT NULL CHECK (precio_b > 0),
+    respuesta       CHAR(1)      CHECK (respuesta IN ('A', 'B')),
+    acertada        BOOLEAN,
+    respondida_en   TIMESTAMPTZ,
+    CONSTRAINT comparacion_respondida CHECK ((respuesta IS NULL) = (acertada IS NULL)
+                                             AND (respuesta IS NULL) = (respondida_en IS NULL)),
+    -- Nunca empate: una de las dos es más barata por unidad.
+    CONSTRAINT comparacion_sin_empate CHECK (precio_a * unidades_b <> precio_b * unidades_a),
+    CONSTRAINT comparacion_un_dia UNIQUE (hijo_id, dia),
+    CONSTRAINT comparacion_hijo_fk FOREIGN KEY (familia_id, hijo_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE
+);
+CREATE INDEX comparacion_familia_idx ON comparacion(familia_id);
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('OJO_COMPRADOR', 'Ojo de comprador', 'Acierta cinco comparaciones de precio por unidad', 'Precio unitario', 'DT', 30, 'lupa');
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'COMPARAR_PRECIOS';
+
+-- =============================================================================
+-- V19 · El Estado familiar (mecánica ESTADO_FAMILIAR, concepto «impuestos y bienes comunes»)
+--
+-- Un adulto fija un porcentaje (0-50 %) que se retiene de cada tarea pagada a los hijos con la
+-- mecánica y una meta para el bote común (p. ej. «Cena de pizza»). Lo retenido va a una cuenta
+-- nueva de tipo BOTE, de la familia y sin titular (movimiento IMPUESTO, monedero → bote). Todos
+-- ven quién ha aportado cuánto; el adulto decide cuándo se gasta (GASTO_COMUN, bote → banco),
+-- y entonces cada hijo que aportó recibe el logro «Lo que es de todos». Se aprende que los
+-- impuestos pagan cosas que se disfrutan juntos y que alguien decide en qué se gastan.
+-- =============================================================================
+
+ALTER TABLE cuenta
+    DROP CONSTRAINT cuenta_tipo_check,
+    ADD CONSTRAINT cuenta_tipo_check CHECK (tipo IN ('BANCO', 'MONEDERO', 'HUCHA', 'BOTE')),
+    DROP CONSTRAINT banco_sin_titular,
+    ADD CONSTRAINT banco_sin_titular CHECK ((tipo IN ('BANCO', 'BOTE')) = (titular_id IS NULL));
+CREATE UNIQUE INDEX cuenta_un_bote_idx ON cuenta(familia_id) WHERE tipo = 'BOTE';
+
+CREATE TABLE bote_comun (
+    familia_id      BIGINT       PRIMARY KEY REFERENCES familia(id) ON DELETE CASCADE,
+    cuenta_id       BIGINT       NOT NULL UNIQUE REFERENCES cuenta(id),
+    nombre          VARCHAR(60)  NOT NULL,
+    porcentaje      INTEGER      NOT NULL CHECK (porcentaje BETWEEN 0 AND 50),
+    meta            BIGINT       CHECK (meta > 0),
+    actualizado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- (CHECK de tipos de movimiento: ver la V20)
+
+-- IMPUESTO: del monedero del hijo al bote. GASTO_COMUN: del bote al banco de la familia.
+-- (función movimiento_aplicar_saldos(): ver la V20)
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('BIEN_COMUN', 'Lo que es de todos', 'La familia gasta el bote común al que has aportado', 'Impuestos y bienes comunes', 'PF', 30, 'casa');
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'ESTADO_FAMILIAR';
+
+-- =============================================================================
+-- V20 · Préstamos entre hermanos (mecánica PRESTAMOS, concepto «crédito y negociación»)
+--
+-- Un hijo pide prestado a un hermano: cuánto, cuántos intereses (en monedas, como mucho la
+-- mitad de lo prestado) y para cuándo lo devuelve (1-60 días). El hermano acepta o no, y un
+-- adulto lo aprueba: entonces el dinero pasa de un monedero a otro (PRESTAMO). En la fecha se
+-- devuelve solo lo prestado más los intereses (DEVOLUCION_PRESTAMO); si no hay saldo, queda
+-- VENCIDO y se vuelve a intentar cada hora hasta que lo haya. Devolver a tiempo da el logro
+-- «Buen pagador». Se aprende que pedir prestado cuesta y que hay que planificar la devolución.
+-- =============================================================================
+
+ALTER TABLE movimiento
+    DROP CONSTRAINT movimiento_tipo_check,
+    ADD CONSTRAINT movimiento_tipo_check CHECK (tipo IN (
+        'RECOMPENSA_TAREA', 'PAGA', 'COMPRA', 'DEVOLUCION_COMPRA', 'AHORRO',
+        'RETIRADA_HUCHA', 'INTERES', 'BONIFICACION_BLOQUEO', 'CANJE_EUROS', 'TRANSFERENCIA',
+        'AJUSTE_MANUAL', 'CORRECCION', 'RECOMPENSA_RETO', 'DONACION', 'ADELANTO_PAGA',
+        'SERVICIO', 'IMPUESTO', 'GASTO_COMUN', 'PRESTAMO', 'DEVOLUCION_PRESTAMO'));
+
+-- PRESTAMO y DEVOLUCION_PRESTAMO: de un monedero a otro (de hermanos distintos).
+CREATE OR REPLACE FUNCTION movimiento_aplicar_saldos() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    origen   cuenta%ROWTYPE;
+    destino  cuenta%ROWTYPE;
+    original movimiento%ROWTYPE;
+    sentido  TEXT;
+    permitido BOOLEAN;
+BEGIN
+    SELECT * INTO origen  FROM cuenta WHERE id = NEW.cuenta_origen_id;
+    SELECT * INTO destino FROM cuenta WHERE id = NEW.cuenta_destino_id;
+    IF origen.familia_id <> NEW.familia_id OR destino.familia_id <> NEW.familia_id
+       OR origen.cerrada_en IS NOT NULL OR destino.cerrada_en IS NOT NULL THEN
+        RAISE EXCEPTION 'Las dos cuentas deben estar abiertas y ser de la familia %', NEW.familia_id
+            USING ERRCODE = 'integrity_constraint_violation';
+    END IF;
+
+    -- Cada tipo de movimiento va en un sentido fijo entre tipos de cuenta.
+    sentido := origen.tipo || '>' || destino.tipo;
+    permitido := CASE NEW.tipo
+        WHEN 'RECOMPENSA_TAREA'     THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'RECOMPENSA_RETO'      THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'PAGA'                 THEN sentido IN ('BANCO>MONEDERO', 'BANCO>HUCHA')
+        WHEN 'COMPRA'               THEN sentido = 'MONEDERO>BANCO'
+        WHEN 'DEVOLUCION_COMPRA'    THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'AHORRO'               THEN sentido = 'MONEDERO>HUCHA'
+        WHEN 'RETIRADA_HUCHA'       THEN sentido = 'HUCHA>MONEDERO'
+        WHEN 'INTERES'              THEN sentido = 'BANCO>HUCHA'
+        WHEN 'BONIFICACION_BLOQUEO' THEN sentido = 'BANCO>HUCHA'
+        WHEN 'CANJE_EUROS'          THEN sentido = 'MONEDERO>BANCO'
+        WHEN 'TRANSFERENCIA'        THEN sentido = 'MONEDERO>MONEDERO'
+        WHEN 'DONACION'             THEN sentido = 'HUCHA>BANCO'
+        WHEN 'ADELANTO_PAGA'        THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'SERVICIO'             THEN sentido = 'BANCO>MONEDERO'
+        WHEN 'IMPUESTO'             THEN sentido = 'MONEDERO>BOTE'
+        WHEN 'GASTO_COMUN'          THEN sentido = 'BOTE>BANCO'
+        WHEN 'PRESTAMO'             THEN sentido = 'MONEDERO>MONEDERO'
+        WHEN 'DEVOLUCION_PRESTAMO'  THEN sentido = 'MONEDERO>MONEDERO'
+        WHEN 'AJUSTE_MANUAL'        THEN 'BANCO' IN (origen.tipo, destino.tipo)
+        ELSE TRUE                   -- CORRECCION: se comprueba abajo
+    END;
+    IF NOT permitido THEN
+        RAISE EXCEPTION 'Un movimiento % no puede ir de % a %', NEW.tipo, origen.tipo, destino.tipo
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Ahorrar y retirar solo entre cuentas del mismo titular.
+    IF NEW.tipo IN ('AHORRO', 'RETIRADA_HUCHA') AND origen.titular_id <> destino.titular_id THEN
+        RAISE EXCEPTION 'Solo se puede ahorrar o retirar entre cuentas propias'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Solo se dona desde una hucha con causa.
+    IF NEW.tipo = 'DONACION' AND origen.causa IS NULL THEN
+        RAISE EXCEPTION 'Solo se puede donar desde una hucha solidaria'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Una corrección deshace el original entero: misma cantidad, cuentas al revés.
+    IF NEW.tipo = 'CORRECCION' THEN
+        SELECT * INTO original FROM movimiento WHERE id = NEW.corrige_a_id;
+        IF original.tipo = 'CORRECCION' OR original.familia_id <> NEW.familia_id
+           OR NEW.cantidad <> original.cantidad
+           OR NEW.cuenta_origen_id <> original.cuenta_destino_id
+           OR NEW.cuenta_destino_id <> original.cuenta_origen_id THEN
+            RAISE EXCEPTION 'Una corrección debe anular el movimiento % entero y al revés', NEW.corrige_a_id
+                USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+
+    -- Siempre en orden de id para que dos movimientos cruzados no se bloqueen
+    -- mutuamente (interbloqueo).
+    UPDATE cuenta
+       SET saldo = saldo + CASE WHEN id = NEW.cuenta_destino_id THEN NEW.cantidad
+                                ELSE -NEW.cantidad END
+     WHERE id IN (SELECT c.id FROM cuenta c
+                   WHERE c.id IN (NEW.cuenta_origen_id, NEW.cuenta_destino_id)
+                   ORDER BY c.id
+                   FOR UPDATE);
+    RETURN NEW;
+END $$;
+
+CREATE TABLE prestamo (
+    id                  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    familia_id          BIGINT       NOT NULL REFERENCES familia(id) ON DELETE CASCADE,
+    prestatario_id      BIGINT       NOT NULL,
+    prestamista_id      BIGINT       NOT NULL,
+    cantidad            BIGINT       NOT NULL CHECK (cantidad BETWEEN 1 AND 1000),
+    intereses           BIGINT       NOT NULL CHECK (intereses >= 0),
+    fecha_devolucion    DATE         NOT NULL,
+    motivo              VARCHAR(80),
+    estado              VARCHAR(12)  NOT NULL DEFAULT 'PROPUESTO'
+                        CHECK (estado IN ('PROPUESTO', 'ACEPTADO', 'ACTIVO', 'VENCIDO', 'DEVUELTO', 'RECHAZADO', 'CANCELADO')),
+    creado_en           TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    aceptado_en         TIMESTAMPTZ,
+    aprobado_por        BIGINT       REFERENCES miembro(id) ON DELETE SET NULL,
+    prestado_mov_id     BIGINT       REFERENCES movimiento(id),
+    devuelto_mov_id     BIGINT       REFERENCES movimiento(id),
+    devuelto_en         TIMESTAMPTZ,
+    CONSTRAINT prestamo_hermanos CHECK (prestatario_id <> prestamista_id),
+    CONSTRAINT prestamo_intereses_max CHECK (intereses * 2 <= cantidad),
+    CONSTRAINT prestamo_activo_con_mov CHECK (estado NOT IN ('ACTIVO', 'VENCIDO', 'DEVUELTO') OR prestado_mov_id IS NOT NULL),
+    CONSTRAINT prestamo_devuelto_con_mov CHECK ((estado = 'DEVUELTO') = (devuelto_mov_id IS NOT NULL)),
+    CONSTRAINT prestamo_prestatario_fk FOREIGN KEY (familia_id, prestatario_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE,
+    CONSTRAINT prestamo_prestamista_fk FOREIGN KEY (familia_id, prestamista_id) REFERENCES miembro(familia_id, id) ON DELETE CASCADE
+);
+CREATE INDEX prestamo_familia_idx ON prestamo(familia_id, estado);
+
+INSERT INTO logro (codigo, nombre, descripcion, concepto, area_pisa, puntos, icono) VALUES
+    ('BUEN_PAGADOR', 'Buen pagador', 'Devuelve un préstamo a tiempo, con sus intereses', 'Crédito y negociación', 'RR', 30, 'apreton');
+
+UPDATE mecanica SET implementada = TRUE WHERE codigo = 'PRESTAMOS';

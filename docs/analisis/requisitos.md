@@ -56,6 +56,32 @@ demanda), RF-40 y RF-53 (Estado familiar), RF-41 (servicios), RF-42 (personaliza
 dejarlo para la iteración 4 y diseñarlo entonces junto a la experiencia, porque un reto es un logro
 temporal que el hijo acepta.
 
+## Requisitos implementados después del MVP (diciembre de 2026)
+
+Borrador. Del párrafo «Fuera del MVP», estos se han implementado al final de la iteración 4, junto con
+otras mecánicas nuevas que no tenían requisito (marcadas con «—»). Todas dependen de su mecánica
+(`x-mecanica` en la API) y tienen su prueba de integración en el backend.
+
+| RF | Mecánica (concepto) | API | Tablas | Migración | Pruebas |
+|---|---|---|---|---|---|
+| — | Hucha solidaria (donación) | `POST /familias/{familiaId}/huchas/{huchaId}/donaciones`, `GET /familias/{familiaId}/donaciones`, `PUT /familias/{familiaId}/donaciones/{donacionId}/entrega` | cuenta (`causa`), donacion | V12 | `DonacionesTest` |
+| — | Lista de deseos con espera (compra impulsiva) | `/familias/{familiaId}/deseos` | deseo | V13 | `DeseosTest` |
+| — | Adelanto de paga (deuda) | `/familias/{familiaId}/adelantos` | adelanto_paga | V14 | `AdelantosTest` |
+| — | Suscripciones (gasto recurrente) | `/familias/{familiaId}/suscripciones` | suscripcion, recompensa (`suscripcion`), compra (`suscripcion_id`) | V15 | `SuscripcionesTest` |
+| RF-41 | Mis servicios (emprendimiento) | `/familias/{familiaId}/servicios`, `/familias/{familiaId}/contratos` | servicio, contrato_servicio | V16 | `ServiciosTest` |
+| RF-39 | Oferta y demanda (precio y escasez) | `GET /familias/{familiaId}/recompensas` (`precioBase`, `escasez`) | recompensa (`existencias`) | V17 | `EscasezTest` |
+| — | Comparar precios (precio unitario) | `POST /familias/{familiaId}/compras` (`pack`), `GET /familias/{familiaId}/comparaciones/hoy`, `PUT /familias/{familiaId}/comparaciones/{comparacionId}/respuesta` | recompensa (`pack_unidades`, `pack_precio`), compra (`unidades`), comparacion | V18 | `CompararPreciosTest` |
+| RF-40, RF-53 | El Estado familiar (impuestos y bienes comunes) | `GET`, `PUT /familias/{familiaId}/bote`, `POST /familias/{familiaId}/bote/gastos` | bote_comun, cuenta (tipo `BOTE`) | V19 | `BoteComunTest` |
+| RF-38, RF-52 | Préstamos entre hermanos (crédito y negociación) | `/familias/{familiaId}/prestamos`, `PUT /familias/{familiaId}/prestamos/{prestamoId}/estado` | prestamo | V20 | `PrestamosTest` |
+| RF-28 | Avisos (notificaciones locales, sin servicios de terceros) | `GET /familias/{familiaId}/avisos` | — (se calculan) | — | `AvisosTest` |
+
+Diferencias con el diseño previsto en el [modelo de datos](../diseno/modelo-datos.md) (sección 5): el
+Estado familiar no tiene votaciones (decide el adulto) y su cuenta se llama `BOTE`; los préstamos no
+tienen cuotas ni contraofertas (una sola devolución en la fecha, aceptada por el hermano y aprobada
+por un adulto); y RF-28 no usa `dispositivo.token_push` ni ningún servicio de notificaciones de
+terceros: la app pregunta a `GET /avisos` cada 15 minutos (WorkManager) y enseña notificaciones
+locales, así que el servidor no guarda identificadores del móvil.
+
 ## Requisitos no funcionales
 
 | RNF | Tipo | Requisito | Cómo se cumple en el diseño |
