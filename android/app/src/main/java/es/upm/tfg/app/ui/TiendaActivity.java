@@ -94,6 +94,12 @@ public class TiendaActivity extends AppCompatActivity {
                 Dialogos.informar(this, getString(R.string.piensa), texto);
             }
         });
+        modelo.resultadoComparacion().observe(this, m -> {
+            String texto = m.tomar();
+            if (texto != null) {
+                Dialogos.informar(this, getString(R.string.comparacion_titulo), texto);
+            }
+        });
         if (estado == null) {
             modelo.cargar();
         }
@@ -303,11 +309,11 @@ public class TiendaActivity extends AppCompatActivity {
     }
 
     /** Cómo quedaría su partida del presupuesto con la compra, o null si no hay nada que decir. */
-    private String avisoPresupuesto(Dto.Recompensa r, Dto.Presupuesto p) {
+    private String avisoPresupuesto(Dto.Recompensa r, long precio, Dto.Presupuesto p) {
         if (r.categoria == null) {
             return null;
         }
-        Presupuestos.Aviso aviso = Presupuestos.alComprar(p, r.categoria.id, r.precio);
+        Presupuestos.Aviso aviso = Presupuestos.alComprar(p, r.categoria.id, precio);
         if (aviso == Presupuestos.Aviso.SIN_PARTIDA) {
             return getString(R.string.presupuesto_aviso_sin_partida, r.categoria.nombre);
         }
@@ -317,7 +323,7 @@ public class TiendaActivity extends AppCompatActivity {
         Dto.PartidaPresupuesto x = Presupuestos.partida(p, r.categoria.id);
         return getString(aviso == Presupuestos.Aviso.SE_PASA ? R.string.presupuesto_aviso_se_pasa
                         : R.string.presupuesto_aviso_queda_poco, r.categoria.nombre,
-                Textos.monedas(this, x.gastado + r.precio), Textos.monedas(this, x.limite));
+                Textos.monedas(this, x.gastado + precio), Textos.monedas(this, x.limite));
     }
 
     /**
@@ -344,7 +350,7 @@ public class TiendaActivity extends AppCompatActivity {
         if (pack) {
             mensaje += "\n\n" + getString(R.string.pack_pregunta, String.valueOf(r.packUnidades));
         }
-        String efecto = efectoEnHucha(r, e);
+        String efecto = efectoEnHucha(precio, e);
         if (efecto != null) {
             mensaje += "\n\n" + efecto;
         }
@@ -356,7 +362,7 @@ public class TiendaActivity extends AppCompatActivity {
         if (e.puedeDesear && !e.deseos.containsKey(r.id)) {
             mensaje += " " + getString(R.string.comprar_pensarlo);
         }
-        String aviso = avisoPresupuesto(r, e.presupuesto);
+        String aviso = avisoPresupuesto(r, precio, e.presupuesto);
         if (aviso != null) {
             mensaje += "\n\n" + aviso;
         }
@@ -370,15 +376,15 @@ public class TiendaActivity extends AppCompatActivity {
      * El coste de oportunidad en su hucha más cercana: cuántas semanas más tarde la llenaría a su
      * ritmo y hacia qué fecha; sin ritmo conocido, qué parte de la meta supone.
      */
-    private String efectoEnHucha(Dto.Recompensa r, TiendaViewModel.Estado e) {
+    private String efectoEnHucha(long precio, TiendaViewModel.Estado e) {
         Dto.Cuenta h = e.huchaMasCercana();
         if (h == null) {
             return null;
         }
-        int retraso = CosteCompra.semanasDeRetraso(r.precio, e.ritmo);
+        int retraso = CosteCompra.semanasDeRetraso(precio, e.ritmo);
         int hasta = Ritmos.semanasHasta(h.meta - h.saldo, e.ritmo);
         if (retraso <= 0 || hasta < 0 || hasta + retraso > Ritmos.SEMANAS_MAXIMAS) {
-            return getString(R.string.parte_de_hucha, Finanzas.porcentaje(r.precio, h.meta), h.nombre);
+            return getString(R.string.parte_de_hucha, Finanzas.porcentaje(precio, h.meta), h.nombre);
         }
         return getString(R.string.comprar_retraso, h.nombre,
                 getResources().getQuantityString(R.plurals.semanas, retraso, retraso),
