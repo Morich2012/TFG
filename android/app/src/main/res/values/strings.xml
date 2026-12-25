@@ -62,7 +62,10 @@
     <string name="sin_recompensas">Todavía no hay recompensas. Pide a tus padres que añadan alguna.</string>
     <string name="mis_compras">Mis compras</string>
     <string name="sin_compras">Aún no has comprado nada. Piensa bien en qué gastas: lo que no gastas puedes ahorrarlo.</string>
-    <string name="te_quedarian">Te quedarían %1$s</string>
+    <plurals name="te_quedarian">
+        <item quantity="one">Te quedaría %1$s</item>
+        <item quantity="other">Te quedarían %1$s</item>
+    </plurals>
     <string name="te_faltan">Te %1$s</string>
     <string name="parte_de_hucha">Es el %1$d %% de tu hucha «%2$s»</string>
     <string name="quedan">Quedan %1$d</string>
@@ -804,4 +807,25 @@
     <string name="cerrar_sesion_pregunta">¿Cerrar sesión?</string>
     <string name="cerrar_sesion_hijo">Para volver a entrar en este móvil, un adulto tendrá que darte un código nuevo.</string>
     <string name="cerrar_sesion_adulto">Para volver a entrar necesitarás tu correo y tu contraseña.</string>
+
+    <!-- Hucha solidaria -->
+    <string name="hucha_solidaria_marca">Es para donar (hucha solidaria)</string>
+    <string name="hucha_causa">¿A quién lo vas a donar?</string>
+    <string name="hucha_causa_ayuda">Por ejemplo, el comedor social o un refugio de animales. Tus padres llevarán el dinero.</string>
+    <string name="falta_causa">Escribe a quién lo vas a donar</string>
+    <string name="solidaria_para">Para donar a: %1$s</string>
+    <string name="donar">Donar</string>
+    <string name="donar_de">Donar de «%1$s»</string>
+    <string name="donar_explicacion">Tienes %1$s en la hucha. Lo que dones ya no será tuyo: tus padres llevarán el dinero a «%2$s» y pueden poner otro tanto.</string>
+    <string name="donar_ayuda">Son %1$s para «%2$s»</string>
+    <string name="donar_no_exacto">Esa cantidad no da céntimos exactos: prueba con otra</string>
+    <string name="donacion_hecha">Has donado %1$s a «%2$s». Cuando tus padres la entreguen, la familia puede poner otro tanto. ¡Gracias por ayudar!</string>
+    <string name="sacar_o_cerrar">Sacar o cerrar</string>
+    <string name="pendiente_donacion">%1$s dona %2$s</string>
+    <string name="pendiente_donacion_detalle">Para «%1$s». Llévalo y, si queréis, poned lo mismo.</string>
+    <string name="entregada">Entregada</string>
+    <string name="entregar_donacion_titulo">¿Has entregado la donación?</string>
+    <string name="entregar_donacion_mensaje">%1$s ha donado %2$s de su hucha a «%3$s». Si la familia pone lo mismo, se donan %4$s en total: así ve que su esfuerzo cuenta el doble.</string>
+    <string name="poner_lo_mismo">Poner lo mismo</string>
+    <string name="solo_lo_suyo">Solo lo suyo</string>
 </resources>

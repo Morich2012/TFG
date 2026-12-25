@@ -38,6 +38,12 @@ el contrato queda **completo: 75 de 75**. Bloque 8 (interfaz): las felicitacione
 que la app necesitaba para «Felicítale»: `felicitar`, `listarFelicitaciones` y `leerFelicitacion`, con lo que
 el contrato tiene **78 de 78**. Bloque 9 (piloto): `borrarFamilia` (`DELETE /familias/{id}`, solo el
 administrador) para que una familia pueda borrar todos sus datos (RGPD art. 17) con `borrar_familia`: **79 de 79**.
+Mecánicas nuevas (25 dic): la **hucha solidaria** (`HUCHA_SOLIDARIA`, concepto «donación», nivel 3): una hucha
+con `causa` ahorra para donar; `donarHucha` lleva las monedas de la hucha al banco (movimiento `DONACION`,
+solo desde una hucha con causa, lo comprueba el disparador) y deja una donación pendiente; `entregarDonacion`
+la cierra cuando el adulto ha llevado los euros y apunta lo que pone la familia (de 0 a lo mismo que el
+hijo: «la familia duplica»); `listarDonaciones` las enseña. Logro «Corazón solidario». Tabla `donacion` en
+`V12`: **82 de 82**.
 
 ## Cómo ejecutarlo
 
@@ -134,7 +140,7 @@ backend/
 ├── compose.yaml                  PostgreSQL 16 para desarrollo
 ├── src/main/resources/
 │   ├── application.yaml          configuración (base de datos, JWT, duraciones)
-│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones
+│   └── db/migration/             V1 núcleo, V2 revisión del modelo, V3 tareas, V4 tienda e interés, V5 plantillas con categoría, V6 iteración 4, V7 preguntas, V8 presupuesto, V9 retos, V10 hucha bloqueada, V11 felicitaciones, V12 hucha solidaria
 └── src/main/java/es/upm/tfg/     un paquete por módulo (package-by-feature)
     ├── comun/                    errores RFC 9457 con «codigo», hashes, reloj, springdoc
     ├── seguridad/                Spring Security, emisión y validación del JWT, UsuarioActual

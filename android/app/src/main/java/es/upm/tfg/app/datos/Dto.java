@@ -100,6 +100,33 @@ public final class Dto {
         /** Monedas que cobrará al llegar bloqueadaHasta, fijadas al bloquear. */
         public Long bonificacionPrometida;
         public long interesGenerado;
+        /** Solo en las huchas solidarias: para qué se dona. */
+        public String causa;
+
+        public boolean solidaria() {
+            return causa != null;
+        }
+    }
+
+    /** Esquema Donacion: lo que dona un hijo desde una hucha solidaria y lo que añade la familia. */
+    public static class Donacion {
+        public long id;
+        public long hijoId;
+        public long huchaId;
+        public String causa;
+        public long cantidad;
+        public long importeCentimos;
+        public Long aportacionFamiliaCentimos;
+        public String estado;
+    }
+
+    /** Esquema EntregaDonacion. */
+    public static class EntregaDonacion {
+        public final long aportacionFamiliaCentimos;
+
+        public EntregaDonacion(long aportacionFamiliaCentimos) {
+            this.aportacionFamiliaCentimos = aportacionFamiliaCentimos;
+        }
     }
 
     /** Esquema Categoria (RF-16). */
@@ -391,12 +418,19 @@ public final class Dto {
         public final long meta;
         /** null: la que pone el servidor. */
         public final String icono;
+        /** Con causa es una hucha solidaria; null, una normal. */
+        public final String causa;
 
         public NuevaHucha(String nombre, long meta) {
             this(nombre, meta, null);
         }
 
         public NuevaHucha(String nombre, long meta, String icono) {
+            this(nombre, meta, icono, null);
+        }
+
+        public NuevaHucha(String nombre, long meta, String icono, String causa) {
+            this.causa = causa;
             this.nombre = nombre;
             this.meta = meta;
             this.icono = icono;

@@ -27,6 +27,8 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
         void entregar(Dto.Compra c);
 
         void pagado(Dto.PagoPendiente p);
+
+        void donacionEntregada(Dto.Donacion d, Dto.Miembro hijo);
     }
 
     private final Acciones acciones;
@@ -71,6 +73,11 @@ class AdaptadorPendientes extends ListAdapter<Pendiente, AdaptadorPendientes.Vis
             b.detalle.setText(c.getString(R.string.pendiente_compra, p.hijo.nombre));
             b.principal.setText(R.string.entregar);
             b.principal.setOnClickListener(x -> acciones.entregar(p.compra));
+        } else if (p.donacion != null) {
+            b.titulo.setText(c.getString(R.string.pendiente_donacion, p.hijo.nombre, Finanzas.euros(p.donacion.importeCentimos)));
+            b.detalle.setText(c.getString(R.string.pendiente_donacion_detalle, p.donacion.causa));
+            b.principal.setText(R.string.entregada);
+            b.principal.setOnClickListener(x -> acciones.donacionEntregada(p.donacion, p.hijo));
         } else {
             b.titulo.setText(c.getString(R.string.pendiente_pago, Finanzas.euros(p.pago.importeCentimos), p.hijo.nombre));
             b.detalle.setText("COMPRA".equals(p.pago.origen) ? R.string.origen_compra : R.string.origen_canje);

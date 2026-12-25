@@ -167,6 +167,17 @@ public interface Api {
             @Header("Idempotency-Key") String clave, @Body Dto.Cantidad cantidad);
 
     /** Bloquea la hucha hasta una fecha a cambio de un premio (RF-20). */
+    @POST("familias/{familiaId}/huchas/{huchaId}/donaciones")
+    Call<Dto.Donacion> donarHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
+            @Header("Idempotency-Key") String clave, @Body Dto.Cantidad cantidad);
+
+    @GET("familias/{familiaId}/donaciones")
+    Call<List<Dto.Donacion>> listarDonaciones(@Path("familiaId") long familiaId, @Query("estado") String estado);
+
+    @PUT("familias/{familiaId}/donaciones/{donacionId}/entrega")
+    Call<Dto.Donacion> entregarDonacion(@Path("familiaId") long familiaId, @Path("donacionId") long donacionId,
+            @Body Dto.EntregaDonacion entrega);
+
     @PUT("familias/{familiaId}/huchas/{huchaId}/bloqueo")
     Call<Dto.Cuenta> bloquearHucha(@Path("familiaId") long familiaId, @Path("huchaId") long huchaId,
             @Body Dto.Bloqueo bloqueo);

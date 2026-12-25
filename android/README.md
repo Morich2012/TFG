@@ -322,6 +322,12 @@ app/src/main/java/es/upm/tfg/app/
     (`Finanzas.minimoParaInteres`; 50 monedas con un 2 %) en vez de proyectar «35 → 35».
   - «Enviar a un hermano»: el botón va fijo abajo, siempre visible.
   - «Cerrar sesión» se confirma; al hijo se le avisa de que necesitará otro código.
+  - «Te quedaría 1 moneda» / «Te quedarían 3 monedas» con plural (`Textos.quedarian`).
+- **Hucha solidaria** (25 dic): con la mecánica desbloqueada, al crear una hucha el hijo puede marcar «Es
+  para donar» y escribir la causa. La tarjeta dice «Para donar a: …» y su botón es «Donar» (sacar o cerrar
+  pasa al menú de la tarjeta). Al donar ve cuántos euros son y que ya no serán suyos. En el Inicio del adulto
+  aparece «Lucía dona 0,50 €» con «Entregada», que pregunta si la familia pone lo mismo («Poner lo mismo» o
+  «Solo lo suyo»).
 
 ## Limitaciones conocidas
 

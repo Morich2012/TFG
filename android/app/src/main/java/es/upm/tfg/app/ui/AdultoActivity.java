@@ -20,6 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Dto;
+import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
@@ -70,6 +71,19 @@ public class AdultoActivity extends AppCompatActivity {
             @Override
             public void pagado(Dto.PagoPendiente p) {
                 modelo.marcarPagado(p);
+            }
+
+            @Override
+            public void donacionEntregada(Dto.Donacion d, Dto.Miembro hijo) {
+                // «La familia duplica»: por defecto se propone poner lo mismo que el hijo.
+                new MaterialAlertDialogBuilder(AdultoActivity.this)
+                        .setTitle(R.string.entregar_donacion_titulo)
+                        .setMessage(getString(R.string.entregar_donacion_mensaje, hijo.nombre,
+                                Finanzas.euros(d.importeCentimos), d.causa, Finanzas.euros(2 * d.importeCentimos)))
+                        .setPositiveButton(R.string.poner_lo_mismo, (x, w) -> modelo.entregarDonacion(d, true))
+                        .setNeutralButton(R.string.solo_lo_suyo, (x, w) -> modelo.entregarDonacion(d, false))
+                        .setNegativeButton(R.string.cancelar, null)
+                        .show();
             }
         });
         AdaptadorHijos hijos = new AdaptadorHijos(this::abrirFicha);
