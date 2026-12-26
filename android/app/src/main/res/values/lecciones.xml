@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lecciones de la ardilla al desbloquear cada mecánica: tres pasos, una pregunta, la respuesta
+     correcta, dos incorrectas y la explicación (en este orden; Lecciones.java lo lee así). -->
+<resources>
+    <string-array name="leccion_tareas">
+        <item>¡Hola! Te cuento un secreto: el dinero no sale de la nada. Los mayores lo ganan trabajando.</item>
+        <item>Aquí pasa igual: cada tarea tiene un premio en monedas. Cuando un adulto la aprueba, las monedas llegan a tu monedero.</item>
+        <item>Las tareas más largas o difíciles suelen pagar más. Mira cuánto da cada una antes de elegir.</item>
+        <item>Has hecho la cama. ¿Cuándo llegan las monedas?</item>
+        <item>Cuando un adulto la aprueba</item>
+        <item>Nada más pulsar el botón</item>
+        <item>Al final del año</item>
+        <item>Un adulto comprueba que está hecha y entonces te paga, igual que en un trabajo de verdad.</item>
+    </string-array>
+    <string-array name="leccion_paga">
+        <item>¡Ahora tienes paga! Son unas monedas que llegan solas cada semana, siempre el mismo día.</item>
+        <item>Como llega siempre igual, puedes planear: sabes cuánto tendrás antes de que llegue.</item>
+        <item>Truco de ardilla: cuando llegue, guarda primero un poco en una hucha y gasta después lo demás.</item>
+        <item>Te dan 10 monedas cada lunes. ¿Cuántas tendrás en 3 semanas si no gastas nada?</item>
+        <item>30 monedas</item>
+        <item>10 monedas</item>
+        <item>13 monedas</item>
+        <item>10 + 10 + 10 = 30. Lo que llega cada semana se va sumando.</item>
+    </string-array>
+    <string-array name="leccion_monedero">
+        <item>Este es tu monedero: aquí están las monedas que puedes gastar ahora mismo.</item>
+        <item>Cada vez que entra o sale una moneda, se apunta en el historial. Así nunca te preguntarás adónde se fue tu dinero.</item>
+        <item>Míralo de vez en cuando: ver en qué gastas te ayuda a decidir mejor.</item>
+        <item>¿Para qué sirve el historial?</item>
+        <item>Para saber lo que he ganado y en qué he gastado</item>
+        <item>Para ganar más monedas</item>
+        <item>Solo es decoración</item>
+        <item>El historial es como un diario de tus monedas: te enseña de dónde vienen y adónde van.</item>
+    </string-array>
+    <string-array name="leccion_tienda">
+        <item>¡Se abre la tienda! Aquí cambias tus monedas por premios que ha puesto tu familia.</item>
+        <item>Pero ojo: las monedas que gastas en una cosa ya no las tienes para otra. Eso se llama coste de oportunidad.</item>
+        <item>Antes de comprar, pregúntate: «¿Qué otra cosa podría hacer con estas monedas?».</item>
+        <item>Tienes 20 monedas. Un helado cuesta 20 y un cómic, también 20. Si compras el helado…</item>
+        <item>Ya no me llega para el cómic</item>
+        <item>Puedo comprar los dos</item>
+        <item>El cómic pasa a ser gratis</item>
+        <item>Elegir una cosa es renunciar a la otra. Lo que dejas es el coste de oportunidad.</item>
+    </string-array>
+    <string-array name="leccion_hucha_meta">
+        <item>Ya puedes crear huchas. Una hucha guarda monedas para algo que quieres y que cuesta más de lo que tienes.</item>
+        <item>Ponle un nombre y una meta, por ejemplo «Balón, 60 monedas». Así ves cuánto te falta.</item>
+        <item>Mete un poco cada semana y verás cómo se llena el tarro. ¡Cuando llegue a la meta, lo celebramos!</item>
+        <item>Quieres un balón de 60 monedas y guardas 10 cada semana. ¿Cuántas semanas tardas?</item>
+        <item>6 semanas</item>
+        <item>10 semanas</item>
+        <item>1 semana</item>
+        <item>60 entre 10 son 6. Saber cuánto guardas cada semana te dice cuándo lo tendrás.</item>
+    </string-array>
+    <string-array name="leccion_hucha_solidaria">
+        <item>Hay huchas que no son para ti: las huchas solidarias sirven para ayudar a otros.</item>
+        <item>Eliges una causa, por ejemplo un refugio de animales, y vas guardando monedas para donarlas.</item>
+        <item>Cuando dones, tus padres pueden poner otro tanto. ¡Tu ayuda vale el doble!</item>
+        <item>¿Qué es donar?</item>
+        <item>Dar algo para ayudar, sin pedir nada a cambio</item>
+        <item>Prestar algo para que te lo devuelvan</item>
+        <item>Cambiar monedas por un premio</item>
+        <item>Donar es regalar para ayudar: no esperas que te lo devuelvan.</item>
+    </string-array>
+    <string-array name="leccion_interes_simple">
+        <item>¡Tu dinero puede crecer solo! Si dejas monedas en una hucha, cada semana recibes un premio: el interés.</item>
+        <item>El interés es un trocito de lo que tienes guardado. Cuanto más guardes, más grande es el trocito.</item>
+        <item>Si sacas las monedas, el premio se hace más pequeño. ¡La paciencia paga!</item>
+        <item>Tienes 100 monedas y el interés es del 2&#160;% cada semana. ¿Cuánto ganas en una semana?</item>
+        <item>2 monedas</item>
+        <item>100 monedas</item>
+        <item>20 monedas</item>
+        <item>El 2&#160;% de 100 es 2: por cada 100 monedas guardadas, te dan 2 de premio.</item>
+    </string-array>
+    <string-array name="leccion_hucha_bloqueada">
+        <item>Ahora puedes bloquear una hucha: las monedas se quedan guardadas hasta una fecha y no se pueden sacar.</item>
+        <item>¿Y para qué? Porque si esperas, ganas un premio extra por tu paciencia.</item>
+        <item>Esperar un poco para conseguir algo mejor se llama «esperar el premio». ¡Es un superpoder!</item>
+        <item>Si bloqueas una hucha hasta el mes que viene…</item>
+        <item>No puedo sacar las monedas hasta entonces, pero gano un premio</item>
+        <item>Puedo sacarlas cuando quiera</item>
+        <item>Pierdo las monedas</item>
+        <item>Las monedas siguen siendo tuyas, solo esperan. Y por esperar, ganas más.</item>
+    </string-array>
+    <string-array name="leccion_presupuesto">
+        <item>Ahora puedes hacer un presupuesto: decides cuánto vas a gastar cada semana antes de gastarlo.</item>
+        <item>Puedes repartirlo en sobres: tanto para chuches, tanto para juegos…</item>
+        <item>Si la app te avisa de que te pasas, para y piensa. Acabar la semana dentro del plan es todo un logro.</item>
+        <item>Tu sobre de chuches tiene 10 monedas para la semana y ya has gastado 8. ¿Cuánto te queda?</item>
+        <item>2 monedas</item>
+        <item>10 monedas</item>
+        <item>18 monedas</item>
+        <item>10 − 8 = 2. El presupuesto te dice lo que aún puedes gastar sin pasarte.</item>
+    </string-array>
+    <string-array name="leccion_lista_deseos">
+        <item>¿Alguna vez has querido algo muchísimo… y al día siguiente ya no tanto? Eso es una compra impulsiva.</item>
+        <item>Con la lista de deseos, en vez de comprarlo ya, puedes darle a «Pensármelo». Lo guardas y esperas un día.</item>
+        <item>Si mañana lo sigues queriendo, ¡adelante! Si no, te has ahorrado las monedas.</item>
+        <item>Ves un juguete y lo quieres YA. ¿Qué hace una ardilla lista?</item>
+        <item>Lo pone en la lista de deseos y se lo piensa</item>
+        <item>Lo compra sin pensar</item>
+        <item>Compra dos por si acaso</item>
+        <item>Esperar un poco te ayuda a saber si de verdad lo quieres.</item>
+    </string-array>
+    <string-array name="leccion_comparar_precios">
+        <item>A veces la misma cosa se vende de dos formas: suelta o en un paquete con varias.</item>
+        <item>Para saber cuál sale más barata, divide el precio entre las unidades: eso es el precio por unidad.</item>
+        <item>En la tienda hay un reto cada día: ¡adivina cuál sale mejor y gana monedas!</item>
+        <item>Un pack de 3 pegatinas cuesta 9 monedas y una suelta cuesta 4. ¿Qué sale más barato por pegatina?</item>
+        <item>El pack: 3 monedas cada una</item>
+        <item>La suelta</item>
+        <item>Cuestan lo mismo</item>
+        <item>9 entre 3 son 3 monedas por pegatina, menos que las 4 de la suelta. Eso sí: solo compensa si quieres las tres.</item>
+    </string-array>
+    <string-array name="leccion_oferta_demanda">
+        <item>¿Te has fijado en que lo que se está acabando a veces cuesta más? Es por la escasez.</item>
+        <item>Cuando quedan pocas unidades y mucha gente las quiere, el precio sube. Cuando sobran, baja.</item>
+        <item>En la tienda verás «¡Solo quedan 2!». Piensa si te merece la pena pagar más o esperar.</item>
+        <item>Quedan solo 2 helados y todos los quieren. ¿Qué suele pasar con el precio?</item>
+        <item>Sube</item>
+        <item>Baja</item>
+        <item>Se vuelve gratis</item>
+        <item>Si hay poco de algo y muchos lo quieren, la gente paga más por conseguirlo, así que el precio sube.</item>
+    </string-array>
+    <string-array name="leccion_transferencias">
+        <item>Ahora puedes enviar monedas a tus hermanos, por ejemplo para pagar un regalo a medias.</item>
+        <item>Antes de enviar, comprueba a quién y cuánto: una vez enviado, no se puede deshacer.</item>
+        <item>Escribe para qué es. Así los dos sabréis por qué se movieron esas monedas.</item>
+        <item>¿Qué tienes que mirar antes de enviar monedas?</item>
+        <item>A quién se las mando y cuántas</item>
+        <item>Nada, siempre se puede deshacer</item>
+        <item>El color del botón</item>
+        <item>Un buen pago empieza revisando a quién y cuánto.</item>
+    </string-array>
+    <string-array name="leccion_interes_compuesto">
+        <item>¡Nivel experto! Con el interés compuesto, el premio de cada semana se queda en la hucha…</item>
+        <item>…y a la semana siguiente también gana premio. ¡Es el premio del premio! Crece como una bola de nieve rodando.</item>
+        <item>Al principio crece despacito, pero cada vez más rápido. Por eso conviene empezar pronto.</item>
+        <item>Tienes 100 monedas al 10&#160;%. La primera semana ganas 10. ¿Cuánto ganas la segunda?</item>
+        <item>11, porque ya tengo 110</item>
+        <item>10, siempre lo mismo</item>
+        <item>Nada</item>
+        <item>El 10&#160;% de 110 es 11: el premio también gana premio.</item>
+    </string-array>
+    <string-array name="leccion_inflacion">
+        <item>Te cuento algo curioso: con el tiempo, las cosas van costando un poquito más. Eso es la inflación.</item>
+        <item>Si los precios suben y tus monedas no, cada vez puedes comprar menos con ellas: pierdes poder de compra.</item>
+        <item>Por eso conviene que tus ahorros ganen interés: así crecen y no se quedan atrás.</item>
+        <item>Un cómic costaba 10 monedas y ahora cuesta 11. Con tus 10 monedas…</item>
+        <item>Ya no me llega para el cómic</item>
+        <item>Me sobran monedas</item>
+        <item>Puedo comprar dos</item>
+        <item>Tus 10 monedas siguen ahí, pero compran menos que antes. Eso es lo que hace la inflación.</item>
+    </string-array>
+    <string-array name="leccion_adelanto_paga">
+        <item>Si necesitas monedas antes de que llegue tu paga, puedes pedir un adelanto.</item>
+        <item>Pero no es gratis: se paga una pequeña comisión, y tu próxima paga llegará con menos monedas.</item>
+        <item>Pedir prestado es tener una deuda. Úsalo solo cuando de verdad valga la pena.</item>
+        <item>Pides un adelanto de 10 monedas con una comisión del 10&#160;%. ¿Cuántas te quitarán de la próxima paga?</item>
+        <item>11 monedas</item>
+        <item>10 monedas</item>
+        <item>Ninguna</item>
+        <item>Devuelves las 10 y 1 más de comisión: 11. Tener las monedas antes cuesta un poco más.</item>
+    </string-array>
+    <string-array name="leccion_prestamos">
+        <item>Entre hermanos también os podéis prestar monedas. Uno presta, y el otro las debe hasta devolverlas.</item>
+        <item>Antes os ponéis de acuerdo: cuánto, para cuándo y si hay intereses. Después, un adulto lo aprueba.</item>
+        <item>Si devuelves a tiempo, te volverán a confiar. ¡Eso es tener buen crédito!</item>
+        <item>Tu hermano te presta 10 monedas con 1 de interés. ¿Cuánto le devuelves?</item>
+        <item>11 monedas</item>
+        <item>10 monedas</item>
+        <item>9 monedas</item>
+        <item>Devuelves lo que te prestó más el interés que acordasteis: 10 + 1 = 11.</item>
+    </string-array>
+    <string-array name="leccion_estado_familiar">
+        <item>En casa hay cosas que son de todos, como una cena especial o una excursión: son bienes comunes.</item>
+        <item>Para pagarlas, cada vez que ganas monedas una pequeña parte va al bote común. Es un impuesto.</item>
+        <item>Cuando el bote llega a su meta, ¡lo disfrutáis todos juntos! Los países funcionan igual.</item>
+        <item>Ganas 10 monedas y el impuesto es del 10&#160;%. ¿Cuántas van al bote común?</item>
+        <item>1 moneda</item>
+        <item>10 monedas</item>
+        <item>Ninguna</item>
+        <item>El 10&#160;% de 10 es 1. Con un poquito de cada uno se paga algo para todos.</item>
+    </string-array>
+    <string-array name="leccion_servicios">
+        <item>¿Sabes hacer algo que les sirva a otros? ¡Puedes ofrecerlo como servicio y cobrar por él!</item>
+        <item>Por ejemplo: «Lavo el coche por 15 monedas». Tú pones el precio y tu familia decide si lo contrata.</item>
+        <item>Si pides demasiado, nadie lo contrata; si pides muy poco, no te compensa. Encontrar el punto justo es emprender.</item>
+        <item>Ofreces lavar el coche por 100 monedas y nadie lo contrata. ¿Qué puedes hacer?</item>
+        <item>Bajar el precio o mejorar lo que ofrezco</item>
+        <item>Enfadarme</item>
+        <item>Subirlo a 200</item>
+        <item>Quien emprende escucha a sus clientes y ajusta el precio o el servicio.</item>
+    </string-array>
+    <string-array name="leccion_suscripciones">
+        <item>Una suscripción es algo que pagas una y otra vez, por ejemplo cada semana, sin tener que acordarte.</item>
+        <item>Parece poco cada vez, pero se va sumando: 5 monedas a la semana son unas 260 al año.</item>
+        <item>Si dejas de usarlo, ¡date de baja! Así esas monedas vuelven a ser tuyas.</item>
+        <item>Pagas 5 monedas cada semana por una suscripción. ¿Cuánto pagas en 4 semanas?</item>
+        <item>20 monedas</item>
+        <item>5 monedas</item>
+        <item>9 monedas</item>
+        <item>5 + 5 + 5 + 5 = 20. Los gastos que se repiten se suman sin que te des cuenta.</item>
+    </string-array>
+</resources>

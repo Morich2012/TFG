@@ -58,7 +58,7 @@ public final class Ayuda {
         // De atrás adelante, para que insertar el «?» no mueva las posiciones que faltan.
         for (int i = palabras.size() - 1; i >= 0; i--) {
             Glosario.Coincidencia p = palabras.get(i);
-            s.insert(p.fin, " ?");
+            s.insert(p.fin, "\u00A0?"); // espacio que no se parte: el «?» no se queda solo en otra línea
             s.setSpan(new ImageSpan(icono(c, vista.getTextSize()), ImageSpan.ALIGN_BASELINE),
                     p.fin + 1, p.fin + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             s.setSpan(new Palabra(p.termino, true), p.inicio, p.fin, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

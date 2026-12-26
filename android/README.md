@@ -380,6 +380,11 @@ app/src/main/java/es/upm/tfg/app/
   `GlosarioActivity`; no necesita el servidor.
   Los textos fijos de cada pantalla (los del layout) también se marcan: `TfgApp` recorre al abrir cada
   pantalla sus textos largos (sin botones, campos ni listas) con `Ayuda.marcarPantalla`.
+- **Lecciones de la ardilla** (`LeccionActivity`, `Lecciones`, contenido en `res/values/lecciones.xml`): al
+  desbloquearse una mecánica, después de celebrarlo, la ardilla la explica en tres pasos y hace una pregunta
+  rápida con tres respuestas (al fallar se tacha la respuesta y se puede volver a probar; al acertar sale la
+  explicación). Hay una por cada una de las 20 mecánicas; salen una vez por miembro y móvil y se repasan
+  en **Aprende** (botón destacado en Yo, `AprendeActivity`). No necesitan el servidor.
 - **Arreglos de la evaluación heurística** (26 dic, ver `docs/memoria/evaluacion-heuristica.md`): iconos propios
   de un solo color en Yo y Tareas (adelanto, préstamos, servicios, bote) y en las notificaciones; libro para el
   Diccionario (el «?» es del Cuestionario); «Lo que aprende: …» en la ficha del hijo y en las novedades sin

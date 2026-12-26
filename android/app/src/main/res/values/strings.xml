@@ -1138,4 +1138,18 @@
     <string name="glosario_emprender_texto">Tener una idea para ganar dinero por tu cuenta y ponerla en marcha: decidir qué ofreces, a qué precio y hacerlo bien para que vuelvan a contar contigo.</string>
     <string name="glosario_emprender_ejemplo">Ofreces regar las plantas de los vecinos por 5 monedas cada vez.</string>
     <string name="mecanica_aprende">Lo que aprende: %1$s</string>
+
+    <!-- Aprende y lecciones de la ardilla -->
+    <string name="titulo_aprende">Aprende</string>
+    <string name="ir_aprende">Aprende: vídeos y lecciones</string>
+    <string name="aprende_lecciones">Lecciones de la ardilla</string>
+    <string name="aprende_explicacion">Cada vez que desbloqueas algo nuevo, la ardilla te lo explica. Aquí puedes repasarlo cuando quieras.</string>
+    <string name="aprende_concepto">Lo que aprendes: %1$s</string>
+    <string name="aprende_repasar">Repasar</string>
+    <string name="leccion_titulo">Lo nuevo: %1$s</string>
+    <string name="leccion_pregunta">Pregunta rápida: %1$s</string>
+    <string name="leccion_mal">Casi… Piénsalo otra vez y prueba otra respuesta.</string>
+    <string name="leccion_bien">¡Eso es! %1$s</string>
+    <string name="leccion_probar">¡A probarlo!</string>
+    <string name="leccion_otra">Siguiente</string>
 </resources>

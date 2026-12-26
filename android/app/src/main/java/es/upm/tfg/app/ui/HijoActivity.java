@@ -46,6 +46,8 @@ public class HijoActivity extends AppCompatActivity {
     /** Dónde se guarda la última foto del progreso, para avisar de lo nuevo (CU-26). */
     private String claveFoto;
     private long familiaId;
+    /** Familia y miembro, para recordar qué lecciones ha visto. */
+    private String claveMiembro;
     private HijoViewModel modelo;
 
     @Override
@@ -75,6 +77,7 @@ public class HijoActivity extends AppCompatActivity {
         preferencias = getSharedPreferences(Celebracion.PREFERENCIAS, MODE_PRIVATE);
         claveFoto = Celebracion.claveFoto(sesion.familiaId, sesion.miembroId);
         familiaId = sesion.familiaId;
+        claveMiembro = sesion.familiaId + "-" + sesion.miembroId;
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -234,6 +237,8 @@ public class HijoActivity extends AppCompatActivity {
 
     /** true mientras hay celebraciones por enseñar: la guía espera a que terminen. */
     private boolean celebrando;
+    /** Mecánicas desbloqueadas en la última celebración, para su lección. */
+    private List<String> leccionesPendientes = new ArrayList<>();
 
     /**
      * Celebra lo que ha pasado desde la última vez, de forma gradual: a pantalla completa los momentos
@@ -251,6 +256,7 @@ public class HijoActivity extends AppCompatActivity {
             return;
         }
         celebrando = true;
+        leccionesPendientes = new ArrayList<>(n.desbloqueadas);
         ArrayDeque<Consumer<Runnable>> cola = new ArrayDeque<>();
         // Los puntos se cuentan una sola vez, en la primera pantalla.
         int[] puntos = {n.puntos};
@@ -286,10 +292,35 @@ public class HijoActivity extends AppCompatActivity {
         Consumer<Runnable> paso = cola.poll();
         if (paso == null || isFinishing()) {
             celebrando = false;
-            guia(false);
+            if (!abrirLecciones()) {
+                guia(false);
+            }
             return;
         }
         paso.accept(() -> seguir(cola));
+    }
+
+    /**
+     * Después de celebrarlo, la ardilla explica cada mecánica recién desbloqueada antes de usarla.
+     * Devuelve true si ha abierto alguna lección.
+     */
+    private boolean abrirLecciones() {
+        HijoViewModel.Estado e = modelo.estado().getValue();
+        if (leccionesPendientes.isEmpty() || e == null) {
+            return false;
+        }
+        List<String> codigos = Lecciones.pendientes(this, claveMiembro, leccionesPendientes);
+        leccionesPendientes = new ArrayList<>();
+        List<String> nombres = new ArrayList<>();
+        for (String c : codigos) {
+            Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, c);
+            nombres.add(m == null ? c : m.nombre);
+        }
+        if (codigos.isEmpty()) {
+            return false;
+        }
+        LeccionActivity.abrir(this, codigos, nombres);
+        return true;
     }
 
     private void huchaLlena(HijoViewModel.Estado e, Dto.Cuenta h, int[] puntos, Runnable siguiente) {

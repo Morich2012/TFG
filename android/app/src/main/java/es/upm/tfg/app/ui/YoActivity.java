@@ -60,6 +60,7 @@ public class YoActivity extends AppCompatActivity {
         vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
+        vista.irAprende.setOnClickListener(v -> startActivity(new Intent(this, AprendeActivity.class)));
         vista.irGlosario.setOnClickListener(v -> startActivity(new Intent(this, GlosarioActivity.class)));
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
