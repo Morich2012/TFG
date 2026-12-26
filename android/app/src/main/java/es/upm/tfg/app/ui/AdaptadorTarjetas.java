@@ -19,7 +19,14 @@ import es.upm.tfg.app.databinding.ItemTarjetaBinding;
 /** Pinta una lista de {@link Tarjeta}. Sirve para todas las listas de la iteración 3. */
 class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
 
+    /** Si es falso, las palabras del glosario no se marcan (en el propio diccionario). */
+    private final boolean marcarPalabras;
+
     AdaptadorTarjetas() {
+        this(true);
+    }
+
+    AdaptadorTarjetas(boolean marcarPalabras) {
         super(new DiffUtil.ItemCallback<Tarjeta>() {
             @Override
             public boolean areItemsTheSame(@NonNull Tarjeta a, @NonNull Tarjeta b) {
@@ -31,6 +38,7 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
                 return a.mismoContenido(b);
             }
         });
+        this.marcarPalabras = marcarPalabras;
     }
 
     @NonNull
@@ -62,6 +70,9 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.titulo.setText(t.titulo);
         mostrar(b.cifra, t.cifra);
         mostrar(b.detalle, t.detalle);
+        if (marcarPalabras && t.detalle != null) {
+            Ayuda.marcar(b.detalle, t.detalle);
+        }
         b.progreso.setVisibility(t.progreso == null ? View.GONE : View.VISIBLE);
         if (t.progreso != null) {
             b.progreso.setProgress(t.progreso);
@@ -98,7 +109,11 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
             }
         }
         b.ardilla.setVisibility(t.ardilla == null ? View.GONE : View.VISIBLE);
-        b.ardilla.setText(t.ardilla);
+        if (marcarPalabras && t.ardilla != null) {
+            Ayuda.marcar(b.ardilla, t.ardilla);
+        } else {
+            b.ardilla.setText(t.ardilla);
+        }
         b.botones.setVisibility(t.textoPrincipal == null && t.textoSecundario == null ? View.GONE : View.VISIBLE);
     }
 

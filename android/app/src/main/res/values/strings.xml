@@ -1038,4 +1038,90 @@ A devolver: %3$s el %4$s</string>
     <!-- Avisos (notificaciones locales) -->
     <string name="canal_avisos">Avisos de la familia</string>
     <string name="canal_avisos_descripcion">Tareas por revisar, pagos, compras entregadas, préstamos…</string>
+
+    <!-- Diccionario del dinero (ui/Ayuda, datos/Glosario): explicación para niños y un ejemplo. -->
+    <string name="titulo_glosario">Diccionario del dinero</string>
+    <string name="glosario_explicacion">Palabras de dinero explicadas fácil. Por la app, cuando veas una palabra subrayada con un «?», tócala y te dirá qué significa.</string>
+    <string name="glosario_ejemplo">Por ejemplo, %1$s</string>
+    <string name="glosario_ver_todas">Ver todas</string>
+    <string name="glosario_entendido">Entendido</string>
+    <string name="glosario_que_es">Qué es «%1$s»</string>
+    <string name="glosario_interes_compuesto">Interés compuesto</string>
+    <string name="glosario_interes_compuesto_texto">El premio también gana premio: cada vez se calcula sobre todo lo que tienes, incluido lo que ya ganaste. Por eso crece cada vez más rápido.</string>
+    <string name="glosario_interes_compuesto_ejemplo" formatted="false">Con 100 monedas al 10&#160;%: primero 110, luego 121, luego 133…</string>
+    <string name="glosario_interes_simple">Interés simple</string>
+    <string name="glosario_interes_simple_texto">El premio se calcula siempre sobre lo que guardaste al principio, así que cada vez ganas lo mismo.</string>
+    <string name="glosario_interes_simple_ejemplo" formatted="false">Con 100 monedas al 10&#160;%: 110, luego 120, luego 130…</string>
+    <string name="glosario_interes">Interés</string>
+    <string name="glosario_interes_texto">Es un premio por dejar tus monedas guardadas: un trocito de lo que tienes. Y si eres tú quien pide prestado, es lo que pagas de más por ese favor.</string>
+    <string name="glosario_interes_ejemplo" formatted="false">Con 100 monedas y un interés del 2&#160;%, ganas 2 monedas.</string>
+    <string name="glosario_porcentaje" formatted="false">Porcentaje (%)</string>
+    <string name="glosario_porcentaje_texto">Quiere decir «de cada 100». Sirve para hablar de un trozo de algo, sea grande o pequeño.</string>
+    <string name="glosario_porcentaje_ejemplo" formatted="false">El 10&#160;% de 50 monedas son 5 monedas.</string>
+    <string name="glosario_ahorrar">Ahorrar</string>
+    <string name="glosario_ahorrar_texto">Guardar parte de tus monedas en vez de gastarlas todas, para poder comprar algo más grande más adelante.</string>
+    <string name="glosario_ahorrar_ejemplo">Si guardas 5 monedas cada semana, en 4 semanas tendrás 20.</string>
+    <string name="glosario_paga">Paga</string>
+    <string name="glosario_paga_texto">Las monedas que te dan tus padres cada semana, siempre el mismo día. Tú decides qué hacer con ellas.</string>
+    <string name="glosario_paga_ejemplo">Si tu paga es de 10, cada lunes llegan 10 monedas a tu monedero.</string>
+    <string name="glosario_monedero">Monedero</string>
+    <string name="glosario_monedero_texto">Donde están las monedas que puedes gastar ya. Las que pones en las huchas están guardadas aparte.</string>
+    <string name="glosario_monedero_ejemplo">Tienes 30 en el monedero y 50 en la hucha: puedes gastar 30.</string>
+    <string name="glosario_meta">Meta</string>
+    <string name="glosario_meta_texto">Cuántas monedas quieres juntar en una hucha. Te ayuda a saber cuánto te falta.</string>
+    <string name="glosario_meta_ejemplo">Hucha «Patines» con meta 100: si tienes 80, te faltan 20.</string>
+    <string name="glosario_hucha_bloqueada">Hucha bloqueada</string>
+    <string name="glosario_hucha_bloqueada_texto">Una hucha que cierras durante unas semanas. Mientras tanto no puedes sacar las monedas, pero al final te dan un premio por esperar.</string>
+    <string name="glosario_hucha_bloqueada_ejemplo">Bloqueas 50 durante 4 semanas y al abrirla tienes 52.</string>
+    <string name="glosario_inflacion">Inflación</string>
+    <string name="glosario_inflacion_texto">Cuando las cosas suben de precio con el paso del tiempo. Con las mismas monedas puedes comprar menos.</string>
+    <string name="glosario_inflacion_ejemplo">Un helado costaba 10 y ahora cuesta 11: tus 10 monedas ya no llegan.</string>
+    <string name="glosario_presupuesto">Presupuesto</string>
+    <string name="glosario_presupuesto_texto">Un plan de cuánto vas a gastar en cada cosa, hecho antes de empezar a gastar.</string>
+    <string name="glosario_presupuesto_ejemplo">Esta semana: 10 para chuches y 5 para cromos, ni una más.</string>
+    <string name="glosario_precio_unidad">Precio por unidad</string>
+    <string name="glosario_precio_unidad_texto">Lo que cuesta cada una cuando compras varias juntas (un pack). Se calcula dividiendo el precio entre las unidades.</string>
+    <string name="glosario_precio_unidad_ejemplo">Pack de 3 por 18: cada una cuesta 6. Si suelta cuesta 7, el pack sale más barato.</string>
+    <string name="glosario_oferta_demanda">Oferta y demanda</string>
+    <string name="glosario_oferta_demanda_texto">Cuando queda poco de algo y mucha gente lo quiere, sube de precio. Cuando sobra, baja.</string>
+    <string name="glosario_oferta_demanda_ejemplo">Si solo quedan 2 helados, cuestan un poco más que cuando hay muchos.</string>
+    <string name="glosario_suscripcion">Suscripción</string>
+    <string name="glosario_suscripcion_texto">Pagar lo mismo cada semana o cada mes por algo, sin tener que comprarlo cada vez. Cada pago parece pequeño, pero al año suma mucho.</string>
+    <string name="glosario_suscripcion_ejemplo">5 monedas a la semana son 260 monedas al año.</string>
+    <string name="glosario_prestamo">Préstamo</string>
+    <string name="glosario_prestamo_texto">Cuando alguien te deja monedas y tú prometes devolvérselas en una fecha. A veces hay que devolver un poco más (los intereses).</string>
+    <string name="glosario_prestamo_ejemplo">Tu hermano te presta 10 y se las devuelves el sábado.</string>
+    <string name="glosario_deuda">Deuda</string>
+    <string name="glosario_deuda_texto">Lo que debes a alguien que te ha prestado. Hasta que lo devuelves, ese dinero no es tuyo del todo.</string>
+    <string name="glosario_deuda_ejemplo">Si te prestaron 10, tienes una deuda de 10.</string>
+    <string name="glosario_plazo">Plazo</string>
+    <string name="glosario_plazo_texto">El tiempo que tienes para devolver algo. Si llega la fecha y no lo has devuelto, está «vencido».</string>
+    <string name="glosario_plazo_ejemplo">Plazo hasta el sábado: el domingo ya llegas tarde.</string>
+    <string name="glosario_comision">Comisión</string>
+    <string name="glosario_comision_texto">Lo que pagas de más por un favor o un servicio, como recibir la paga antes de tiempo.</string>
+    <string name="glosario_comision_ejemplo" formatted="false">Te adelantan 10 con un 10&#160;% de comisión: luego te quitan 11.</string>
+    <string name="glosario_adelanto">Adelanto de paga</string>
+    <string name="glosario_adelanto_texto">Recibir la paga antes del día que toca. Después, de tu paga siguiente se quita lo adelantado y la comisión.</string>
+    <string name="glosario_adelanto_ejemplo">Hoy recibes 10 y el lunes tu paga llega con 11 monedas menos.</string>
+    <string name="glosario_impuesto">Impuesto</string>
+    <string name="glosario_impuesto_texto">Una parte de lo que ganas que va a un bote de todos, para pagar cosas que disfruta toda la familia.</string>
+    <string name="glosario_impuesto_ejemplo" formatted="false">Con un impuesto del 10&#160;%, de cada 20 monedas que ganas, 2 van al bote.</string>
+    <string name="glosario_bien_comun">Bote común</string>
+    <string name="glosario_bien_comun_texto">Monedas que son de toda la familia y se juntan entre todos para algo que disfrutan todos.</string>
+    <string name="glosario_bien_comun_ejemplo">El bote «Cena de pizza»: cuando llegue a la meta, la pizza es para todos.</string>
+    <string name="glosario_donacion">Donación</string>
+    <string name="glosario_donacion_texto">Dar monedas para ayudar a otras personas o a una buena causa, sin recibir nada a cambio.</string>
+    <string name="glosario_donacion_ejemplo">Donas 5 monedas a un refugio de animales.</string>
+    <string name="glosario_servicio">Servicio</string>
+    <string name="glosario_servicio_texto">Un trabajo que ofreces a cambio de un precio. Cuando alguien lo acepta, hacéis un trato: tú lo haces y te pagan.</string>
+    <string name="glosario_servicio_ejemplo">Ofreces lavar el coche por 15 monedas; papá lo contrata y, al terminar, te paga.</string>
+    <string name="glosario_compra_impulsiva">Compra impulsiva</string>
+    <string name="glosario_compra_impulsiva_texto">Comprar algo sin pensarlo, solo porque te apetece ahora mismo. Esperar unos días antes de comprar ayuda a saber si de verdad lo quieres.</string>
+    <string name="glosario_compra_impulsiva_ejemplo">Lo apuntas en tu lista de deseos y, si a los 2 días aún lo quieres, lo compras.</string>
+    <string name="glosario_transferencia">Transferencia</string>
+    <string name="glosario_transferencia_texto">Mandar monedas de tu monedero al de otra persona.</string>
+    <string name="glosario_transferencia_ejemplo">Le mandas 5 monedas a tu hermana para su regalo.</string>
+    <string name="glosario_tipo_cambio">Tipo de cambio</string>
+    <string name="glosario_tipo_cambio_texto">Cuántos euros vale cada moneda de la app. Sirve para pasar de monedas a euros y al revés.</string>
+    <string name="glosario_tipo_cambio_ejemplo">Si 10 monedas son 1 €, 50 monedas son 5 €.</string>
 </resources>

@@ -39,6 +39,11 @@ public class Vacio extends LinearLayout {
         texto.setText(t);
     }
 
+    /** El texto con las palabras del glosario marcadas con «?» (ver {@link Ayuda}). */
+    void marcar(CharSequence t) {
+        Ayuda.marcar(texto, t);
+    }
+
     public void setText(int recurso) {
         texto.setText(recurso);
     }

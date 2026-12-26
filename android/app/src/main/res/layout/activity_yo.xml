@@ -167,6 +167,12 @@
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_cuestionario"
                                 app:icon="@drawable/ic_cuestionario" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_glosario"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_glosario"
+                                app:icon="@drawable/ic_ayuda" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 

@@ -47,7 +47,7 @@ public class ServiciosActivity extends AppCompatActivity {
         modelo = new ViewModelProvider(this).get(ServiciosViewModel.class);
         boolean adulto = modelo.adulto;
         setTitle(adulto ? R.string.titulo_servicios_adulto : R.string.titulo_servicios_hijo);
-        vista.explicacion.setText(adulto ? R.string.servicios_explicacion_adulto : R.string.servicios_explicacion_hijo);
+        Ayuda.marcar(vista.explicacion, adulto ? R.string.servicios_explicacion_adulto : R.string.servicios_explicacion_hijo);
         vista.ofrecer.setVisibility(adulto ? View.GONE : View.VISIBLE);
         vista.ofrecer.setOnClickListener(v -> pedirServicio(modelo.estado().getValue()));
         vista.sinContratos.setText(adulto ? R.string.sin_contratos_adulto : R.string.sin_contratos_hijo);

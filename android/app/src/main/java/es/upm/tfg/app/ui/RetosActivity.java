@@ -55,7 +55,7 @@ public class RetosActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         String nombre = getIntent().getStringExtra(EXTRA_NOMBRE);
         setTitle(nombre == null ? getString(R.string.titulo_retos) : getString(R.string.retos_de, nombre));
-        vista.explicacion.setText(adulto ? R.string.retos_explicacion_adulto : R.string.retos_explicacion_hijo);
+        Ayuda.marcar(vista.explicacion, adulto ? R.string.retos_explicacion_adulto : R.string.retos_explicacion_hijo);
 
         modelo = new ViewModelProvider(this).get(RetosViewModel.class);
         modelo.configurar(adulto, getIntent().hasExtra(EXTRA_HIJO) ? getIntent().getLongExtra(EXTRA_HIJO, -1) : null);

@@ -70,7 +70,7 @@ public class HuchasActivity extends AppCompatActivity {
             vista.refrescar.setRefreshing(e.cargando);
             vista.saldo.setText(Textos.monedas(this, e.saldo));
             vista.saldoEuros.setVisibility(View.GONE);
-            vista.interes.setText(textoInteres(e));
+            Ayuda.marcar(vista.interes, textoInteres(e));
             huchas.submitList(tarjetas(e), () -> bajarHastaLaNueva(e));
             vista.sinHuchas.setVisibility(!e.cargando && e.error == null && e.huchas.isEmpty() ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -265,11 +265,11 @@ public class HuchasActivity extends AppCompatActivity {
         d.cantidad.setValueTo(maximo);
         long inicial = ritmo >= 1 ? Math.round(ritmo) : Math.min(5, maximo);
         d.cantidad.setValue(Math.max(1, Math.min(maximo, inicial)));
-        d.explicacion.setText(getString(R.string.simulador_explicacion, Textos.faltan(this, faltan), h.nombre));
+        Ayuda.marcar(d.explicacion, getString(R.string.simulador_explicacion, Textos.faltan(this, faltan), h.nombre));
         Runnable pintar = () -> {
             int porSemana = Math.round(d.cantidad.getValue());
             d.porSemana.setText(getString(R.string.simulador_por_semana, Textos.monedas(this, porSemana)));
-            d.resultado.setText(getString(R.string.simulador_resultado, Textos.monedas(this, porSemana),
+            Ayuda.marcar(d.resultado, getString(R.string.simulador_resultado, Textos.monedas(this, porSemana),
                     cuando(Ritmos.semanasHasta(faltan, porSemana))));
         };
         d.cantidad.addOnChangeListener((s, v, delUsuario) -> pintar.run());
@@ -407,12 +407,12 @@ public class HuchasActivity extends AppCompatActivity {
                 inicial = (int) hasta;
             }
         }
-        d.explicacion.setText(pbSemanal > 0
+        Ayuda.marcar(d.explicacion, pbSemanal > 0
                 ? getString(R.string.bloqueo_explicacion, Finanzas.tipo(pbSemanal), Textos.monedas(this, h.saldo))
                 : getString(R.string.bloqueo_sin_premio));
         Runnable resumen = () -> {
             int semanas = (int) d.semanas.getValue();
-            d.resumen.setText(getString(R.string.bloqueo_resumen,
+            Ayuda.marcar(d.resumen, getString(R.string.bloqueo_resumen,
                     getResources().getQuantityString(R.plurals.semanas, semanas, semanas),
                     Textos.dia(hoy.plusWeeks(semanas).toString()),
                     Textos.monedas(this, Finanzas.premioBloqueo(h.saldo, pbSemanal, semanas))));

@@ -130,7 +130,7 @@ public class HijoActivity extends AppCompatActivity {
         if (ahorro > 0) {
             texto += " " + getString(R.string.tu_paga_ahorro, Textos.monedas(this, ahorro));
         }
-        vista.paga.setText(texto);
+        Ayuda.marcar(vista.paga, texto);
     }
 
     private void pintarProgreso(HijoViewModel.Estado e) {

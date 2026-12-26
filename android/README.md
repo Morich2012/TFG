@@ -370,6 +370,14 @@ app/src/main/java/es/upm/tfg/app/
 - **Revisión** (25 dic): la hucha solidaria enseña la última donación («tus padres pusieron otros 0,50 €: en
   total, 1,00 €» o «aún tienen que entregarla»), y los textos con cantidades ya no fallan en singular («Te
   queda: 1 moneda»).
+- **Palabras con «?»** (26 dic): las palabras de dinero que un niño puede no entender (interés, inflación,
+  comisión, préstamo, impuesto, suscripción, precio por unidad... 26 en total) salen subrayadas con un «?» detrás
+  en las explicaciones, las tarjetas y los diálogos. Al tocarlas se abre qué significan, con palabras sencillas y
+  un ejemplo en monedas («Con 100 monedas al 10 %: primero 110, luego 121, luego 133…»). Solo se marca la primera
+  vez que sale cada palabra, para no llenar el texto de «?»; fuera de la palabra, tocar la tarjeta sigue haciendo
+  lo de siempre. Todas juntas, en orden alfabético, están en el **Diccionario del dinero** (Yo y el menú ⋮, también
+  para el adulto). La búsqueda está en `datos/Glosario` (con su prueba) y la parte visual en `ui/Ayuda` y
+  `GlosarioActivity`; no necesita el servidor.
 
 ## Limitaciones conocidas
 

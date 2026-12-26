@@ -23,15 +23,15 @@ final class Dialogos {
     }
 
     static void informar(Activity a, String titulo, String mensaje) {
-        new MaterialAlertDialogBuilder(a).setTitle(titulo).setMessage(mensaje)
-                .setPositiveButton(R.string.aceptar, null).show();
+        Ayuda.marcar(new MaterialAlertDialogBuilder(a).setTitle(titulo).setMessage(mensaje)
+                .setPositiveButton(R.string.aceptar, null).show());
     }
 
     static void confirmar(Activity a, String titulo, String mensaje, String textoSi, Runnable si) {
-        new MaterialAlertDialogBuilder(a).setTitle(titulo).setMessage(mensaje)
+        Ayuda.marcar(new MaterialAlertDialogBuilder(a).setTitle(titulo).setMessage(mensaje)
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(textoSi, (d, w) -> si.run())
-                .show();
+                .show());
     }
 
     /**
@@ -42,7 +42,7 @@ final class Dialogos {
             String textoSi, Consumer<Long> si, String textoNeutro, Runnable neutro) {
         DialogoCantidadBinding vista = DialogoCantidadBinding.inflate(a.getLayoutInflater());
         vista.explicacion.setVisibility(explicacion == null ? View.GONE : View.VISIBLE);
-        vista.explicacion.setText(explicacion);
+        Ayuda.marcar(vista.explicacion, explicacion);
         if (ayuda != null) {
             vista.cantidad.addTextChangedListener(new TextWatcher() {
                 @Override
