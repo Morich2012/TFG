@@ -235,7 +235,7 @@ public class ServicioHuchas {
             return null;
         }
         if (!ORIGEN.equals(m.get().getOrigenTipo()) || !Long.valueOf(huchaId).equals(m.get().getOrigenId())) {
-            throw ErrorApi.estadoInvalido("Esa Idempotency-Key ya se usó en otra operación");
+            throw ErrorApi.estadoInvalido("Esta operación ya se hizo con otros datos. Actualiza la pantalla y prueba otra vez");
         }
         return consultas.movimiento(u.familiaId(), m.get().getId());
     }

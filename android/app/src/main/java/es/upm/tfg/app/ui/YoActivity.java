@@ -97,10 +97,10 @@ public class YoActivity extends AppCompatActivity {
         }
         boton(vista.irPresupuesto, R.drawable.ic_presupuesto, e, "PRESUPUESTO", PresupuestoActivity.class);
         boton(vista.irTransferir, R.drawable.ic_enviar, e, "TRANSFERENCIAS", TransferirActivity.class);
-        boton(vista.irAdelanto, R.drawable.ic_moneda, e, "ADELANTO_PAGA", AdelantoActivity.class);
-        boton(vista.irServicios, R.drawable.ic_nav_tareas, e, "SERVICIOS", ServiciosActivity.class);
-        boton(vista.irPrestamos, R.drawable.ic_moneda, e, "PRESTAMOS", PrestamosActivity.class);
-        boton(vista.irBote, R.drawable.ic_nav_familia, e, "ESTADO_FAMILIAR", BoteActivity.class);
+        boton(vista.irAdelanto, R.drawable.ic_adelanto, e, "ADELANTO_PAGA", AdelantoActivity.class);
+        boton(vista.irServicios, R.drawable.ic_servicios, e, "SERVICIOS", ServiciosActivity.class);
+        boton(vista.irPrestamos, R.drawable.ic_prestamo, e, "PRESTAMOS", PrestamosActivity.class);
+        boton(vista.irBote, R.drawable.ic_bote, e, "ESTADO_FAMILIAR", BoteActivity.class);
 
         StringBuilder texto = new StringBuilder();
         for (Dto.MecanicaMiembro m : Desbloqueos.proximas(e.mecanicas, nivel, etapa)) {

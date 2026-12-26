@@ -132,7 +132,10 @@ public class ClienteApi {
         } catch (RuntimeException e) {
             // Cuerpo que no es un Problema: se responde con el genérico de abajo.
         }
-        return new ErrorApi("ERROR_" + r.code(), "Algo ha fallado (" + r.code() + ")");
+        // Sin el código HTTP en el texto: no le dice nada a una familia (queda en codigo()).
+        return new ErrorApi("ERROR_" + r.code(), r.code() >= 500
+                ? "Algo ha fallado en el servidor. Prueba otra vez dentro de un rato."
+                : "No se ha podido hacer. Actualiza la pantalla y prueba otra vez.");
     }
 
     private static ErrorApi sinConexion() {

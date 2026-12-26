@@ -27,10 +27,10 @@ public final class Glosario {
         HUCHA_BLOQUEADA("huchas? bloqueadas?|bloquear(?:la)?"),
         INFLACION("inflaci[oó]n"),
         PRESUPUESTO("presupuestos?"),
-        PRECIO_UNIDAD("precio (?:por|de cada) unidad|packs?"),
+        PRECIO_UNIDAD("precio (?:por|de cada) unidad|precio unitario|packs?"),
         OFERTA_DEMANDA("oferta y demanda|escasez|existencias"),
-        SUSCRIPCION("suscripci[oó]n(?:es)?|suscrib\\p{L}*"),
-        PRESTAMO("pr[eé]stamos?|prest(?:ar|a|as|ado|ada|arle|arte)"),
+        SUSCRIPCION("suscripci[oó]n(?:es)?|suscrib\\p{L}*|gastos? recurrentes?"),
+        PRESTAMO("pr[eé]stamos?|prest(?:ar|a|as|ado|ada|arle|arte)|cr[eé]ditos?"),
         DEUDA("deudas?"),
         PLAZO("plazos?|vencid[oa]s?"),
         COMISION("comisi[oó]n(?:es)?"),
@@ -41,7 +41,11 @@ public final class Glosario {
         SERVICIO("servicios?|contratos?|contratar"),
         COMPRA_IMPULSIVA("lista de deseos|impulsiv[oa]s?|caprichos?"),
         TRANSFERENCIA("transferencias?|transferir"),
-        TIPO_CAMBIO("tipo de cambio");
+        TIPO_CAMBIO("tipo de cambio"),
+        COSTE_OPORTUNIDAD("coste de oportunidad"),
+        GRATIFICACION_DIFERIDA("gratificaci[oó]n diferida"),
+        PODER_ADQUISITIVO("poder adquisitivo"),
+        EMPRENDER("emprendimiento|emprender");
 
         final Pattern patron;
 

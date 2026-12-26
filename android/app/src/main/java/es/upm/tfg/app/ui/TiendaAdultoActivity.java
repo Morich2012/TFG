@@ -323,7 +323,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
     private void pedirInflacion(Dto.ReglaInflacion actual) {
         DialogoInflacionBinding d = DialogoInflacionBinding.inflate(getLayoutInflater());
         if (actual != null) {
-            d.tipo.setText(Finanzas.tipo(actual.tipoMensualPb).replace(" %", ""));
+            d.tipo.setText(Finanzas.tipo(actual.tipoMensualPb).replace(Finanzas.PORCENTAJE, ""));
             d.activa.setChecked(Boolean.TRUE.equals(actual.activa));
         } else {
             d.tipo.setText("1");
@@ -372,7 +372,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
         Ayuda.marcar(d.explicacion, R.string.bloqueo_adulto_explicacion);
         d.campo.setHint(R.string.bloqueo_adulto_tipo);
         d.cantidad.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        d.cantidad.setText(Finanzas.tipo(actual).replace(" %", "").replace("%", "").trim());
+        d.cantidad.setText(Finanzas.tipo(actual).replace(Finanzas.PORCENTAJE, "").replace("%", "").trim());
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.bloqueo_adulto_titulo)
                 .setView(d.getRoot())
@@ -411,7 +411,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
     private void pedirInteres(Dto.ReglaInteres actual) {
         DialogoInteresBinding d = DialogoInteresBinding.inflate(getLayoutInflater());
         if (actual != null) {
-            d.tipo.setText(Finanzas.tipo(actual.tipoPb).replace(" %", ""));
+            d.tipo.setText(Finanzas.tipo(actual.tipoPb).replace(Finanzas.PORCENTAJE, ""));
             d.periodicidad.check("MENSUAL".equals(actual.periodicidad) ? R.id.mensual : R.id.semanal);
             d.modalidad.check("COMPUESTO".equals(actual.modalidad) ? R.id.compuesto : R.id.simple);
             d.activa.setChecked(Boolean.TRUE.equals(actual.activa));

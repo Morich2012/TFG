@@ -57,7 +57,7 @@ public class ServicioCompras {
         if (repetido.isPresent()) {
             Movimiento m = repetido.get();
             if (!ORIGEN.equals(m.getOrigenTipo()) || m.getTipo() != TipoMovimiento.COMPRA) {
-                throw ErrorApi.estadoInvalido("Esa Idempotency-Key ya se usó en otra operación");
+                throw ErrorApi.estadoInvalido("Esta operación ya se hizo con otros datos. Actualiza la pantalla y prueba otra vez");
             }
             CompraDto c = obtener(u.familiaId(), m.getOrigenId());
             return c.conMensaje(saldoMonedero(u), null);

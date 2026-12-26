@@ -2,6 +2,7 @@ package es.upm.tfg.app.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -407,6 +408,14 @@ public class FichaHijoActivity extends AppCompatActivity {
                 .crear();
     }
 
+    /** «Lo que aprende: Gratificación diferida» (con su «?»), salvo si solo repite el nombre. */
+    private String concepto(Dto.MecanicaMiembro m) {
+        if (m.concepto == null || m.nombre.toLowerCase(Locale.ROOT).contains(m.concepto.toLowerCase(Locale.ROOT))) {
+            return "";
+        }
+        return getString(R.string.mecanica_aprende, m.concepto) + "\n";
+    }
+
     private List<Tarjeta> tarjetasMecanicas(List<Dto.MecanicaMiembro> lista) {
         List<Tarjeta> tarjetas = new ArrayList<>();
         for (Dto.MecanicaMiembro m : lista) {
@@ -415,7 +424,7 @@ public class FichaHijoActivity extends AppCompatActivity {
             }
             tarjetas.add(Tarjeta.de(m.codigo, m.nombre)
                     .cifra(textoAjuste(m.ajuste))
-                    .detalle(m.concepto + "\n" + textoEstado(m))
+                    .detalle(concepto(m) + textoEstado(m))
                     .alPulsar(() -> pedirAjuste(m))
                     .crear());
         }

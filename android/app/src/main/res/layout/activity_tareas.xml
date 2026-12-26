@@ -62,19 +62,19 @@
                     android:id="@+id/ir_servicios"
                     style="@style/FilaAcceso"
                     android:text="@string/titulo_servicios_adulto"
-                    app:icon="@drawable/ic_nav_tareas" />
+                    app:icon="@drawable/ic_servicios" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/ir_prestamos"
                     style="@style/FilaAcceso"
                     android:text="@string/titulo_prestamos_adulto"
-                    app:icon="@drawable/ic_moneda" />
+                    app:icon="@drawable/ic_prestamo" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/ir_bote"
                     style="@style/FilaAcceso"
                     android:text="@string/titulo_bote_adulto"
-                    app:icon="@drawable/ic_nav_familia" />
+                    app:icon="@drawable/ic_bote" />
 
                 <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/sin_hijos"

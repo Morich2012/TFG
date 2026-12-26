@@ -142,25 +142,25 @@
                                 android:id="@+id/ir_adelanto"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_adelanto"
-                                app:icon="@drawable/ic_moneda" />
+                                app:icon="@drawable/ic_adelanto" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_servicios"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_servicios_hijo"
-                                app:icon="@drawable/ic_nav_tareas" />
+                                app:icon="@drawable/ic_servicios" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_prestamos"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_prestamos"
-                                app:icon="@drawable/ic_moneda" />
+                                app:icon="@drawable/ic_prestamo" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_bote"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_bote"
-                                app:icon="@drawable/ic_nav_familia" />
+                                app:icon="@drawable/ic_bote" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_cuestionario"
@@ -172,7 +172,7 @@
                                 android:id="@+id/ir_glosario"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_glosario"
-                                app:icon="@drawable/ic_ayuda" />
+                                app:icon="@drawable/ic_diccionario" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 

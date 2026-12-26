@@ -149,7 +149,8 @@ public class TiendaActivity extends AppCompatActivity {
             } else if (r.existencias != null) {
                 detalle.append('\n').append(agotada ? getString(R.string.agotada) : getString(R.string.quedan, r.existencias));
             }
-            if (r.tienePack()) {
+            // El pack solo se enseña si quedan unidades para él (con 2 helados no hay pack de 3).
+            if (r.tienePack() && (r.existencias == null || r.existencias >= r.packUnidades)) {
                 long ahorro = Packs.ahorro(r.precio, r.packUnidades, r.packPrecio);
                 detalle.append('\n').append(getString(ahorro > 0 ? R.string.pack_ahorra : ahorro < 0 ? R.string.pack_mas_caro
                                 : R.string.pack_igual, String.valueOf(r.packUnidades), Textos.monedas(this, r.packPrecio),
@@ -190,7 +191,7 @@ public class TiendaActivity extends AppCompatActivity {
     private Tarjeta tarjetaComparacion(Dto.Comparacion c) {
         String ofertas = getString(R.string.comparacion_ofertas, String.valueOf(c.a.unidades), c.producto, Textos.monedas(this, c.a.precio),
                 String.valueOf(c.b.unidades), Textos.monedas(this, c.b.precio));
-        Tarjeta.Builder t = Tarjeta.de("comparacion", getString(R.string.comparacion_titulo)).icono(R.drawable.ic_reto);
+        Tarjeta.Builder t = Tarjeta.de("comparacion", getString(R.string.comparacion_titulo)).icono(R.drawable.ic_comparar);
         if (c.respuesta == null) {
             return t.detalle(ofertas).principal(getString(R.string.responder), () -> responder(c), true).crear();
         }

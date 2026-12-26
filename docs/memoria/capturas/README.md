@@ -47,6 +47,31 @@ Los pies de foto son una propuesta; el capítulo indica dónde encajan mejor.
 | `34-tarea-hecha.png`, `35-tareas-cobradas.png` | La tarea marcada como hecha («Esperando a que la revisen») y ya cobrada tras aprobarla el adulto | Tareas |
 | `36-nueva-hucha.png`, `37-meter.png`, `38-hucha-llena.png` | Crear una hucha, meter monedas y la celebración de hucha llena | Huchas y celebraciones (8.5b) |
 
+## Mecánicas de la etapa 2 y 3, avisos y glosario (26 dic 2026)
+
+Hechas el 26 dic con la app de la rama `evaluacion-heuristica` (ya con sus arreglos) y la misma familia,
+con Lucía en el nivel 2 y estas mecánicas adelantadas por su madre. Los problemas que salieron están en
+la [evaluación heurística](../evaluacion-heuristica.md) (segunda pasada).
+
+| Archivo | Qué se ve | Capítulo |
+|---|---|---|
+| `39-yo-mecanicas.png` | «Yo» con todas las mecánicas: adelanto, servicios, préstamos y bote común | Mecánicas por etapa |
+| `40-adelanto.png` | Adelanto de paga ya pedido: «Tu paga del lunes llegará con 9 monedas menos» (comisión del 10 %) | Deuda y comisión |
+| `41-servicios-vacio.png`, `41-ofrecer-servicio.png`, `42-servicios-hijo.png` | Mis servicios: vacío, publicar «Lavar el coche» por 15 monedas (con una tarea como referencia de precio) y contratado por su madre | Emprendimiento |
+| `43-pedir-prestamo.png`, `44-prestamos-hijo.png` | Pedir prestado a un hermano, con el resumen en vivo («Devolverás 11 monedas el 2 de enero: un 10 % más»), y el préstamo aceptado por Pablo a falta de un adulto | Crédito y negociación |
+| `45-bote-hijo.png` | Bote común «Cena de pizza»: el impuesto del 10 %, la meta y quién ha aportado | Impuestos y bienes comunes |
+| `46-tienda-reto.png`, `47-reto-comparar.png`, `48-reto-resultado.png` | Reto diario «¿cuál sale más barato por unidad?» y su respuesta («La A sale a 5 cada uno y la otra a 6,4») | Precio unitario |
+| `49-tienda-escasez.png` | Helado con solo 2 existencias: un 20 % más caro por la escasez | Oferta y demanda |
+| `51-elegir-pack.png` | Comprar uno o el pack de 3 (10 cada uno) | Precio unitario |
+| `50-pensarmelo.png` | «Pensármelo»: a la lista de deseos, se podrá comprar mañana | Compra impulsiva |
+| `52-suscribirse.png` | Antes de suscribirse: «unas 22 monedas al mes y 260 al año. ¿Lo vas a usar todas las semanas?» | Gasto recurrente |
+| `53-hucha-solidaria.png`, `54-hucha-donar.png` | Crear una hucha solidaria (a quién se dona) y la hucha con «Donar» y la última donación duplicada por los padres | Donación |
+| `55-palabra-interes.png`, `56-diccionario.png` | Una palabra con «?» y su explicación con ejemplo, y el Diccionario del dinero | Ayuda (heurística 10) |
+| `57-notificacion.png` | Notificación en el móvil del hijo: «Te han llegado 5 monedas» (sin servicios de terceros) | Avisos |
+| `58-pendiente-prestamo.png` | Inicio del adulto: el préstamo entre Pablo y Lucía, pendiente de aprobar, junto a tareas y compras | Crédito y negociación |
+| `59-ficha-aprende.png` | Ficha de Lucía: cada mecánica con «Lo que aprende» y la palabra con «?» | Mecánicas por etapa |
+| `fallo-novedades.png` | Problema 17 antes del arreglo: «Interés compuesto. Lo que aprendes: Interés compuesto.» | Evaluación heurística |
+
 ## Problemas vistos al hacer las capturas (para la evaluación heurística)
 
 Todos se corrigieron el 25 dic (PR «Arreglos de usabilidad»); las capturas son de antes del arreglo.
