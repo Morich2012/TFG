@@ -58,22 +58,22 @@
 | 6 | 1 | Enviar a un hermano (`31-`) | El botón «Enviar» queda fuera de la pantalla | 8 | 1 | Arreglado (#45) |
 | 7 | 1 | Menú del hijo | «Cerrar sesión» sin confirmar; para volver a entrar hace falta otro código | 5 | 2 | Arreglado (#45) |
 | 8 | 1-2 | Toda la app | Palabras como «interés compuesto», «inflación» o «comisión» salen sin explicar, y la app es para niños de 6 a 14 años | 10 y 2 | 3 | Arreglado (#61): «?» en cada palabra y Diccionario del dinero |
-| 9 | 2 | Presupuesto del hijo (`30-`) | «Llevas gastado 12 monedas de 25 monedas»: falta la concordancia («gastadas») y repite «monedas» | 4 | 1 | Arreglado (#PR) |
-| 10 | 2 | Cualquier pantalla, si el servidor falla | El error genérico es «Algo ha fallado (500)»: no dice qué hacer y enseña un código técnico | 9 | 2 | Arreglado (#PR) |
-| 11 | 2 | Operaciones repetidas | Si se repite una operación con otros datos, el mensaje habla de la «Idempotency-Key». Es raro (la app genera la clave), pero un niño no lo entendería | 2 y 9 | 1 | Arreglado (#PR) |
-| 12 | 2 | Pestaña «Yo» | «Cuestionario» y «Diccionario del dinero» usan los dos un icono de interrogación | 4 | 1 | Arreglado (#PR) |
+| 9 | 2 | Presupuesto del hijo (`30-`) | «Llevas gastado 12 monedas de 25 monedas»: falta la concordancia («gastadas») y repite «monedas» | 4 | 1 | Arreglado (#63) |
+| 10 | 2 | Cualquier pantalla, si el servidor falla | El error genérico es «Algo ha fallado (500)»: no dice qué hacer y enseña un código técnico | 9 | 2 | Arreglado (#63) |
+| 11 | 2 | Operaciones repetidas | Si se repite una operación con otros datos, el mensaje habla de la «Idempotency-Key». Es raro (la app genera la clave), pero un niño no lo entendería | 2 y 9 | 1 | Arreglado (#63) |
+| 12 | 2 | Pestaña «Yo» | «Cuestionario» y «Diccionario del dinero» usan los dos un icono de interrogación | 4 | 1 | Arreglado (#63) |
 | 13 | 2 | Notificaciones | Un aviso puede tardar hasta 15 minutos: se consulta al servidor cada 15 minutos para no usar servicios de terceros ni guardar identificadores del móvil | 1 | 1 | Aceptado (decisión de privacidad, ver `android/README.md`) |
-| 14 | 2 | Ficha del hijo, «Qué puede usar» (`10-`) | El concepto de cada mecánica está en jerga («Gratificación diferida», «Coste de oportunidad») y a veces repite el nombre («Interés simple · Interés») | 2 | 1 | Arreglado (#PR): «Lo que aprende: …» con su «?» (4 palabras nuevas en el glosario) y sin repetir el nombre |
-| 15 | 2 | Pestaña «Yo» (`39-`) | «Pedir un adelanto» y «Préstamos» tenían el icono de la moneda, que con el tinte se ve como un círculo relleno, y «Mis servicios» el de Tareas | 4 | 1 | Arreglado (#PR): iconos propios de un solo color |
-| 16 | 2 | Textos fijos de las pantallas (`40-`) | El «?» del glosario solo salía en los textos que pone el código, no en los del diseño (la explicación de arriba de cada pantalla) | 10 | 2 | Arreglado (#PR): se marcan al abrir cada pantalla |
-| 17 | 2 | Aviso de novedades (`fallo-novedades.png`) | «Interés compuesto. Lo que aprendes: Interés compuesto.» | 8 | 1 | Arreglado (#PR) |
-| 18 | 2 | Mis servicios (`42-`) | «Te lo han pagado 0 veces»; el adulto también leía «te» | 4 | 1 | Arreglado (#PR): «Todavía no se ha pagado ninguna vez» / «Pagado 2 veces» |
-| 19 | 2 | Préstamos (`44-`) | «…intereses: 1 moneda A devolver: 11 monedas»: faltaba el salto de línea (estaba escrito tal cual en el XML y Android lo convierte en un espacio) | 8 | 1 | Arreglado (#PR) |
-| 20 | 2 | Tienda del hijo (`49-`) | Con 2 helados en existencias, la tarjeta seguía ofreciendo el «Pack de 3» (al comprarlo ya no salía, pero la oferta engañaba) | 5 | 2 | Arreglado (#PR) |
-| 21 | 2 | Toda la app | «10 %» se partía entre dos líneas | 8 | 1 | Arreglado (#PR): espacio que no se parte |
-| 22 | 2 | Tienda del hijo (`46-`) | El reto de comparar precios tenía un icono negro, distinto de los de color de las recompensas | 4 | 1 | Arreglado (#PR): balanza en color |
-| 23 | 2 | Tienda del hijo (`49-`) | Con escasez, la tarjeta del helado tenía nueve líneas de texto | 8 | 1 | Arreglado (#PR): texto de escasez más corto |
-| 24 | 2 | Notificaciones (`57-`) | El icono pequeño de la notificación salía como un círculo gris (el de la moneda en color, que Android pinta de un solo color) | 4 | 1 | Arreglado (#PR): moneda en silueta |
+| 14 | 2 | Ficha del hijo, «Qué puede usar» (`10-`) | El concepto de cada mecánica está en jerga («Gratificación diferida», «Coste de oportunidad») y a veces repite el nombre («Interés simple · Interés») | 2 | 1 | Arreglado (#63): «Lo que aprende: …» con su «?» (4 palabras nuevas en el glosario) y sin repetir el nombre |
+| 15 | 2 | Pestaña «Yo» (`39-`) | «Pedir un adelanto» y «Préstamos» tenían el icono de la moneda, que con el tinte se ve como un círculo relleno, y «Mis servicios» el de Tareas | 4 | 1 | Arreglado (#63): iconos propios de un solo color |
+| 16 | 2 | Textos fijos de las pantallas (`40-`) | El «?» del glosario solo salía en los textos que pone el código, no en los del diseño (la explicación de arriba de cada pantalla) | 10 | 2 | Arreglado (#63): se marcan al abrir cada pantalla |
+| 17 | 2 | Aviso de novedades (`fallo-novedades.png`) | «Interés compuesto. Lo que aprendes: Interés compuesto.» | 8 | 1 | Arreglado (#63) |
+| 18 | 2 | Mis servicios (`42-`) | «Te lo han pagado 0 veces»; el adulto también leía «te» | 4 | 1 | Arreglado (#63): «Todavía no se ha pagado ninguna vez» / «Pagado 2 veces» |
+| 19 | 2 | Préstamos (`44-`) | «…intereses: 1 moneda A devolver: 11 monedas»: faltaba el salto de línea (estaba escrito tal cual en el XML y Android lo convierte en un espacio) | 8 | 1 | Arreglado (#63) |
+| 20 | 2 | Tienda del hijo (`49-`) | Con 2 helados en existencias, la tarjeta seguía ofreciendo el «Pack de 3» (al comprarlo ya no salía, pero la oferta engañaba) | 5 | 2 | Arreglado (#63) |
+| 21 | 2 | Toda la app | «10 %» se partía entre dos líneas | 8 | 1 | Arreglado (#63): espacio que no se parte |
+| 22 | 2 | Tienda del hijo (`46-`) | El reto de comparar precios tenía un icono negro, distinto de los de color de las recompensas | 4 | 1 | Arreglado (#63): balanza en color |
+| 23 | 2 | Tienda del hijo (`49-`) | Con escasez, la tarjeta del helado tenía nueve líneas de texto | 8 | 1 | Arreglado (#63): texto de escasez más corto |
+| 24 | 2 | Notificaciones (`57-`) | El icono pequeño de la notificación salía como un círculo gris (el de la moneda en color, que Android pinta de un solo color) | 4 | 1 | Arreglado (#63): moneda en silueta |
 
 
 ## 4. Resumen
