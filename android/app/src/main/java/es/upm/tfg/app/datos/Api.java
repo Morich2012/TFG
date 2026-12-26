@@ -173,6 +173,33 @@ public interface Api {
     Call<Dto.Bote> gastarBote(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
             @Body Dto.GastoBote gasto);
 
+    // ---- Aprende
+
+    @GET("familias/{familiaId}/videos")
+    Call<List<Dto.Video>> listarVideos(@Path("familiaId") long familiaId, @Query("hijoId") Long hijoId);
+
+    @POST("familias/{familiaId}/videos")
+    Call<Dto.Video> anadirVideo(@Path("familiaId") long familiaId, @Body Dto.NuevoVideo video);
+
+    @DELETE("familias/{familiaId}/videos/{videoId}")
+    Call<Void> borrarVideo(@Path("familiaId") long familiaId, @Path("videoId") long videoId);
+
+    @PUT("familias/{familiaId}/videos/{videoId}/oculto")
+    Call<Dto.Video> ocultarVideo(@Path("familiaId") long familiaId, @Path("videoId") long videoId,
+            @Body Dto.VideoOculto oculto);
+
+    @PUT("familias/{familiaId}/videos/{videoId}/recomendaciones/{hijoId}")
+    Call<Dto.Video> recomendarVideo(@Path("familiaId") long familiaId, @Path("videoId") long videoId,
+            @Path("hijoId") long hijoId);
+
+    @DELETE("familias/{familiaId}/videos/{videoId}/recomendaciones/{hijoId}")
+    Call<Dto.Video> quitarRecomendacion(@Path("familiaId") long familiaId, @Path("videoId") long videoId,
+            @Path("hijoId") long hijoId);
+
+    @POST("familias/{familiaId}/videos/{videoId}/visualizaciones")
+    Call<Dto.Visualizacion> verVideo(@Path("familiaId") long familiaId, @Path("videoId") long videoId,
+            @Body Dto.RespuestaVideo respuesta);
+
     @GET("familias/{familiaId}/comparaciones/hoy")
     Call<Dto.Comparacion> obtenerComparacion(@Path("familiaId") long familiaId);
 

@@ -741,6 +741,8 @@ public final class Dto {
         public String hechaEn;
         public Long movimientoId;
         public String comentario;
+        /** Si es una tarea de ver un vídeo de Aprende: se entrega sola al acertar su pregunta. */
+        public Long videoId;
     }
 
     /** Cuerpo de POST /sesiones. Cada tipo usa unos campos; Gson no envía los que quedan a null. */
@@ -875,6 +877,7 @@ public final class Dto {
         public String fechaLimite;
         public List<Long> hijos;
         public boolean archivada;
+        public Long videoId;
     }
 
     /** Esquema TareaCambios: solo lo que cambia (los null no se envían). La periodicidad no se cambia. */
@@ -897,6 +900,8 @@ public final class Dto {
         public final List<String> diasSemana;
         public final List<Long> hijos;
         public final Long plantillaId;
+        /** Tarea de ver un vídeo de Aprende (null en las normales). */
+        public Long videoId;
 
         public NuevaTarea(String titulo, long recompensa, String periodicidad, List<String> diasSemana, List<Long> hijos,
                 Long plantillaId) {
@@ -907,6 +912,69 @@ public final class Dto {
             this.hijos = hijos;
             this.plantillaId = plantillaId;
         }
+    }
+
+    /** Esquema Video (Aprende). La respuesta correcta no viene nunca. */
+    public static class Video {
+        public long id;
+        public String mecanica;
+        public String mecanicaNombre;
+        public String concepto;
+        public String youtubeId;
+        public String titulo;
+        public String canal;
+        public boolean propio;
+        public boolean oculto;
+        public boolean recomendado;
+        public PreguntaVideo pregunta;
+        public boolean visto;
+        public boolean acertado;
+    }
+
+    public static class PreguntaVideo {
+        public String enunciado;
+        public List<String> respuestas;
+    }
+
+    /** Esquema VideoPeticion: la pregunta es opcional (los null no se envían). */
+    public static class NuevoVideo {
+        public final String mecanica;
+        public final String enlace;
+        public final String titulo;
+        public String pregunta;
+        public String respuestaCorrecta;
+        public List<String> respuestasIncorrectas;
+
+        public NuevoVideo(String mecanica, String enlace, String titulo) {
+            this.mecanica = mecanica;
+            this.enlace = enlace;
+            this.titulo = titulo;
+        }
+    }
+
+    public static class VideoOculto {
+        public final boolean oculto;
+
+        public VideoOculto(boolean oculto) {
+            this.oculto = oculto;
+        }
+    }
+
+    /** Esquema VisualizacionPeticion: sin respuesta, solo «lo he visto». */
+    public static class RespuestaVideo {
+        public final String respuesta;
+
+        public RespuestaVideo(String respuesta) {
+            this.respuesta = respuesta;
+        }
+    }
+
+    public static class Visualizacion {
+        public long videoId;
+        public boolean acertada;
+        public int intentos;
+        public int puntos;
+        public int tareasEntregadas;
     }
 
     /** Esquema RecompensaCambios: solo se envían los campos que no son null. */

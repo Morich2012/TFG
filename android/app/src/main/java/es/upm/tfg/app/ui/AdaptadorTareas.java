@@ -56,7 +56,14 @@ class AdaptadorTareas extends ListAdapter<Dto.Asignacion, AdaptadorTareas.Fila> 
         fila.vista.comentario.setVisibility(devuelta ? View.VISIBLE : View.GONE);
         fila.vista.comentario.setText(devuelta ? c.getString(R.string.devuelta, a.comentario) : null);
         fila.vista.hecha.setVisibility(pendiente ? View.VISIBLE : View.GONE);
-        fila.vista.hecha.setOnClickListener(v -> alMarcarHecha.accept(a));
+        if (a.videoId != null) {
+            // Tarea de ver un vídeo: se entrega sola al acertar su pregunta en Aprende.
+            fila.vista.hecha.setText(R.string.tarea_ver_video);
+            fila.vista.hecha.setOnClickListener(v -> VideoActivity.abrir(c, a.videoId));
+        } else {
+            fila.vista.hecha.setText(R.string.hecha);
+            fila.vista.hecha.setOnClickListener(v -> alMarcarHecha.accept(a));
+        }
     }
 
     static String textoEstado(Context c, String estado) {

@@ -70,6 +70,10 @@ la [evaluación heurística](../evaluacion-heuristica.md) (segunda pasada).
 | `57-notificacion.png` | Notificación en el móvil del hijo: «Te han llegado 5 monedas» (sin servicios de terceros) | Avisos |
 | `58-pendiente-prestamo.png` | Inicio del adulto: el préstamo entre Pablo y Lucía, pendiente de aprobar, junto a tareas y compras | Crédito y negociación |
 | `59-ficha-aprende.png` | Ficha de Lucía: cada mecánica con «Lo que aprende» y la palabra con «?» | Mecánicas por etapa |
+| `60-leccion-paso.png`, `61-leccion-pregunta.png`, `62-leccion-fallo.png` | Lección de la ardilla al desbloquear una mecánica: un paso, la pregunta y una respuesta fallada (tachada) | Aprende |
+| `64-yo-aprende.png` | Pantalla Yo con el botón destacado «Aprende: vídeos y lecciones» | Aprende |
+| `66-aprende-videos.png`, `67-video.png`, `68-video-acierto.png` | Vídeos del hijo, un vídeo dentro de la app con su pregunta, y el acierto (+10 puntos) tras un fallo tachado | Aprende |
+| `69-aprende-adulto.png`, `70-video-opciones.png`, `71-anadir-video.png` | Vídeos para el adulto, opciones de un vídeo (recomendar, tarea, ocultar) y añadir uno propio | Aprende |
 | `fallo-novedades.png` | Problema 17 antes del arreglo: «Interés compuesto. Lo que aprendes: Interés compuesto.» | Evaluación heurística |
 
 ## Problemas vistos al hacer las capturas (para la evaluación heurística)

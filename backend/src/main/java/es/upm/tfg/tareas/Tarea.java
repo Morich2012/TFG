@@ -49,6 +49,10 @@ public class Tarea {
 
     private String icono;
 
+    /** Tarea de ver un vídeo de Aprende (V21): se entrega sola al acertar su pregunta. */
+    @Column(updatable = false)
+    private Long videoId;
+
     @Column(updatable = false)
     private Long creadaPor;
 
@@ -139,6 +143,14 @@ public class Tarea {
 
     void setIcono(String icono) {
         this.icono = icono;
+    }
+
+    public Long getVideoId() {
+        return videoId;
+    }
+
+    void setVideoId(Long videoId) {
+        this.videoId = videoId;
     }
 
     public Set<Long> getHijos() {

@@ -48,6 +48,15 @@ public class ServicioTareas {
         return lista.stream().map(TareaDto::de).toList();
     }
 
+    /** El vídeo de una tarea de ver un vídeo tiene que ser del catálogo o de la familia. */
+    private void comprobarVideo(UsuarioActual u, long videoId) {
+        boolean existe = jdbc.sql("SELECT count(*) FROM video WHERE id = ? AND (familia_id IS NULL OR familia_id = ?)")
+                .params(videoId, u.familiaId()).query(Long.class).single() > 0;
+        if (!existe) {
+            throw ErrorApi.datosInvalidos("Ese vídeo no existe");
+        }
+    }
+
     /** Crea la tarea. Si es única, crea ya la asignación de cada hijo con fecha de hoy. */
     public TareaDto crear(UsuarioActual u, TareaPeticion p) {
         LocalDate hoy = calendario.hoy(u.familiaId());
@@ -61,6 +70,10 @@ public class ServicioTareas {
         t.setFechaLimite(p.fechaLimite());
         t.setIcono(p.icono() != null ? p.icono() : iconoDePlantilla(p.plantillaId()));
         t.setHijos(p.hijos());
+        if (p.videoId() != null) {
+            comprobarVideo(u, p.videoId());
+            t.setVideoId(p.videoId());
+        }
         t = tareas.saveAndFlush(t);
         if (t.getPeriodicidad() == Periodicidad.UNICA) {
             asignaciones.crearDeTareaUnica(t, t.getHijos(), hoy);

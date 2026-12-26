@@ -161,6 +161,10 @@ public class LeccionActivity extends AppCompatActivity {
         vista.resultado.setText(getString(R.string.leccion_bien, textos[Lecciones.EXPLICACION]));
         Ayuda.marcar(vista.resultado, vista.resultado.getText());
         Confeti.lanzar(this);
+        String codigo = codigos[leccion];
+        vista.secundario.setVisibility(View.VISIBLE);
+        vista.secundario.setText(R.string.leccion_video);
+        vista.secundario.setOnClickListener(v -> AprendeActivity.abrir(this, codigo));
         boolean ultima = leccion == codigos.length - 1;
         vista.siguiente.setVisibility(View.VISIBLE);
         vista.siguiente.setText(ultima ? R.string.leccion_probar : R.string.leccion_otra);

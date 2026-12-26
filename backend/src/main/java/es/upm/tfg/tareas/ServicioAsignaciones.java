@@ -94,6 +94,32 @@ public class ServicioAsignaciones {
 
     /** El hijo entrega su tarea (RF-07). Solo la suya, pendiente y del día (o única aún vigente). */
     public AsignacionDto entregar(UsuarioActual u, long asignacionId) {
+        return entregar(u, asignacionId, false);
+    }
+
+    /**
+     * Al acertar la pregunta de un vídeo (o verlo, si no tiene), se entregan solas las tareas de ver
+     * ese vídeo que el hijo tenga pendientes y en plazo (RF-51). Devuelve cuántas.
+     */
+    public int entregarPorVideo(UsuarioActual u, long videoId) {
+        List<Long> pendientes = jdbc.sql("""
+                SELECT a.id FROM asignacion_tarea a JOIN tarea t ON t.id = a.tarea_id
+                 WHERE a.familia_id = ? AND a.hijo_id = ? AND a.estado = 'PENDIENTE' AND t.video_id = ?
+                   AND t.archivada_en IS NULL ORDER BY a.id""")
+                .params(u.familiaId(), u.miembroId(), videoId).query(Long.class).list();
+        int entregadas = 0;
+        for (long id : pendientes) {
+            try {
+                entregar(u, id, true);
+                entregadas++;
+            } catch (ErrorApi fueraDePlazo) {
+                // la de otro día ya no vale: se queda como está
+            }
+        }
+        return entregadas;
+    }
+
+    private AsignacionDto entregar(UsuarioActual u, long asignacionId, boolean porVideo) {
         Asignacion a = bloquear(u, asignacionId);
         if (a.getHijoId() != u.miembroId()) {
             throw ErrorApi.noEncontrado();
@@ -102,6 +128,9 @@ public class ServicioAsignaciones {
             throw ErrorApi.estadoInvalido("La tarea no está pendiente");
         }
         Tarea t = tareas.findById(a.getTareaId()).orElseThrow();
+        if (t.getVideoId() != null && !porVideo) {
+            throw ErrorApi.estadoInvalido("Esta tarea se entrega sola: mira el vídeo en Aprende y acierta su pregunta");
+        }
         LocalDate hoy = calendario.hoy(u.familiaId());
         boolean vigente = t.getPeriodicidad() == Periodicidad.UNICA
                 ? t.getFechaLimite() == null || !t.getFechaLimite().isBefore(hoy)
@@ -222,7 +251,7 @@ public class ServicioAsignaciones {
 
     private static final String SELECT_ASIGNACION = """
             SELECT a.id, a.tarea_id, a.hijo_id, a.fecha, a.estado, a.recompensa, a.hecha_en, a.movimiento_id,
-                   t.titulo, t.icono,
+                   t.titulo, t.icono, t.video_id,
                    (SELECT r.comentario FROM revision_tarea r WHERE r.asignacion_id = a.id
                      ORDER BY r.revisada_en DESC, r.id DESC LIMIT 1) AS comentario
               FROM asignacion_tarea a
@@ -235,6 +264,6 @@ public class ServicioAsignaciones {
                 rs.getObject("fecha", LocalDate.class), EstadoAsignacion.valueOf(rs.getString("estado")),
                 rs.getString("titulo"), rs.getString("icono"), rs.getLong("recompensa"),
                 rs.getObject("hecha_en", OffsetDateTime.class), (Long) rs.getObject("movimiento_id"),
-                rs.getString("comentario"));
+                rs.getString("comentario"), (Long) rs.getObject("video_id"));
     }
 }

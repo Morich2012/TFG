@@ -72,6 +72,8 @@ tags:
     description: Datos para las gráficas
   - name: Cuestionarios
     description: Cuestionario de conocimientos inicial y final
+  - name: Aprende
+    description: Vídeos cortos sobre cada concepto, con su pregunta, y recomendaciones de los adultos
 security:
   - bearerAuth: []
 
@@ -2499,6 +2501,154 @@ paths:
                 items: { $ref: '#/components/schemas/IntentoResultado' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  # ---------------------------------------------------------------- Aprende
+  /familias/{familiaId}/videos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Aprende]
+      operationId: listarVideos
+      summary: Vídeos de Aprende (RF-29, RF-45)
+      description: |
+        El catálogo de la app y los que ha añadido la familia. Un hijo solo ve los de las mecánicas
+        que tiene desbloqueadas, los que le han recomendado y los de sus tareas de ver un vídeo
+        (primero estos), nunca los ocultos. Un adulto los ve todos y, con `hijoId`, cómo van para ese hijo.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      parameters:
+        - name: hijoId
+          in: query
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Los vídeos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Video' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Aprende]
+      operationId: anadirVideo
+      summary: Un adulto añade un vídeo de YouTube para su familia (RF-49)
+      description: Vale un enlace de youtube.com, youtu.be o shorts. La pregunta es opcional.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VideoPeticion' }
+      responses:
+        '201':
+          description: Añadido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Video' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/videos/{videoId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/VideoId'
+    delete:
+      tags: [Aprende]
+      operationId: borrarVideo
+      summary: Borra un vídeo que añadió la familia (los del catálogo se ocultan)
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '204': { description: Borrado }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/videos/{videoId}/oculto:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/VideoId'
+    put:
+      tags: [Aprende]
+      operationId: ocultarVideo
+      summary: Oculta o vuelve a enseñar un vídeo a los hijos de la familia (RF-50)
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OcultoPeticion' }
+      responses:
+        '200':
+          description: El vídeo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Video' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/videos/{videoId}/recomendaciones/{hijoId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/VideoId'
+      - name: hijoId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    put:
+      tags: [Aprende]
+      operationId: recomendarVideo
+      summary: Recomienda un vídeo a un hijo (RF-50)
+      description: El hijo lo ve el primero, aunque aún no tenga desbloqueada su mecánica.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '200':
+          description: El vídeo, visto para ese hijo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Video' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    delete:
+      tags: [Aprende]
+      operationId: quitarRecomendacion
+      summary: Deja de recomendar un vídeo a un hijo
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '200':
+          description: El vídeo, visto para ese hijo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Video' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/videos/{videoId}/visualizaciones:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/VideoId'
+    post:
+      tags: [Aprende]
+      operationId: verVideo
+      summary: El hijo ha visto un vídeo y responde su pregunta (RF-30, RF-31, RF-51)
+      description: |
+        Sin `respuesta` solo apunta que lo ha visto. Se puede volver a intentar; el primer acierto da
+        10 puntos de experiencia y cinco vídeos acertados, el logro «Mente curiosa». Al acertar (o al
+        verlo, si no tiene pregunta) se entregan solas las tareas de ver ese vídeo.
+      x-roles: [HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VisualizacionPeticion' }
+      responses:
+        '200':
+          description: Resultado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Visualizacion' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -2566,6 +2716,11 @@ components:
       name: tamano
       in: query
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    VideoId:
+      name: videoId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -3092,6 +3247,9 @@ components:
           minItems: 1
           items: { $ref: '#/components/schemas/Id' }
         plantillaId: { $ref: '#/components/schemas/Id' }
+        videoId:
+          $ref: '#/components/schemas/Id'
+          description: Tarea de ver este vídeo de Aprende; se entrega sola al acertar su pregunta (RF-51).
     Tarea:
       allOf:
         - $ref: '#/components/schemas/TareaPeticion'
@@ -3143,6 +3301,7 @@ components:
         hechaEn: { type: [string, 'null'], format: date-time }
         comentario: { type: [string, 'null'] }
         movimientoId: { type: [integer, 'null'], format: int64 }
+        videoId: { type: [integer, 'null'], format: int64, description: 'Si es una tarea de ver un vídeo' }
 
     # ---- Tienda
     Categoria:
@@ -3289,6 +3448,64 @@ components:
       required: [respuesta]
       properties:
         respuesta: { type: string, enum: [A, B] }
+    Video:
+      type: object
+      required: [id, mecanica, youtubeId, titulo, propio, oculto, recomendado, visto, acertado]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        mecanica: { type: string, examples: [HUCHA_META] }
+        mecanicaNombre: { type: string }
+        concepto: { type: string, examples: [Ahorro con objetivo] }
+        youtubeId: { type: string, pattern: '^[A-Za-z0-9_-]{11}$' }
+        titulo: { type: string }
+        canal: { type: [string, 'null'] }
+        propio: { type: boolean, description: Lo ha añadido la familia (si no, es del catálogo) }
+        oculto: { type: boolean }
+        recomendado: { type: boolean, description: Para el hijo que lo ve o el del parámetro hijoId }
+        visto: { type: boolean }
+        acertado: { type: boolean }
+        pregunta:
+          type: [object, 'null']
+          description: Sin la respuesta correcta; las tres respuestas van en orden alfabético.
+          properties:
+            enunciado: { type: string }
+            respuestas:
+              type: array
+              minItems: 3
+              maxItems: 3
+              items: { type: string }
+    VideoPeticion:
+      type: object
+      required: [mecanica, enlace, titulo]
+      properties:
+        mecanica: { type: string, examples: [HUCHA_META] }
+        enlace: { type: string, maxLength: 300, examples: ['https://youtu.be/187yOH-TtDQ'] }
+        titulo: { type: string, maxLength: 120 }
+        pregunta: { type: string, maxLength: 200 }
+        respuestaCorrecta: { type: string, maxLength: 100 }
+        respuestasIncorrectas:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: { type: string, maxLength: 100 }
+    OcultoPeticion:
+      type: object
+      required: [oculto]
+      properties:
+        oculto: { type: boolean }
+    VisualizacionPeticion:
+      type: object
+      properties:
+        respuesta: { type: string, maxLength: 100 }
+    Visualizacion:
+      type: object
+      required: [videoId, acertada, intentos, puntos, tareasEntregadas]
+      properties:
+        videoId: { $ref: '#/components/schemas/Id' }
+        acertada: { type: boolean }
+        intentos: { type: integer }
+        puntos: { type: integer, description: Experiencia ganada ahora (solo el primer acierto) }
+        tareasEntregadas: { type: integer }
     Servicio:
       type: object
       required: [id, hijoId, nombre, precio]
