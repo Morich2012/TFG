@@ -99,7 +99,7 @@ public class AvisosWorker extends Worker {
         Intent abrir = new Intent(contexto, InicioActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent alPulsar = PendingIntent.getActivity(contexto, 0, abrir, PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder n = new NotificationCompat.Builder(contexto, CANAL)
-                .setSmallIcon(R.drawable.ic_moneda)
+                .setSmallIcon(R.drawable.ic_aviso)
                 .setContentTitle(a.titulo)
                 .setContentText(a.texto)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(a.texto))

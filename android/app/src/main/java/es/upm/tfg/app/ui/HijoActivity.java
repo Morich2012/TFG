@@ -5,6 +5,7 @@ import java.time.ZoneId;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import android.content.Intent;
@@ -323,7 +324,11 @@ public class HijoActivity extends AppCompatActivity {
             for (String codigo : n.desbloqueadas) {
                 Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, codigo);
                 if (m != null) {
-                    texto.append(getString(R.string.novedad_mecanica, m.nombre, m.concepto)).append('\n');
+                    // Si el concepto solo repite el nombre («Interés compuesto»), basta con el nombre.
+                    boolean repite = m.concepto == null
+                            || m.nombre.toLowerCase(Locale.ROOT).contains(m.concepto.toLowerCase(Locale.ROOT));
+                    texto.append(repite ? getString(R.string.novedad_mecanica_sola, m.nombre)
+                            : getString(R.string.novedad_mecanica, m.nombre, m.concepto)).append('\n');
                 }
             }
         }

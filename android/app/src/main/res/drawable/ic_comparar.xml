@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reto de comparar precios en la tienda: balanza en color, como los iconos de las recompensas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FF1A66CC" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M12,4V20M8,20H16M5,7H19"/>
+    <path android:fillColor="#FFF5922A" android:pathData="M2.5,13H8.5A3,3 0,0 1,2.5 13Z"/>
+    <path android:fillColor="#FFF5922A" android:pathData="M15.5,13H21.5A3,3 0,0 1,15.5 13Z"/>
+    <path android:strokeColor="#FF1A66CC" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M5,7L2.8,12.6M5,7L8.2,12.6M19,7L15.8,12.6M19,7L21.2,12.6"/>
+</vector>

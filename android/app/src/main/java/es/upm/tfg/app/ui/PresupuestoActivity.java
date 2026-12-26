@@ -139,7 +139,7 @@ public class PresupuestoActivity extends AppCompatActivity {
             if (esActual && !soloVer) {
                 int dias = Presupuestos.diasQuedan(LocalDate.now());
                 cabecera.ardilla(getString(R.string.resumen_semana, Textos.monedas(this, Presupuestos.gastado(p)),
-                        Textos.monedas(this, Presupuestos.total(p)),
+                        Textos.numero(Presupuestos.total(p)),
                         getResources().getQuantityString(R.plurals.quedan_dias, dias, dias)));
             }
         }

@@ -32,9 +32,9 @@ public class FinanzasTest {
 
     @Test
     public void formatos() {
-        assertEquals("2 %", Finanzas.tipo(200));
-        assertEquals("1,5 %", Finanzas.tipo(150));
-        assertEquals("0,25 %", Finanzas.tipo(25));
+        assertEquals("2\u00A0%", Finanzas.tipo(200));
+        assertEquals("1,5\u00A0%", Finanzas.tipo(150));
+        assertEquals("0,25\u00A0%", Finanzas.tipo(25));
         assertEquals(150, Finanzas.puntosBasicos("1,5"));
         assertEquals(200, Finanzas.puntosBasicos("2"));
         assertEquals(-1, Finanzas.puntosBasicos("0"));

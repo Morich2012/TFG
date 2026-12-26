@@ -11,6 +11,7 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 | [`borrador-impacto.md`](borrador-impacto.md) | Borrador del análisis de impacto (social, ético, privacidad, ambiental), limitaciones y trabajo futuro | Reescribirlo y comprobar las citas ⚠ |
 | [`trazabilidad-pruebas.md`](trazabilidad-pruebas.md) | La columna «pruebas» de la matriz de requisitos: cada RF y RNF con las pruebas que lo comprueban, y los huecos | Al añadir pruebas |
 | [`capturas/`](capturas/) | Capturas de la app (adulto e hijo) con pie de foto y capítulo, y problemas de usabilidad vistos | Repetirlas si cambia la interfaz |
+| [`evaluacion-heuristica.md`](evaluacion-heuristica.md) | Borrador de la evaluación heurística (Nielsen): método, resultados por heurística y los 24 problemas con su gravedad y su arreglo | Reescribirlo y comprobar las citas ⚠ |
 | [`diagramas.md`](diagramas.md) | Arquitectura, capas del backend, despliegue, libro de movimientos, vinculación del móvil y modelo de datos (Mermaid) | Editar y exportar a SVG/PNG |
 
 ## Dónde está el material de cada parte de la memoria
@@ -28,7 +29,7 @@ memoria: son datos, tablas y figuras para que Miguel redacte.
 | Implementación | Decisiones por iteración en `backend/README.md` y `android/README.md`; historial de PR en GitHub | — |
 | Pruebas | `borrador-pruebas.md`, `cifras.py` (número de pruebas), `backend/README.md` § Pruebas, CI en `.github/workflows/` | — |
 | Despliegue | `docs/despliegue.md`, `despliegue/`, `diagramas.md` (3) | No se despliega (sin prueba con familias): queda como trabajo futuro, con la configuración ya preparada |
-| Evaluación y resultados | Evaluación técnica (`borrador-pruebas.md`, CI, prueba de extremo a extremo) y evaluación heurística (problemas ya vistos en [`capturas/README.md`](capturas/README.md)). La prueba con familias (`docs/evaluacion/`) queda como trabajo futuro | La evaluación heurística completa |
+| Evaluación y resultados | Evaluación técnica (`borrador-pruebas.md`, CI, prueba de extremo a extremo) y [evaluación heurística](evaluacion-heuristica.md) (dos pasadas, 24 problemas). La prueba con familias (`docs/evaluacion/`) queda como trabajo futuro | Redactarla a partir del borrador |
 | Capítulo exploratorio blockchain (T9) | `poc/`, `docs/*poc*`, `docs/alternativas-sin-metamask.md` | — |
 | Impacto (social, ambiental, ético) | `borrador-impacto.md`; privacidad del menor (`docs/evaluacion/consentimiento.md`, política en la app), RGPD (`borrar_familia`) | Redactarlo |
 | Conclusiones y trabajo futuro | `borrador-impacto.md` (§5-6); mecánicas no implementadas (`implementada = FALSE` en la tabla `mecanica`), limitaciones de los README | Redactarlo |

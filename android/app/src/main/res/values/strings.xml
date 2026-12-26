@@ -298,6 +298,7 @@
     <string name="subes_de_nivel">¡Nivel %1$d!</string>
     <string name="novedades">¡Novedades!</string>
     <string name="novedad_mecanica">🔓 %1$s. Lo que aprendes: %2$s.</string>
+    <string name="novedad_mecanica_sola">🔓 %1$s.</string>
     <string name="novedad_logro">★ %1$s: %2$s.</string>
     <string name="genial">¡Genial!</string>
     <string name="novedad_reto">🏁 Reto superado: %1$s.</string>
@@ -536,7 +537,7 @@
     <string name="consejo_olvida">La semana pasada gastaste %2$s en «%1$s» y ahora ese sobre está vacío. ¿Seguro que no lo necesitarás?</string>
     <string name="consejo_sobra">Lo que no has repartido (%1$s) se queda para ahorrar. ¡Bien pensado!</string>
     <string name="consejo_justo">Lo has repartido todo. Recuerda que también puedes dejar algo para ahorrar.</string>
-    <string name="resumen_semana">Llevas gastado %1$s de %2$s esta semana. %3$s</string>
+    <string name="resumen_semana">Esta semana has gastado %1$s de %2$s. %3$s</string>
     <plurals name="quedan_dias">
         <item quantity="one">Hoy es el último día.</item>
         <item quantity="other">Te quedan %1$d días.</item>
@@ -847,7 +848,7 @@
 
     <!-- Adelanto de paga -->
     <string name="titulo_adelanto">Pedir un adelanto</string>
-    <string name="adelanto_explicacion">Un adelanto es dinero prestado: te dan ahora parte de tu próxima paga, y esa paga llega más pequeña. Y pedir prestado cuesta: devuelves un 10 % más (al menos 1 moneda), que se llama comisión.</string>
+    <string name="adelanto_explicacion">Un adelanto es dinero prestado: te dan ahora parte de tu próxima paga, y esa paga llega más pequeña. Y pedir prestado cuesta: devuelves un 10&#160;% más (al menos 1 moneda), que se llama comisión.</string>
     <string name="adelanto_puedes">Tu paga es de %1$s (la próxima, el %2$s). Puedes pedir hasta %3$s, la mitad.</string>
     <string name="adelanto_sin_paga">Sin paga no hay adelanto: pide a tus padres que te pongan una.</string>
     <string name="adelanto_paga_pequena">Tu paga es tan pequeña que no da para un adelanto.</string>
@@ -906,9 +907,10 @@
     <string name="sin_contratos_adulto">No hay servicios contratados pendientes.</string>
     <string name="sin_servicios_hijo">No ofreces nada todavía. ¡Anímate con tu primer servicio!</string>
     <string name="sin_servicios_adulto">Tus hijos aún no ofrecen ningún servicio.</string>
+    <string name="servicio_ninguna_vez">Todavía no se ha pagado ninguna vez</string>
     <plurals name="servicio_veces">
-        <item quantity="one">Te lo han pagado %1$d vez</item>
-        <item quantity="other">Te lo han pagado %1$d veces</item>
+        <item quantity="one">Pagado %1$d vez</item>
+        <item quantity="other">Pagado %1$d veces</item>
     </plurals>
     <string name="servicio_de">%1$s · %2$s</string>
     <string name="contratar">Contratar</string>
@@ -933,8 +935,8 @@
 
     <!-- Oferta y demanda -->
     <string name="recompensa_existencias">Unidades disponibles (vacío: sin límite)</string>
-    <string name="recompensa_existencias_ayuda">Si quedan 2 o menos, los hijos con «Oferta y demanda» pagan un 20 % más: lo escaso es más caro.</string>
-    <string name="escasez_hijo">¡Solo quedan %1$d! Como quedan pocas, cuesta un 20 %% más (normalmente %2$s). Si esperas a que repongan, volverá a su precio.</string>
+    <string name="recompensa_existencias_ayuda">Si quedan 2 o menos, los hijos con «Oferta y demanda» pagan un 20&#160;% más: lo escaso es más caro.</string>
+    <string name="escasez_hijo">¡Solo quedan %1$d! Por la escasez cuesta un 20&#160;%% más; normalmente, %2$s.</string>
 
     <!-- Comparar precios -->
     <string name="pack_unidades">Pack: unidades</string>
@@ -978,7 +980,7 @@
     <string name="bote_meta_falta">Faltan %1$s para la meta (%2$s).</string>
     <string name="bote_meta_cumplida">¡Meta conseguida (%1$s)! Ya se puede gastar.</string>
     <string name="bote_quien_decide">Lo que hay en el bote lo deciden los adultos, como el dinero de los impuestos lo decide el gobierno.</string>
-    <string name="bote_ayuda">Un porcentaje de entre 0 y 50. Se redondea hacia abajo: con un 10 %, una tarea de 5 no paga nada.</string>
+    <string name="bote_ayuda">Un porcentaje de entre 0 y 50. Se redondea hacia abajo: con un 10&#160;%, una tarea de 5 no paga nada.</string>
     <string name="bote_nombre">Para qué es (p. ej. Cena de pizza)</string>
     <string name="bote_porcentaje">Porcentaje de cada tarea</string>
     <string name="bote_meta">Meta en monedas (opcional)</string>
@@ -1013,8 +1015,7 @@
     <string name="prestamo_de_a">%1$s presta a %2$s</string>
     <string name="prestamo_me_presta">%1$s te presta</string>
     <string name="prestamo_le_presto">Prestas a %1$s</string>
-    <string name="prestamo_condiciones">Prestado: %1$s · intereses: %2$s
-A devolver: %3$s el %4$s</string>
+    <string name="prestamo_condiciones">Prestado: %1$s · intereses: %2$s\nA devolver: %3$s el %4$s</string>
     <string name="prestamo_propuesto_yo">Esperando a que %1$s acepte.</string>
     <string name="prestamo_propuesto_otro">Te lo han pedido: ¿aceptas?</string>
     <string name="prestamo_aceptado">Aceptado: falta que un adulto lo apruebe.</string>
@@ -1124,4 +1125,17 @@ A devolver: %3$s el %4$s</string>
     <string name="glosario_tipo_cambio">Tipo de cambio</string>
     <string name="glosario_tipo_cambio_texto">Cuántos euros vale cada moneda de la app. Sirve para pasar de monedas a euros y al revés.</string>
     <string name="glosario_tipo_cambio_ejemplo">Si 10 monedas son 1 €, 50 monedas son 5 €.</string>
+    <string name="glosario_coste_oportunidad">Coste de oportunidad</string>
+    <string name="glosario_coste_oportunidad_texto">Lo que dejas de tener al elegir otra cosa. Las monedas solo se gastan una vez: si compras una cosa, renuncias a las demás.</string>
+    <string name="glosario_coste_oportunidad_ejemplo">Si te gastas 12 en un helado, ya no tienes esas 12 para los patines.</string>
+    <string name="glosario_gratificacion_diferida">Esperar el premio</string>
+    <string name="glosario_gratificacion_diferida_texto">Aguantarte las ganas ahora para conseguir algo mejor después. Cuesta, pero suele merecer la pena.</string>
+    <string name="glosario_gratificacion_diferida_ejemplo">Dejas 50 monedas bloqueadas 4 semanas y al final tienes 52.</string>
+    <string name="glosario_poder_adquisitivo">Poder de compra</string>
+    <string name="glosario_poder_adquisitivo_texto">Cuántas cosas puedes comprar con tu dinero. Si los precios suben y tus monedas no, puedes comprar menos.</string>
+    <string name="glosario_poder_adquisitivo_ejemplo">Con 20 monedas comprabas 2 helados; si cada uno sube a 11, solo te llega para 1.</string>
+    <string name="glosario_emprender">Emprender</string>
+    <string name="glosario_emprender_texto">Tener una idea para ganar dinero por tu cuenta y ponerla en marcha: decidir qué ofreces, a qué precio y hacerlo bien para que vuelvan a contar contigo.</string>
+    <string name="glosario_emprender_ejemplo">Ofreces regar las plantas de los vecinos por 5 monedas cada vez.</string>
+    <string name="mecanica_aprende">Lo que aprende: %1$s</string>
 </resources>

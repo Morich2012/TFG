@@ -127,7 +127,7 @@ public class ServicioAsignaciones {
         if (repetido.isPresent()) {
             Movimiento m = repetido.get();
             if (!ORIGEN.equals(m.getOrigenTipo()) || m.getOrigenId() != asignacionId) {
-                throw ErrorApi.estadoInvalido("Esa Idempotency-Key ya se usó en otra operación");
+                throw ErrorApi.estadoInvalido("Esta operación ya se hizo con otros datos. Actualiza la pantalla y prueba otra vez");
             }
             return dto(u.familiaId(), asignacionId);
         }

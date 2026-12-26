@@ -103,13 +103,16 @@ public final class Finanzas {
         return (int) Math.min(100, saldo * 100 / meta);
     }
 
+    /** Espacio que no se parte antes de «%»: «10 %» no queda en dos líneas. */
+    public static final String PORCENTAJE = "\u00A0%";
+
     /** "2 %" o "1,5 %" a partir de puntos básicos. */
     public static String tipo(int tipoPb) {
         if (tipoPb % 100 == 0) {
-            return (tipoPb / 100) + " %";
+            return (tipoPb / 100) + PORCENTAJE;
         }
         return String.format(Locale.forLanguageTag("es-ES"), "%.2f", tipoPb / 100.0)
-                .replaceAll("0+$", "").replaceAll(",$", "") + " %";
+                .replaceAll("0+$", "").replaceAll(",$", "") + PORCENTAJE;
     }
 
     /** Puntos básicos a partir de un porcentaje escrito por el adulto ("2", "1,5"), o -1 si no vale. */

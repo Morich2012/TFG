@@ -102,7 +102,8 @@ public class ServiciosActivity extends AppCompatActivity {
         List<Tarjeta> lista = new ArrayList<>();
         for (Dto.Servicio s : e.servicios) {
             String detalle = (s.descripcion == null ? "" : s.descripcion + "\n")
-                    + getResources().getQuantityString(R.plurals.servicio_veces, s.vecesPagado, s.vecesPagado);
+                    + (s.vecesPagado == 0 ? getString(R.string.servicio_ninguna_vez)
+                            : getResources().getQuantityString(R.plurals.servicio_veces, s.vecesPagado, s.vecesPagado));
             Tarjeta.Builder t = Tarjeta.de("s" + s.id, adulto ? getString(R.string.servicio_de, s.nombre, e.nombre(s.hijoId))
                             : s.nombre)
                     .cifra(Textos.monedas(this, s.precio))

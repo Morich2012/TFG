@@ -12,11 +12,16 @@ import android.text.style.ClickableSpan;
 import android.text.style.ImageSpan;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -32,7 +37,7 @@ import es.upm.tfg.app.datos.Glosario.Termino;
  * con un ejemplo en monedas. Fuera de las palabras, el texto sigue dejando pasar los toques a la
  * tarjeta o la fila que lo contiene.
  */
-final class Ayuda {
+public final class Ayuda {
 
     private Ayuda() {
     }
@@ -70,6 +75,35 @@ final class Ayuda {
 
     static void marcar(TextView vista, int texto) {
         marcar(vista, vista.getContext().getString(texto));
+    }
+
+    /** Textos fijos de menos letras que esto (títulos, etiquetas) no se marcan. */
+    private static final int MINIMO_PARA_MARCAR = 40;
+
+    /**
+     * Marca los textos fijos de una pantalla (los que vienen del layout, como la explicación de
+     * arriba). Se llama al abrir cada pantalla (TfgApp). Se salta botones, campos de texto, listas
+     * (sus filas se marcan en su adaptador) y textos cortos o ya marcados.
+     */
+    public static void marcarPantalla(View v) {
+        if (v instanceof RecyclerView || v instanceof EditText || v instanceof CompoundButton
+                || v instanceof Button) {
+            return;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                marcarPantalla(g.getChildAt(i));
+            }
+        } else if (v instanceof TextView) {
+            TextView t = (TextView) v;
+            CharSequence texto = t.getText();
+            boolean yaMarcado = texto instanceof Spanned
+                    && ((Spanned) texto).getSpans(0, texto.length(), Palabra.class).length > 0;
+            if (texto != null && texto.length() >= MINIMO_PARA_MARCAR && !yaMarcado) {
+                marcar(t, texto.toString());
+            }
+        }
     }
 
     /** Marca el mensaje de un diálogo ya enseñado (p. ej., la confirmación de un adelanto). */
@@ -133,6 +167,10 @@ final class Ayuda {
             case COMPRA_IMPULSIVA: return new int[]{R.string.glosario_compra_impulsiva, R.string.glosario_compra_impulsiva_texto, R.string.glosario_compra_impulsiva_ejemplo};
             case TRANSFERENCIA: return new int[]{R.string.glosario_transferencia, R.string.glosario_transferencia_texto, R.string.glosario_transferencia_ejemplo};
             case TIPO_CAMBIO: return new int[]{R.string.glosario_tipo_cambio, R.string.glosario_tipo_cambio_texto, R.string.glosario_tipo_cambio_ejemplo};
+            case COSTE_OPORTUNIDAD: return new int[]{R.string.glosario_coste_oportunidad, R.string.glosario_coste_oportunidad_texto, R.string.glosario_coste_oportunidad_ejemplo};
+            case GRATIFICACION_DIFERIDA: return new int[]{R.string.glosario_gratificacion_diferida, R.string.glosario_gratificacion_diferida_texto, R.string.glosario_gratificacion_diferida_ejemplo};
+            case PODER_ADQUISITIVO: return new int[]{R.string.glosario_poder_adquisitivo, R.string.glosario_poder_adquisitivo_texto, R.string.glosario_poder_adquisitivo_ejemplo};
+            case EMPRENDER: return new int[]{R.string.glosario_emprender, R.string.glosario_emprender_texto, R.string.glosario_emprender_ejemplo};
             default: throw new IllegalArgumentException(t.name());
         }
     }
