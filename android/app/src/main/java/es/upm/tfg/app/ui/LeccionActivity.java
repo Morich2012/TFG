@@ -1,0 +1,175 @@
+package es.upm.tfg.app.ui;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.LinearLayout;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.button.MaterialButton;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
+import es.upm.tfg.app.databinding.ActivityLeccionBinding;
+
+/**
+ * Lección de la ardilla sobre una o varias mecánicas recién desbloqueadas (o una que se repasa desde
+ * Aprende): tres pasos y una pregunta rápida. Si se falla, se puede volver a intentar; al acertar sale
+ * la explicación. No necesita el servidor.
+ */
+public class LeccionActivity extends AppCompatActivity {
+
+    private static final String CODIGOS = "codigos";
+    private static final String NOMBRES = "nombres";
+    /** Paso de la pregunta: después de los tres pasos. */
+    private static final int PASO_PREGUNTA = Lecciones.PASOS;
+
+    private ActivityLeccionBinding vista;
+    private String[] codigos;
+    private String[] nombres;
+    private String miembro;
+    private final Random azar = new Random();
+    private int leccion;
+    private int paso;
+    private String[] textos;
+
+    static void abrir(Context c, List<String> codigos, List<String> nombres) {
+        c.startActivity(new Intent(c, LeccionActivity.class)
+                .putExtra(CODIGOS, codigos.toArray(new String[0]))
+                .putExtra(NOMBRES, nombres.toArray(new String[0])));
+    }
+
+    @Override
+    protected void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        SesionGuardada sesion = Navegacion.app(this).almacen().sesion();
+        codigos = getIntent().getStringArrayExtra(CODIGOS);
+        nombres = getIntent().getStringArrayExtra(NOMBRES);
+        if (sesion == null || codigos == null || codigos.length == 0) {
+            finish();
+            return;
+        }
+        miembro = sesion.familiaId + "-" + sesion.miembroId;
+        vista = ActivityLeccionBinding.inflate(getLayoutInflater());
+        setContentView(vista.getRoot());
+        Bordes.respetarBarras(vista.raiz);
+        setSupportActionBar(vista.barra);
+        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        vista.ardilla.setImageResource(Ardilla.dibujo());
+        if (estado != null) {
+            leccion = estado.getInt("leccion");
+            paso = Math.min(estado.getInt("paso"), PASO_PREGUNTA);
+        }
+        empezar(leccion, paso);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle estado) {
+        super.onSaveInstanceState(estado);
+        estado.putInt("leccion", leccion);
+        estado.putInt("paso", paso);
+    }
+
+    private void empezar(int i, int p) {
+        if (i >= codigos.length) {
+            finish();
+            return;
+        }
+        leccion = i;
+        textos = getResources().getStringArray(Lecciones.TEXTOS.get(codigos[i]));
+        // Se da por vista al abrirla: si sale con «atrás», no vuelve a insistir (se repasa en Aprende).
+        Lecciones.marcarVista(this, miembro, codigos[i]);
+        setTitle(getString(R.string.leccion_titulo, nombres[i]));
+        ir(p);
+    }
+
+    private void ir(int p) {
+        paso = p;
+        int total = PASO_PREGUNTA + 1;
+        vista.avance.setProgressCompat(100 * (leccion * total + p + 1) / (codigos.length * total), true);
+        vista.resultado.setVisibility(View.GONE);
+        vista.respuestas.removeAllViews();
+        if (p < PASO_PREGUNTA) {
+            vista.texto.setText(textos[p]);
+            vista.contador.setText(getString(R.string.guia_paso, p + 1, total));
+            vista.respuestas.setVisibility(View.GONE);
+            vista.secundario.setVisibility(View.VISIBLE);
+            vista.secundario.setText(R.string.guia_saltar);
+            vista.secundario.setOnClickListener(v -> empezar(leccion + 1, 0));
+            vista.siguiente.setVisibility(View.VISIBLE);
+            vista.siguiente.setText(R.string.guia_siguiente);
+            vista.siguiente.setOnClickListener(v -> ir(paso + 1));
+        } else {
+            preguntar();
+        }
+        Ayuda.marcar(vista.texto, vista.texto.getText());
+    }
+
+    private void preguntar() {
+        vista.texto.setText(getString(R.string.leccion_pregunta, textos[Lecciones.PREGUNTA]));
+        vista.contador.setText(getString(R.string.guia_paso, PASO_PREGUNTA + 1, PASO_PREGUNTA + 1));
+        vista.secundario.setVisibility(View.GONE);
+        vista.siguiente.setVisibility(View.GONE);
+        vista.respuestas.setVisibility(View.VISIBLE);
+        List<MaterialButton> botones = new ArrayList<>();
+        for (String r : Lecciones.respuestas(textos, azar)) {
+            MaterialButton b = new MaterialButton(this, null,
+                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            b.setText(r);
+            b.setAllCaps(false);
+            b.setTextColor(ContextCompat.getColor(this, R.color.tinta));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Math.round(8 * getResources().getDisplayMetrics().density);
+            b.setOnClickListener(v -> responder(b, r.equals(textos[Lecciones.CORRECTA]), botones));
+            botones.add(b);
+            vista.respuestas.addView(b, lp);
+        }
+    }
+
+    private void responder(MaterialButton elegido, boolean bien, List<MaterialButton> botones) {
+        vista.resultado.setVisibility(View.VISIBLE);
+        if (!bien) {
+            // La fallada se tacha y se apaga, para que se vea que ya se ha probado.
+            elegido.setEnabled(false);
+            elegido.setAlpha(0.5f);
+            elegido.setPaintFlags(elegido.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+            elegido.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.aviso)));
+            vista.resultado.setTextColor(ContextCompat.getColor(this, R.color.aviso));
+            vista.resultado.setText(R.string.leccion_mal);
+            return;
+        }
+        for (MaterialButton b : botones) {
+            b.setEnabled(false);
+        }
+        elegido.setEnabled(true);
+        elegido.setClickable(false);
+        elegido.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.bien)));
+        elegido.setStrokeWidth(Math.round(3 * getResources().getDisplayMetrics().density));
+        elegido.setTextColor(ContextCompat.getColor(this, R.color.bien));
+        elegido.setIconResource(R.drawable.ic_hecho);
+        elegido.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.bien)));
+        vista.resultado.setTextColor(ContextCompat.getColor(this, R.color.tinta));
+        vista.resultado.setText(getString(R.string.leccion_bien, textos[Lecciones.EXPLICACION]));
+        Ayuda.marcar(vista.resultado, vista.resultado.getText());
+        Confeti.lanzar(this);
+        boolean ultima = leccion == codigos.length - 1;
+        vista.siguiente.setVisibility(View.VISIBLE);
+        vista.siguiente.setText(ultima ? R.string.leccion_probar : R.string.leccion_otra);
+        vista.siguiente.setOnClickListener(v -> empezar(leccion + 1, 0));
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+}

@@ -104,6 +104,19 @@
                         android:textColor="@color/aviso"
                         android:visibility="gone" />
 
+                    <!-- Aprende va aparte y destacado: vídeos y lecciones de la ardilla. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/ir_aprende"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:minHeight="64dp"
+                        android:text="@string/ir_aprende"
+                        android:textSize="18sp"
+                        app:backgroundTint="@color/acento"
+                        app:icon="@drawable/ic_aprende"
+                        app:iconSize="28dp" />
+
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content">
