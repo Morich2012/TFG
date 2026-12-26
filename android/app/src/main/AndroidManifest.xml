@@ -48,5 +48,6 @@
         <activity android:name=".ui.GlosarioActivity" />
         <activity android:name=".ui.AprendeActivity" />
         <activity android:name=".ui.LeccionActivity" />
+        <activity android:name=".ui.VideoActivity" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
     </application>
 </manifest>

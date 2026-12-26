@@ -385,6 +385,14 @@ app/src/main/java/es/upm/tfg/app/
   rápida con tres respuestas (al fallar se tacha la respuesta y se puede volver a probar; al acertar sale la
   explicación). Hay una por cada una de las 20 mecánicas; salen una vez por miembro y móvil y se repasan
   en **Aprende** (botón destacado en Yo, `AprendeActivity`). No necesitan el servidor.
+- **Vídeos de Aprende** (`AprendeActivity`, `AprendeViewModel`, `VideoActivity`): vídeos cortos de YouTube en
+  español sobre cada concepto, con una pregunta. El hijo ve los de lo que ya ha desbloqueado y los que le
+  recomiendan (primero); el vídeo se ve dentro de la app con `youtube-nocookie.com` (sin cookies de
+  seguimiento, sin vídeos sugeridos al acabar) en un `WebView` 16:9, y debajo la pregunta: al fallar se tacha
+  la respuesta, al acertar por primera vez gana 10 puntos y se entregan solas sus tareas de ver ese vídeo
+  (en la lista de tareas el botón dice «Ver el vídeo» en vez de «Hecha»). El adulto entra desde el menú
+  («Aprende: vídeos»): ve todos, los oculta, los recomienda a un hijo, los pone como tarea o añade los suyos
+  (tema, enlace, título y pregunta opcional). Desde una lección, «Ver un vídeo» abre los de esa mecánica.
 - **Arreglos de la evaluación heurística** (26 dic, ver `docs/memoria/evaluacion-heuristica.md`): iconos propios
   de un solo color en Yo y Tareas (adelanto, préstamos, servicios, bote) y en las notificaciones; libro para el
   Diccionario (el «?» es del Cuestionario); «Lo que aprende: …» en la ficha del hijo y en las novedades sin

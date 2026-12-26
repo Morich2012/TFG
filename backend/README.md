@@ -497,3 +497,21 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
 - **Un hijo ve sus propios resultados.** `resultadosCuestionarios` era solo para adultos; ahora un hijo
   también puede llamarlo y recibe solo los suyos, que la app necesita para saber si le toca el inicial o
   el final. El contrato está actualizado.
+
+## Aprende: vídeos con pregunta
+
+- **Un catálogo curado, no un buscador.** V21 crea la tabla `video` con 31 vídeos de YouTube en español
+  para niños (`familia_id` NULL), cada uno de una mecánica y casi todos con una pregunta de tres respuestas
+  sobre el concepto. Una familia puede añadir los suyos (`anadirVideo`, solo adultos: se guarda el id de 11
+  caracteres sacado del enlace, nunca una URL libre) y ocultar los del catálogo (`ocultarVideo`); los del
+  catálogo no se borran (409).
+- **Qué ve el hijo.** `listarVideos` le da los de las mecánicas que tiene desbloqueadas, los que un adulto
+  le recomienda (`recomendarVideo`) y los de sus tareas, nunca los ocultos, con los recomendados primero.
+  El adulto los ve todos, con `oculto` y `propio`.
+- **La respuesta correcta no sale del servidor.** Las respuestas van en orden alfabético y `verVideo` dice
+  si se ha acertado. El primer acierto da 10 puntos (`VIDEO_ACERTADO`, una vez por vídeo) y con 5 se gana el
+  logro `MENTE_CURIOSA`. Un vídeo sin pregunta cuenta como acertado al verlo.
+- **Tareas que se entregan solas.** Una tarea puede llevar `videoId`; al acertar, `verVideo` entrega sus
+  asignaciones pendientes y el adulto las aprueba como siempre. Entregarla a mano da 409, para que no se
+  marque sin verlo.
+- **Privacidad.** El servidor solo guarda ids de YouTube; la app los reproduce con `youtube-nocookie.com`.

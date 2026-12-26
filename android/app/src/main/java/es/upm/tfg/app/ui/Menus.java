@@ -19,6 +19,10 @@ final class Menus {
             actualizar.run();
             return true;
         }
+        if (id == R.id.aprende) {
+            a.startActivity(new android.content.Intent(a, AprendeActivity.class));
+            return true;
+        }
         if (id == R.id.diccionario) {
             Ayuda.abrirDiccionario(a);
             return true;
