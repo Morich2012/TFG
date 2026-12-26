@@ -45,5 +45,6 @@
         <activity android:name=".ui.BoteActivity" />
         <activity android:name=".ui.PrestamosActivity" />
         <activity android:name=".ui.CuestionarioActivity" />
+        <activity android:name=".ui.GlosarioActivity" />
     </application>
 </manifest>

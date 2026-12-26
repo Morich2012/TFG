@@ -369,7 +369,7 @@ public class TiendaAdultoActivity extends AppCompatActivity {
     /** Premio semanal de las huchas bloqueadas, en % (0 = sin premio). Solo cuenta para los bloqueos nuevos. */
     private void pedirBloqueo(int actual) {
         DialogoCantidadBinding d = DialogoCantidadBinding.inflate(getLayoutInflater());
-        d.explicacion.setText(R.string.bloqueo_adulto_explicacion);
+        Ayuda.marcar(d.explicacion, R.string.bloqueo_adulto_explicacion);
         d.campo.setHint(R.string.bloqueo_adulto_tipo);
         d.cantidad.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
         d.cantidad.setText(Finanzas.tipo(actual).replace(" %", "").replace("%", "").trim());

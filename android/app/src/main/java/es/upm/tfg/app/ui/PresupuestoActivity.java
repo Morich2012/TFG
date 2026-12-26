@@ -58,7 +58,7 @@ public class PresupuestoActivity extends AppCompatActivity {
         soloVer = getIntent().hasExtra(EXTRA_HIJO);
         if (soloVer) {
             modelo.hijo(getIntent().getLongExtra(EXTRA_HIJO, -1));
-            vista.explicacion.setText(R.string.presupuesto_explicacion_adulto);
+            Ayuda.marcar(vista.explicacion, R.string.presupuesto_explicacion_adulto);
         }
         AdaptadorTarjetas actual = new AdaptadorTarjetas();
         AdaptadorTarjetas siguiente = new AdaptadorTarjetas();

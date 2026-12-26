@@ -47,7 +47,7 @@ public class PrestamosActivity extends AppCompatActivity {
 
         modelo = new ViewModelProvider(this).get(PrestamosViewModel.class);
         boolean adulto = modelo.adulto;
-        vista.explicacion.setText(adulto ? R.string.prestamos_explicacion_adulto : R.string.prestamos_explicacion_hijo);
+        Ayuda.marcar(vista.explicacion, adulto ? R.string.prestamos_explicacion_adulto : R.string.prestamos_explicacion_hijo);
         vista.pedir.setVisibility(adulto ? View.GONE : View.VISIBLE);
         vista.pedir.setOnClickListener(v -> elegirHermano(modelo.estado().getValue()));
         vista.sinPrestamos.setText(R.string.sin_prestamos);

@@ -188,7 +188,7 @@ public class TransferirActivity extends AppCompatActivity {
             texto = getString(R.string.transferir_ardilla_queda, Textos.monedas(this, cantidad), hermano.nombre,
                     Textos.monedas(this, e.saldo - cantidad));
         }
-        vista.ardilla.setText(texto);
+        Ayuda.marcar(vista.ardilla, texto);
     }
 
     private void enviar(TransferirViewModel.Estado e) {

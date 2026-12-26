@@ -63,7 +63,7 @@ public class AdelantoActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
-            vista.situacion.setText(situacion(e));
+            Ayuda.marcar(vista.situacion, situacion(e));
             boolean puedePedir = !e.cargando && e.error == null && e.hayPaga() && e.abierto == null
                     && Adelantos.maximo(e.paga.cantidad) > 0;
             vista.campo.setVisibility(puedePedir ? View.VISIBLE : View.GONE);

@@ -60,6 +60,7 @@ public class YoActivity extends AppCompatActivity {
         vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
+        vista.irGlosario.setOnClickListener(v -> startActivity(new Intent(this, GlosarioActivity.class)));
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
                 Navegacion.volverAlInicio(this, true);
@@ -111,7 +112,7 @@ public class YoActivity extends AppCompatActivity {
         int visible = texto.length() == 0 ? View.GONE : View.VISIBLE;
         vista.tituloProximos.setVisibility(visible);
         vista.proximos.setVisibility(visible);
-        vista.proximos.setText(texto);
+        Ayuda.marcar(vista.proximos, texto);
     }
 
     /** Fila que abre una pantalla según la mecánica: normal si está desbloqueada, con candado si se abre pronto, y oculta si no. */

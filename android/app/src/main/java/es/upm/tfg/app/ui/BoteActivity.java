@@ -102,7 +102,7 @@ public class BoteActivity extends AppCompatActivity {
             vista.nombre.setText(R.string.titulo_bote);
             vista.saldo.setText(null);
             vista.progreso.setVisibility(View.GONE);
-            vista.explicacion.setText(adulto ? R.string.bote_sin_crear_adulto : R.string.bote_sin_crear_hijo);
+            Ayuda.marcar(vista.explicacion, adulto ? R.string.bote_sin_crear_adulto : R.string.bote_sin_crear_hijo);
             vista.configurar.setText(R.string.bote_crear);
             vista.gastar.setVisibility(View.GONE);
             return;
@@ -124,7 +124,7 @@ public class BoteActivity extends AppCompatActivity {
                     : getString(R.string.bote_meta_falta, Textos.monedas(this, b.meta - b.saldo), Textos.monedas(this, b.meta)));
         }
         texto.append("\n").append(getString(R.string.bote_quien_decide));
-        vista.explicacion.setText(texto);
+        Ayuda.marcar(vista.explicacion, texto);
         vista.configurar.setText(R.string.bote_cambiar);
         vista.gastar.setVisibility(adulto && b.saldo > 0 ? View.VISIBLE : View.GONE);
     }

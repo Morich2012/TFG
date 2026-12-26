@@ -22,7 +22,7 @@ final class Felicitar {
 
     static void pedir(Activity a, String nombre, Consumer<String> enviar) {
         DialogoFelicitarBinding d = DialogoFelicitarBinding.inflate(a.getLayoutInflater());
-        d.explicacion.setText(a.getString(R.string.felicitar_explicacion, nombre));
+        Ayuda.marcar(d.explicacion, a.getString(R.string.felicitar_explicacion, nombre));
         for (String frase : a.getResources().getStringArray(R.array.frases_felicitar)) {
             Chip chip = new Chip(a);
             chip.setText(frase);
