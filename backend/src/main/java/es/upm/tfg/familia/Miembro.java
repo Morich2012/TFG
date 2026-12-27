@@ -52,6 +52,19 @@ public class Miembro {
 
     private Short etapaFijada;
 
+    /** Adornos equipados (RF-42): los cambia ServicioPersonalizacion con SQL, nunca JPA. */
+    @Column(insertable = false, updatable = false)
+    private String color;
+
+    @Column(insertable = false, updatable = false)
+    private String marco;
+
+    @Column(insertable = false, updatable = false)
+    private String titulo;
+
+    @Column(insertable = false, updatable = false)
+    private String emblema;
+
     private Instant consentimientoEn;
 
     @Column(updatable = false)
@@ -167,6 +180,22 @@ public class Miembro {
 
     public Short getNivel() {
         return nivel;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public String getMarco() {
+        return marco;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public String getEmblema() {
+        return emblema;
     }
 
     public Short getEtapaFijada() {

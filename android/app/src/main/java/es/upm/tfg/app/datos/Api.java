@@ -373,6 +373,13 @@ public interface Api {
     @GET("familias/{familiaId}/miembros/{miembroId}/mecanicas")
     Call<List<Dto.MecanicaMiembro>> listarMecanicas(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
 
+    @GET("familias/{familiaId}/miembros/{miembroId}/adornos")
+    Call<List<Dto.Adorno>> listarAdornos(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId);
+
+    @PUT("familias/{familiaId}/miembros/{miembroId}/apariencia")
+    Call<Dto.Apariencia> cambiarApariencia(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+                                           @Body Dto.Apariencia apariencia);
+
     @PUT("familias/{familiaId}/miembros/{miembroId}/mecanicas/{codigo}")
     Call<Dto.MecanicaMiembro> ajustarMecanica(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
             @Path("codigo") String codigo, @Body Dto.AjusteMecanica ajuste);

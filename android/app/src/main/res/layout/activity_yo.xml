@@ -39,14 +39,31 @@
                     android:paddingHorizontal="24dp"
                     android:paddingBottom="20dp">
 
-                    <ImageView
-                        android:id="@+id/ardilla"
-                        android:layout_width="160dp"
-                        android:layout_height="160dp"
-                        android:background="@drawable/fondo_ardilla"
-                        android:contentDescription="@string/tu_ardilla_sin_etapa"
-                        android:padding="8dp"
-                        android:src="@drawable/ardilla_1" />
+                    <!-- La ardilla con el marco y el emblema que haya elegido (Personalizar). -->
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:id="@+id/ardilla"
+                            android:layout_width="160dp"
+                            android:layout_height="160dp"
+                            android:background="@drawable/fondo_ardilla"
+                            android:contentDescription="@string/tu_ardilla_sin_etapa"
+                            android:padding="12dp"
+                            android:src="@drawable/ardilla_1" />
+
+                        <TextView
+                            android:id="@+id/emblema"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_gravity="bottom|end"
+                            android:background="@drawable/fondo_emblema"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textSize="24sp"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/titulo"
@@ -58,6 +75,15 @@
                         android:gravity="center"
                         android:textAppearance="?attr/textAppearanceHeadlineSmall"
                         android:textColor="@android:color/white" />
+
+                    <TextView
+                        android:id="@+id/titulo_adorno"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="#FFE58A"
+                        android:textStyle="bold|italic"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/etapa"
@@ -132,6 +158,12 @@
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_logros"
                                 app:icon="@drawable/ic_logros" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_personalizar"
+                                style="@style/FilaAcceso"
+                                android:text="@string/titulo_personalizar"
+                                app:icon="@drawable/ic_personalizar" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_numeros"

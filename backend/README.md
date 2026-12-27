@@ -515,3 +515,16 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   asignaciones pendientes y el adulto las aprueba como siempre. Entregarla a mano da 409, para que no se
   marque sin verlo.
 - **Privacidad.** El servidor solo guarda ids de YouTube; la app los reproduce con `youtube-nocookie.com`.
+
+## Personalización (RF-42)
+
+- **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno
+  se gana con un nivel (`nivel_minimo`) o con un logro (`logro_codigo`), nunca con las dos cosas. Así subir de
+  nivel y conseguir logros tiene premio sin inflar el dinero de la familia.
+- **Lo equipado va en el miembro** (`color`, `marco`, `titulo`, `emblema`, uno de cada tipo o ninguno) y sale en
+  `Miembro.apariencia`, para que los adultos lo vean en la lista de hijos. JPA no escribe esas columnas: solo
+  `ServicioPersonalizacion`, con SQL, como la experiencia.
+- **API.** `listarAdornos` da el catálogo con `desbloqueado` y `equipado`; `cambiarApariencia` sustituye todo
+  lo equipado (null = ninguno). Un código de otro tipo es 400 y uno aún bloqueado, 409 con lo que falta
+  («se gana al llegar al nivel 4»). Lo ve y lo cambia el propio miembro o un adulto de su familia (un niño
+  pequeño puede pedir ayuda); un hermano recibe 404.

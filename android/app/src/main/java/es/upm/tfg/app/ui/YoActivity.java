@@ -35,6 +35,7 @@ public class YoActivity extends AppCompatActivity {
     private ActivityYoBinding vista;
     private HijoViewModel modelo;
     private String nombre;
+    private PersonalizarViewModel adornos;
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -58,6 +59,10 @@ public class YoActivity extends AppCompatActivity {
         });
         modelo.historial().observe(this, this::pintarFelicitaciones);
         vista.irLogros.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
+        adornos = new ViewModelProvider(this).get(PersonalizarViewModel.class);
+        adornos.estado().observe(this, a -> pintarAdornos());
+        vista.irPersonalizar.setOnClickListener(v -> startActivity(new Intent(this, PersonalizarActivity.class)
+                .putExtra(PersonalizarActivity.ETAPA, modelo.estado().getValue().etapa())));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
         vista.irAprende.setOnClickListener(v -> startActivity(new Intent(this, AprendeActivity.class)));
@@ -77,6 +82,21 @@ public class YoActivity extends AppCompatActivity {
             modelo.cargar();
             modelo.cargarHistorial();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        adornos.cargar(); // al volver de Personalizar
+    }
+
+    /** Color, marco, emblema y título elegidos en Personalizar. */
+    private void pintarAdornos() {
+        List<Dto.Adorno> lista = adornos.estado().getValue().adornos;
+        Dto.Apariencia a = Adornos.equipada(lista);
+        PersonalizarActivity.pintarCabecera(this, vista.barra, vista.cabecera, vista.ardilla, vista.emblema,
+                vista.tituloAdorno, a, Adornos.titulo(lista));
+        vista.barraNivel.setTrackColor(Adornos.colorOscuro(this, a.color));
     }
 
     private void pintar(HijoViewModel.Estado e) {

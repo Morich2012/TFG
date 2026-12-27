@@ -1,5 +1,6 @@
 package es.upm.tfg.progreso;
 
+import es.upm.tfg.familia.MiembroDto.Apariencia;
 import es.upm.tfg.progreso.MecanicaMiembroDto.AjusteMecanica;
 import es.upm.tfg.seguridad.UsuarioActual;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,8 +31,11 @@ public class ControladorProgreso {
 
     private final ServicioProgreso progreso;
     private final ServicioMecanicas mecanicas;
+    private final ServicioPersonalizacion personalizacion;
 
-    public ControladorProgreso(ServicioProgreso progreso, ServicioMecanicas mecanicas) {
+    public ControladorProgreso(ServicioProgreso progreso, ServicioMecanicas mecanicas,
+            ServicioPersonalizacion personalizacion) {
+        this.personalizacion = personalizacion;
         this.progreso = progreso;
         this.mecanicas = mecanicas;
     }
@@ -69,6 +73,18 @@ public class ControladorProgreso {
     public MecanicaMiembroDto ajustarMecanica(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @PathVariable long miembroId, @PathVariable String codigo, @Valid @RequestBody AjustePeticion peticion) {
         return mecanicas.ajustar(UsuarioActual.de(jwt, familiaId), miembroId, codigo, peticion.ajuste());
+    }
+
+    @GetMapping("/adornos")
+    public List<AdornoDto> listarAdornos(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId) {
+        return personalizacion.listar(UsuarioActual.de(jwt, familiaId), miembroId);
+    }
+
+    @PutMapping("/apariencia")
+    public Apariencia cambiarApariencia(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId, @Valid @RequestBody Apariencia peticion) {
+        return personalizacion.cambiar(UsuarioActual.de(jwt, familiaId), miembroId, peticion);
     }
 
     @PutMapping("/etapa")

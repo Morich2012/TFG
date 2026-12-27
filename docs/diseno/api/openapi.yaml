@@ -548,6 +548,53 @@ paths:
               schema: { $ref: '#/components/schemas/Progreso' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/miembros/{miembroId}/adornos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/MiembroId'
+    get:
+      tags: [Progreso]
+      operationId: listarAdornos
+      summary: Colores, marcos, títulos y emblemas, con cuáles tiene ya el miembro (RF-42)
+      description: Un hijo solo ve los suyos; un adulto, los de cualquier miembro de su familia.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      responses:
+        '200':
+          description: Catálogo de adornos, por tipo y en orden
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Adorno' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /familias/{familiaId}/miembros/{miembroId}/apariencia:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/MiembroId'
+    put:
+      tags: [Progreso]
+      operationId: cambiarApariencia
+      summary: Equipa los adornos ya ganados, uno de cada tipo como mucho (RF-42)
+      description: Sustituye todo lo equipado; null = ninguno de ese tipo. Un adorno aún bloqueado da 409.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Apariencia' }
+      responses:
+        '200':
+          description: Lo que queda equipado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Apariencia' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+
   /familias/{familiaId}/hitos:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2966,6 +3013,26 @@ components:
         anioNacimiento: { type: [integer, 'null'] }
         nivel: { type: integer }
         etapa: { type: integer, minimum: 1, maximum: 5 }
+        apariencia: { $ref: '#/components/schemas/Apariencia' }
+    Apariencia:
+      type: object
+      description: Adornos equipados (códigos de Adorno); null = ninguno de ese tipo.
+      properties:
+        color: { type: [string, 'null'], examples: [COLOR_MENTA] }
+        marco: { type: [string, 'null'], examples: [MARCO_PLATA] }
+        titulo: { type: [string, 'null'], examples: [TITULO_CURIOSO] }
+        emblema: { type: [string, 'null'], examples: [EMBLEMA_BOMBILLA] }
+    Adorno:
+      type: object
+      required: [codigo, tipo, nombre, desbloqueado, equipado]
+      properties:
+        codigo: { type: string, examples: [MARCO_PLATA] }
+        tipo: { type: string, enum: [COLOR, MARCO, TITULO, EMBLEMA] }
+        nombre: { type: string, examples: [Plata] }
+        nivelMinimo: { type: [integer, 'null'], description: 'Se gana al llegar a este nivel' }
+        logro: { type: [string, 'null'], description: 'O con este logro (su nombre)' }
+        desbloqueado: { type: boolean }
+        equipado: { type: boolean }
     AltaHijoPeticion:
       type: object
       required: [nombre, avatar, consentimiento]
