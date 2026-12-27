@@ -393,6 +393,12 @@ app/src/main/java/es/upm/tfg/app/
   (en la lista de tareas el botón dice «Ver el vídeo» en vez de «Hecha»). El adulto entra desde el menú
   («Aprende: vídeos»): ve todos, los oculta, los recomienda a un hijo, los pone como tarea o añade los suyos
   (tema, enlace, título y pregunta opcional). Desde una lección, «Ver un vídeo» abre los de esa mecánica.
+- **Personalizar** (RF-42, `PersonalizarActivity`, `PersonalizarViewModel`, `Adornos`): desde Yo, el hijo elige
+  color, marco, título y emblema entre los que ha ganado al subir de nivel o con sus logros; lo bloqueado sale
+  apagado con un candado y al tocarlo dice cómo se consigue. Se ve en la cabecera de Yo (barra, cabecera,
+  círculo y barra de nivel del color elegido; marco alrededor de la ardilla; emblema en una chapa; título bajo
+  el nombre) y, en el inicio del adulto, el marco y el emblema junto al avatar de cada hijo. El servidor guarda
+  solo códigos: los colores (todos con contraste 4,5:1 con el blanco), marcos y emojis están en `Adornos`.
 - **Arreglos de la evaluación heurística** (26 dic, ver `docs/memoria/evaluacion-heuristica.md`): iconos propios
   de un solo color en Yo y Tareas (adelanto, préstamos, servicios, bote) y en las notificaciones; libro para el
   Diccionario (el «?» es del Cuestionario); «Lo que aprende: …» en la ficha del hijo y en las novedades sin

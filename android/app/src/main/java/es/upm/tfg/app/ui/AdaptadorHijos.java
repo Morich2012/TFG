@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.databinding.ItemHijoBinding;
 import es.upm.tfg.app.ui.AdultoViewModel.ResumenHijo;
 
@@ -47,7 +48,14 @@ class AdaptadorHijos extends ListAdapter<ResumenHijo, AdaptadorHijos.Vista> {
         ItemHijoBinding b = v.vista;
         Context c = b.getRoot().getContext();
         b.avatar.setImageResource(Avatares.dibujo(r.hijo.avatar));
-        b.nombre.setText(r.hijo.nombre);
+        // Lo que el hijo ha elegido en Personalizar: el marco alrededor del avatar y el emblema.
+        Dto.Apariencia a = r.hijo.apariencia;
+        boolean conMarco = a != null && a.marco != null;
+        b.avatar.setBackground(conMarco ? Adornos.circulo(c, a.color, a.marco) : null);
+        int borde = conMarco ? Math.round(5 * c.getResources().getDisplayMetrics().density) : 0;
+        b.avatar.setPadding(borde, borde, borde, borde);
+        String emoji = a == null ? null : Adornos.emoji(a.emblema);
+        b.nombre.setText(emoji == null ? r.hijo.nombre : r.hijo.nombre + " " + emoji);
         String reto = c.getString(r.reto == null ? R.string.sin_reto
                 : "ACEPTADO".equals(r.reto.estado) ? R.string.reto_en_marcha : R.string.reto_por_aceptar);
         b.nivel.setText(c.getString(R.string.hijo_nivel_reto, r.hijo.nivel == null ? 1 : r.hijo.nivel, reto));

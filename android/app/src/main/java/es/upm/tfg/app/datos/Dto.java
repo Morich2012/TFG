@@ -32,6 +32,8 @@ public final class Dto {
         /** Solo los hijos tienen etapa (1 a 5). */
         public Integer nivel;
         public Integer etapa;
+        /** Adornos equipados (RF-42); puede faltar. */
+        public Apariencia apariencia;
 
         public boolean esAdulto() {
             return !"HIJO".equals(rol);
@@ -1200,5 +1202,34 @@ public final class Dto {
     public static class AciertosArea {
         public int aciertos;
         public int total;
+    }
+
+    /** Esquema Apariencia: códigos de los adornos equipados; null = ninguno de ese tipo. */
+    public static class Apariencia {
+        public String color;
+        public String marco;
+        public String titulo;
+        public String emblema;
+
+        public Apariencia() {
+        }
+
+        public Apariencia(String color, String marco, String titulo, String emblema) {
+            this.color = color;
+            this.marco = marco;
+            this.titulo = titulo;
+            this.emblema = emblema;
+        }
+    }
+
+    /** Esquema Adorno: un color, marco, título o emblema y si el miembro ya lo tiene. */
+    public static class Adorno {
+        public String codigo;
+        public String tipo;
+        public String nombre;
+        public Integer nivelMinimo;
+        public String logro;
+        public boolean desbloqueado;
+        public boolean equipado;
     }
 }

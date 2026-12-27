@@ -1207,4 +1207,13 @@
     <string name="video_ocultar">Ocultar a mis hijos</string>
     <string name="video_mostrar">Volver a enseñar</string>
     <string name="video_borrar">Borrar vídeo</string>
+    <string name="titulo_personalizar">Personalizar</string>
+    <string name="personalizar_explicacion">Elige cómo se ve tu ardilla. Ganas colores, marcos, títulos y emblemas nuevos al subir de nivel y con tus logros.</string>
+    <string name="adornos_colores">Color</string>
+    <string name="adornos_marcos">Marco</string>
+    <string name="adornos_titulos">Título</string>
+    <string name="adornos_emblemas">Emblema</string>
+    <string name="adorno_por_nivel">se gana al llegar al nivel %1$d</string>
+    <string name="adorno_por_logro">se gana con el logro «%1$s»</string>
+    <string name="adorno_bloqueado">%1$s: todavía no lo tienes, %2$s.</string>
 </resources>
