@@ -32,6 +32,12 @@ final class AdaptadorHitos extends RecyclerView.Adapter<AdaptadorHitos.Fila> {
     private List<Dto.HitoFamiliar> hitos = Collections.emptyList();
     private Map<Long, String> nombres = Collections.emptyMap();
     private Map<Long, String> avatares = Collections.emptyMap();
+    /** Al tocar un logro: lleva a su medalla en la rejilla de arriba. */
+    private final java.util.function.Consumer<String> alTocar;
+
+    AdaptadorHitos(java.util.function.Consumer<String> alTocar) {
+        this.alTocar = alTocar;
+    }
 
     static final class Fila extends RecyclerView.ViewHolder {
         final ItemHitoBinding b;
@@ -83,6 +89,12 @@ final class AdaptadorHitos extends RecyclerView.Adapter<AdaptadorHitos.Fila> {
         b.medalla.setBackgroundTintList(ColorStateList.valueOf(color));
         b.medalla.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, android.R.color.white)));
         b.nombre.setText(h.logro.nombre);
+        // El color de la medalla es el de su tipo; la etiqueta lo dice, como en la rejilla de arriba.
+        b.area.setText(AdaptadorLogros.area(c, h.logro.areaPisa));
+        b.area.setTextColor(color);
+        b.area.setBackgroundTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(c, AdaptadorLogros.colores(h.logro.areaPisa)[1])));
+        b.getRoot().setOnClickListener(v -> alTocar.accept(h.logro.codigo));
         int tienen = h.conseguidoPor.size();
         int total = tienen + (h.faltan == null ? 0 : h.faltan.size());
         b.cuantos.setText(tienen == total ? c.getString(R.string.hito_todos)
@@ -107,7 +119,7 @@ final class AdaptadorHitos extends RecyclerView.Adapter<AdaptadorHitos.Fila> {
         if (!lesFalta.isEmpty()) {
             descripcion += ". " + c.getString(R.string.hito_falta, String.join(", ", lesFalta));
         }
-        b.getRoot().setContentDescription(descripcion);
+        b.getRoot().setContentDescription(descripcion + ". " + c.getString(R.string.hito_ver_medalla));
     }
 
     /** Añade la cara de un miembro (si se conoce); devuelve si la ha puesto. */

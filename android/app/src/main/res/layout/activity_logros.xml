@@ -17,6 +17,7 @@
         android:layout_weight="1">
 
         <androidx.core.widget.NestedScrollView
+            android:id="@+id/desliza"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
