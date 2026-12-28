@@ -86,7 +86,7 @@
                             android:textSize="14sp" />
                     </LinearLayout>
 
-                    <!-- El monedero en pequeño (Monedero.java): el árbol, las bellotas y su valor en euros. -->
+                    <!-- Las bellotas del monedero: el número y el logo de la bellota. -->
                     <LinearLayout
                         android:id="@+id/monedero"
                         android:layout_width="wrap_content"
@@ -96,39 +96,24 @@
                         android:gravity="center_vertical"
                         android:minHeight="44dp"
                         android:orientation="horizontal"
-                        android:paddingVertical="4dp"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="14dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="6dp">
 
-                        <ImageView
-                            android:id="@+id/arbol"
-                            android:layout_width="52dp"
-                            android:layout_height="52dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/arbol_01" />
-
-                        <LinearLayout
+                        <TextView
+                            android:id="@+id/saldo"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:importantForAccessibility="noHideDescendants"
-                            android:orientation="vertical">
+                            android:fontFamily="@font/nunito_extrabold"
+                            android:importantForAccessibility="no"
+                            android:textColor="@color/tinta"
+                            android:textSize="22sp" />
 
-                            <TextView
-                                android:id="@+id/saldo"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/nunito_extrabold"
-                                android:textColor="@color/tinta"
-                                android:textSize="20sp" />
-
-                            <TextView
-                                android:id="@+id/saldo_euros"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/tinta_suave"
-                                android:textSize="12sp"
-                                android:visibility="gone" />
-                        </LinearLayout>
+                        <ImageView
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_marginStart="6dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_bellota" />
                     </LinearLayout>
                 </LinearLayout>
 

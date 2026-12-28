@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El monedero del hijo, igual en Tienda y Huchas (Monedero.java): el árbol, que crece de 10 en 10
-     bellotas, lo que tiene y lo que vale en euros. En el Inicio va en pequeño en la cabecera. -->
+<!-- El monedero del hijo, igual en Tienda y Huchas (Monedero.java): el montón de bellotas, que crece
+     con lo que tiene (Monton.java), cuántas tiene y lo que valen en euros. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -16,11 +16,11 @@
         android:paddingEnd="20dp">
 
         <ImageView
-            android:id="@+id/arbol"
+            android:id="@+id/monton"
             android:layout_width="88dp"
             android:layout_height="88dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/arbol_01" />
+            android:src="@drawable/monton_01" />
 
         <LinearLayout
             android:id="@+id/textos"
@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/arbol_titulo"
+                android:text="@string/monedero_titulo"
                 android:textColor="?android:attr/textColorSecondary" />
 
             <TextView

@@ -687,9 +687,9 @@
         <item quantity="one">%1$d de %2$d hecha</item>
         <item quantity="other">%1$d de %2$d hechas</item>
     </plurals>
-    <!-- Monedero del hijo (Monedero.java), con el árbol que crece cada 10 bellotas (Arbol.java). -->
-    <string name="arbol_titulo">Tu monedero</string>
-    <string name="arbol_crecio">¡Tu árbol del monedero ha crecido!</string>
+    <!-- Monedero del hijo (Monedero.java), con el montón de bellotas que crece con lo que tiene (Monton.java). -->
+    <string name="monedero_titulo">Tu monedero</string>
+    <string name="monton_crecio">¡Tu montón de bellotas ha crecido!</string>
     <string name="hucha_cercana">Tu hucha más cercana</string>
     <plurals name="consejo_hucha">
         <item quantity="one">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semana.</item>
