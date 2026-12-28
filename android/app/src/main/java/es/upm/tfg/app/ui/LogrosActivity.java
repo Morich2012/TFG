@@ -1,6 +1,7 @@
 package es.upm.tfg.app.ui;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -124,16 +125,71 @@ public class LogrosActivity extends AppCompatActivity {
                 .crear();
     }
 
+    /**
+     * De dónde salen los puntos, resumido: una fila por tipo («Tareas hechas: 6 veces, +30 puntos»),
+     * de la que más puntos ha dado a la que menos, con su icono.
+     */
     private List<Tarjeta> tarjetasEventos(List<Dto.EventoExperiencia> lista) {
-        List<Tarjeta> tarjetas = new ArrayList<>();
-        int i = 0;
+        Map<String, int[]> porTipo = new LinkedHashMap<>(); // tipo → {veces, puntos}
         for (Dto.EventoExperiencia ev : lista) {
-            tarjetas.add(Tarjeta.de("evento-" + i++, ev.descripcion)
-                    .cifra(getString(R.string.mas_puntos, ev.puntos))
-                    .detalle(Textos.fecha(ev.creadoEn))
-                    .crear());
+            int[] v = porTipo.computeIfAbsent(tipoPuntos(ev.motivo), k -> new int[2]);
+            v[0]++;
+            v[1] += ev.puntos;
+        }
+        List<Map.Entry<String, int[]>> orden = new ArrayList<>(porTipo.entrySet());
+        orden.sort((x, y) -> Integer.compare(y.getValue()[1], x.getValue()[1]));
+        List<Tarjeta> tarjetas = new ArrayList<>();
+        for (Map.Entry<String, int[]> e : orden) {
+            int veces = e.getValue()[0];
+            int puntos = e.getValue()[1];
+            Tarjeta.Builder b = Tarjeta.de("puntos-" + e.getKey(), nombrePuntos(e.getKey()))
+                    .cifra(getResources().getQuantityString(R.plurals.mas_puntos_texto, puntos, puntos))
+                    .detalle(getResources().getQuantityString("LOGRO".equals(e.getKey()) ? R.plurals.medallas
+                            : R.plurals.veces, veces, veces));
+            if ("LOGRO".equals(e.getKey())) {
+                b.icono(R.drawable.ic_estrella);
+            } else {
+                b.iconoTenido(iconoPuntos(e.getKey()), R.color.primario);
+            }
+            tarjetas.add(b.crear());
         }
         return tarjetas;
+    }
+
+    /** Los logros van todos juntos («Medallas»); lo demás, por su motivo. */
+    static String tipoPuntos(String motivo) {
+        return motivo == null ? "" : motivo.startsWith("LOGRO_") ? "LOGRO" : motivo;
+    }
+
+    private String nombrePuntos(String tipo) {
+        switch (tipo) {
+            case "TAREA_APROBADA": return getString(R.string.puntos_tareas);
+            case "LOGRO": return getString(R.string.puntos_logros);
+            case "AHORRO_SEMANAL": return getString(R.string.puntos_ahorro);
+            case "META_CUMPLIDA": return getString(R.string.puntos_meta);
+            case "INTERES_COBRADO": return getString(R.string.puntos_interes);
+            case "PRESUPUESTO_CUMPLIDO": return getString(R.string.puntos_presupuesto);
+            case "RETO_SUPERADO": return getString(R.string.puntos_reto);
+            case "ESPERA_CUMPLIDA": return getString(R.string.puntos_espera);
+            case "VIDEO_ACERTADO": return getString(R.string.puntos_video);
+            case "COMPARACION_ACERTADA": return getString(R.string.puntos_comparar);
+            default: return getString(R.string.puntos_otros);
+        }
+    }
+
+    private static int iconoPuntos(String tipo) {
+        switch (tipo) {
+            case "TAREA_APROBADA": return R.drawable.ic_nav_tareas;
+            case "AHORRO_SEMANAL": return R.drawable.ic_nav_huchas;
+            case "META_CUMPLIDA": return R.drawable.ic_hecho;
+            case "INTERES_COBRADO": return R.drawable.ic_grafica;
+            case "PRESUPUESTO_CUMPLIDO": return R.drawable.ic_presupuesto;
+            case "RETO_SUPERADO": return R.drawable.ic_reto;
+            case "ESPERA_CUMPLIDA": return R.drawable.ic_candado;
+            case "VIDEO_ACERTADO": return R.drawable.ic_video;
+            case "COMPARACION_ACERTADA": return R.drawable.ic_comparar;
+            default: return R.drawable.ic_mas;
+        }
     }
 
     /** Solo los logros que alguien tiene: «Primer sueldo: Lucía. Le falta a Pablo». */

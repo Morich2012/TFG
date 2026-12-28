@@ -72,6 +72,7 @@
                     android:text="@string/lo_que_tienes" />
 
                 <LinearLayout
+                    android:id="@+id/leyenda"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
@@ -103,11 +104,35 @@
                         android:textAppearance="?attr/textAppearanceBodySmall" />
                 </LinearLayout>
 
+                <!-- Para el adulto, la gráfica de barras (monedero y huchas); para el hijo, los montones. -->
                 <es.upm.tfg.app.ui.GraficaSaldo
                     android:id="@+id/grafica"
                     android:layout_width="match_parent"
                     android:layout_height="180dp"
                     android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/montones_explicacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/tinta_suave"
+                    android:visibility="gone" />
+
+                <!-- Un montón de bellotas por semana (o día, o mes): lo que tenía entre monedero y huchas. -->
+                <HorizontalScrollView
+                    android:id="@+id/montones_desliza"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/montones"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
 
                 <TextView
                     android:id="@+id/periodo"

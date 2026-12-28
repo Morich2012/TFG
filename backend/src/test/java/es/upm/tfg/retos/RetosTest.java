@@ -152,6 +152,10 @@ class RetosTest extends PruebaIntegracion {
                 .param(lucia).query(Long.class).single()).isEqualTo(1);
         ver(sLucia, reto).andExpect(jsonPath("$.estado").value("SUPERADO"))
                 .andExpect(jsonPath("$.progreso").doesNotExist());
+        // En el historial de puntos sale una frase, nunca el código interno.
+        mvc.perform(con(sLucia, get(fam(sLucia) + "/miembros/{id}/eventos-experiencia", lucia)))
+                .andExpect(jsonPath("$.contenido[?(@.motivo == 'RETO_SUPERADO')].descripcion")
+                        .value(org.hamcrest.Matchers.contains("Reto superado")));
     }
 
     @Test

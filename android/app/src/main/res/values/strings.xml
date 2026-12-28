@@ -276,7 +276,7 @@
     <!-- Iteración 4: logros, novedades y estadísticas -->
     <string name="titulo_logros">Mis logros</string>
     <string name="logros_de">Logros de %1$s</string>
-    <string name="titulo_numeros">Mis números</string>
+    <string name="titulo_numeros">Cómo van mis bellotas</string>
     <string name="numeros_de">Números de %1$s</string>
     <plurals name="falta_para_nivel">
         <item quantity="one">Te falta %1$d punto para el nivel %2$d</item>
@@ -298,7 +298,26 @@
     <string name="area_hijo_PF">Pensar en los demás</string>
     <string name="de_donde_salen_los_puntos">De dónde salen tus puntos</string>
     <string name="sin_puntos_aun">Todavía no hay puntos. Haz tareas y ahorra para ganarlos.</string>
-    <string name="mas_puntos">+%1$d</string>
+    <plurals name="mas_puntos_texto">
+        <item quantity="one">+%1$d punto</item>
+        <item quantity="other">+%1$d puntos</item>
+    </plurals>
+    <!-- «De dónde salen tus puntos», resumido por tipo (LogrosActivity). -->
+    <plurals name="medallas">
+        <item quantity="one">%1$d medalla</item>
+        <item quantity="other">%1$d medallas</item>
+    </plurals>
+    <string name="puntos_tareas">Tareas hechas</string>
+    <string name="puntos_logros">Medallas conseguidas</string>
+    <string name="puntos_ahorro">Ahorrar cada semana</string>
+    <string name="puntos_meta">Huchas llenas</string>
+    <string name="puntos_interes">Interés de tus huchas</string>
+    <string name="puntos_presupuesto">Semanas dentro del presupuesto</string>
+    <string name="puntos_reto">Retos superados</string>
+    <string name="puntos_espera">Esperar con la hucha bloqueada</string>
+    <string name="puntos_video">Preguntas de vídeos acertadas</string>
+    <string name="puntos_comparar">Comparar precios</string>
+    <string name="puntos_otros">Otros puntos</string>
     <string name="en_la_familia">En la familia</string>
     <string name="en_la_familia_explicacion">Quién ha conseguido cada logro. No hay clasificación: cada uno va a su ritmo.</string>
     <string name="hito_lo_tienen">Lo tienen: %1$s</string>
@@ -399,11 +418,18 @@
     <string name="tasa_ahorro">Tasa de ahorro</string>
     <string name="porcentaje">%1$d %%</string>
     <!-- Mis números del hijo: frases cortas, con «de cada 10» en vez de porcentajes. -->
+    <string name="montones_explicacion">Cada montón son las bellotas que tenías esa semana, contando el monedero y las huchas. Toca uno para ver más.</string>
+    <string name="montones_explicacion_dia">Cada montón son las bellotas que tenías ese día, contando el monedero y las huchas. Toca uno para ver más.</string>
+    <string name="montones_explicacion_mes">Cada montón son las bellotas que tenías ese mes, contando el monedero y las huchas. Toca uno para ver más.</string>
+    <string name="periodo_hoy">Hoy</string>
+    <string name="periodo_esta_semana">Esta semana</string>
+    <string name="periodo_este_mes">Este mes</string>
+    <string name="monton_periodo_descripcion">%1$s: %2$s</string>
     <string name="ahorro_titulo_hijo">Lo que has guardado</string>
     <string name="de_cada_10">%1$d de cada 10</string>
     <string name="ahorro_bien">De cada 10 bellotas que has ganado, has guardado %1$d. ¡Muy bien!</string>
     <string name="ahorro_mas">De cada 10 bellotas que has ganado, has guardado %1$d. ¿Puedes guardar alguna más?</string>
-    <string name="interes_titulo_hijo">Lo que te han dado tus huchas</string>
+    <string name="interes_titulo_hijo">Regalo de tus huchas</string>
     <string name="parte_ganado">%1$d de cada 10 bellotas que has ganado</string>
     <string name="parte_gastado">%1$d de cada 10 bellotas que has usado</string>
     <string name="parte_ganado_poco">Menos de 1 de cada 10 bellotas que has ganado</string>

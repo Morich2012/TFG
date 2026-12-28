@@ -428,6 +428,12 @@ app/src/main/java/es/upm/tfg/app/
   - **Mis números** para niños: «8 de cada 10» en vez de porcentajes, una frase por fila («6 de cada 10 bellotas
     que has ganado») e iconos en cada ingreso y gasto. Lo que sale sin categoría se nombra por su origen
     («Enviadas a hermanos», «Donaciones», «Impuestos de la familia»…): ya no hay «Sin categoría».
+  - **«Cómo van mis bellotas»** (antes «Mis números», en el hijo): en vez de la gráfica de barras, una fila de
+    montones de bellotas, uno por semana (o día, o mes), con lo que tenía entre monedero y huchas; el último
+    («Esta semana») va elegido y, al tocar otro, se dice cuánto había en cada sitio. El adulto sigue viendo las barras.
+  - **De dónde salen tus puntos** (Mis logros), resumido por tipo con icono: «Tareas hechas: 6 veces, +30
+    puntos», «Medallas conseguidas: 5 medallas, +90 puntos»… El servidor ya no devuelve códigos internos
+    (RETO_SUPERADO, PRESUPUESTO_CUMPLIDO) como descripción de los puntos.
 
 ## Limitaciones conocidas
 
