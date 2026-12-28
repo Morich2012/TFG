@@ -35,6 +35,8 @@ final class Tarjeta {
     final Integer fondoIcono;
     /** Color de la barra de progreso; null = el primario. */
     final Integer colorProgreso;
+    /** Color con el que se pinta un icono de línea (los de la app, negros); null = sus colores. */
+    final Integer tinteIcono;
 
     private Tarjeta(Builder b) {
         clave = b.clave;
@@ -56,6 +58,7 @@ final class Tarjeta {
         icono = b.icono;
         fondoIcono = b.fondoIcono;
         colorProgreso = b.colorProgreso;
+        tinteIcono = b.tinteIcono;
     }
 
     static Builder de(String clave, String titulo) {
@@ -70,7 +73,7 @@ final class Tarjeta {
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
                 && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla)
                 && Objects.equals(icono, o.icono) && Objects.equals(fondoIcono, o.fondoIcono)
-                && Objects.equals(colorProgreso, o.colorProgreso);
+                && Objects.equals(colorProgreso, o.colorProgreso) && Objects.equals(tinteIcono, o.tinteIcono);
     }
 
     static final class Builder {
@@ -91,6 +94,7 @@ final class Tarjeta {
         private Integer icono;
         private Integer fondoIcono;
         private Integer colorProgreso;
+        private Integer tinteIcono;
         private Runnable alTocarTarro;
         private String ardilla;
 
@@ -142,6 +146,13 @@ final class Tarjeta {
 
         Builder icono(int dibujo) {
             icono = dibujo;
+            return this;
+        }
+
+        /** Icono de línea pintado de un color (recurso de color). */
+        Builder iconoTenido(int dibujo, int color) {
+            icono = dibujo;
+            tinteIcono = color;
             return this;
         }
 

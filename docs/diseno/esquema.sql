@@ -764,6 +764,8 @@ CREATE TABLE felicitacion (
     hijo_id     BIGINT        NOT NULL,
     autor_id    BIGINT        NOT NULL,
     texto       VARCHAR(140)  NOT NULL CHECK (length(btrim(texto)) > 0),
+    -- V24: por qué se felicita, dicho al hijo («Has llenado tu hucha «Bici»»); lo escribe la app del adulto.
+    motivo      VARCHAR(140)  CHECK (motivo IS NULL OR length(btrim(motivo)) > 0),
     creada_en   TIMESTAMPTZ   NOT NULL DEFAULT now(),
     leida_en    TIMESTAMPTZ,
     CONSTRAINT felicitacion_hijo_fk FOREIGN KEY (familia_id, hijo_id)

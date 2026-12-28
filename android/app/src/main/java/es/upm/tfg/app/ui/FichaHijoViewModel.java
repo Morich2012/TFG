@@ -136,7 +136,7 @@ public class FichaHijoViewModel extends ModeloBase {
     }
 
     void felicitar(String texto, Runnable enviada) {
-        accion(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto)), f -> enviada.run());
+        accion(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto, null)), f -> enviada.run());
     }
 
     /** Da (positiva) o quita (negativa) monedas del monedero con un motivo. */

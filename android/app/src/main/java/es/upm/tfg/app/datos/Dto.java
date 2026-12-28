@@ -625,6 +625,8 @@ public final class Dto {
         public long autorId;
         public String autorNombre;
         public String texto;
+        /** Por qué le felicitan, dicho al hijo («Has llenado tu hucha «Bici»»), o null. */
+        public String motivo;
         public String creadaEn;
         /** null mientras el hijo no la ha leído. */
         public String leidaEn;
@@ -633,9 +635,12 @@ public final class Dto {
     /** Cuerpo de felicitar. */
     public static class NuevaFelicitacion {
         public final String texto;
+        /** Opcional: null para felicitar sin motivo. */
+        public final String motivo;
 
-        public NuevaFelicitacion(String texto) {
+        public NuevaFelicitacion(String texto, String motivo) {
             this.texto = texto;
+            this.motivo = motivo;
         }
     }
 
@@ -1131,8 +1136,10 @@ public final class Dto {
     }
 
     public static class GastoCategoria {
-        /** null en lo que sale sin categoría (un ajuste, una transferencia). */
+        /** null en lo que sale sin categoría (un ajuste, una transferencia): entonces va {@link #origen}. */
         public Categoria categoria;
+        /** Tipo de movimiento de lo que sale sin categoría (TRANSFERENCIA, DONACION...), o null. */
+        public String origen;
         public long total;
     }
 

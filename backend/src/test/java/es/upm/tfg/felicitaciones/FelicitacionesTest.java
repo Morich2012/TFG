@@ -73,6 +73,30 @@ class FelicitacionesTest extends PruebaIntegracion {
     }
 
     @Test
+    void laFelicitacionGuardaSuMotivoSiLoHay() throws Exception {
+        Sesion mama = registrarFamilia();
+        long lucia = altaHijo(mama, "Lucía", 2016, null);
+        Sesion sLucia = vincularHijo(mama, lucia);
+
+        mvc.perform(con(mama, json(post(fam(mama) + "/miembros/{id}/felicitaciones", lucia),
+                        "{\"texto\":\"¡Qué orgullo!\",\"motivo\":\"  Has llenado tu hucha «Bici»  \"}")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.motivo").value("Has llenado tu hucha «Bici»"));
+        felicitar(mama, lucia, "¡Sigue así!").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.motivo").doesNotExist());
+        mvc.perform(con(mama, json(post(fam(mama) + "/miembros/{id}/felicitaciones", lucia),
+                        "{\"texto\":\"¡Bien!\",\"motivo\":\"   \"}")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.motivo").doesNotExist());
+        mvc.perform(con(mama, json(post(fam(mama) + "/miembros/{id}/felicitaciones", lucia),
+                        "{\"texto\":\"¡Bien!\",\"motivo\":\"%s\"}".formatted("a".repeat(141)))))
+                .andExpect(status().isBadRequest());
+
+        listar(sLucia, lucia, "").andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[2].motivo").value("Has llenado tu hucha «Bici»"));
+    }
+
+    @Test
     void textoValidadoYSoloParaHijos() throws Exception {
         Sesion mama = registrarFamilia();
         long lucia = altaHijo(mama, "Lucía", 2016, null);

@@ -526,6 +526,16 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   y cambiarla rompería el contrato sin ganar nada. Los vídeos del catálogo no cambian: allí las monedas y los
   billetes son el dinero de verdad.
 
+## Felicitaciones con motivo y gastos por origen (V24)
+
+- **Cada felicitación puede llevar su motivo** (`felicitacion.motivo`, opcional, 140 caracteres): la app del
+  adulto lo rellena cuando felicita desde «Para celebrar» («Has llenado tu hucha «Bici»»), para que el hijo vea
+  por qué le felicitan y no solo la frase. Lo escribe el adulto, no el menor, así que sigue sin guardarse texto
+  libre del hijo. Desde la ficha del hijo se felicita sin motivo.
+- **En las estadísticas ya no hay «sin categoría»:** lo que sale sin categoría (una transferencia a un hermano,
+  una donación, un impuesto, un ajuste...) se agrupa por su origen, el tipo de movimiento
+  (`gastosPorCategoria[].origen`), y la app le pone nombre e icono. Los totales y el presupuesto no cambian.
+
 ## Personalización (RF-42)
 
 - **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno

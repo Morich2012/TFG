@@ -31,9 +31,13 @@ final class CalculoEstadisticas {
     static final String CORRECCION = "CORRECCION";
     static final String INTERES = "INTERES";
 
-    /** Resultado sin las categorías resueltas: {@code gastos} va por id de categoría (o {@code null}). */
-    record Resultado(List<PuntoSaldo> serie, Map<String, Long> ingresos, Map<Long, Long> gastos, long interes,
-            double tasaAhorro) {
+    /**
+     * Resultado sin las categorías resueltas: {@code gastos} va por id de categoría (o {@code null}) y
+     * {@code sinCategoria} reparte lo de la clave {@code null} por tipo de movimiento (su origen:
+     * una transferencia, una donación, un impuesto...).
+     */
+    record Resultado(List<PuntoSaldo> serie, Map<String, Long> ingresos, Map<Long, Long> gastos,
+            Map<String, Long> sinCategoria, long interes, double tasaAhorro) {
     }
 
     private CalculoEstadisticas() {
@@ -50,6 +54,7 @@ final class CalculoEstadisticas {
             List<Apunte> apuntes) {
         Map<String, Long> ingresos = new TreeMap<>();
         Map<Long, Long> gastos = new HashMap<>();
+        Map<String, Long> sinCategoria = new TreeMap<>();
         List<PuntoSaldo> serie = new ArrayList<>();
         int periodo = 0;
         for (Apunte a : apuntes) {
@@ -58,18 +63,19 @@ final class CalculoEstadisticas {
             }
             monedero += delta(a, Lado.MONEDERO);
             huchas += delta(a, Lado.HUCHA);
-            contar(a, ingresos, gastos);
+            contar(a, ingresos, gastos, sinCategoria);
         }
         while (periodo < periodos.size()) {
             serie.add(new PuntoSaldo(periodos.get(periodo++), monedero, huchas));
         }
         ingresos.values().removeIf(v -> v <= 0);
         gastos.values().removeIf(v -> v <= 0);
+        sinCategoria.values().removeIf(v -> v <= 0);
         long totalIngresos = ingresos.values().stream().mapToLong(Long::longValue).sum();
         long totalGastos = gastos.values().stream().mapToLong(Long::longValue).sum();
         double tasa = totalIngresos == 0 ? 0
                 : Math.max(0, Math.min(1, (double) (totalIngresos - totalGastos) / totalIngresos));
-        return new Resultado(serie, new LinkedHashMap<>(ingresos), gastos, ingresos.getOrDefault(INTERES, 0L),
+        return new Resultado(serie, new LinkedHashMap<>(ingresos), gastos, sinCategoria, ingresos.getOrDefault(INTERES, 0L),
                 Math.round(tasa * 10_000) / 10_000.0);
     }
 
@@ -84,7 +90,8 @@ final class CalculoEstadisticas {
         return d;
     }
 
-    private static void contar(Apunte a, Map<String, Long> ingresos, Map<Long, Long> gastos) {
+    private static void contar(Apunte a, Map<String, Long> ingresos, Map<Long, Long> gastos,
+            Map<String, Long> sinCategoria) {
         if (!a.entra() && !a.sale()) {
             return; // entre sus propias cuentas
         }
@@ -94,12 +101,14 @@ final class CalculoEstadisticas {
         // Una corrección va en sentido contrario al original: se cuenta el original en negativo.
         boolean entra = correccion ? a.sale() : a.entra();
         long cantidad = correccion ? -a.cantidad() : a.cantidad();
-        if (entra && DEVOLUCION_COMPRA.equals(tipo)) {
-            gastos.merge(categoria, -cantidad, Long::sum);
-        } else if (entra) {
+        if (entra && !DEVOLUCION_COMPRA.equals(tipo)) {
             ingresos.merge(tipo, cantidad, Long::sum);
-        } else {
-            gastos.merge(categoria, cantidad, Long::sum);
+            return;
+        }
+        long gasto = entra ? -cantidad : cantidad; // una devolución resta de lo gastado
+        gastos.merge(categoria, gasto, Long::sum);
+        if (categoria == null) {
+            sinCategoria.merge(DEVOLUCION_COMPRA.equals(tipo) ? "COMPRA" : tipo, gasto, Long::sum);
         }
     }
 }

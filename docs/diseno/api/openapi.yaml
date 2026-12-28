@@ -3782,6 +3782,11 @@ components:
           minLength: 1
           maxLength: 140
           examples: ['¡Qué orgullo! Has llenado tu hucha.']
+        motivo:
+          type: [string, 'null']
+          maxLength: 140
+          description: Por qué se felicita, dicho al hijo; lo escribe la app del adulto. Opcional.
+          examples: ['Has llenado tu hucha «Bici»']
     Felicitacion:
       type: object
       properties:
@@ -3790,6 +3795,7 @@ components:
         autorId: { $ref: '#/components/schemas/Id' }
         autorNombre: { type: string, examples: [Mamá] }
         texto: { type: string }
+        motivo: { type: [string, 'null'], examples: ['Has llenado tu hucha «Bici»'] }
         creadaEn: { type: string, format: date-time }
         leidaEn: { type: [string, 'null'], format: date-time }
     NuevoReto:
@@ -3873,6 +3879,12 @@ components:
             type: object
             properties:
               categoria: { $ref: '#/components/schemas/Categoria' }
+              origen:
+                type: [string, 'null']
+                description: >-
+                  Solo en lo que sale sin categoría (entonces `categoria` no viene): el tipo de movimiento,
+                  p. ej. TRANSFERENCIA, DONACION, IMPUESTO o AJUSTE_MANUAL.
+                examples: [TRANSFERENCIA]
               total: { type: integer, format: int64 }
         interesGenerado: { type: integer, format: int64 }
         tasaAhorro:

@@ -413,6 +413,21 @@ app/src/main/java/es/upm/tfg/app/
   con rangos cortos al principio para que cada bellota se note (0, 1, 2… 5, 6-7, 8-9…, 25-29… «80 o más»); son
   propios y se generan con `herramientas/montones.py`: cada uno tiene tantas bellotas como el principio de su
   rango, y las que ya estaban no se mueven. Cuando pasa a un montón más grande, da un salto; si gasta, cambia sin más.
+- **Estética del bloque 2** (28 dic):
+  - **Palabras con «?»** (`Ayuda`): la palabra va resaltada en naranja claro y en negrita (`Ayuda.Resalte`),
+    sin subrayado de enlace, con un «?» naranja detrás (`ic_ayuda_palabra`). Al tocarla, la ardilla la explica
+    en una hoja que sube desde abajo (`hoja_palabra.xml`), con el ejemplo en bellotas y el botón al diccionario.
+  - **Diccionario** (`GlosarioActivity`): buscador sin tildes ni mayúsculas (también busca en la explicación) y
+    una ficha por palabra con su inicial en un círculo de color y el ejemplo en un recuadro con una bellota.
+  - **Felicitaciones con motivo:** desde «Para celebrar», la app del adulto guarda por qué felicita («Has llenado
+    tu hucha «Bici»», V24) y el hijo lo ve en el Inicio y en «Yo»: «Has llenado tu hucha «Bici» y Mamá te ha
+    felicitado así: «…»».
+  - **Mis logros** (`AdaptadorLogros`): rejilla de medallas con el color de su área (ganar y gastar, ahorrar y
+    planear, hacer crecer el dinero, pensar en los demás) y su dibujo; las que faltan, en gris con candado y cómo
+    conseguirlas. Arriba, cuántas medallas tiene de todas.
+  - **Mis números** para niños: «8 de cada 10» en vez de porcentajes, una frase por fila («6 de cada 10 bellotas
+    que has ganado») e iconos en cada ingreso y gasto. Lo que sale sin categoría se nombra por su origen
+    («Enviadas a hermanos», «Donaciones», «Impuestos de la familia»…): ya no hay «Sin categoría».
 
 ## Limitaciones conocidas
 

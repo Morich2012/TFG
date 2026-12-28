@@ -41,6 +41,23 @@ class CalculoEstadisticasTest {
     }
 
     @Test
+    void loQueSaleSinCategoriaSeReparteSegunSuOrigen() {
+        var r = CalculoEstadisticas.calcular(PERIODOS, FINALES, 0, 0, List.of(
+                apunte(1, 100, Lado.FUERA, Lado.MONEDERO, "PAGA", null),
+                apunte(2, 15, Lado.MONEDERO, Lado.FUERA, "TRANSFERENCIA", null),
+                apunte(3, 5, Lado.MONEDERO, Lado.FUERA, "TRANSFERENCIA", null),
+                apunte(4, 10, Lado.HUCHA, Lado.FUERA, "DONACION", null),
+                apunte(5, 8, Lado.MONEDERO, Lado.FUERA, "COMPRA", CHUCHES)));
+
+        assertThat(r.sinCategoria()).isEqualTo(Map.of("TRANSFERENCIA", 20L, "DONACION", 10L));
+        // Los totales no cambian: lo de sin categoría sigue en la clave null.
+        assertThat(r.gastos()).isEqualTo(java.util.Collections.unmodifiableMap(new java.util.HashMap<>() {{
+            put(null, 30L);
+            put(CHUCHES, 8L);
+        }}));
+    }
+
+    @Test
     void unaDevolucionRestaDelGastoYUnaCorreccionAnulaElOriginal() {
         var r = CalculoEstadisticas.calcular(PERIODOS, FINALES, 0, 0, List.of(
                 apunte(1, 100, Lado.FUERA, Lado.MONEDERO, "PAGA", null),

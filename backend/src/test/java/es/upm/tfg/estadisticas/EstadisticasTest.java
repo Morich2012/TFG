@@ -54,6 +54,8 @@ class EstadisticasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.ingresosPorTipo.AJUSTE_MANUAL").value(100))
                 .andExpect(jsonPath("$.gastosPorCategoria[0].categoria.nombre").value("Chuches y caprichos"))
                 .andExpect(jsonPath("$.gastosPorCategoria[0].total").value(20))
+                .andExpect(jsonPath("$.gastosPorCategoria[0].origen").doesNotExist())
+                .andExpect(jsonPath("$.gastosPorCategoria.length()").value(1))
                 .andExpect(jsonPath("$.interesGenerado").value(0))
                 .andExpect(jsonPath("$.tasaAhorro").value(0.8));
         // Por días, solo hoy: lo mismo en un punto.
@@ -62,6 +64,21 @@ class EstadisticasTest extends PruebaIntegracion {
                         .param("agrupacion", "DIA").param("desde", hoy).param("hasta", hoy)))
                 .andExpect(jsonPath("$.serieSaldo.length()").value(1))
                 .andExpect(jsonPath("$.serieSaldo[0].monedero").value(50));
+    }
+
+    @Test
+    void loQueSaleSinCategoriaVaPorSuOrigen() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        ingresar(adulto, hijo, 100);
+        ingresar(adulto, hijo, -30);
+
+        mvc.perform(con(adulto, get(fam(adulto) + "/miembros/{id}/estadisticas", hijo)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gastosPorCategoria.length()").value(1))
+                .andExpect(jsonPath("$.gastosPorCategoria[0].categoria").doesNotExist())
+                .andExpect(jsonPath("$.gastosPorCategoria[0].origen").value("AJUSTE_MANUAL"))
+                .andExpect(jsonPath("$.gastosPorCategoria[0].total").value(30));
     }
 
     @Test

@@ -53,6 +53,7 @@ public class EstadisticasActivity extends AppCompatActivity {
         if (adulto) {
             vista.tituloTienes.setText(R.string.lo_que_tiene);
             vista.tituloViene.setText(R.string.de_donde_viene_adulto);
+            vista.tituloGasta.setText(R.string.en_que_se_va_adulto);
         }
         String nombre = getIntent().getStringExtra(EXTRA_NOMBRE);
         setTitle(nombre == null ? getString(R.string.titulo_numeros) : getString(R.string.numeros_de, nombre));
@@ -149,19 +150,49 @@ public class EstadisticasActivity extends AppCompatActivity {
                 Textos.monedas(this, ultimo.monedero + ultimo.huchas));
     }
 
+    /** «8 de cada 10»: los niños entienden mejor una parte de 10 que un porcentaje. */
+    private static int deCada10(long parte, long total) {
+        return total <= 0 ? 0 : (int) Math.round(parte * 10.0 / total);
+    }
+
     private List<Tarjeta> tarjetasResumen() {
         List<Tarjeta> t = new ArrayList<>();
         int tasa = (int) Math.round(datos.tasaAhorro * 100);
-        t.add(Tarjeta.de("tasa", getString(R.string.tasa_ahorro))
-                .cifra(getString(R.string.porcentaje, tasa))
-                .detalle(getString(adulto ? R.string.tasa_ahorro_explicacion_adulto : R.string.tasa_ahorro_explicacion, Math.round(datos.tasaAhorro * 10)))
-                .progreso(tasa)
+        int diez = (int) Math.round(datos.tasaAhorro * 10);
+        if (adulto) {
+            t.add(Tarjeta.de("tasa", getString(R.string.tasa_ahorro))
+                    .cifra(getString(R.string.porcentaje, tasa))
+                    .detalle(getString(R.string.tasa_ahorro_explicacion_adulto, diez))
+                    .progreso(tasa)
+                    .iconoTenido(R.drawable.ic_nav_huchas, R.color.bien)
+                    .crear());
+            t.add(Tarjeta.de("interes", getString(R.string.interes_generado))
+                    .cifra(Textos.monedas(this, datos.interesGenerado))
+                    .detalle(getString(R.string.interes_generado_explicacion_adulto))
+                    .icono(R.drawable.ic_bellota)
+                    .crear());
+            return t;
+        }
+        t.add(Tarjeta.de("tasa", getString(R.string.ahorro_titulo_hijo))
+                .cifra(getString(R.string.de_cada_10, diez))
+                .detalle(getString(diez >= 5 ? R.string.ahorro_bien : R.string.ahorro_mas, diez))
+                .progreso(tasa, R.color.bien)
+                .iconoTenido(R.drawable.ic_nav_huchas, R.color.bien)
                 .crear());
-        t.add(Tarjeta.de("interes", getString(R.string.interes_generado))
+        t.add(Tarjeta.de("interes", getString(R.string.interes_titulo_hijo))
                 .cifra(Textos.monedas(this, datos.interesGenerado))
-                .detalle(getString(adulto ? R.string.interes_generado_explicacion_adulto : R.string.interes_generado_explicacion))
+                .detalle(getString(R.string.interes_generado_explicacion))
+                .icono(R.drawable.ic_bellota)
                 .crear());
         return t;
+    }
+
+    private String parte(long valor, long total, boolean ganado) {
+        int d = deCada10(valor, total);
+        if (d == 0) {
+            return getString(ganado ? R.string.parte_ganado_poco : R.string.parte_gastado_poco);
+        }
+        return getString(ganado ? R.string.parte_ganado : R.string.parte_gastado, d);
     }
 
     private List<Tarjeta> tarjetasIngresos() {
@@ -173,7 +204,9 @@ public class EstadisticasActivity extends AppCompatActivity {
         for (Map.Entry<String, Long> e : datos.ingresosPorTipo.entrySet()) {
             t.add(Tarjeta.de("ingreso-" + e.getKey(), Textos.tipoIngreso(this, e.getKey(), adulto))
                     .cifra(Textos.monedas(this, e.getValue()))
-                    .progreso((int) (e.getValue() * 100 / Math.max(1, total)))
+                    .detalle(adulto ? null : parte(e.getValue(), total, true))
+                    .progreso((int) (e.getValue() * 100 / Math.max(1, total)), R.color.bien)
+                    .iconoTenido(iconoIngreso(e.getKey()), R.color.bien)
                     .crear());
         }
         return t;
@@ -186,12 +219,72 @@ public class EstadisticasActivity extends AppCompatActivity {
         }
         List<Tarjeta> t = new ArrayList<>();
         for (Dto.GastoCategoria g : datos.gastosPorCategoria) {
-            String nombre = g.categoria == null ? getString(R.string.sin_categoria) : g.categoria.nombre;
-            t.add(Tarjeta.de("gasto-" + nombre, nombre)
-                    .cifra(Textos.monedas(this, g.total))
-                    .progreso((int) (g.total * 100 / Math.max(1, total)))
+            Tarjeta.Builder b;
+            if (g.categoria != null) {
+                b = Tarjeta.de("gasto-" + g.categoria.id, g.categoria.nombre).icono(Iconos.categoria(g.categoria.icono));
+            } else {
+                b = Tarjeta.de("gasto-" + g.origen, nombreOrigen(g.origen))
+                        .iconoTenido(iconoOrigen(g.origen), R.color.acento);
+            }
+            t.add(b.cifra(Textos.monedas(this, g.total))
+                    .detalle(adulto ? null : parte(g.total, total, false))
+                    .progreso((int) (g.total * 100 / Math.max(1, total)), R.color.acento)
                     .crear());
         }
         return t;
+    }
+
+    private static int iconoIngreso(String tipo) {
+        switch (tipo) {
+            case "RECOMPENSA_TAREA": return R.drawable.ic_nav_tareas;
+            case "PAGA": return R.drawable.ic_presupuesto;
+            case "INTERES": return R.drawable.ic_nav_huchas;
+            case "BONIFICACION_BLOQUEO": return R.drawable.ic_candado;
+            case "TRANSFERENCIA": return R.drawable.ic_enviar;
+            case "RECOMPENSA_RETO": return R.drawable.ic_reto;
+            case "AJUSTE_MANUAL": return R.drawable.ic_nav_familia;
+            case "SERVICIO": return R.drawable.ic_servicios;
+            case "ADELANTO_PAGA": return R.drawable.ic_adelanto;
+            default: return R.drawable.ic_mas;
+        }
+    }
+
+    /** Lo que sale sin categoría se nombra por su origen: nunca «sin categoría». */
+    private String nombreOrigen(String origen) {
+        if (origen == null) {
+            return getString(R.string.gasto_origen_otros);
+        }
+        switch (origen) {
+            case "COMPRA": return getString(R.string.gasto_origen_compra);
+            case "TRANSFERENCIA": return getString(R.string.gasto_origen_transferencia);
+            case "DONACION": return getString(R.string.gasto_origen_donacion);
+            case "IMPUESTO": return getString(R.string.gasto_origen_impuesto);
+            case "GASTO_COMUN": return getString(R.string.gasto_origen_gasto_comun);
+            case "PRESTAMO": return getString(R.string.gasto_origen_prestamo);
+            case "DEVOLUCION_PRESTAMO": return getString(R.string.gasto_origen_devolucion_prestamo);
+            case "AJUSTE_MANUAL": return getString(adulto ? R.string.gasto_origen_ajuste_adulto : R.string.gasto_origen_ajuste);
+            case "CANJE_EUROS": return getString(R.string.gasto_origen_canje);
+            case "SERVICIO": return getString(R.string.gasto_origen_servicio);
+            default: return getString(R.string.gasto_origen_otros);
+        }
+    }
+
+    private static int iconoOrigen(String origen) {
+        if (origen == null) {
+            return R.drawable.ic_mas;
+        }
+        switch (origen) {
+            case "COMPRA": return R.drawable.ic_nav_tienda;
+            case "TRANSFERENCIA": return R.drawable.ic_enviar;
+            case "DONACION": return R.drawable.ic_corazon;
+            case "IMPUESTO":
+            case "GASTO_COMUN": return R.drawable.ic_bote;
+            case "PRESTAMO":
+            case "DEVOLUCION_PRESTAMO": return R.drawable.ic_prestamo;
+            case "AJUSTE_MANUAL": return R.drawable.ic_nav_familia;
+            case "CANJE_EUROS": return R.drawable.ic_canje;
+            case "SERVICIO": return R.drawable.ic_servicios;
+            default: return R.drawable.ic_mas;
+        }
     }
 }

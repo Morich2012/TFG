@@ -16,4 +16,17 @@
     <!-- Series de las gráficas: dos tonos separables con daltonismo (azul y naranja). -->
     <color name="serie_monedero">#257DE0</color>
     <color name="serie_huchas">#F47230</color>
+    <!-- Logros: un color por área de PISA, con su fondo claro; gris para los que faltan. -->
+    <color name="area_dt">#1A66CC</color>
+    <color name="area_dt_claro">#D3E5FF</color>
+    <color name="area_pg">#2E8B57</color>
+    <color name="area_pg_claro">#D7F0E1</color>
+    <color name="area_rr">#D9710F</color>
+    <color name="area_rr_claro">#FFE8CC</color>
+    <color name="area_pf">#8E5BD6</color>
+    <color name="area_pf_claro">#ECE1FA</color>
+    <!-- Palabra del diccionario resaltada en un texto (Ayuda.Resalte): naranja oscuro sobre acento_claro. -->
+    <color name="resalte_tinta">#9A4A00</color>
+    <color name="bloqueado">#AEBACB</color>
+    <color name="bloqueado_claro">#E9EEF5</color>
 </resources>

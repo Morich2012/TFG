@@ -14,7 +14,11 @@ public record EstadisticasDto(LocalDate desde, LocalDate hasta, Agrupacion agrup
     public record PuntoSaldo(LocalDate periodo, long monedero, long huchas) {
     }
 
-    /** {@code categoria} es {@code null} en lo que sale sin categoría (un ajuste, una transferencia). */
-    public record GastoCategoria(CategoriaDto categoria, long total) {
+    /**
+     * Lo gastado en una categoría o, en lo que sale sin categoría, en un origen: {@code categoria} es
+     * {@code null} y {@code origen} dice el tipo de movimiento (TRANSFERENCIA, DONACION, IMPUESTO...),
+     * para que la app lo nombre («Bellotas enviadas a tus hermanos») en vez de «Sin categoría».
+     */
+    public record GastoCategoria(CategoriaDto categoria, String origen, long total) {
     }
 }

@@ -9,6 +9,7 @@ import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -50,7 +51,9 @@ public class LogrosActivity extends AppCompatActivity {
             modelo.hijo(getIntent().getLongExtra(EXTRA_HIJO, -1));
         }
         AdaptadorTarjetas progreso = lista(vista.progreso);
-        AdaptadorTarjetas logros = lista(vista.logros);
+        AdaptadorLogros logros = new AdaptadorLogros();
+        vista.logros.setLayoutManager(new GridLayoutManager(this, 2));
+        vista.logros.setAdapter(logros);
         AdaptadorTarjetas eventos = lista(vista.eventos);
         AdaptadorTarjetas hitos = lista(vista.hitos);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
@@ -62,15 +65,14 @@ public class LogrosActivity extends AppCompatActivity {
             }
             vista.refrescar.setRefreshing(e.cargando);
             List<Tarjeta> cabecera = new ArrayList<>();
-            List<Tarjeta> tarjetasLogros = new ArrayList<>();
+            List<Dto.LogroConseguido> lista = new ArrayList<>();
             if (e.progreso != null) {
                 cabecera.add(tarjetaNivel(e.progreso));
-                for (Dto.LogroConseguido l : e.progreso.logros) {
-                    tarjetasLogros.add(tarjetaLogro(l));
-                }
+                lista.addAll(e.progreso.logros);
+                cabecera.add(tarjetaCuenta(lista));
             }
             progreso.submitList(cabecera);
-            logros.submitList(tarjetasLogros);
+            logros.submitList(lista);
             eventos.submitList(tarjetasEventos(e.eventos));
             hitos.submitList(tarjetasHitos(e.hitos, e.nombres));
             vista.sinEventos.setVisibility(!e.cargando && e.error == null && e.eventos.isEmpty()
@@ -106,12 +108,19 @@ public class LogrosActivity extends AppCompatActivity {
                 .crear();
     }
 
-    private Tarjeta tarjetaLogro(Dto.LogroConseguido l) {
-        boolean conseguido = l.conseguidoEn != null;
-        return Tarjeta.de("logro-" + l.codigo, (conseguido ? "★ " : "☆ ") + l.nombre)
-                .cifra(conseguido ? getString(R.string.logro_conseguido, Textos.fecha(l.conseguidoEn))
-                        : getString(R.string.logro_pendiente))
-                .detalle(getString(R.string.logro_detalle, l.descripcion, l.concepto))
+    /** «Medallas: 6 de 18», con una barra. */
+    private Tarjeta tarjetaCuenta(List<Dto.LogroConseguido> lista) {
+        int tiene = 0;
+        for (Dto.LogroConseguido l : lista) {
+            if (l.conseguidoEn != null) {
+                tiene++;
+            }
+        }
+        return Tarjeta.de("cuenta", getString(R.string.logros_cuenta_titulo))
+                .cifra(getString(R.string.logros_cuenta, tiene, lista.size()))
+                .detalle(getString(R.string.logros_cuenta_detalle))
+                .progreso(lista.isEmpty() ? 0 : tiene * 100 / lista.size(), R.color.acento)
+                .icono(R.drawable.ic_estrella)
                 .crear();
     }
 

@@ -24,7 +24,7 @@ import es.upm.tfg.seguridad.UsuarioActual;
 
 /**
  * Felicitaciones de los adultos a un hijo por lo que ha conseguido: una frase hecha de la app o un
- * texto propio de hasta 140 caracteres. Elogiar el esfuerzo en persona refuerza el hábito más que
+ * texto propio de hasta 140 caracteres, con el motivo si se sabe (V24). Elogiar el esfuerzo en persona refuerza el hábito más que
  * los puntos; la app solo lo facilita. El hijo las lee, pero no responde: así no se guarda texto
  * libre del menor (privacidad). Se borran al año, con la baja del hijo y con la familia.
  */
@@ -37,7 +37,7 @@ public class ServicioFelicitaciones {
     private static final int MAXIMO_LISTA = 100;
     private static final Logger log = LoggerFactory.getLogger(ServicioFelicitaciones.class);
     private static final String COLUMNAS = """
-            SELECT f.id, f.hijo_id, f.autor_id, a.nombre AS autor_nombre, f.texto, f.creada_en, f.leida_en
+            SELECT f.id, f.hijo_id, f.autor_id, a.nombre AS autor_nombre, f.texto, f.motivo, f.creada_en, f.leida_en
               FROM felicitacion f JOIN miembro a ON a.id = f.autor_id
             """;
 
@@ -52,7 +52,7 @@ public class ServicioFelicitaciones {
     }
 
     @Transactional
-    public FelicitacionDto felicitar(UsuarioActual u, long hijoId, String texto) {
+    public FelicitacionDto felicitar(UsuarioActual u, long hijoId, String texto, String motivo) {
         Miembro hijo = familia.miembroDeLaFamilia(u, hijoId);
         if (hijo.getRol() != Rol.HIJO) {
             throw ErrorApi.datosInvalidos("Las felicitaciones son para los hijos");
@@ -61,10 +61,14 @@ public class ServicioFelicitaciones {
         if (limpio.isEmpty() || limpio.length() > LARGO_MAXIMO) {
             throw ErrorApi.datosInvalidos("La felicitación tiene que tener entre 1 y " + LARGO_MAXIMO + " caracteres");
         }
+        String porQue = motivo == null || motivo.isBlank() ? null : motivo.strip();
+        if (porQue != null && porQue.length() > LARGO_MAXIMO) {
+            throw ErrorApi.datosInvalidos("El motivo puede tener como mucho " + LARGO_MAXIMO + " caracteres");
+        }
         long id = jdbc.sql("""
-                INSERT INTO felicitacion (familia_id, hijo_id, autor_id, texto, creada_en)
-                VALUES (?, ?, ?, ?, ?) RETURNING id""")
-                .params(u.familiaId(), hijoId, u.miembroId(), limpio, OffsetDateTime.now(reloj))
+                INSERT INTO felicitacion (familia_id, hijo_id, autor_id, texto, motivo, creada_en)
+                VALUES (?, ?, ?, ?, ?, ?) RETURNING id""")
+                .params(u.familiaId(), hijoId, u.miembroId(), limpio, porQue, OffsetDateTime.now(reloj))
                 .query(Long.class).single();
         return una(u.familiaId(), id);
     }
@@ -125,7 +129,7 @@ public class ServicioFelicitaciones {
 
     private static FelicitacionDto fila(ResultSet rs, int n) throws SQLException {
         return new FelicitacionDto(rs.getLong("id"), rs.getLong("hijo_id"), rs.getLong("autor_id"),
-                rs.getString("autor_nombre"), rs.getString("texto"),
+                rs.getString("autor_nombre"), rs.getString("texto"), rs.getString("motivo"),
                 rs.getObject("creada_en", OffsetDateTime.class), rs.getObject("leida_en", OffsetDateTime.class));
     }
 }
