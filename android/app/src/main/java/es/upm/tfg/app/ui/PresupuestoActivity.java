@@ -20,7 +20,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.databinding.ActivityPresupuestoBinding;
 import es.upm.tfg.app.databinding.DialogoRepartirBinding;
-import es.upm.tfg.app.databinding.FilaSobreBinding;
+import es.upm.tfg.app.databinding.FilaApartadoBinding;
+import es.upm.tfg.app.databinding.ItemApartadoBinding;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Presupuestos;
@@ -38,6 +39,8 @@ public class PresupuestoActivity extends AppCompatActivity {
     private ActivityPresupuestoBinding vista;
     private PresupuestoViewModel modelo;
     private boolean soloVer;
+    /** Lo que quedaba en cada montón la última vez que se pintó, para que al gastar se vea bajar. */
+    private final Map<String, Long> quedabaAntes = new HashMap<>();
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -79,6 +82,7 @@ public class PresupuestoActivity extends AppCompatActivity {
             String pasada = textoPasada(e.pasada);
             vista.pasada.setVisibility(pasada == null ? View.GONE : View.VISIBLE);
             vista.pasada.setText(pasada);
+            pintarReparto(e);
             actual.submitList(semana(e, e.actual, "actual", true));
             siguiente.submitList(semana(e, e.siguiente, PresupuestoViewModel.semanaSiguiente(), false));
         });
@@ -152,7 +156,7 @@ public class PresupuestoActivity extends AppCompatActivity {
             for (Dto.PartidaPresupuesto x : p.partidas) {
                 String aviso = esActual && !soloVer ? avisoSobre(x) : null;
                 lista.add(Tarjeta.de(semana + "-" + x.categoria.id, x.categoria.nombre)
-                        .icono(Iconos.categoria(x.categoria.icono), R.drawable.fondo_sobre)
+                        .icono(Iconos.categoria(x.categoria.icono), R.drawable.fondo_icono)
                         // Corta («3 de 10»): con «monedas» dos veces no cabe el nombre del sobre.
                         .cifra(getString(R.string.presupuesto_gastado, String.valueOf(x.gastado),
                                 String.valueOf(x.limite)))
@@ -163,6 +167,52 @@ public class PresupuestoActivity extends AppCompatActivity {
             }
         }
         return lista;
+    }
+
+    /**
+     * «Lo que te queda esta semana»: un montón por apartado con lo que le queda (baja al gastar) y,
+     * al final, lo que sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
+     */
+    private void pintarReparto(PresupuestoViewModel.Estado e) {
+        Dto.Presupuesto p = e.actual;
+        vista.reparto.setVisibility(p == null || p.partidas.isEmpty() ? View.GONE : View.VISIBLE);
+        if (p == null) {
+            return;
+        }
+        vista.repartoDetalle.setText(R.string.reparto_detalle);
+        vista.apartados.removeAllViews();
+        for (Dto.PartidaPresupuesto x : p.partidas) {
+            if (x.limite <= 0) {
+                continue;
+            }
+            long queda = Math.max(0, x.limite - x.gastado);
+            apartado("c" + x.categoria.id, Iconos.categoria(x.categoria.icono), x.categoria.nombre, queda,
+                    getString(R.string.reparto_apartado, x.categoria.nombre, Textos.monedas(this, queda)));
+        }
+        long sobra = e.pagaSemanal - Presupuestos.total(p);
+        if (e.pagaSemanal > 0 && sobra > 0) {
+            String nombre = getString(R.string.reparto_sobra);
+            ItemApartadoBinding b = apartado("sobra", R.drawable.ic_nav_huchas, nombre, sobra,
+                    nombre + ": " + Textos.monedas(this, sobra));
+            b.icono.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.primario)));
+        }
+    }
+
+    private ItemApartadoBinding apartado(String clave, int icono, String nombre, long cantidad, String descripcion) {
+        ItemApartadoBinding b = ItemApartadoBinding.inflate(getLayoutInflater(), vista.apartados, true);
+        b.icono.setImageResource(icono);
+        b.cantidad.setText(Textos.numero(cantidad));
+        b.nombre.setText(nombre);
+        Long antes = quedabaAntes.put(clave, cantidad);
+        if (antes != null && antes != cantidad) {
+            b.pila.cantidad(antes, false);
+            b.pila.post(() -> b.pila.cantidad(cantidad, true));
+        } else {
+            b.pila.cantidad(cantidad, false);
+        }
+        b.getRoot().setContentDescription(descripcion);
+        b.getRoot().setOnClickListener(v -> SaltanBellotas.desde(b.pila));
+        return b;
     }
 
     /** Verde con margen, naranja desde el 80 % y rojo al pasarse (el texto dice lo mismo: no solo el color). */
@@ -226,12 +276,19 @@ public class PresupuestoActivity extends AppCompatActivity {
         }
         d.ayuda.setText(soloBajar ? R.string.presupuesto_solo_bajar : R.string.sobres_ayuda);
         List<Runnable> pintar = new ArrayList<>();
+        // La primera vez se pintan quietos; después, cada − y + mueve una bellota.
+        boolean[] animar = {false};
+        d.sobra.setVisibility(base > 0 ? View.VISIBLE : View.GONE);
+        d.sobra.setOnClickListener(v -> SaltanBellotas.desde(v));
         Runnable resumen = () -> {
             long repartido = 0;
             for (long l : limites.values()) {
                 repartido += l;
             }
             String en = Textos.monedas(this, repartido);
+            d.sobra.cantidad(Math.max(0, base - repartido), animar[0]);
+            d.sobra.setContentDescription(getString(R.string.reparto_paga,
+                    Textos.monedas(this, Math.max(0, base - repartido))));
             d.cuentas.setText(e.pagaSemanal > 0
                     ? getString(R.string.sobres_cuentas_paga, Textos.monedas(this, base), en,
                     Textos.monedas(this, Math.max(0, base - repartido)))
@@ -241,7 +298,7 @@ public class PresupuestoActivity extends AppCompatActivity {
             d.consejo.setText(textoConsejo(Presupuestos.consejo(base, limites, e.pasada)));
         };
         for (Dto.Categoria c : e.categorias) {
-            FilaSobreBinding f = FilaSobreBinding.inflate(getLayoutInflater(), d.sobres, true);
+            FilaApartadoBinding f = FilaApartadoBinding.inflate(getLayoutInflater(), d.apartados, true);
             f.icono.setImageResource(Iconos.categoria(c.icono));
             f.nombre.setText(c.nombre);
             f.menos.setContentDescription(getString(R.string.sobres_menos, c.nombre));
@@ -249,6 +306,7 @@ public class PresupuestoActivity extends AppCompatActivity {
             Runnable fila = () -> {
                 long v = limites.get(c.id);
                 f.cantidad.setText(String.valueOf(v));
+                f.pila.cantidad(v, animar[0]);
                 f.cantidad.setContentDescription(getString(R.string.sobres_cantidad, c.nombre, Textos.monedas(this, v)));
                 f.menos.setEnabled(v > 0);
                 f.mas.setEnabled(v < maximos.get(c.id));
@@ -269,6 +327,7 @@ public class PresupuestoActivity extends AppCompatActivity {
             r.run();
         }
         resumen.run();
+        animar[0] = true;
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(esActual ? R.string.esta_semana : R.string.semana_que_viene))
                 .setView(d.getRoot())

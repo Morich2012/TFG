@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reparto de la paga en sobres (bloque 8.5d): la ardilla y las cuentas quedan fijas arriba, para
-     que se vea el aviso al tocar un sobre de abajo; solo se desplazan los sobres. -->
+<!-- Reparto de la paga en apartados: la ardilla y el montón de la paga (que baja al repartir) quedan
+     fijos arriba, para que se vea el aviso al tocar un apartado de abajo; solo se desplazan los apartados. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -14,13 +14,30 @@
         android:layout_height="wrap_content"
         android:accessibilityLiveRegion="polite" />
 
-    <TextView
-        android:id="@+id/cuentas"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textAppearance="?attr/textAppearanceTitleSmall"
-        android:textColor="@color/tinta" />
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <es.upm.tfg.app.ui.PilaBellotas
+            android:id="@+id/sobra"
+            android:layout_width="72dp"
+            android:layout_height="56dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/cuentas"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:textColor="@color/tinta" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -41,7 +58,7 @@
                 android:textAppearance="?attr/textAppearanceBodySmall" />
 
             <LinearLayout
-                android:id="@+id/sobres"
+                android:id="@+id/apartados"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"

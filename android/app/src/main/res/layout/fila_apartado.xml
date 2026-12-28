@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Un sobre del reparto: icono y categoría arriba; − cantidad + debajo, a la derecha (cabe con letra grande). -->
+<!-- Un apartado del reparto de la paga: icono y nombre arriba; debajo, sus bellotas apiladas
+     (PilaBellotas) y − cantidad + a la derecha (cabe con letra grande). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginTop="10dp"
     android:orientation="vertical">
 
-    <!-- No vale un compound drawable: el icono lleva su propio fondo (el sobre). -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,13 +17,11 @@
 
         <ImageView
             android:id="@+id/icono"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/fondo_sobre"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/fondo_icono"
             android:importantForAccessibility="no"
-            android:paddingHorizontal="11dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="6dp" />
+            android:padding="6dp" />
 
         <TextView
             android:id="@+id/nombre"
@@ -36,11 +34,24 @@
     </LinearLayout>
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="end"
+        android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <!-- Debajo del nombre (36 dp del icono + 10 de margen). -->
+        <es.upm.tfg.app.ui.PilaBellotas
+            android:id="@+id/pila"
+            android:layout_width="84dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="40dp"
+            android:importantForAccessibility="no" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/menos"
@@ -55,7 +66,7 @@
 
         <TextView
             android:id="@+id/cantidad"
-            android:layout_width="56dp"
+            android:layout_width="48dp"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceTitleMedium"
