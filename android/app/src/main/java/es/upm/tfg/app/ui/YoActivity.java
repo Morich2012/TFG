@@ -109,7 +109,11 @@ public class YoActivity extends AppCompatActivity {
         vista.ardilla.setContentDescription(p == null || p.nombreEtapa == null
                 ? getString(R.string.tu_ardilla, etapa)
                 : getString(R.string.tu_ardilla_nombre, etapa, p.nombreEtapa));
-        vista.titulo.setText(getString(R.string.yo_titulo, nombre, nivel));
+        // Sin progreso todavía (primera carga) no se inventa «nivel 1»: solo el nombre.
+        vista.titulo.setText(p == null ? nombre : getString(R.string.yo_titulo, nombre, nivel));
+        vista.etapa.setVisibility(p == null ? View.INVISIBLE : View.VISIBLE);
+        vista.falta.setVisibility(p == null ? View.INVISIBLE : View.VISIBLE);
+        vista.barraNivel.setVisibility(p == null ? View.INVISIBLE : View.VISIBLE);
         vista.etapa.setText(p == null || p.nombreEtapa == null ? getString(R.string.yo_etapa, etapa)
                 : getString(R.string.yo_etapa_nombre, etapa, p.nombreEtapa));
         if (p != null) {

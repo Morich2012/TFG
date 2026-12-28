@@ -65,6 +65,8 @@ public class TiendaActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
+            // La primera vez, hasta que llegan los datos, no se enseña «0 bellotas».
+            vista.monedero.getRoot().setVisibility(modelo.conDatos() || e.error != null ? View.VISIBLE : View.INVISIBLE);
             Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro,
                     !e.cargando && e.error == null ? modelo.familiaId + "-" + modelo.miembroId : null);
             recompensas.submitList(tarjetasRecompensas(e));

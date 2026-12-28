@@ -85,6 +85,7 @@ public class HuchasViewModel extends ModeloBase {
 
     public HuchasViewModel(@NonNull Application app) {
         super(app);
+        estado.setValue(recordado(estado.getValue()));
     }
 
     LiveData<Estado> estado() {
@@ -121,8 +122,10 @@ public class HuchasViewModel extends ModeloBase {
                     conPaga.add(h.id);
                 }
             }
-            estado.setValue(new Estado(false, saldo[0], huchas, interes[0], puedeBloquear[0], pb[0], puedeDonar[0], mpe[0],
-                    ritmos, conPaga, donaciones, null));
+            Estado listo = new Estado(false, saldo[0], huchas, interes[0], puedeBloquear[0], pb[0], puedeDonar[0], mpe[0],
+                    ritmos, conPaga, donaciones, null);
+            recordar(listo);
+            estado.setValue(listo);
         });
         for (String e : new String[] {"PENDIENTE", "ENTREGADA"}) {
             cliente.enviar(cliente.api().listarDonaciones(familiaId, e), new Recoger<>(espera, lista -> {

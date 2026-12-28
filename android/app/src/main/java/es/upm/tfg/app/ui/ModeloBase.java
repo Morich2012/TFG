@@ -42,6 +42,40 @@ abstract class ModeloBase extends AndroidViewModel {
         miembroId = s.miembroId;
     }
 
+    /**
+     * Lo último que cargó cada pantalla de este miembro. Al volver a una pestaña se crea un ViewModel
+     * nuevo; con esto arranca con los datos de la vez anterior mientras recarga, en vez de enseñar
+     * «0 bellotas» o «sin interés» durante un momento.
+     */
+    private static final Map<String, Object> RECUERDOS = new HashMap<>();
+
+    private String claveRecuerdo() {
+        return getClass().getSimpleName() + "-" + familiaId + "-" + miembroId;
+    }
+
+    /** Guarda el estado recién cargado (sin errores) para la próxima vez. */
+    protected void recordar(Object estado) {
+        synchronized (RECUERDOS) {
+            RECUERDOS.put(claveRecuerdo(), estado);
+        }
+    }
+
+    /** Si ya hay datos de verdad de esta pantalla (de la última vez o de esta carga). */
+    boolean conDatos() {
+        synchronized (RECUERDOS) {
+            return RECUERDOS.containsKey(claveRecuerdo());
+        }
+    }
+
+    /** El estado que se guardó la última vez para esta pantalla y este miembro, o {@code vacio}. */
+    @SuppressWarnings("unchecked")
+    protected <T> T recordado(T vacio) {
+        synchronized (RECUERDOS) {
+            Object e = RECUERDOS.get(claveRecuerdo());
+            return e == null || e.getClass() != vacio.getClass() ? vacio : (T) e;
+        }
+    }
+
     LiveData<Aviso> aviso() {
         return aviso;
     }
