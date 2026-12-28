@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una tarea de hoy de un hijo, vista por el adulto: su icono, cómo va y lo que paga; si la ha
+     entregado, los botones redondos de devolver y aprobar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp">
+
+    <ImageView
+        android:id="@+id/icono"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/fondo_icono"
+        android:importantForAccessibility="no"
+        android:padding="10dp" />
+
+    <LinearLayout
+        android:id="@+id/textos"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/titulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textColor="@color/tinta"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/estado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:drawablePadding="4dp"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/recompensa"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:fontFamily="@font/nunito_extrabold"
+        android:textColor="@color/tinta"
+        android:textSize="16sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/devolver"
+        style="@style/Boton.Icono.Contorno"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/devolver"
+        android:visibility="gone"
+        app:icon="@drawable/ic_devolver" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/aprobar"
+        style="@style/Boton.Icono.Relleno"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="4dp"
+        android:contentDescription="@string/aprobar"
+        android:visibility="gone"
+        app:icon="@drawable/ic_hecho" />
+</LinearLayout>

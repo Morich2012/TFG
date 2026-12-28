@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Inicio del adulto: primero lo pendiente y debajo una tarjeta por hijo. -->
+<!-- Inicio del adulto (propuesta B, «panel por hijo»): arriba, sobre la cabecera azul, una tarjeta
+     grande por hijo que se desliza de lado (monedero, su hucha, sus tareas de hoy y lo que hay que
+     revisar) y al final la de añadir un hijo; debajo, lo que hay para celebrar y lo que espera al adulto. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -20,20 +22,68 @@
         android:layout_weight="1">
 
         <androidx.core.widget.NestedScrollView
+            android:id="@+id/desliza"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
             <LinearLayout
+                android:id="@+id/contenido"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingBottom="16dp">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:background="@drawable/fondo_cabecera" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/subtitulo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="20dp"
+                            android:paddingBottom="10dp"
+                            android:textColor="@color/primario_claro"
+                            android:textSize="14sp" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/hijos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clipToPadding="false"
+                            android:nestedScrollingEnabled="false"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- Un puntito por tarjeta: dice cuántos hijos hay y cuál se ve. -->
+                <LinearLayout
+                    android:id="@+id/puntos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:importantForAccessibility="no"
+                    android:orientation="horizontal" />
 
                 <TextView
                     android:id="@+id/error"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
                     android:textColor="@color/aviso"
                     android:visibility="gone" />
 
@@ -42,34 +92,36 @@
                     android:id="@+id/momentos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
                     android:visibility="gone">
 
                     <TextView
+                        style="@style/TituloSeccion"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
                         android:accessibilityHeading="true"
                         android:text="@string/para_celebrar"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
                         tools:targetApi="28" />
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/titulo_pendientes"
+                    style="@style/TituloSeccion"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="12dp"
                     android:accessibilityHeading="true"
-                    android:text="@string/pendiente"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:text="@string/te_esperan"
                     tools:targetApi="28" />
 
                 <es.upm.tfg.app.ui.Vacio
                     android:id="@+id/nada_pendiente"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginHorizontal="16dp"
                     android:text="@string/nada_pendiente"
                     android:visibility="gone" />
 
@@ -77,39 +129,8 @@
                     android:id="@+id/pendientes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/tus_hijos"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    tools:targetApi="28" />
-
-                <es.upm.tfg.app.ui.Vacio
-                    android:id="@+id/sin_hijos"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/sin_hijos"
-                    android:visibility="gone" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/hijos"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/anadir_hijo"
-                    style="@style/Boton.Tonal.Icono"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/anadir_hijo"
-                    app:icon="@drawable/ic_mas" />
+                    android:nestedScrollingEnabled="false"
+                    android:paddingHorizontal="16dp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

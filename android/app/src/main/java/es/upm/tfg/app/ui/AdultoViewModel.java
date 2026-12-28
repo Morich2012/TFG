@@ -86,18 +86,28 @@ public class AdultoViewModel extends AndroidViewModel {
         }
     }
 
-    /** Tarjeta de un hijo en el inicio. */
+    /** Tarjeta de un hijo en el inicio: monedero, su hucha más avanzada, sus tareas de hoy y lo que hay que revisar. */
     static final class ResumenHijo {
         final Dto.Miembro hijo;
         final long monedero;
         final long enHuchas;
         final Dto.Reto reto;
+        /** null si no tiene ninguna hucha con meta. */
+        final Dto.Cuenta hucha;
+        final int hoyHechas;
+        final int hoyTotal;
+        final int porRevisar;
 
-        ResumenHijo(Dto.Miembro hijo, long monedero, long enHuchas, Dto.Reto reto) {
+        ResumenHijo(Dto.Miembro hijo, long monedero, long enHuchas, Dto.Reto reto, Dto.Cuenta hucha, int[] hoy,
+                int porRevisar) {
             this.hijo = hijo;
             this.monedero = monedero;
             this.enHuchas = enHuchas;
             this.reto = reto;
+            this.hucha = hucha;
+            this.hoyHechas = hoy[0];
+            this.hoyTotal = hoy[1];
+            this.porRevisar = porRevisar;
         }
     }
 
@@ -123,8 +133,13 @@ public class AdultoViewModel extends AndroidViewModel {
 
     private final ClienteApi cliente;
     private final long familiaId;
-    private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, false, Collections.emptyList(), Collections.emptyList(), null));
+    private final MutableLiveData<Estado> estado = new MutableLiveData<>();
+    /**
+     * Lo último que se cargó de esta familia: al volver al Inicio desde otra pestaña se crea un modelo
+     * nuevo, que así arranca con los datos de verdad mientras recarga en vez de vacío.
+     */
+    private static Estado ultimo;
+    private static long ultimoDe = -1;
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
     /**
      * Una Idempotency-Key por asignación aprobada. Si la respuesta se pierde y el adulto vuelve a
@@ -152,6 +167,10 @@ public class AdultoViewModel extends AndroidViewModel {
         TfgApp tfg = (TfgApp) app;
         cliente = tfg.cliente();
         familiaId = tfg.almacen().sesion().familiaId;
+        synchronized (AdultoViewModel.class) {
+            estado.setValue(ultimo != null && ultimoDe == familiaId ? ultimo.conCarga(false, null)
+                    : new Estado(false, false, Collections.emptyList(), Collections.emptyList(), null));
+        }
     }
 
     LiveData<Estado> estado() {
@@ -244,7 +263,8 @@ public class AdultoViewModel extends AndroidViewModel {
         List<Dto.Adelanto> adelantos = new ArrayList<>();
         List<Dto.Contrato> contratos = new ArrayList<>();
         List<Dto.Prestamo> prestamos = new ArrayList<>();
-        Espera espera = new Espera(10, error -> {
+        List<Dto.Asignacion> deHoy = new ArrayList<>();
+        Espera espera = new Espera(11, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
                 return;
@@ -281,10 +301,16 @@ public class AdultoViewModel extends AndroidViewModel {
             for (Dto.Miembro m : miembros) {
                 if (!m.esAdulto()) {
                     hijos.add(new ResumenHijo(m, monederos.getOrDefault(m.id, 0L), huchas.getOrDefault(m.id, 0L),
-                            Resumenes.retoActual(retos, m.id)));
+                            Resumenes.retoActual(retos, m.id), Resumenes.huchaDestacada(cuentas, m.id),
+                            Resumenes.hoy(deHoy, m.id), Resumenes.porRevisar(hechas, m.id)));
                 }
             }
-            estado.setValue(new Estado(false, true, pendientes, hijos, null));
+            Estado listo = new Estado(false, true, pendientes, hijos, null);
+            synchronized (AdultoViewModel.class) {
+                ultimo = listo;
+                ultimoDe = familiaId;
+            }
+            estado.setValue(listo);
             List<Dto.Miembro> soloHijos = new ArrayList<>();
             for (ResumenHijo h : hijos) {
                 soloHijos.add(h.hijo);
@@ -295,6 +321,7 @@ public class AdultoViewModel extends AndroidViewModel {
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, miembros::addAll));
         cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas::addAll));
         cliente.enviar(cliente.api().listarAsignaciones(familiaId, "HECHA"), new Recoger<>(espera, hechas::addAll));
+        cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new Recoger<>(espera, deHoy::addAll));
         cliente.enviar(cliente.api().listarCompras(familiaId, "PEDIDA"), new Recoger<>(espera, compras::addAll));
         cliente.enviar(cliente.api().listarPagosPendientes(familiaId), new Recoger<>(espera, pagos::addAll));
         cliente.enviar(cliente.api().listarRetos(familiaId, null), new Recoger<>(espera, retos::addAll));

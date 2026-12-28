@@ -5,10 +5,12 @@ import java.util.HashSet;
 import java.util.List;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -21,8 +23,14 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityTareasBinding;
 import es.upm.tfg.app.databinding.DialogoTareaBinding;
+import es.upm.tfg.app.databinding.ItemGrupoHoyBinding;
+import es.upm.tfg.app.databinding.ItemTareaHoyBinding;
 
-/** Tareas de la familia para el adulto: lista, alta (en blanco o desde plantilla), cambiar y archivar. */
+/**
+ * Tareas de la familia para el adulto (propuesta B). «Hoy»: una tarjeta por hijo con sus tareas de
+ * hoy y cuántas lleva, para aprobar o devolver lo entregado sin salir de aquí. «Todas»: la lista de
+ * tareas para cambiarlas o archivarlas. El botón flotante crea una nueva (en blanco o desde plantilla).
+ */
 public class TareasActivity extends Pantalla {
 
     /** Valores del contrato (DiaSemana), en el orden en que se muestran. */
@@ -32,6 +40,14 @@ public class TareasActivity extends Pantalla {
 
     private ActivityTareasBinding vista;
     private TareasViewModel modelo;
+    /** Lo último que se pintó en «Hoy». */
+    private String pintadoHoy;
+    /**
+     * El último estado pintado de cada asignación (para todas las pantallas de Tareas del proceso):
+     * el icono de una tarea que no se había visto aparece con un saltito, y el de una que ha cambiado
+     * bota; al volver a la pestaña, las que ya se vieron no se mueven.
+     */
+    private static final java.util.Map<Long, String> PINTADO = new java.util.HashMap<>();
 
     @Override
     protected void onCreate(Bundle estado) {
@@ -52,6 +68,11 @@ public class TareasActivity extends Pantalla {
         vista.tareas.setAdapter(tareas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.nueva.setOnClickListener(v -> pedirTarea(modelo.estado().getValue(), null, null));
+        vista.vistas.addOnButtonCheckedListener((g, id, marcado) -> {
+            if (marcado) {
+                pintarVista();
+            }
+        });
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         vista.irServicios.setOnClickListener(v -> startActivity(new Intent(this, ServiciosActivity.class)));
         vista.irPrestamos.setOnClickListener(v -> startActivity(new Intent(this, PrestamosActivity.class)));
@@ -63,8 +84,11 @@ public class TareasActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            Animar.revelar(vista.contenido, e.cargado || e.error != null);
             tareas.submitList(tarjetas(e));
-            boolean listo = !e.cargando && e.error == null;
+            pintarHoy(e);
+            pintarVista();
+            boolean listo = e.cargado && e.error == null;
             boolean hayHijos = !e.hijos.isEmpty();
             vista.nueva.setEnabled(hayHijos);
             vista.desdePlantilla.setEnabled(hayHijos);
@@ -81,6 +105,76 @@ public class TareasActivity extends Pantalla {
         });
         if (estado == null) {
             modelo.cargar();
+        }
+    }
+
+    /** Enseña «Hoy» o «Todas». */
+    private void pintarVista() {
+        boolean hoy = vista.vistas.getCheckedButtonId() == R.id.ver_hoy;
+        vista.grupos.setVisibility(hoy ? View.VISIBLE : View.GONE);
+        vista.seccionTodas.setVisibility(hoy ? View.GONE : View.VISIBLE);
+    }
+
+    /** Una tarjeta por hijo con sus tareas de hoy; las entregadas llevan sus botones de devolver y aprobar. */
+    private void pintarHoy(TareasViewModel.Estado e) {
+        // Si no ha cambiado nada (p. ej. al recargar al volver a la pestaña), no se rehace: al rehacer
+        // las tarjetas, la barra de avance salía vacía un instante (visto en una grabación a 60 fps).
+        StringBuilder firma = new StringBuilder();
+        for (Dto.Miembro h : e.hijos) {
+            firma.append(h.id).append(h.nombre).append(h.avatar).append(';');
+        }
+        for (Dto.Asignacion a : e.hoy) {
+            firma.append(a.id).append(a.estado).append(a.titulo).append(a.recompensa).append(';');
+        }
+        if (firma.toString().equals(pintadoHoy)) {
+            return;
+        }
+        pintadoHoy = firma.toString();
+        vista.grupos.removeAllViews();
+        int orden = 0;
+        for (Dto.Miembro h : e.hijos) {
+            ItemGrupoHoyBinding g = ItemGrupoHoyBinding.inflate(getLayoutInflater(), vista.grupos, false);
+            g.avatar.setImageResource(Avatares.dibujo(h.avatar));
+            g.nombre.setText(h.nombre);
+            int[] cuenta = es.upm.tfg.app.datos.Resumenes.hoy(e.hoy, h.id);
+            g.cuenta.setText(cuenta[1] == 0 ? getString(R.string.tareas_hoy_nada)
+                    : getString(R.string.tareas_hoy_cuenta, cuenta[0], cuenta[1]));
+            g.avance.setVisibility(cuenta[1] == 0 ? View.GONE : View.VISIBLE);
+            g.avance.setProgressCompat(cuenta[1] == 0 ? 0 : cuenta[0] * 100 / cuenta[1], false);
+            g.cabecera.setContentDescription(getString(R.string.tareas_hoy_descripcion, h.nombre, cuenta[0], cuenta[1]));
+            for (Dto.Asignacion a : e.hoy) {
+                if (a.hijoId != h.id) {
+                    continue;
+                }
+                ItemTareaHoyBinding f = ItemTareaHoyBinding.inflate(getLayoutInflater(), g.filas, false);
+                f.titulo.setText(a.titulo);
+                f.recompensa.setText(getString(R.string.recompensa, a.recompensa));
+                IconoTarea.Icono icono = IconoTarea.de(a.titulo, a.videoId != null);
+                f.icono.setImageResource(icono.dibujo);
+                f.icono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, icono.color)));
+                f.icono.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, icono.fondo)));
+                f.icono.setOnClickListener(Animar::menear);
+                String antes = PINTADO.put(a.id, a.estado);
+                if (antes == null) {
+                    Animar.aparecer(f.icono, orden++);
+                } else if (!antes.equals(a.estado)) {
+                    Animar.botar(f.icono);
+                }
+                AdaptadorTareas.pintarEstado(f.estado, a.estado);
+                boolean revisar = "HECHA".equals(a.estado);
+                if (revisar) {
+                    f.estado.setText(R.string.tareas_por_revisar); // el texto del hijo dice «Esperando a que la revisen»
+                }
+                f.devolver.setVisibility(revisar ? View.VISIBLE : View.GONE);
+                f.aprobar.setVisibility(revisar ? View.VISIBLE : View.GONE);
+                f.aprobar.setOnClickListener(v -> {
+                    Animar.botar(f.icono);
+                    modelo.aprobar(a);
+                });
+                f.devolver.setOnClickListener(v -> Motivo.pedir(this, motivo -> modelo.devolver(a, motivo)));
+                g.filas.addView(f.getRoot());
+            }
+            vista.grupos.addView(g.getRoot());
         }
     }
 

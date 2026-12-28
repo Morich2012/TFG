@@ -38,12 +38,23 @@ public class TiendaAdultoViewModel extends ModeloBase {
         final int bloqueoPbSemanal;
         /** Días que espera un deseo de la lista de los hijos (LISTA_DESEOS). */
         final int diasEsperaDeseos;
+        /** Si ya llegaron datos de verdad (de esta carga o de la última vez). */
+        final boolean cargado;
         final ErrorApi error;
 
         Estado(boolean cargando, Map<Long, String> nombres, List<Dto.Compra> porEntregar, List<Dto.PagoPendiente> pagos,
                 List<Dto.Recompensa> recompensas, List<Dto.Categoria> categorias,
                 List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, Dto.ReglaInflacion inflacion,
                 int monedasPorEuro, int bloqueoPbSemanal, int diasEsperaDeseos, ErrorApi error) {
+            this(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes, inflacion,
+                    monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, false, error);
+        }
+
+        Estado(boolean cargando, Map<Long, String> nombres, List<Dto.Compra> porEntregar, List<Dto.PagoPendiente> pagos,
+                List<Dto.Recompensa> recompensas, List<Dto.Categoria> categorias,
+                List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, Dto.ReglaInflacion inflacion,
+                int monedasPorEuro, int bloqueoPbSemanal, int diasEsperaDeseos, boolean cargado, ErrorApi error) {
+            this.cargado = cargado;
             this.diasEsperaDeseos = diasEsperaDeseos;
             this.cargando = cargando;
             this.nombres = Collections.unmodifiableMap(new HashMap<>(nombres));
@@ -61,7 +72,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes,
-                    inflacion, monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, error);
+                    inflacion, monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, cargado, error);
         }
 
         String nombre(long id) {
@@ -76,6 +87,8 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
     public TiendaAdultoViewModel(@NonNull Application app) {
         super(app);
+        // Al volver a la pestaña se ve lo de la última vez mientras recarga, no una pantalla vacía.
+        estado.setValue(recordado(estado.getValue()));
     }
 
     LiveData<Estado> estado() {
@@ -98,8 +111,10 @@ public class TiendaAdultoViewModel extends ModeloBase {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, nombres, compras, pagos, recompensas, categorias, plantillas,
-                        interes[0], inflacion[0], cambio[0], cambio[1], cambio[2], null));
+                Estado listo = new Estado(false, nombres, compras, pagos, recompensas, categorias, plantillas,
+                        interes[0], inflacion[0], cambio[0], cambio[1], cambio[2], true, null);
+                recordar(listo);
+                estado.setValue(listo);
             }
         });
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, lista -> {

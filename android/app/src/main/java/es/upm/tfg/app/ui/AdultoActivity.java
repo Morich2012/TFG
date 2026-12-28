@@ -13,23 +13,27 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.PagerSnapHelper;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.AlmacenTokens;
 import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
-import es.upm.tfg.app.databinding.DialogoMotivoBinding;
 import es.upm.tfg.app.databinding.ItemPendienteBinding;
 
 /**
- * Inicio del adulto (pestaña Inicio): primero lo que espera por él, cada cosa con su botón
- * (aprobar o devolver una tarea, entregar una compra, marcar un pago), y debajo una tarjeta por hijo
- * que abre su ficha.
+ * Inicio del adulto (pestaña Inicio, propuesta B «panel por hijo»): arriba, una tarjeta grande por
+ * hijo que se desliza de lado (monedero, su hucha, sus tareas de hoy y lo que hay que revisar; al
+ * tocarla se abre su ficha) y al final la de añadir un hijo. Debajo, lo que hay para celebrar y lo que
+ * espera al adulto, cada cosa con su botón (aprobar o devolver una tarea, entregar una compra, marcar
+ * un pago).
  */
 public class AdultoActivity extends Pantalla {
 
@@ -101,13 +105,34 @@ public class AdultoActivity extends Pantalla {
                         .show();
             }
         });
-        AdaptadorHijos hijos = new AdaptadorHijos(this::abrirFicha);
+        AdaptadorPanelHijos hijos = new AdaptadorPanelHijos(this, new AdaptadorPanelHijos.Acciones() {
+            @Override
+            public void abrir(AdultoViewModel.ResumenHijo r) {
+                abrirFicha(r);
+            }
+
+            @Override
+            public void revisar(AdultoViewModel.ResumenHijo r) {
+                vista.desliza.smoothScrollTo(0, vista.tituloPendientes.getTop());
+            }
+
+            @Override
+            public void anadir() {
+                AltaHijo.pedir(AdultoActivity.this, modelo::altaHijo);
+            }
+        });
         vista.pendientes.setLayoutManager(new LinearLayoutManager(this));
         vista.pendientes.setAdapter(pendientes);
-        vista.hijos.setLayoutManager(new LinearLayoutManager(this));
         vista.hijos.setAdapter(hijos);
+        // Las tarjetas se paran de una en una, como páginas.
+        new PagerSnapHelper().attachToRecyclerView(vista.hijos);
+        vista.hijos.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView r, int dx, int dy) {
+                pintarPuntos(hijos.getItemCount());
+            }
+        });
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.anadirHijo.setOnClickListener(v -> AltaHijo.pedir(this, modelo::altaHijo));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -115,13 +140,26 @@ public class AdultoActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            // La primera vez, hasta que llegan los datos, no se enseñan tarjetas vacías; luego sale todo junto.
+            Animar.revelar(vista.contenido, e.cargado || e.error != null);
+            if (!e.cargando && e.cargado && e.error == null) {
+                AlmacenTokens.SesionGuardada s = Navegacion.app(this).almacen().sesion();
+                if (s != null) {
+                    Precarga.adulto(getApplication(), s.familiaId + "-" + s.miembroId);
+                }
+            }
             pendientes.submitList(e.pendientes);
-            hijos.submitList(e.hijos);
+            boolean primeraVez = hijos.getItemCount() == 0;
+            hijos.poner(e.hijos, e.cargado, () -> {
+                if (primeraVez) {
+                    vista.hijos.scrollToPosition(0); // empieza por el primer hijo, no por «Añadir hijo»
+                }
+                pintarPuntos(hijos.getItemCount());
+            });
             boolean listo = e.cargado && e.error == null;
             vista.nadaPendiente.setVisibility(listo && e.pendientes.isEmpty() ? View.VISIBLE : View.GONE);
-            vista.sinHijos.setVisibility(listo && e.hijos.isEmpty() ? View.VISIBLE : View.GONE);
             if (e.cargado) {
-                vista.barra.setSubtitle(e.pendientes.isEmpty() ? getString(R.string.todo_al_dia)
+                vista.subtitulo.setText(e.pendientes.isEmpty() ? getString(R.string.todo_al_dia)
                         : getResources().getQuantityString(R.plurals.cosas_pendientes, e.pendientes.size(), e.pendientes.size()));
             }
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -154,27 +192,41 @@ public class AdultoActivity extends Pantalla {
         BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_inicio);
     }
 
+    /** Un puntito por tarjeta; el de la que se ve, alargado y azul. */
+    private void pintarPuntos(int total) {
+        vista.puntos.setVisibility(total > 1 ? View.VISIBLE : View.GONE);
+        LinearLayoutManager filas = (LinearLayoutManager) vista.hijos.getLayoutManager();
+        int actual = filas == null ? 0 : Math.max(0, filas.findFirstCompletelyVisibleItemPosition());
+        if (filas != null && filas.findFirstCompletelyVisibleItemPosition() < 0) {
+            actual = Math.max(0, filas.findFirstVisibleItemPosition());
+        }
+        float d = getResources().getDisplayMetrics().density;
+        while (vista.puntos.getChildCount() < total) {
+            View p = new View(this);
+            p.setBackgroundResource(R.drawable.fondo_pastilla);
+            vista.puntos.addView(p);
+        }
+        while (vista.puntos.getChildCount() > total) {
+            vista.puntos.removeViewAt(vista.puntos.getChildCount() - 1);
+        }
+        for (int i = 0; i < total; i++) {
+            View p = vista.puntos.getChildAt(i);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    Math.round((i == actual ? 18 : 6) * d), Math.round(6 * d));
+            lp.setMarginStart(Math.round(3 * d));
+            lp.setMarginEnd(Math.round(3 * d));
+            p.setLayoutParams(lp);
+            p.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(this, i == actual ? R.color.primario : R.color.borde)));
+        }
+    }
+
     private void abrirFicha(AdultoViewModel.ResumenHijo r) {
         FichaHijoActivity.abrir(this, r.hijo);
     }
 
-    /** Al devolver una tarea el servidor exige un motivo, que el hijo verá en su lista. */
     private void pedirMotivo(Dto.Asignacion a) {
-        DialogoMotivoBinding dialogo = DialogoMotivoBinding.inflate(getLayoutInflater());
-        MaterialAlertDialogBuilder constructor = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.motivo_titulo)
-                .setView(dialogo.getRoot())
-                .setNegativeButton(R.string.cancelar, null)
-                .setPositiveButton(R.string.devolver, null);
-        Dialogos.aceptarSiValido(constructor.show(), () -> {
-            String motivo = AccesoAdultoActivity.texto(dialogo.motivo.getText());
-            dialogo.motivo.setError(motivo.isEmpty() ? getString(R.string.falta_motivo) : null);
-            if (motivo.isEmpty()) {
-                return false;
-            }
-            modelo.devolver(a, motivo);
-            return true;
-        });
+        Motivo.pedir(this, motivo -> modelo.devolver(a, motivo));
     }
 
     @Override
@@ -193,7 +245,7 @@ public class AdultoActivity extends Pantalla {
         String clave = "adulto-" + sesion.familiaId + "-" + sesion.miembroId;
         Guia.Paso[] pasos = {
                 new Guia.Paso(R.string.guia_adulto_pendiente, R.id.pendientes, R.id.nada_pendiente),
-                new Guia.Paso(R.string.guia_adulto_hijos, R.id.anadir_hijo),
+                new Guia.Paso(R.string.guia_adulto_hijos, R.id.hijos),
                 new Guia.Paso(R.string.guia_adulto_tareas, R.id.nav_tareas),
                 new Guia.Paso(R.string.guia_adulto_tienda, R.id.nav_tienda),
                 new Guia.Paso(R.string.guia_adulto_familia, R.id.nav_familia)};

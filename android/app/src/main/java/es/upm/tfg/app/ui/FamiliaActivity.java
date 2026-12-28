@@ -1,23 +1,18 @@
 package es.upm.tfg.app.ui;
 
-import java.util.Objects;
-
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DiffUtil;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.ListAdapter;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -26,11 +21,14 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityFamiliaBinding;
 import es.upm.tfg.app.databinding.DialogoCodigoBinding;
+import es.upm.tfg.app.databinding.ItemAccesoFamiliaBinding;
+import es.upm.tfg.app.databinding.ItemHijoFamiliaBinding;
 import es.upm.tfg.app.databinding.ItemMiembroBinding;
 
 /**
- * Pestaña Familia del adulto: quién está en la familia (cada hijo abre su ficha, desde donde se
- * vincula su móvil), añadir un hijo, los retos y el cuestionario.
+ * Pestaña Familia del adulto (propuesta B): cabecera con el nombre de la familia y las caras de
+ * todos; una tarjeta grande por hijo (abre su ficha; desde el botón se vincula su móvil); añadir un
+ * hijo e invitar a otro adulto; los adultos, y los accesos al clan, los retos y el cuestionario.
  */
 public class FamiliaActivity extends Pantalla {
 
@@ -51,9 +49,6 @@ public class FamiliaActivity extends Pantalla {
         BarraAdulto.poner(this, findViewById(R.id.barra_inferior), R.id.nav_familia);
 
         modelo = new ViewModelProvider(this).get(FamiliaViewModel.class);
-        Miembros miembros = new Miembros();
-        vista.miembros.setLayoutManager(new LinearLayoutManager(this));
-        vista.miembros.setAdapter(miembros);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.anadirHijo.setOnClickListener(v -> AltaHijo.pedir(this, modelo::altaHijo));
         // Solo el administrador invita (el servidor lo exige: x-roles ADULTO_ADMIN).
@@ -63,20 +58,24 @@ public class FamiliaActivity extends Pantalla {
         modelo.invitacion().observe(this, c -> {
             Dto.CodigoAcceso codigo = c.tomar();
             if (codigo != null) {
-                DialogoCodigoBinding dialogo = DialogoCodigoBinding.inflate(getLayoutInflater());
-                dialogo.codigo.setText(codigo.codigo);
-                dialogo.mensaje.setText(getString(R.string.invitacion_mensaje, Textos.fecha(codigo.expiraEn),
-                        Textos.hora(codigo.expiraEn)));
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.invitacion_titulo)
-                        .setView(dialogo.getRoot())
-                        .setPositiveButton(R.string.aceptar, null)
-                        .show();
+                mostrarCodigo(getString(R.string.invitacion_titulo), getString(R.string.invitacion_mensaje,
+                        Textos.fecha(codigo.expiraEn), Textos.hora(codigo.expiraEn)), codigo);
             }
         });
-        vista.irClan.setOnClickListener(v -> startActivity(new Intent(this, ClanActivity.class)));
-        vista.irRetos.setOnClickListener(v -> startActivity(new Intent(this, RetosActivity.class)));
-        vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
+        modelo.codigoHijo().observe(this, c -> {
+            Object[] datos = c.tomar();
+            if (datos != null) {
+                Dto.CodigoAcceso codigo = (Dto.CodigoAcceso) datos[1];
+                mostrarCodigo(getString(R.string.codigo_titulo, (String) datos[0]),
+                        getString(R.string.codigo_mensaje, Textos.hora(codigo.expiraEn)), codigo);
+            }
+        });
+        acceso(vista.irClan, R.drawable.ic_nav_familia, R.color.area_rr, R.color.acento_claro, R.string.familia_clan,
+                ClanActivity.class);
+        acceso(vista.irRetos, R.drawable.ic_reto, R.color.primario, R.color.primario_claro, R.string.titulo_retos,
+                RetosActivity.class);
+        acceso(vista.irCuestionario, R.drawable.ic_cuestionario, R.color.area_pg, R.color.area_pg_claro,
+                R.string.titulo_cuestionario, CuestionarioActivity.class);
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -84,7 +83,8 @@ public class FamiliaActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
-            miembros.submitList(e.miembros);
+            Animar.revelar(vista.contenido, e.cargado || e.error != null);
+            pintar(e);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
         });
@@ -123,60 +123,88 @@ public class FamiliaActivity extends Pantalla {
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
     }
 
-    private final class Miembros extends ListAdapter<Dto.Miembro, Miembros.Fila> {
+    private void acceso(ItemAccesoFamiliaBinding b, int icono, int color, int fondo, int nombre, Class<?> pantalla) {
+        b.icono.setImageResource(icono);
+        b.icono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, color)));
+        b.icono.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, fondo)));
+        b.nombre.setText(nombre);
+        b.getRoot().setOnClickListener(v -> startActivity(new Intent(this, pantalla)));
+    }
 
-        Miembros() {
-            super(new DiffUtil.ItemCallback<Dto.Miembro>() {
-                @Override
-                public boolean areItemsTheSame(@NonNull Dto.Miembro a, @NonNull Dto.Miembro b) {
-                    return a.id == b.id;
-                }
+    private void mostrarCodigo(String titulo, String mensaje, Dto.CodigoAcceso codigo) {
+        DialogoCodigoBinding dialogo = DialogoCodigoBinding.inflate(getLayoutInflater());
+        dialogo.codigo.setText(codigo.codigo);
+        dialogo.mensaje.setText(mensaje);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(titulo)
+                .setView(dialogo.getRoot())
+                .setPositiveButton(R.string.aceptar, null)
+                .show();
+    }
 
-                @Override
-                public boolean areContentsTheSame(@NonNull Dto.Miembro a, @NonNull Dto.Miembro b) {
-                    return Objects.equals(a.nombre, b.nombre) && Objects.equals(a.avatar, b.avatar)
-                            && Objects.equals(a.nivel, b.nivel);
-                }
-            });
-        }
-
-        @NonNull
-        @Override
-        public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo) {
-            return new Fila(ItemMiembroBinding.inflate(LayoutInflater.from(padre.getContext()), padre, false));
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull Fila f, int posicion) {
-            Dto.Miembro m = getItem(posicion);
-            ItemMiembroBinding b = f.vista;
-            b.nombre.setText(m.id == modelo.yo() ? getString(R.string.avatar_de, m.nombre, getString(R.string.tu)) : m.nombre);
+    private void pintar(FamiliaViewModel.Estado e) {
+        // En la actividad, no en la barra: si no, onPostCreate vuelve a poner «Familia» un instante.
+        setTitle(e.nombreFamilia != null ? e.nombreFamilia : getString(R.string.titulo_adulto));
+        String[] etapas = getResources().getStringArray(R.array.opciones_etapa);
+        float d = getResources().getDisplayMetrics().density;
+        vista.caras.removeAllViews();
+        vista.hijos.removeAllViews();
+        vista.adultos.removeAllViews();
+        int adultos = 0;
+        for (Dto.Miembro m : e.miembros) {
+            // Las caras de la cabecera, un poco montadas unas sobre otras.
+            ImageView cara = new ImageView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Math.round(40 * d), Math.round(40 * d));
+            if (vista.caras.getChildCount() > 0) {
+                lp.setMarginStart(Math.round(-8 * d));
+            }
+            cara.setLayoutParams(lp);
+            cara.setBackgroundResource(R.drawable.fondo_cara_cabecera);
+            int borde = Math.round(3 * d);
+            cara.setPadding(borde, borde, borde, borde);
+            ponerCara(cara, m);
+            vista.caras.addView(cara);
             if (m.esAdulto()) {
-                // Los adultos no eligen animal: se les pone el icono de persona.
-                b.avatar.setImageResource(R.drawable.ic_nav_yo);
-                b.avatar.setBackgroundResource(R.drawable.fondo_icono);
-                b.avatar.setScaleType(ImageView.ScaleType.CENTER);
-                b.avatar.setImageTintList(getColorStateList(R.color.primario));
-                b.detalle.setText(R.string.rol_adulto);
-                b.fila.setOnClickListener(null);
-                b.fila.setClickable(false);
-            } else {
-                b.avatar.setImageResource(Avatares.dibujo(m.avatar));
-                b.avatar.setBackground(null);
-                b.avatar.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                b.avatar.setImageTintList(null);
-                b.detalle.setText(getString(R.string.nivel_n, m.nivel == null ? 1 : m.nivel));
-                b.fila.setOnClickListener(v -> FichaHijoActivity.abrir(FamiliaActivity.this, m));
+                adultos++;
+                ItemMiembroBinding b = ItemMiembroBinding.inflate(getLayoutInflater(), vista.adultos, false);
+                b.nombre.setText(m.id == modelo.yo() ? getString(R.string.avatar_de, m.nombre, getString(R.string.tu)) : m.nombre);
+                ponerCara(b.avatar, m);
+                b.detalle.setText("ADULTO_ADMIN".equals(m.rol) ? R.string.familia_admin : R.string.rol_adulto);
+                vista.adultos.addView(b.getRoot());
+                continue;
             }
+            ItemHijoFamiliaBinding b = ItemHijoFamiliaBinding.inflate(getLayoutInflater(), vista.hijos, false);
+            b.avatar.setImageResource(Avatares.dibujo(m.avatar));
+            b.nombre.setText(m.nombre);
+            int etapa = m.etapa == null ? 1 : Math.max(1, Math.min(etapas.length - 1, m.etapa));
+            String nivel = getString(R.string.panel_nivel, m.nivel == null ? 1 : m.nivel,
+                    etapas[etapa].replaceFirst("^\\d+ · ", ""));
+            b.detalle.setText(m.anioNacimiento == null ? nivel
+                    : getString(R.string.familia_hijo_detalle, m.anioNacimiento, nivel));
+            b.tarjeta.setContentDescription(getString(R.string.familia_hijo_descripcion, m.nombre, b.detalle.getText()));
+            b.tarjeta.setOnClickListener(v -> FichaHijoActivity.abrir(this, m));
+            b.vincular.setOnClickListener(v -> modelo.vincular(m));
+            vista.hijos.addView(b.getRoot());
         }
+        vista.resumen.setText(e.miembros.isEmpty() ? null
+                : getResources().getQuantityString(R.plurals.familia_miembros, e.miembros.size(), e.miembros.size()) + " · "
+                        + getResources().getQuantityString(R.plurals.familia_adultos_n, adultos, adultos));
+    }
 
-        final class Fila extends RecyclerView.ViewHolder {
-            final ItemMiembroBinding vista;
-
-            Fila(ItemMiembroBinding vista) {
-                super(vista.getRoot());
-                this.vista = vista;
+    /** Los hijos llevan su animal; los adultos, que no eligen animal, el icono de persona. */
+    private void ponerCara(ImageView v, Dto.Miembro m) {
+        if (m.esAdulto()) {
+            v.setImageResource(R.drawable.ic_nav_yo);
+            v.setImageTintList(getColorStateList(R.color.primario));
+            v.setBackgroundTintList(null);
+            if (v.getBackground() == null) {
+                v.setBackgroundResource(R.drawable.fondo_icono);
             }
+            v.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        } else {
+            v.setImageResource(Avatares.dibujo(m.avatar));
+            v.setImageTintList(null);
+            v.setScaleType(ImageView.ScaleType.FIT_CENTER);
         }
     }
 }

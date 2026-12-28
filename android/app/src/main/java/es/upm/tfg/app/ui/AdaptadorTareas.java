@@ -93,7 +93,7 @@ class AdaptadorTareas extends ListAdapter<Dto.Asignacion, AdaptadorTareas.Fila> 
     }
 
     /** El estado con su icono y color: reloj si espera revisión, tic verde si ya está cobrada. */
-    private static void pintarEstado(TextView vista, String estado) {
+    static void pintarEstado(TextView vista, String estado) {
         Context c = vista.getContext();
         vista.setText(textoEstado(c, estado));
         int dibujo;

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tareas del adulto (propuesta B): «Hoy», una tarjeta por hijo con sus tareas de hoy y su avance,
+     para aprobar o devolver sin salir de aquí; «Todas», las tareas de la familia para cambiarlas o
+     archivarlas. Abajo, los accesos a servicios, préstamos y bote, y el botón flotante de nueva tarea. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -12,94 +16,175 @@
         android:layout_height="wrap_content"
         android:title="@string/titulo_tareas" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/refrescar"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.core.widget.NestedScrollView
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/refrescar"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <LinearLayout
+            <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/error"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/aviso"
-                    android:visibility="gone" />
+                android:layout_height="match_parent">
 
                 <LinearLayout
+                    android:id="@+id/contenido"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="96dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/nueva"
-                        android:layout_width="0dp"
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/vistas"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/nueva_tarea" />
+                        app:checkedButton="@id/ver_hoy"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/desde_plantilla"
-                        style="@style/Boton.Contorno"
-                        android:layout_width="0dp"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/ver_hoy"
+                            style="@style/Boton.Contorno"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/tareas_ver_hoy" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/ver_todas"
+                            style="@style/Boton.Contorno"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/tareas_todas" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <TextView
+                        android:id="@+id/error"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/desde_plantilla" />
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/aviso"
+                        android:visibility="gone" />
+
+                    <es.upm.tfg.app.ui.Vacio
+                        android:id="@+id/sin_hijos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/tareas_sin_hijos"
+                        android:visibility="gone" />
+
+                    <!-- Hoy: una tarjeta por hijo (las pone la pantalla). -->
+                    <LinearLayout
+                        android:id="@+id/grupos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
+
+                    <!-- Todas: las tareas de la familia. -->
+                    <LinearLayout
+                        android:id="@+id/seccion_todas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/desde_plantilla"
+                            style="@style/Boton.Contorno"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:text="@string/desde_plantilla" />
+
+                        <es.upm.tfg.app.ui.Vacio
+                            android:id="@+id/sin_tareas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:text="@string/sin_tareas_adulto"
+                            android:visibility="gone" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/tareas"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/TituloSeccion"
+                        android:accessibilityHeading="true"
+                        android:text="@string/mas"
+                        tools:targetApi="28" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="16dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_servicios"
+                                style="@style/Boton.Tonal.Icono"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:contentDescription="@string/titulo_servicios_adulto"
+                                android:text="@string/tareas_servicios"
+                                app:icon="@drawable/ic_servicios" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_prestamos"
+                                style="@style/Boton.Tonal.Icono"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:contentDescription="@string/titulo_prestamos_adulto"
+                                android:text="@string/tareas_prestamos"
+                                app:icon="@drawable/ic_prestamo" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_bote"
+                                style="@style/Boton.Tonal.Icono"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:contentDescription="@string/titulo_bote_adulto"
+                                android:text="@string/tareas_bote"
+                                app:icon="@drawable/ic_bote" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
                 </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/ir_servicios"
-                    style="@style/FilaAcceso"
-                    android:text="@string/titulo_servicios_adulto"
-                    app:icon="@drawable/ic_servicios" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/ir_prestamos"
-                    style="@style/FilaAcceso"
-                    android:text="@string/titulo_prestamos_adulto"
-                    app:icon="@drawable/ic_prestamo" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/ir_bote"
-                    style="@style/FilaAcceso"
-                    android:text="@string/titulo_bote_adulto"
-                    app:icon="@drawable/ic_bote" />
-
-                <es.upm.tfg.app.ui.Vacio
-                    android:id="@+id/sin_hijos"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/tareas_sin_hijos"
-                    android:visibility="gone" />
-
-                <es.upm.tfg.app.ui.Vacio
-                    android:id="@+id/sin_tareas"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/sin_tareas_adulto"
-                    android:visibility="gone" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/tareas"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/nueva"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:text="@string/nueva_tarea"
+            android:textColor="@color/tinta"
+            app:backgroundTint="@color/acento"
+            app:icon="@drawable/ic_mas"
+            app:iconTint="@color/tinta" />
+    </FrameLayout>
 
     <include layout="@layout/barra_inferior_adulto" />
 </LinearLayout>
