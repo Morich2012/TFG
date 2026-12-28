@@ -1,6 +1,7 @@
 package es.upm.tfg.app.datos;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -44,7 +45,10 @@ public final class Retos {
         return "PROPUESTO".equals(r.estado) || "ACEPTADO".equals(r.estado);
     }
 
-    /** Primero los abiertos (los propuestos, que esperan respuesta, antes que los aceptados) y luego el resto. */
+    /**
+     * Primero los abiertos (los propuestos, que esperan respuesta, antes que los aceptados) y luego el
+     * resto. Entre los abiertos, el de la semana más cercana primero.
+     */
     public static List<Dto.Reto> ordenar(List<Dto.Reto> retos) {
         List<Dto.Reto> propuestos = new ArrayList<>();
         List<Dto.Reto> aceptados = new ArrayList<>();
@@ -58,6 +62,9 @@ public final class Retos {
                 resto.add(r);
             }
         }
+        Comparator<Dto.Reto> porSemana = Comparator.comparing(r -> r.semana == null ? "" : r.semana);
+        propuestos.sort(porSemana);
+        aceptados.sort(porSemana);
         propuestos.addAll(aceptados);
         propuestos.addAll(resto);
         return propuestos;

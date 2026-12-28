@@ -1,5 +1,7 @@
 package es.upm.tfg.app.ui;
 
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +55,7 @@ public class TareasHijoActivity extends AppCompatActivity {
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         View.OnClickListener abrirRetos = v -> startActivity(new Intent(this, RetosActivity.class));
         vista.irRetos.setOnClickListener(abrirRetos);
+        vista.retosAnteriores.setOnClickListener(abrirRetos);
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -92,21 +95,34 @@ public class TareasHijoActivity extends AppCompatActivity {
     /** Cuántos retos abiertos se ven en Tareas; el resto, en «Ver más retos». */
     static final int RETOS_EN_TAREAS = 2;
 
-    /** Los retos abiertos (los propuestos, que esperan respuesta, antes que los aceptados). */
+    /** Los retos abiertos, del de esta semana a los de las siguientes. */
     private void pintarReto(HijoViewModel.Estado e) {
         List<Dto.Reto> abiertos = new ArrayList<>();
+        boolean anteriores = false;
         for (Dto.Reto r : Retos.ordenar(e.retos)) {
             if (Retos.abierto(r)) {
                 abiertos.add(r);
+            } else {
+                anteriores = true;
             }
         }
+        // Primero el de esta semana y luego los siguientes, aunque el de esta semana ya esté aceptado.
+        abiertos.sort((x, y) -> String.valueOf(x.semana).compareTo(String.valueOf(y.semana)));
         vista.retos.removeAllViews();
-        vista.tituloRetos.setVisibility(abiertos.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean hayRetos = abiertos.size() > 0 || anteriores;
+        vista.tituloRetos.setVisibility(hayRetos ? View.VISIBLE : View.GONE);
+        vista.sinRetos.setVisibility(hayRetos && abiertos.isEmpty() ? View.VISIBLE : View.GONE);
+        LocalDate lunes = LocalDate.now().with(DayOfWeek.MONDAY);
         View.OnClickListener abrirRetos = v -> startActivity(new Intent(this, RetosActivity.class));
         for (Dto.Reto reto : abiertos.subList(0, Math.min(RETOS_EN_TAREAS, abiertos.size()))) {
             ItemRetoDestacadoBinding b = ItemRetoDestacadoBinding.inflate(getLayoutInflater(), vista.retos, false);
             boolean propuesto = "PROPUESTO".equals(reto.estado);
-            b.retoEtiqueta.setText(propuesto ? R.string.reto_te_proponen : R.string.reto_de_la_semana);
+            String etiqueta = getString(propuesto ? R.string.reto_te_proponen : R.string.reto_de_la_semana);
+            if (reto.semana != null && LocalDate.parse(reto.semana).isAfter(lunes)) {
+                // Uno de una semana que aún no ha empezado: que se vea cuándo empieza.
+                etiqueta = getString(R.string.reto_semana_que_viene, etiqueta, Textos.dia(reto.semana));
+            }
+            b.retoEtiqueta.setText(etiqueta);
             b.retoDescripcion.setText(reto.descripcion);
             Integer barra = TextosReto.barra(reto);
             b.retoBarra.setVisibility(barra == null || propuesto ? View.GONE : View.VISIBLE);
@@ -120,9 +136,13 @@ public class TareasHijoActivity extends AppCompatActivity {
             b.getRoot().setOnClickListener(abrirRetos);
             vista.retos.addView(b.getRoot());
         }
+        // «Ver N retos más» solo si hay más abiertos de los que caben; si no, un enlace discreto al historial.
         int mas = abiertos.size() - RETOS_EN_TAREAS;
-        vista.irRetos.setText(mas > 0 ? getResources().getQuantityString(R.plurals.ver_mas_retos, mas, mas)
-                : getString(R.string.todos_mis_retos));
+        vista.irRetos.setVisibility(mas > 0 ? View.VISIBLE : View.GONE);
+        if (mas > 0) {
+            vista.irRetos.setText(getResources().getQuantityString(R.plurals.ver_mas_retos, mas, mas));
+        }
+        vista.retosAnteriores.setVisibility(mas <= 0 && anteriores ? View.VISIBLE : View.GONE);
     }
 
     @Override

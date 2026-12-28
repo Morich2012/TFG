@@ -34,6 +34,20 @@ public class RetosTest {
     }
 
     @Test
+    public void entreLosAbiertosPrimeroElDeLaSemanaMasCercana() {
+        Dto.Reto lejano = reto(1, "PROPUESTO");
+        lejano.semana = "2027-01-11";
+        Dto.Reto cercano = reto(2, "PROPUESTO");
+        cercano.semana = "2026-12-28";
+        Dto.Reto medio = reto(3, "PROPUESTO");
+        medio.semana = "2027-01-04";
+        List<Dto.Reto> orden = Retos.ordenar(Arrays.asList(lejano, cercano, medio));
+        assertEquals(2, orden.get(0).id);
+        assertEquals(3, orden.get(1).id);
+        assertEquals(1, orden.get(2).id);
+    }
+
+    @Test
     public void primeroLosQueEsperanRespuesta() {
         List<Dto.Reto> orden = Retos.ordenar(Arrays.asList(reto(1, "SUPERADO"), reto(2, "ACEPTADO"),
                 reto(3, "PROPUESTO"), reto(4, "FALLADO")));
