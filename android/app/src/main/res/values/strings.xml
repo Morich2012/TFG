@@ -794,6 +794,15 @@
     <string name="tus_retos">Tus retos</string>
     <string name="sin_retos_tareas">Esta semana no tienes ningún reto. ¡Pídeles uno a tus padres!</string>
     <string name="retos_historial">Historial</string>
+    <string name="tarea_hecha_titulo">¡Tarea hecha!</string>
+    <plurals name="tarea_hecha_mensaje">
+        <item quantity="one">Cuando la revisen,\n+%1$d bellota para ti</item>
+        <item quantity="other">Cuando la revisen,\n+%1$d bellotas para ti</item>
+    </plurals>
+    <plurals name="tarea_hecha_animacion">
+        <item quantity="one">¡Bien hecho!\nCuando la revisen, +%1$d bellota</item>
+        <item quantity="other">¡Bien hecho!\nCuando la revisen, +%1$d bellotas</item>
+    </plurals>
     <plurals name="retos_por_aceptar">
         <item quantity="one">%1$d reto por aceptar</item>
         <item quantity="other">%1$d retos por aceptar</item>

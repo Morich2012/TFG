@@ -76,6 +76,8 @@ public class HijoActivity extends AppCompatActivity {
         vista.tareas.setAdapter(adaptador);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.ardilla.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_yo));
+        ArdillaViva.dar(vista.ardilla, false);
+        ArdillaViva.dar(vista.ardillaConsejo, true);
         vista.zonaNivel.setOnClickListener(v -> startActivity(new Intent(this, LogrosActivity.class)));
         vista.tarjetaHucha.setOnClickListener(v -> BarraHijo.abrir(this, R.id.nav_huchas));
         preferencias = getSharedPreferences(Celebracion.PREFERENCIAS, MODE_PRIVATE);
@@ -105,6 +107,12 @@ public class HijoActivity extends AppCompatActivity {
             }
         });
         modelo.felicitaciones().observe(this, this::pintarFelicitacion);
+        modelo.hecha().observe(this, h -> {
+            Dto.Asignacion tarea = h.tomar();
+            if (tarea != null) {
+                LanzaBellotas.lanzar(this, tarea.recompensa, Ardilla.dibujo());
+            }
+        });
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {
