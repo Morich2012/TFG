@@ -453,6 +453,10 @@ app/src/main/java/es/upm/tfg/app/
   cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
   que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
   sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
+- **Tienda: cada premio en una tarea distinta (bloque 5):** «Cuesta lo mismo que N veces «…»» ya no usa siempre la
+  tarea que más hace: cada premio se compara con una de sus tareas distintas (las aprobadas y las de esta semana,
+  `CosteCompra.tareasDistintas`), sin repetir mientras haya tareas, y el reparto cambia cada día
+  (`CosteCompra.tareaDeCadaPremio`, barajado con el día como semilla: igual al recargar, distinto mañana).
 - **Sin datos falsos al cambiar de pestaña:** cada pestaña del hijo (Inicio, Tareas, Yo, Tienda, Huchas, y
   Personalizar) arranca con lo último que cargó para ese miembro mientras recarga (`HijoViewModel` y
   `ModeloBase.recordar/recordado`); antes, al abrir Yo salía «nivel 1» y en Tienda o Huchas «0 bellotas» un momento.

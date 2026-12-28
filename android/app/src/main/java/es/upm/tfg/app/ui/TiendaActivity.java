@@ -3,6 +3,7 @@ package es.upm.tfg.app.ui;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -129,6 +130,13 @@ public class TiendaActivity extends AppCompatActivity {
         if (e.comparacion != null) {
             lista.add(tarjetaComparacion(e.comparacion));
         }
+        // Cada premio con una tarea distinta, y otro reparto cada día.
+        List<Long> ids = new ArrayList<>();
+        for (Dto.Recompensa r : e.recompensas) {
+            ids.add(r.id);
+        }
+        Map<Long, CosteCompra.Tarea> tareaDe = CosteCompra.tareaDeCadaPremio(ids, e.tareas,
+                LocalDate.now().toEpochDay());
         for (Dto.Recompensa r : e.recompensas) {
             if (r.suscripcion) {
                 lista.add(tarjetaSuscripcion(r, e));
@@ -139,10 +147,11 @@ public class TiendaActivity extends AppCompatActivity {
             StringBuilder detalle = new StringBuilder(llega
                     ? Textos.quedarian(this, e.saldo - r.precio)
                     : getString(R.string.te_faltan, Textos.faltan(this, r.precio - e.saldo)));
-            long veces = e.tarea == null ? -1 : CosteCompra.veces(r.precio, e.tarea.paga);
+            CosteCompra.Tarea tarea = tareaDe.containsKey(r.id) ? tareaDe.get(r.id) : e.tarea;
+            long veces = tarea == null ? -1 : CosteCompra.veces(r.precio, tarea.paga);
             if (veces > 0) {
                 detalle.append('\n').append(getString(R.string.precio_en_tareas,
-                        getResources().getQuantityString(R.plurals.veces, (int) veces, (int) veces), e.tarea.titulo));
+                        getResources().getQuantityString(R.plurals.veces, (int) veces, (int) veces), tarea.titulo));
             }
             if (r.escasez) {
                 // Oferta y demanda: quedan pocas y por eso cuesta más.

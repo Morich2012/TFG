@@ -1,8 +1,13 @@
 package es.upm.tfg.app.datos;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
 
 /**
  * Lo que de verdad cuesta una recompensa, en cosas que un niño entiende: cuántas veces tiene que
@@ -58,6 +63,49 @@ public final class CosteCompra {
             }
         }
         return mejor == null ? null : new Tarea(mejor.titulo, mejor.recompensa);
+    }
+
+    /**
+     * Las tareas distintas que tiene o ha tenido (por id de tarea), con lo que paga la asignación más
+     * reciente; sin las que no pagan. Ordenadas por id, para que el reparto del día no dependa del
+     * orden en que llegan.
+     */
+    public static List<Tarea> tareasDistintas(List<Dto.Asignacion> asignaciones) {
+        Map<Long, Dto.Asignacion> ultima = new TreeMap<>();
+        if (asignaciones != null) {
+            for (Dto.Asignacion a : asignaciones) {
+                if (a.recompensa <= 0) {
+                    continue;
+                }
+                Dto.Asignacion u = ultima.get(a.tareaId);
+                if (u == null || (a.fecha != null && (u.fecha == null || a.fecha.compareTo(u.fecha) > 0))) {
+                    ultima.put(a.tareaId, a);
+                }
+            }
+        }
+        List<Tarea> lista = new ArrayList<>();
+        for (Dto.Asignacion a : ultima.values()) {
+            lista.add(new Tarea(a.titulo, a.recompensa));
+        }
+        return lista;
+    }
+
+    /**
+     * Qué tarea se usa hoy para dar el precio de cada premio: una distinta para cada uno mientras
+     * haya tareas (si hay más premios que tareas, se repiten lo menos posible), y otro reparto cada
+     * día ({@code dia} = días desde 1970), para que el niño vea su precio en tareas diferentes.
+     */
+    public static Map<Long, Tarea> tareaDeCadaPremio(List<Long> premios, List<Tarea> tareas, long dia) {
+        Map<Long, Tarea> reparto = new LinkedHashMap<>();
+        if (tareas == null || tareas.isEmpty() || premios == null) {
+            return reparto;
+        }
+        List<Tarea> orden = new ArrayList<>(tareas);
+        Collections.shuffle(orden, new Random(dia));
+        for (int i = 0; i < premios.size(); i++) {
+            reparto.put(premios.get(i), orden.get(i % orden.size()));
+        }
+        return reparto;
     }
 
     /** Cuántas veces hay que hacer una tarea que paga {@code paga} para reunir {@code precio}. */
