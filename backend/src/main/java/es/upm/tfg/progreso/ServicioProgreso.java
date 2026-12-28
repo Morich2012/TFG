@@ -110,7 +110,13 @@ public class ServicioProgreso {
             case MotorExperiencia.META_CUMPLIDA ->
                 rs.getString("hucha") == null ? "Meta cumplida" : "Meta cumplida: " + rs.getString("hucha");
             case MotorExperiencia.INTERES_COBRADO -> "Tus ahorros han dado interés";
-            default -> motivo;
+            case MotorExperiencia.PRESUPUESTO_CUMPLIDO -> "Semana dentro del presupuesto";
+            case MotorExperiencia.RETO_SUPERADO -> "Reto superado";
+            case MotorExperiencia.ESPERA_CUMPLIDA -> "Has esperado hasta la fecha de tu hucha";
+            case "VIDEO_ACERTADO" -> "Pregunta de un vídeo acertada";
+            case "COMPARACION_ACERTADA" -> "Comparación de precios acertada";
+            // Nunca el código interno: si aparece un motivo nuevo sin frase, una genérica.
+            default -> "Puntos ganados";
         };
     }
 

@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.databinding.ActivityEstadisticasBinding;
+import es.upm.tfg.app.databinding.ItemMontonPeriodoBinding;
 import es.upm.tfg.app.datos.Dto;
 
 /**
@@ -54,6 +55,12 @@ public class EstadisticasActivity extends AppCompatActivity {
             vista.tituloTienes.setText(R.string.lo_que_tiene);
             vista.tituloViene.setText(R.string.de_donde_viene_adulto);
             vista.tituloGasta.setText(R.string.en_que_se_va_adulto);
+        } else {
+            // El hijo ve montones de bellotas en vez de la gráfica de barras.
+            vista.leyenda.setVisibility(View.GONE);
+            vista.grafica.setVisibility(View.GONE);
+            vista.montonesExplicacion.setVisibility(View.VISIBLE);
+            vista.montonesDesliza.setVisibility(View.VISIBLE);
         }
         String nombre = getIntent().getStringExtra(EXTRA_NOMBRE);
         setTitle(nombre == null ? getString(R.string.titulo_numeros) : getString(R.string.numeros_de, nombre));
@@ -93,6 +100,9 @@ public class EstadisticasActivity extends AppCompatActivity {
             vista.grafica.mostrar(datos.serieSaldo, etiquetas);
             vista.grafica.setContentDescription(descripcionGrafica());
             describirPeriodo(datos.serieSaldo.size() - 1);
+            if (!adulto) {
+                pintarMontones();
+            }
             resumen.submitList(tarjetasResumen());
             ingresos.submitList(tarjetasIngresos());
             gastos.submitList(tarjetasGastos());
@@ -108,6 +118,40 @@ public class EstadisticasActivity extends AppCompatActivity {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    /**
+     * Un montón por periodo con lo que tenía entre monedero y huchas, el último («Esta semana») a la
+     * derecha y elegido. Al tocar uno, debajo se dice cuánto había en el monedero y en las huchas.
+     */
+    private void pintarMontones() {
+        vista.montonesExplicacion.setText("DIA".equals(datos.agrupacion) ? R.string.montones_explicacion_dia
+                : "MES".equals(datos.agrupacion) ? R.string.montones_explicacion_mes : R.string.montones_explicacion);
+        vista.montones.removeAllViews();
+        int ultimo = datos.serieSaldo.size() - 1;
+        for (int i = 0; i <= ultimo; i++) {
+            Dto.PuntoSaldo p = datos.serieSaldo.get(i);
+            long total = p.monedero + p.huchas;
+            ItemMontonPeriodoBinding b = ItemMontonPeriodoBinding.inflate(getLayoutInflater(), vista.montones, false);
+            b.monton.setImageResource(Monton.dibujo(Monton.etapa(total)));
+            b.cuantas.setText(Textos.numero(total));
+            String cuando = i == ultimo ? getString("DIA".equals(datos.agrupacion) ? R.string.periodo_hoy
+                    : "MES".equals(datos.agrupacion) ? R.string.periodo_este_mes : R.string.periodo_esta_semana)
+                    : etiqueta(p.periodo);
+            b.cuando.setText(cuando);
+            b.getRoot().setContentDescription(getString(R.string.monton_periodo_descripcion, cuando,
+                    Textos.monedas(this, total)));
+            b.getRoot().setSelected(i == ultimo);
+            int indice = i;
+            b.getRoot().setOnClickListener(v -> {
+                for (int j = 0; j < vista.montones.getChildCount(); j++) {
+                    vista.montones.getChildAt(j).setSelected(j == indice);
+                }
+                describirPeriodo(indice);
+            });
+            vista.montones.addView(b.getRoot());
+        }
+        vista.montonesDesliza.post(() -> vista.montonesDesliza.fullScroll(View.FOCUS_RIGHT));
     }
 
     private static int boton(String agrupacion) {

@@ -22,7 +22,8 @@ import es.upm.tfg.app.datos.ErrorApi;
 public class LogrosViewModel extends ModeloBase {
 
     /** Últimos eventos de experiencia que se enseñan. */
-    static final int EVENTOS = 20;
+    /** Los últimos puntos que se cuentan en el resumen por tipo (lo máximo que da una página). */
+    static final int EVENTOS = 100;
 
     static final class Estado {
         final boolean cargando;
