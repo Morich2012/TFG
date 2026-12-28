@@ -5,7 +5,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.chip.Chip;
@@ -23,7 +22,7 @@ import es.upm.tfg.app.databinding.ActivityPersonalizarBinding;
  * ve cómo queda. Lo bloqueado sale apagado con un candado y, al tocarlo, dice cómo se consigue: así
  * cada adorno es una meta más (subir de nivel o lograr algo), sin dar dinero.
  */
-public class PersonalizarActivity extends AppCompatActivity {
+public class PersonalizarActivity extends Pantalla {
 
     private ActivityPersonalizarBinding vista;
     private PersonalizarViewModel modelo;

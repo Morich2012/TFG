@@ -185,6 +185,7 @@ final class LanzaBellotas extends FrameLayout {
     /** Una bellota ha caído en el tarro: sube un poco y bota. */
     private void llega() {
         llegadas++;
+        Sonidos.tocar(getContext(), Sonidos.BELLOTA, 0.9f + (llegadas % 3) * 0.07f);
         tarro.poner(12 + Math.round(78f * llegadas / bellotas), false);
         tarro.setPivotY(tarro.getHeight());
         tarro.animate().scaleX(1.07f).scaleY(0.93f).setDuration(90).withEndAction(() ->

@@ -14,7 +14,6 @@ import android.webkit.WebSettings;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -38,7 +37,7 @@ import es.upm.tfg.app.databinding.ActivityVideoBinding;
  * reproductor no responde en unos segundos, sale «Ya lo he visto» para no dejar al niño atascado.
  * Si el vídeo es la llave de una pantalla ({@link Llaves}), al acertar aparece el botón que la abre.
  */
-public class VideoActivity extends AppCompatActivity {
+public class VideoActivity extends Pantalla {
 
     private static final String VIDEO = "video";
     private static final String DESPUES = "despues";
@@ -262,6 +261,7 @@ public class VideoActivity extends AppCompatActivity {
         StringBuilder t = new StringBuilder(getString(R.string.video_bien));
         if (r.puntos > 0) {
             t.append(' ').append(getResources().getQuantityString(R.plurals.video_puntos, r.puntos, r.puntos));
+            Sonidos.tocar(this, Sonidos.LOGRO);
             Confeti.lanzar(this);
         }
         if (r.tareasEntregadas > 0) {

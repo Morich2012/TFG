@@ -15,7 +15,6 @@ import android.widget.Toast;
 import com.google.android.material.button.MaterialButton;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import es.upm.tfg.app.R;
@@ -30,7 +29,7 @@ import es.upm.tfg.app.databinding.ActivityYoBinding;
  * pronto se ve con candado y su texto de desbloqueo; si está lejos o los padres la han desactivado, no
  * se enseña (RF-25).
  */
-public class YoActivity extends AppCompatActivity {
+public class YoActivity extends Pantalla {
 
     private ActivityYoBinding vista;
     private HijoViewModel modelo;

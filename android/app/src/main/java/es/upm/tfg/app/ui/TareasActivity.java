@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -24,7 +23,7 @@ import es.upm.tfg.app.databinding.ActivityTareasBinding;
 import es.upm.tfg.app.databinding.DialogoTareaBinding;
 
 /** Tareas de la familia para el adulto: lista, alta (en blanco o desde plantilla), cambiar y archivar. */
-public class TareasActivity extends AppCompatActivity {
+public class TareasActivity extends Pantalla {
 
     /** Valores del contrato (DiaSemana), en el orden en que se muestran. */
     private static final String[] DIAS = {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO"};

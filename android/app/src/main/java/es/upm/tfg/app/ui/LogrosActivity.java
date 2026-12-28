@@ -8,7 +8,6 @@ import java.util.Map;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -23,7 +22,7 @@ import es.upm.tfg.app.datos.Dto;
  * premia (los conseguidos primero, los demás para saber qué falta), de dónde salen sus últimos
  * puntos y, en la familia, quién tiene cada logro. Sin ranking: nadie ve los puntos de otro.
  */
-public class LogrosActivity extends AppCompatActivity {
+public class LogrosActivity extends Pantalla {
 
     /** Hijo del que se ven los logros (si lo abre un adulto); si falta, el de la sesión. */
     static final String EXTRA_HIJO = "hijo";

@@ -37,6 +37,7 @@ final class SaltanBellotas extends View {
 
     /** Hace saltar las bellotas del montón {@code monton}. */
     static void desde(View monton) {
+        Sonidos.bellotas(monton.getContext(), 3);
         if (!ValueAnimator.areAnimatorsEnabled()) {
             return;
         }

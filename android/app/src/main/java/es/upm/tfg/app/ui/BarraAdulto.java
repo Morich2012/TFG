@@ -17,7 +17,6 @@ final class BarraAdulto {
 
     static void poner(Activity actividad, BottomNavigationView barra, int actual) {
         barra.setSelectedItemId(actual);
-        Pestanas.botarIcono(barra, actual);
         barra.setOnItemSelectedListener(item -> {
             if (item.getItemId() == actual) {
                 return true;

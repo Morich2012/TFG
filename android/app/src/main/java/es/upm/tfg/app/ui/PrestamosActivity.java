@@ -6,7 +6,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -26,7 +25,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * Préstamos entre hermanos (crédito y negociación). El hijo pide prestado con intereses y fecha,
  * acepta o rechaza lo que le piden y ve lo que debe y lo que le deben; el adulto aprueba o rechaza.
  */
-public class PrestamosActivity extends AppCompatActivity {
+public class PrestamosActivity extends Pantalla {
 
     private ActivityPrestamosBinding vista;
     private PrestamosViewModel modelo;

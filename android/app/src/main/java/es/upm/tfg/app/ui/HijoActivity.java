@@ -22,7 +22,6 @@ import android.widget.Toast;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -43,7 +42,7 @@ import es.upm.tfg.app.databinding.ItemHuchaInicioBinding;
  * su nivel y su saldo; debajo, su próxima paga, la hucha que tiene más cerca de la meta y un consejo
  * de la ardilla. Lo demás está en las otras pestañas de la barra inferior.
  */
-public class HijoActivity extends AppCompatActivity {
+public class HijoActivity extends Pantalla {
 
     private ActivityHijoBinding vista;
     private SharedPreferences preferencias;
@@ -325,6 +324,7 @@ public class HijoActivity extends AppCompatActivity {
         vista.felicitacion.setOnClickListener(v -> modelo.leer(f));
         if (f.id != felicitacionCelebrada && !celebrando) {
             felicitacionCelebrada = f.id;
+            Sonidos.tocar(this, Sonidos.APLAUSO); // una felicitación de sus padres: aplausos
             Confeti.lanzar(this);
         }
     }
@@ -365,6 +365,7 @@ public class HijoActivity extends AppCompatActivity {
         String resto = novedadesPequenas(e, n, !n.cambioDeEtapa());
         if (n.subioDeNivel() || !resto.isEmpty()) {
             cola.add(siguiente -> {
+                Sonidos.tocar(this, Sonidos.LOGRO);
                 Confeti.lanzar(this);
                 androidx.appcompat.app.AlertDialog d = new MaterialAlertDialogBuilder(this)
                         .setOnDismissListener(x -> siguiente.run())

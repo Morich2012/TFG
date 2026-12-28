@@ -13,7 +13,6 @@ import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,7 +32,7 @@ import es.upm.tfg.app.databinding.ItemMiembroBinding;
  * Pestaña Familia del adulto: quién está en la familia (cada hijo abre su ficha, desde donde se
  * vincula su móvil), añadir un hijo, los retos y el cuestionario.
  */
-public class FamiliaActivity extends AppCompatActivity {
+public class FamiliaActivity extends Pantalla {
 
     private ActivityFamiliaBinding vista;
     private FamiliaViewModel modelo;

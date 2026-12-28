@@ -8,7 +8,6 @@ import android.text.InputType;
 import android.util.Patterns;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.ClienteApi;
@@ -22,7 +21,7 @@ import es.upm.tfg.app.databinding.ActivityRegistroBinding;
  * Con {@link #unirse} es la misma pantalla para un segundo adulto: en lugar del nombre de la
  * familia escribe el código de invitación (POST /sesiones con CODIGO_INVITACION).
  */
-public class RegistroActivity extends AppCompatActivity {
+public class RegistroActivity extends Pantalla {
 
     private static final int MINIMO_CONTRASENA = 8;
     private static final String EXTRA_INVITACION = "invitacion";

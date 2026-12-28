@@ -10,7 +10,6 @@ import java.util.Map;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,7 +24,7 @@ import es.upm.tfg.app.datos.Dto;
  * qué parte de lo que gana no gasta (tasa de ahorro), cuánto le ha dado el interés, de dónde
  * viene su dinero y en qué se le va. La gráfica tiene al lado sus cifras en texto.
  */
-public class EstadisticasActivity extends AppCompatActivity {
+public class EstadisticasActivity extends Pantalla {
 
     static final String EXTRA_HIJO = "hijo";
     static final String EXTRA_NOMBRE = "nombre";

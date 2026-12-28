@@ -100,7 +100,10 @@ public class ClanViewModel extends ModeloBase {
     void aportar(long cantidad, java.util.function.Consumer<Dto.Megahucha> alTerminar) {
         String operacion = "aportar megahucha " + cantidad;
         accion(cliente.api().aportarMegahucha(familiaId, clave(operacion), new Dto.AportacionMegahucha(cantidad)),
-                operacion, alTerminar::accept);
+                operacion, m -> {
+                    Sonidos.bellotas(getApplication(), cantidad);
+                    alTerminar.accept(m);
+                });
     }
 
     void usar() {

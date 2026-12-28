@@ -3,7 +3,6 @@ package es.upm.tfg.app.ui;
 import android.content.Intent;
 import android.os.Bundle;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.databinding.ActivityInicioBinding;
@@ -13,7 +12,7 @@ import es.upm.tfg.app.databinding.ActivityInicioBinding;
  * token de acceso se pedirá con el de refresco en la primera llamada); si no, ofrece entrar como
  * adulto o vincular el móvil de un hijo.
  */
-public class InicioActivity extends AppCompatActivity {
+public class InicioActivity extends Pantalla {
 
     @Override
     protected void onCreate(Bundle estado) {

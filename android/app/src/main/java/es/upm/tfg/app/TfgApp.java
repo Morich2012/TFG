@@ -12,6 +12,7 @@ import es.upm.tfg.app.datos.AvisosWorker;
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.ui.Ayuda;
 import es.upm.tfg.app.ui.GlosarioActivity;
+import es.upm.tfg.app.ui.Sonidos;
 
 /** Crea una sola vez el cliente de la API y el almacén de la sesión para toda la app. */
 public class TfgApp extends Application {
@@ -25,6 +26,7 @@ public class TfgApp extends Application {
         almacen = new AlmacenSesion(this);
         cliente = new ClienteApi(BuildConfig.API_URL, almacen);
         AvisosWorker.programar(this);
+        Sonidos.cargar(this);
         // Las palabras de dinero de los textos fijos de cada pantalla, con su «?» (ui/Ayuda).
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override

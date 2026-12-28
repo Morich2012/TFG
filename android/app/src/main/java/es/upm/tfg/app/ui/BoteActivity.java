@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -23,7 +22,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * El bote común (impuestos y bienes comunes). El hijo ve qué parte de cada tarea va al bote, cuánto
  * lleva la familia y en qué se ha gastado; el adulto fija el porcentaje y la meta y decide el gasto.
  */
-public class BoteActivity extends AppCompatActivity {
+public class BoteActivity extends Pantalla {
 
     private ActivityBoteBinding vista;
     private BoteViewModel modelo;

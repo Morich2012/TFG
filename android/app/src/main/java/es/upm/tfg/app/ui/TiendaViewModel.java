@@ -289,7 +289,10 @@ public class TiendaViewModel extends ModeloBase {
         long precio = pack ? r.packPrecio : r.precio;
         String operacion = "comprar " + r.id + (pack ? " pack" : "") + " a " + precio;
         accion(cliente.api().comprarRecompensa(familiaId, clave(operacion), new Dto.NuevaCompra(r.id, precio, pack)),
-                operacion, compra -> mostrarMensaje(compra.mensajeCosteOportunidad));
+                operacion, compra -> {
+                    Sonidos.bellotas(getApplication(), precio);
+                    mostrarMensaje(compra.mensajeCosteOportunidad);
+                });
     }
 
     /** El resultado del reto de comparar, con su propio título (no es una pausa antes de gastar). */

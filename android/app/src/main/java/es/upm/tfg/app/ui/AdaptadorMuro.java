@@ -151,6 +151,7 @@ final class AdaptadorMuro extends ListAdapter<Dto.MensajeMuro, AdaptadorMuro.Fil
             }
             b.setContentDescription(c.getString(R.string.muro_reaccion_descripcion, c.getString(NOMBRES[i]), n));
             b.setOnClickListener(v -> {
+                Sonidos.tocar(v.getContext(), Sonidos.POP);
                 ArdillaViva.saltar(v);
                 alReaccionar.accept(m, emoji);
             });

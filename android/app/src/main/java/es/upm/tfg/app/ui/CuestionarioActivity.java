@@ -12,7 +12,6 @@ import android.view.View;
 import android.widget.RadioButton;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,7 +30,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * decir cuál es la buena (se repite al final y la comparación tiene que valer), y después los
  * aciertos por área. Un adulto ve además los resultados de cada miembro de la familia.
  */
-public class CuestionarioActivity extends AppCompatActivity {
+public class CuestionarioActivity extends Pantalla {
 
     private ActivityCuestionarioBinding vista;
     private CuestionarioViewModel modelo;

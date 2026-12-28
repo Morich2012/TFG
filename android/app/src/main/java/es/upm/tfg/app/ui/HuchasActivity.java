@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -32,7 +31,7 @@ import es.upm.tfg.app.databinding.DialogoSimuladorBinding;
  * tiene interés, cuánto tendría si no la toca durante diez periodos, comparando interés simple y
  * compuesto: la idea es que vea que el tiempo hace crecer el dinero.
  */
-public class HuchasActivity extends AppCompatActivity {
+public class HuchasActivity extends Pantalla {
 
     /** Periodos de la proyección que se enseña en cada hucha. */
     private static final int PERIODOS = 10;

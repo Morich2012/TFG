@@ -6,7 +6,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -26,7 +25,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * lo contratan, lo hace y avisa con «¡Hecho!». El adulto ve aquí lo que ofrecen sus hijos, lo
  * contrata y lo paga al terminar (también desde los pendientes de su inicio).
  */
-public class ServiciosActivity extends AppCompatActivity {
+public class ServiciosActivity extends Pantalla {
 
     private ActivityServiciosBinding vista;
     private ServiciosViewModel modelo;

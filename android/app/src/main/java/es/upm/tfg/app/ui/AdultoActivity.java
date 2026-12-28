@@ -11,7 +11,6 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -32,7 +31,7 @@ import es.upm.tfg.app.databinding.ItemPendienteBinding;
  * (aprobar o devolver una tarea, entregar una compra, marcar un pago), y debajo una tarjeta por hijo
  * que abre su ficha.
  */
-public class AdultoActivity extends AppCompatActivity {
+public class AdultoActivity extends Pantalla {
 
     private ActivityAdultoBinding vista;
     private AdultoViewModel modelo;

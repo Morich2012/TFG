@@ -9,7 +9,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.chip.Chip;
@@ -27,7 +26,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * <p>Pensada para niños: cada hermano es un chip con su avatar, hay cantidades rápidas e ideas de
  * concepto, y la ardilla dice cómo quedaría el monedero mientras escribe la cantidad.
  */
-public class TransferirActivity extends AppCompatActivity {
+public class TransferirActivity extends Pantalla {
 
     private ActivityTransferirBinding vista;
     private TransferirViewModel modelo;

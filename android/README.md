@@ -138,7 +138,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Tarro                                      Hucha dibujada como un tarro que se llena de bellotas
     ├── Bellota                                    La bellota de la maqueta (la usan el tarro y el confeti)
     ├── Confeti                                    Lluvia de papelitos y bellotas
-    ├── Celebracion                                Celebración a pantalla completa con «tachán» (res/raw)
+    ├── Celebracion                                Celebración a pantalla completa con aplausos
     ├── Felicitar                                  Diálogo «Felicítale»: frases hechas o texto propio
     ├── Iconos / SelectorIcono                     Los 16 iconos de recompensa y su selector (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
@@ -193,8 +193,8 @@ app/src/main/java/es/upm/tfg/app/
   celebra lo nuevo. Lo grande (hucha llena, nueva etapa) va a pantalla completa con confeti, la
   ardilla, sus números («en 5 semanas, metiendo unas 20 a la semana»), lo que ha aprendido, los
   puntos y lo que se desbloquea; lo pequeño (nivel, reto, logro), con confeti y un diálogo. Graduar
-  la celebración evita que todo parezca igual de importante. El «tachán» es un arpegio corto
-  generado para el proyecto (sin licencias de terceros) y solo suena con el timbre en modo normal.
+  la celebración evita que todo parezca igual de importante. Los momentos grandes y las
+  felicitaciones suenan con fanfarria y aplausos, y los pequeños con un arpegio (ver «Sonidos»).
   Si las animaciones del sistema están desactivadas, no cae confeti. La primera vez en un móvil
   solo guarda la foto, para no celebrar todo de golpe; las fotos de versiones anteriores se leen.
 - **Para celebrar, en el inicio del adulto** (iteración 4): una tarjeta por hijo con sus huchas
@@ -454,12 +454,20 @@ app/src/main/java/es/upm/tfg/app/
   cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
   que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
   sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
+- **Sonidos (estilo madera):** `herramientas/sonidos.py` sintetiza los cinco sonidos de `res/raw` (marimba,
+  toques de madera, bellotas y aplausos de ruido filtrado; sin grabaciones ni licencias de terceros) y `Sonidos`
+  los carga una vez en un `SoundPool`. Toque de madera en los botones rellenos y nota corta en los chips (lo pone
+  `Pantalla`, la base de todas las actividades, al levantar el dedo sobre ellos, sin tocar cada botón); bellotas
+  que caen al comprar, aportar, transferir, al llegar al tarro al marcar una tarea, al crecer el monedero y al
+  tocar tarros y montones; nota al tocar la ardilla, las reacciones y los iconos de tareas; arpegio en logros,
+  niveles, lecciones y vídeos acertados; fanfarria con aplausos en las felicitaciones, la megahucha llena y las
+  celebraciones grandes. Solo suenan con el timbre en modo normal y con «Sonidos» marcado en el menú ⋮.
 - **Todo responde al tocarlo:** los botones, los chips y las filas de accesos se hunden un poco al pulsarlos y
   vuelven con un rebote (`animator/pulsar.xml` y `pulsar_suave.xml`, puestos en los estilos del tema: `Boton.*`,
   `Pastilla`, `FilaAcceso`, `Tarjeta`); como es un `stateListAnimator`, Android lo quita solo si el móvil tiene las
   animaciones desactivadas. Los iconos de las tareas aparecen con un saltito escalonado al abrir la lista, se
-  menean al tocarlos y botan cuando la tarea cambia de estado (`Animar`); el icono de la pestaña que se abre da
-  un botecito (`Pestanas.botarIcono`), porque las pestañas cambian sin animación.
+  menean al tocarlos y botan cuando la tarea cambia de estado (`Animar`). La barra inferior no se anima: el
+  botecito del icono al cambiar de pestaña parecía que la barra temblaba.
 - **El Clan (bloque 7):** «El clan: muro y megahucha», en Yo (hijo) y en Familia (adulto), abre `ClanActivity`.
   Arriba, la **megahucha**: un tarro con lo que lleva, quién ha puesto cuánto y lo que falta. El hijo aporta desde su
   monedero (el diálogo dice cuántas bellotas le quedarían; con `Idempotency-Key`) y, cuando se llena, salen confeti y

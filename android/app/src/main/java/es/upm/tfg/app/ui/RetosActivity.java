@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -27,7 +26,7 @@ import es.upm.tfg.app.datos.Retos;
  * proponen (un reto aceptado es un trato). El adulto los propone, con las monedas que gana el hijo
  * si lo supera, y puede retirar los que aún no se han aceptado.
  */
-public class RetosActivity extends AppCompatActivity {
+public class RetosActivity extends Pantalla {
 
     /** Solo desde la ficha de un hijo: sus retos. */
     static final String EXTRA_HIJO = "hijo";

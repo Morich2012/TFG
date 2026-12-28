@@ -8,7 +8,6 @@ import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -31,7 +30,7 @@ import es.upm.tfg.app.databinding.DialogoVideoBinding;
  * adulto ve todos los vídeos y los gestiona: añadir los suyos, ocultar, recomendar a un hijo o
  * ponerlos como tarea. Con {@link #MECANICA} solo enseña los de una mecánica (desde una lección).
  */
-public class AprendeActivity extends AppCompatActivity {
+public class AprendeActivity extends Pantalla {
 
     static final String MECANICA = "mecanica";
 

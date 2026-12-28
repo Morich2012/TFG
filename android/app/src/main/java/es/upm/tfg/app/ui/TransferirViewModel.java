@@ -79,7 +79,10 @@ public class TransferirViewModel extends ModeloBase {
         estado.setValue(estado.getValue().conCarga(true, null));
         String operacion = "transferir " + cantidad + " a " + hermano.id + ": " + concepto;
         accion(cliente.api().transferir(familiaId, clave(operacion), new Dto.Transferencia(hermano.id, cantidad, concepto)),
-                operacion, m -> mostrarMensaje(getApplication().getString(R.string.transferencia_hecha,
-                        Textos.monedas(getApplication(), cantidad), hermano.nombre)));
+                operacion, m -> {
+                    Sonidos.bellotas(getApplication(), cantidad);
+                    mostrarMensaje(getApplication().getString(R.string.transferencia_hecha,
+                            Textos.monedas(getApplication(), cantidad), hermano.nombre));
+                });
     }
 }
