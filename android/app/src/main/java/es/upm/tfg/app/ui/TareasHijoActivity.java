@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -13,6 +14,10 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.TextViewCompat;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -53,9 +58,21 @@ public class TareasHijoActivity extends AppCompatActivity {
         vista.tareas.setLayoutManager(new LinearLayoutManager(this));
         vista.tareas.setAdapter(adaptador);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        View.OnClickListener abrirRetos = v -> startActivity(new Intent(this, RetosActivity.class));
-        vista.irRetos.setOnClickListener(abrirRetos);
-        vista.retosAnteriores.setOnClickListener(abrirRetos);
+        if (estado != null) {
+            verTodos = estado.getBoolean(VER_TODOS);
+            verHistorial = estado.getBoolean(VER_HISTORIAL);
+        }
+        vista.masRetos.setOnClickListener(v -> {
+            verTodos = !verTodos;
+            repintarRetos();
+        });
+        vista.verHistorial.setOnClickListener(v -> {
+            verHistorial = !verHistorial;
+            repintarRetos();
+            if (verHistorial) {
+                vista.historial.post(() -> vista.desliza.smoothScrollTo(0, vista.historial.getTop()));
+            }
+        });
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -92,57 +109,123 @@ public class TareasHijoActivity extends AppCompatActivity {
         }
     }
 
-    /** Cuántos retos abiertos se ven en Tareas; el resto, en «Ver más retos». */
-    static final int RETOS_EN_TAREAS = 2;
+    private static final String VER_TODOS = "ver-todos-los-retos";
+    private static final String VER_HISTORIAL = "ver-historial-retos";
+    /** Si se han desplegado los retos de las semanas siguientes y el historial. */
+    private boolean verTodos;
+    private boolean verHistorial;
 
-    /** Los retos abiertos, del de esta semana a los de las siguientes. */
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle estado) {
+        super.onSaveInstanceState(estado);
+        estado.putBoolean(VER_TODOS, verTodos);
+        estado.putBoolean(VER_HISTORIAL, verHistorial);
+    }
+
+    private void repintarRetos() {
+        HijoViewModel.Estado e = modelo.estado().getValue();
+        if (e != null) {
+            pintarReto(e);
+        }
+    }
+
+    /**
+     * El reto de esta semana (o el más cercano); «Ver N retos más» despliega aquí mismo los de las
+     * semanas siguientes y «Historial», los pasados, con la misma tarjeta en otro tono.
+     */
     private void pintarReto(HijoViewModel.Estado e) {
         List<Dto.Reto> abiertos = new ArrayList<>();
-        boolean anteriores = false;
-        for (Dto.Reto r : Retos.ordenar(e.retos)) {
-            if (Retos.abierto(r)) {
-                abiertos.add(r);
-            } else {
-                anteriores = true;
-            }
+        List<Dto.Reto> pasados = new ArrayList<>();
+        for (Dto.Reto r : e.retos) {
+            (Retos.abierto(r) ? abiertos : pasados).add(r);
         }
-        // Primero el de esta semana y luego los siguientes, aunque el de esta semana ya esté aceptado.
         abiertos.sort((x, y) -> String.valueOf(x.semana).compareTo(String.valueOf(y.semana)));
-        vista.retos.removeAllViews();
-        boolean hayRetos = abiertos.size() > 0 || anteriores;
-        vista.tituloRetos.setVisibility(hayRetos ? View.VISIBLE : View.GONE);
+        pasados.sort((x, y) -> String.valueOf(y.semana).compareTo(String.valueOf(x.semana)));
+        boolean hayRetos = !abiertos.isEmpty() || !pasados.isEmpty();
+        vista.cabeceraRetos.setVisibility(hayRetos ? View.VISIBLE : View.GONE);
         vista.sinRetos.setVisibility(hayRetos && abiertos.isEmpty() ? View.VISIBLE : View.GONE);
         LocalDate lunes = LocalDate.now().with(DayOfWeek.MONDAY);
-        View.OnClickListener abrirRetos = v -> startActivity(new Intent(this, RetosActivity.class));
-        for (Dto.Reto reto : abiertos.subList(0, Math.min(RETOS_EN_TAREAS, abiertos.size()))) {
-            ItemRetoDestacadoBinding b = ItemRetoDestacadoBinding.inflate(getLayoutInflater(), vista.retos, false);
-            boolean propuesto = "PROPUESTO".equals(reto.estado);
-            String etiqueta = getString(propuesto ? R.string.reto_te_proponen : R.string.reto_de_la_semana);
-            if (reto.semana != null && LocalDate.parse(reto.semana).isAfter(lunes)) {
-                // Uno de una semana que aún no ha empezado: que se vea cuándo empieza.
-                etiqueta = getString(R.string.reto_semana_que_viene, etiqueta, Textos.dia(reto.semana));
+
+        vista.retos.removeAllViews();
+        int mostrados = verTodos ? abiertos.size() : Math.min(1, abiertos.size());
+        for (Dto.Reto reto : abiertos.subList(0, mostrados)) {
+            vista.retos.addView(tarjetaAbierto(reto, lunes));
+        }
+        int mas = abiertos.size() - 1;
+        vista.masRetos.setVisibility(mas > 0 ? View.VISIBLE : View.GONE);
+        vista.masRetos.setText(verTodos ? getString(R.string.retos_ver_menos)
+                : getResources().getQuantityString(R.plurals.ver_mas_retos, Math.max(mas, 1), Math.max(mas, 1)));
+
+        vista.verHistorial.setVisibility(pasados.isEmpty() ? View.GONE : View.VISIBLE);
+        vista.verHistorial.setText(verHistorial ? R.string.retos_historial_ocultar : R.string.retos_historial);
+        vista.historial.setVisibility(verHistorial && !pasados.isEmpty() ? View.VISIBLE : View.GONE);
+        vista.retosPasados.removeAllViews();
+        if (verHistorial) {
+            for (Dto.Reto reto : pasados) {
+                vista.retosPasados.addView(tarjetaPasado(reto));
             }
-            b.retoEtiqueta.setText(etiqueta);
-            b.retoDescripcion.setText(reto.descripcion);
-            Integer barra = TextosReto.barra(reto);
-            b.retoBarra.setVisibility(barra == null || propuesto ? View.GONE : View.VISIBLE);
-            b.retoBarra.setProgress(barra == null ? 0 : barra);
-            String progreso = propuesto ? null : TextosReto.progreso(this, reto, false);
-            b.retoProgreso.setVisibility(progreso == null ? View.GONE : View.VISIBLE);
-            b.retoProgreso.setText(progreso);
-            b.retoPremio.setText(getString(R.string.reto_premio_largo, Textos.monedas(this, reto.recompensa)));
-            b.retoVer.setVisibility(propuesto ? View.VISIBLE : View.GONE);
-            b.retoVer.setOnClickListener(abrirRetos);
-            b.getRoot().setOnClickListener(abrirRetos);
-            vista.retos.addView(b.getRoot());
         }
-        // «Ver N retos más» solo si hay más abiertos de los que caben; si no, un enlace discreto al historial.
-        int mas = abiertos.size() - RETOS_EN_TAREAS;
-        vista.irRetos.setVisibility(mas > 0 ? View.VISIBLE : View.GONE);
-        if (mas > 0) {
-            vista.irRetos.setText(getResources().getQuantityString(R.plurals.ver_mas_retos, mas, mas));
+    }
+
+    private View tarjetaAbierto(Dto.Reto reto, LocalDate lunes) {
+        ItemRetoDestacadoBinding b = ItemRetoDestacadoBinding.inflate(getLayoutInflater(), vista.retos, false);
+        boolean propuesto = "PROPUESTO".equals(reto.estado);
+        String etiqueta = getString(propuesto ? R.string.reto_te_proponen : R.string.reto_de_la_semana);
+        if (reto.semana != null && LocalDate.parse(reto.semana).isAfter(lunes)) {
+            // Uno de una semana que aún no ha empezado: que se vea cuándo empieza.
+            etiqueta = getString(R.string.reto_semana_que_viene, etiqueta, Textos.dia(reto.semana));
         }
-        vista.retosAnteriores.setVisibility(mas <= 0 && anteriores ? View.VISIBLE : View.GONE);
+        b.retoEtiqueta.setText(etiqueta);
+        b.retoDescripcion.setText(reto.descripcion);
+        Integer barra = TextosReto.barra(reto);
+        b.retoBarra.setVisibility(barra == null || propuesto ? View.GONE : View.VISIBLE);
+        b.retoBarra.setProgress(barra == null ? 0 : barra);
+        String progreso = propuesto ? null : TextosReto.progreso(this, reto, false);
+        b.retoProgreso.setVisibility(progreso == null ? View.GONE : View.VISIBLE);
+        b.retoProgreso.setText(progreso);
+        b.retoPremio.setText(getString(R.string.reto_premio_largo, Textos.monedas(this, reto.recompensa)));
+        b.retoVer.setVisibility(propuesto ? View.VISIBLE : View.GONE);
+        b.retoVer.setOnClickListener(v -> confirmarAceptar(reto));
+        return b.getRoot();
+    }
+
+    /** Un reto ya cerrado: verde oscuro si lo consiguió y gris pizarra si no. */
+    private View tarjetaPasado(Dto.Reto reto) {
+        ItemRetoDestacadoBinding b = ItemRetoDestacadoBinding.inflate(getLayoutInflater(), vista.retosPasados, false);
+        boolean superado = "SUPERADO".equals(reto.estado);
+        b.getRoot().setCardBackgroundColor(ContextCompat.getColor(this,
+                superado ? R.color.reto_superado : R.color.reto_pasado));
+        b.retoEtiqueta.setText(getString(R.string.reto_semana, Textos.dia(reto.semana)));
+        b.retoEtiqueta.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                superado ? R.drawable.ic_hecho : R.drawable.ic_reto, 0, 0, 0);
+        TextViewCompat.setCompoundDrawableTintList(b.retoEtiqueta,
+                ColorStateList.valueOf(superado ? 0xFF8FE3B0 : 0xFFCBD5E1));
+        b.retoDescripcion.setText(reto.descripcion);
+        b.retoDescripcion.setTextSize(17);
+        b.retoBarra.setVisibility(View.GONE);
+        b.retoProgreso.setText(estadoPasado(reto));
+        b.retoPremio.setVisibility(superado ? View.VISIBLE : View.GONE);
+        b.retoPremio.setText(getString(R.string.reto_premio_largo, Textos.monedas(this, reto.recompensa)));
+        b.retoVer.setVisibility(View.GONE);
+        return b.getRoot();
+    }
+
+    private String estadoPasado(Dto.Reto r) {
+        switch (r.estado) {
+            case "SUPERADO": return getString(R.string.reto_estado_superado, r.puntos);
+            case "FALLADO": return getString(R.string.reto_estado_fallado);
+            case "CADUCADO": return getString(R.string.reto_estado_caducado);
+            default: return getString(R.string.reto_estado_retirado);
+        }
+    }
+
+    private void confirmarAceptar(Dto.Reto r) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.reto_aceptar)
+                .setMessage(getString(R.string.reto_aceptar_mensaje, r.descripcion, Textos.monedas(this, r.recompensa)))
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.reto_aceptar, (d, w) -> modelo.aceptarReto(r))
+                .show();
     }
 
     @Override

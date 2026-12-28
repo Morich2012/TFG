@@ -444,9 +444,10 @@ app/src/main/java/es/upm/tfg/app/
   - Tareas: cada tarea con su dibujo según las palabras del título (`IconoTarea`: cama, mascota, mesa, platos,
     basura, plantas, ropa, deberes, compra, ordenar; si no, el tic) y su estado con icono y color (reloj
     naranja si espera revisión, tic verde si está cobrada). «¡Hecha!» va debajo, para que las filas sean iguales.
-  - Retos dentro de Tareas: los dos primeros retos abiertos, del de esta semana a los siguientes (los de semanas
-    que aún no han empezado dicen «empieza el lunes 4/1»), y «Ver N retos más» solo si hay más; si no, un enlace
-    discreto «Ver retos anteriores» (si los hay) y, sin retos abiertos, «Esta semana no tienes ningún reto».
+  - Retos dentro de Tareas, sin cambiar de pantalla: solo el de esta semana; «Ver N retos más» despliega ahí
+    mismo los de las semanas siguientes («empieza el lunes 4/1») y «Ver menos» los recoge. Los propuestos se
+    aceptan desde la tarjeta. Junto a «Tus retos», «Historial» despliega los pasados con la misma tarjeta en
+    otro tono (verde oscuro si se consiguió, gris pizarra si no).
   - Huchas: menos texto (el interés en una línea) y bloquear en su propio botón con candado; el diálogo explica
     «¿Por qué merece la pena?». Tocar la hucha solo cambia su nombre o su meta.
 

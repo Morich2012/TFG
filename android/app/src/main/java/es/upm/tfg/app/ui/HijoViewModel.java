@@ -206,6 +206,23 @@ public class HijoViewModel extends AndroidViewModel {
     }
 
     /** El hijo marca la tarea como hecha; queda a la espera de que un adulto la revise. */
+    /** Acepta un reto propuesto desde la pestaña Tareas. */
+    void aceptarReto(Dto.Reto r) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        cliente.enviar(cliente.api().aceptarReto(familiaId, r.id), new ClienteApi.Resultado<Dto.Reto>() {
+            @Override
+            public void ok(Dto.Reto aceptado) {
+                cargar();
+            }
+
+            @Override
+            public void error(ErrorApi e) {
+                aviso.setValue(new Aviso(e));
+                cargar();
+            }
+        });
+    }
+
     void marcarHecha(Dto.Asignacion a) {
         estado.setValue(estado.getValue().conCarga(true, null));
         cliente.enviar(cliente.api().marcarHecha(familiaId, a.id), new ClienteApi.Resultado<Dto.Asignacion>() {
