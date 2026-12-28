@@ -99,6 +99,12 @@ public class TareasHijoActivity extends AppCompatActivity {
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
         });
+        modelo.hecha().observe(this, h -> {
+            Dto.Asignacion tarea = h.tomar();
+            if (tarea != null) {
+                LanzaBellotas.lanzar(this, tarea.recompensa, Ardilla.dibujo());
+            }
+        });
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {

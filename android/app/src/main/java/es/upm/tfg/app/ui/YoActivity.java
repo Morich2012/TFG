@@ -51,6 +51,7 @@ public class YoActivity extends AppCompatActivity {
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);
         BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_yo);
+        ArdillaViva.dar(vista.ardilla, true);
 
         modelo = new ViewModelProvider(this).get(HijoViewModel.class);
         vista.refrescar.setOnRefreshListener(() -> {

@@ -448,6 +448,12 @@ app/src/main/java/es/upm/tfg/app/
     mismo los de las semanas siguientes («empieza el lunes 4/1») y «Ver menos» los recoge. Los propuestos se
     aceptan desde la tarjeta. Junto a «Tus retos», «Historial» despliega los pasados con la misma tarjeta en
     otro tono (verde oscuro si se consiguió, gris pizarra si no).
+- **Ardilla animada (bloque 4):** al marcar una tarea como hecha, `LanzaBellotas` enseña una tarjeta en el centro
+  donde la ardilla salta y lanza las bellotas (una por cada una de recompensa, hasta 6) en arco a un tarro que se
+  llena y bota; al final, confeti y «Cuando la revisen, +5 bellotas para ti» (aún no son suyas: falta que un
+  adulto la apruebe). Se quita sola o al tocarla. Además, `ArdillaViva` hace que la ardilla de Inicio, de Yo y de
+  los bocadillos dé un saltito cada 8 s y salte al tocarla. Sin animaciones continuas (gastarían batería y
+  redibujarían la pantalla sin parar) y nada si el móvil tiene las animaciones desactivadas.
   - Retos por aceptar: círculo naranja con su número sobre la pestaña Tareas (en todas las pestañas,
     `BarraHijo.avisarRetos`) y en «Ver N retos más» si entre los que no se ven hay alguno por aceptar.
   - Huchas: menos texto (el interés en una línea) y bloquear en su propio botón con candado; el diálogo explica

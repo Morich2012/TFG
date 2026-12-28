@@ -77,6 +77,8 @@ public class HijoViewModel extends AndroidViewModel {
             new Estado(false, null, Collections.<Dto.Cuenta>emptyList(), Collections.<Dto.Asignacion>emptyList(),
                     Collections.<Dto.Reto>emptyList(), null, null, null, null));
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
+    /** La tarea que acaba de marcar como hecha, para la animación de la ardilla (una sola vez). */
+    private final MutableLiveData<UnaVez<Dto.Asignacion>> hecha = new MutableLiveData<>();
 
     public HijoViewModel(@NonNull Application app) {
         super(app);
@@ -155,6 +157,10 @@ public class HijoViewModel extends AndroidViewModel {
         });
     }
 
+    LiveData<UnaVez<Dto.Asignacion>> hecha() {
+        return hecha;
+    }
+
     LiveData<Aviso> aviso() {
         return aviso;
     }
@@ -228,6 +234,7 @@ public class HijoViewModel extends AndroidViewModel {
         cliente.enviar(cliente.api().marcarHecha(familiaId, a.id), new ClienteApi.Resultado<Dto.Asignacion>() {
             @Override
             public void ok(Dto.Asignacion actualizada) {
+                hecha.setValue(new UnaVez<>(actualizada.recompensa > 0 ? actualizada : a));
                 cargar();
             }
 
