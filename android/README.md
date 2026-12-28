@@ -454,6 +454,9 @@ app/src/main/java/es/upm/tfg/app/
   adulto la apruebe). Se quita sola o al tocarla. Además, `ArdillaViva` hace que la ardilla de Inicio, de Yo y de
   los bocadillos dé un saltito cada 8 s y salte al tocarla. Sin animaciones continuas (gastarían batería y
   redibujarían la pantalla sin parar) y nada si el móvil tiene las animaciones desactivadas.
+  Al tocar un tarro, sus bellotas botan en ola (`Tarro.agitar`; en Huchas el simulador se abre justo después) y,
+  al tocar un montón (monedero, «Cómo van mis bellotas»), se aplasta y unas bellotas saltan y vuelven a caer
+  (`SaltanBellotas`). En Inicio y Yo el círculo es un marco aparte, para que al saltar se mueva solo la ardilla.
   - Retos por aceptar: círculo naranja con su número sobre la pestaña Tareas (en todas las pestañas,
     `BarraHijo.avisarRetos`) y en «Ver N retos más» si entre los que no se ven hay alguno por aceptar.
   - Huchas: menos texto (el interés en una línea) y bloquear en su propio botón con candado; el diálogo explica

@@ -34,20 +34,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/fondo_cabecera"
+                    android:clipChildren="false"
                     android:gravity="center_vertical"
+                    android:baselineAligned="false"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
                     android:paddingBottom="20dp">
 
                     <!-- La ardilla crece con el hijo: un dibujo por etapa educativa. Lleva a «Yo». -->
-                    <ImageView
-                        android:id="@+id/ardilla"
+                    <FrameLayout
+                        android:id="@+id/marco_ardilla"
                         android:layout_width="76dp"
                         android:layout_height="76dp"
                         android:background="@drawable/fondo_ardilla"
-                        android:contentDescription="@string/tu_ardilla_sin_etapa"
-                        android:padding="4dp"
-                        android:src="@drawable/ardilla_1" />
+                        android:clipChildren="false">
+
+                        <ImageView
+                            android:id="@+id/ardilla"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/tu_ardilla_sin_etapa"
+                            android:padding="4dp"
+                            android:src="@drawable/ardilla_1" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:id="@+id/zona_nivel"

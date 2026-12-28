@@ -144,6 +144,7 @@ public class EstadisticasActivity extends AppCompatActivity {
             b.getRoot().setSelected(i == ultimo);
             int indice = i;
             b.getRoot().setOnClickListener(v -> {
+                SaltanBellotas.desde(b.monton);
                 for (int j = 0; j < vista.montones.getChildCount(); j++) {
                     vista.montones.getChildAt(j).setSelected(j == indice);
                 }

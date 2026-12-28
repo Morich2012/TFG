@@ -96,7 +96,7 @@ public class YoActivity extends AppCompatActivity {
     private void pintarAdornos() {
         List<Dto.Adorno> lista = adornos.estado().getValue().adornos;
         Dto.Apariencia a = Adornos.equipada(lista);
-        PersonalizarActivity.pintarCabecera(this, vista.barra, vista.cabecera, vista.ardilla, vista.emblema,
+        PersonalizarActivity.pintarCabecera(this, vista.barra, vista.cabecera, vista.marcoArdilla, vista.emblema,
                 vista.tituloAdorno, a, Adornos.titulo(lista));
         vista.barraNivel.setTrackColor(Adornos.colorOscuro(this, a.color));
     }
