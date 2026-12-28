@@ -21,6 +21,7 @@
         android:layout_weight="1">
 
         <androidx.core.widget.NestedScrollView
+            android:id="@+id/desliza"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
@@ -74,21 +75,40 @@
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
 
-                <!-- Los retos abiertos (los que esperan respuesta primero); si hay más, «Ver más retos». -->
-                <TextView
-                    android:id="@+id/titulo_retos"
-                    android:layout_width="wrap_content"
+                <!-- Retos: el de esta semana; «Ver N retos más» despliega los siguientes y «Historial» los
+                     pasados, todo en esta misma pestaña. -->
+                <LinearLayout
+                    android:id="@+id/cabecera_retos"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:layout_marginBottom="8dp"
-                    android:text="@string/tus_retos"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    android:visibility="gone" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/tus_retos"
+                        android:textAppearance="?attr/textAppearanceTitleLarge" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/ver_historial"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/retos_historial"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_calendario" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/sin_retos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/sin_retos_tareas"
                     android:textColor="@color/tinta_suave"
                     android:visibility="gone" />
@@ -100,23 +120,34 @@
                     android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/ir_retos"
+                    android:id="@+id/mas_retos"
                     style="@style/Widget.Material3.Button.TonalButton.Icon"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/todos_mis_retos"
                     android:visibility="gone"
                     app:icon="@drawable/ic_reto" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/retos_anteriores"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/historial"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="end"
-                    android:text="@string/retos_anteriores"
-                    android:visibility="gone" />
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/retos_historial_titulo"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <LinearLayout
+                        android:id="@+id/retos_pasados"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

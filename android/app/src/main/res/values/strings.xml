@@ -790,11 +790,13 @@
     <string name="reto_de_la_semana">Reto de la semana</string>
     <string name="reto_te_proponen">Te proponen un reto</string>
     <string name="reto_premio_largo">Premio: %1$s</string>
-    <string name="reto_ver_y_aceptar">Ver el reto</string>
-    <string name="todos_mis_retos">Todos mis retos</string>
+    <string name="reto_ver_y_aceptar">Aceptar el reto</string>
     <string name="tus_retos">Tus retos</string>
     <string name="sin_retos_tareas">Esta semana no tienes ningún reto. ¡Pídeles uno a tus padres!</string>
-    <string name="retos_anteriores">Ver retos anteriores</string>
+    <string name="retos_historial">Historial</string>
+    <string name="retos_historial_ocultar">Ocultar</string>
+    <string name="retos_historial_titulo">Retos anteriores</string>
+    <string name="retos_ver_menos">Ver menos</string>
     <string name="reto_semana_que_viene">%1$s · empieza el %2$s</string>
     <plurals name="ver_mas_retos">
         <item quantity="one">Ver %1$d reto más</item>

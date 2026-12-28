@@ -17,6 +17,9 @@
     <color name="serie_monedero">#257DE0</color>
     <color name="serie_huchas">#F47230</color>
     <!-- Logros: un color por área de PISA, con su fondo claro; gris para los que faltan. -->
+    <!-- Tarjetas de retos pasados (Tareas → Historial): mismo estilo, otro tono. -->
+    <color name="reto_superado">#1F5E3F</color>
+    <color name="reto_pasado">#4A5568</color>
     <color name="area_dt">#1A66CC</color>
     <color name="area_dt_claro">#D3E5FF</color>
     <color name="area_pg">#2E8B57</color>
