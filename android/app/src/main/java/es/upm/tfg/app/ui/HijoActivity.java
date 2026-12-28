@@ -97,6 +97,7 @@ public class HijoActivity extends AppCompatActivity {
             pintarTareas(e);
             adaptador.submitList(e.tareas);
             Dto.Cuenta hucha = pintarHucha(e);
+            pintarVideo(e);
             pintarConsejo(e, hucha);
             celebrarNovedades(e);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -162,6 +163,7 @@ public class HijoActivity extends AppCompatActivity {
         Dto.Progreso p = e.progreso;
         BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
             BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
+            BarraHijo.avisarVideos(findViewById(R.id.barra_inferior), e);
         int etapa = e.etapa();
         vista.ardilla.setImageResource(Ardilla.dibujo(etapa));
         vista.ardillaConsejo.setImageResource(Ardilla.dibujo(etapa));
@@ -199,6 +201,36 @@ public class HijoActivity extends AppCompatActivity {
      * Sus huchas, cada una con un tarro pequeño lleno según lo que lleva (las más avanzadas primero).
      * Devuelve la que tiene más cerca de su meta, para el consejo; null si no tiene ninguna pendiente.
      */
+    /**
+     * El primer vídeo pendiente: si es la llave de una pantalla, lo dice y, al acertarlo, la abre;
+     * si se lo han recomendado, también. Con el número de pendientes en la esquina.
+     */
+    private void pintarVideo(HijoViewModel.Estado e) {
+        List<Dto.Video> pendientes = e.videosPendientes();
+        vista.tarjetaVideo.setVisibility(pendientes.isEmpty() ? View.GONE : View.VISIBLE);
+        if (pendientes.isEmpty()) {
+            return;
+        }
+        Dto.Video v = pendientes.get(0);
+        Class<?> pantalla = Llaves.llave(e.videos, v.mecanica) == v ? Llaves.pantalla(v.mecanica) : null;
+        String nombre = pantalla == null ? null : getString(Llaves.nombre(v.mecanica));
+        vista.videoPorque.setText(nombre != null ? getString(R.string.video_inicio_llave, nombre)
+                : getString(R.string.video_inicio_recomendado));
+        vista.videoTitulo.setText(v.titulo);
+        vista.videoCuantos.setText(String.valueOf(pendientes.size()));
+        vista.videoCuantos.setVisibility(pendientes.size() > 1 ? View.VISIBLE : View.GONE);
+        vista.videoVer.setContentDescription(getString(R.string.video_ver) + ": " + v.titulo);
+        View.OnClickListener ver = x -> {
+            if (pantalla != null) {
+                VideoActivity.abrirLlave(this, v.id, pantalla, nombre);
+            } else {
+                VideoActivity.abrir(this, v.id);
+            }
+        };
+        vista.videoVer.setOnClickListener(ver);
+        vista.tarjetaVideo.setOnClickListener(ver);
+    }
+
     private Dto.Cuenta pintarHucha(HijoViewModel.Estado e) {
         List<Dto.Cuenta> huchas = new ArrayList<>(e.huchas);
         huchas.sort((a, b) -> Integer.compare(Consejos.porcentaje(b), Consejos.porcentaje(a)));

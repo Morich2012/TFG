@@ -187,6 +187,84 @@
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false" />
 
+                    <!-- El primer vídeo pendiente (llave de una pantalla o recomendado), para verlo ya. -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/tarjeta_video"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="@color/acento_claro"
+                        app:strokeWidth="0dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="52dp"
+                                android:layout_height="52dp">
+
+                                <ImageView
+                                    android:layout_width="52dp"
+                                    android:layout_height="52dp"
+                                    android:background="@drawable/fondo_aviso"
+                                    android:importantForAccessibility="no"
+                                    android:padding="12dp"
+                                    android:src="@drawable/ic_aprende"
+                                    app:tint="@android:color/white" />
+
+                                <TextView
+                                    android:id="@+id/video_cuantos"
+                                    android:layout_width="22dp"
+                                    android:layout_height="22dp"
+                                    android:layout_gravity="top|end"
+                                    android:background="@drawable/fondo_aviso_blanco"
+                                    android:elevation="2dp"
+                                    android:gravity="center"
+                                    android:importantForAccessibility="no"
+                                    android:textColor="@color/tinta"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/video_porque"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/nunito_extrabold"
+                                    android:textColor="@color/tinta"
+                                    android:textSize="16sp" />
+
+                                <TextView
+                                    android:id="@+id/video_titulo"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="2"
+                                    android:textColor="@color/tinta_suave" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/video_ver"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="@string/video_ver"
+                                app:backgroundTint="@color/acento" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
                     <TextView
                         android:id="@+id/paga"
                         android:layout_width="match_parent"

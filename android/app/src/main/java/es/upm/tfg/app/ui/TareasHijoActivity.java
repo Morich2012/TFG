@@ -82,6 +82,7 @@ public class TareasHijoActivity extends AppCompatActivity {
             vista.refrescar.setRefreshing(e.cargando);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
             BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
+            BarraHijo.avisarVideos(findViewById(R.id.barra_inferior), e);
             pintarReto(e);
             adaptador.submitList(e.tareas);
             int hechas = 0;

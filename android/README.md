@@ -453,6 +453,15 @@ app/src/main/java/es/upm/tfg/app/
   cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
   que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
   sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
+- **Vídeos, llave de su mecánica (bloque 6):** las pantallas de «Yo» con mecánica (presupuesto, transferencias,
+  adelanto, servicios, préstamos y bote) ya desbloqueadas por nivel no se abren hasta ver uno de sus vídeos y acertar
+  la pregunta (o verlo, si no tiene): su botón lleva el icono de vídeo y abre el vídeo; al acertar, «Abrir «…»»
+  (`Llaves`, `VideoActivity.abrirLlave`). Las pestañas de abajo no llevan llave, y sin vídeos visibles se abre sin
+  más. Es una regla de la app (el servidor sigue desbloqueando por nivel). **La pregunta sale sola al acabar el
+  vídeo**: el reproductor avisa con los mensajes de la API de iframes de YouTube (`enablejsapi=1`, sin cargar su
+  script de youtube.com) a un `@JavascriptInterface` que solo enseña la pregunta; si en 10 s no responde, sale «Ya lo
+  he visto». **Vídeos pendientes** (llaves de pantallas ya desbloqueadas y recomendados sin pasar): círculo naranja
+  con su número en la pestaña Yo, círculo blanco en el botón Aprende y tarjeta «Vídeo para abrir «…»» en Inicio.
 - **Tienda: cada premio en una tarea distinta (bloque 5):** «Cuesta lo mismo que N veces «…»» ya no usa siempre la
   tarea que más hace: cada premio se compara con una de sus tareas distintas (las aprobadas y las de esta semana,
   `CosteCompra.tareasDistintas`), sin repetir mientras haya tareas, y el reparto cambia cada día

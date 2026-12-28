@@ -37,11 +37,13 @@ public class HijoViewModel extends AndroidViewModel {
         final List<Dto.MecanicaMiembro> mecanicas;
         /** null si no tiene paga. */
         final Dto.ReglaPaga paga;
+        /** Sus vídeos de Aprende (llaves de las mecánicas y pendientes); null hasta que llegan. */
+        final List<Dto.Video> videos;
         final ErrorApi error;
 
         Estado(boolean cargando, Long saldo, List<Dto.Cuenta> huchas, List<Dto.Asignacion> tareas,
                 List<Dto.Reto> retos, Dto.Progreso progreso, List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga,
-                ErrorApi error) {
+                List<Dto.Video> videos, ErrorApi error) {
             this.cargando = cargando;
             this.saldo = saldo;
             this.huchas = Collections.unmodifiableList(new ArrayList<>(huchas));
@@ -50,15 +52,21 @@ public class HijoViewModel extends AndroidViewModel {
             this.progreso = progreso;
             this.mecanicas = mecanicas == null ? null : Collections.unmodifiableList(new ArrayList<>(mecanicas));
             this.paga = paga;
+            this.videos = videos == null ? null : Collections.unmodifiableList(new ArrayList<>(videos));
             this.error = error;
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, saldo, huchas, tareas, retos, progreso, mecanicas, paga, error);
+            return new Estado(cargando, saldo, huchas, tareas, retos, progreso, mecanicas, paga, videos, error);
         }
 
         boolean tieneHuchas() {
             return !huchas.isEmpty();
+        }
+
+        /** Vídeos pendientes: llaves de sus pantallas y recomendados (vacío si aún no se sabe). */
+        List<Dto.Video> videosPendientes() {
+            return Llaves.pendientes(videos, mecanicas);
         }
 
         int nivel() {
@@ -101,7 +109,7 @@ public class HijoViewModel extends AndroidViewModel {
             return ultimo.conCarga(false, null);
         }
         return new Estado(false, null, Collections.<Dto.Cuenta>emptyList(), Collections.<Dto.Asignacion>emptyList(),
-                Collections.<Dto.Reto>emptyList(), null, null, null, null);
+                Collections.<Dto.Reto>emptyList(), null, null, null, null, null);
     }
 
     private static synchronized void guardar(String clave, Estado e) {
@@ -200,13 +208,17 @@ public class HijoViewModel extends AndroidViewModel {
         List<Dto.MecanicaMiembro> nuevas = new ArrayList<>();
         boolean[] llegaronMecanicas = {false};
         Dto.ReglaPaga[] paga = {antes.paga};
-        Espera espera = new Espera(6, error -> {
+        @SuppressWarnings("unchecked")
+        List<Dto.Video>[] videos = new List[] {antes.videos};
+        Espera espera = new Espera(7, error -> {
             Estado nuevo = new Estado(false, saldo[0], huchas, tareas, retos, progreso[0],
-                    llegaronMecanicas[0] ? nuevas : mecanicas, paga[0], error);
+                    llegaronMecanicas[0] ? nuevas : mecanicas, paga[0], videos[0], error);
             guardar(familiaId + "-" + miembroId, nuevo);
             estado.setValue(nuevo);
         });
 
+        cliente.enviar(cliente.api().listarVideos(familiaId, null),
+                new ModeloBase.Recoger<>(espera, v -> videos[0] = v));
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId),
                 new ModeloBase.RecogerOpcional<>(espera, p -> paga[0] = p));
 

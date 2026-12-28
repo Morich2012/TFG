@@ -1284,6 +1284,18 @@
     <string name="video_pregunta">Pregunta: %1$s</string>
     <string name="video_pregunta_adulto">Pregunta para tus hijos: %1$s\nRespuestas: %2$s</string>
     <string name="video_visto">Ya lo he visto</string>
+    <string name="video_pregunta_al_acabar">La pregunta saldrá cuando acabe el vídeo.</string>
+    <string name="video_llave">Este vídeo es la llave de «%1$s». Velo hasta el final y acierta la pregunta: así sabrás para qué sirve antes de usarlo.</string>
+    <string name="video_llave_sin_pregunta">Este vídeo es la llave de «%1$s». Velo hasta el final y se abrirá.</string>
+    <string name="video_abrir">Abrir «%1$s»</string>
+    <string name="video_abierto">¡Ya puedes usar «%1$s»!</string>
+    <string name="llave_descripcion">%1$s: ve un vídeo para abrirlo</string>
+    <plurals name="videos_pendientes">
+        <item quantity="one">%d vídeo por ver</item>
+        <item quantity="other">%d vídeos por ver</item>
+    </plurals>
+    <string name="video_inicio_llave">Vídeo para abrir «%1$s»</string>
+    <string name="video_inicio_recomendado">Tu familia te recomienda un vídeo</string>
     <string name="video_ya_acertado">Ya acertaste esta pregunta. Puedes volver a verlo cuando quieras.</string>
     <string name="video_bien">¡Eso es!</string>
     <plurals name="video_puntos">

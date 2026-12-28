@@ -141,17 +141,40 @@
                         android:visibility="gone" />
 
                     <!-- Aprende va aparte y destacado: vídeos y lecciones de la ardilla. -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ir_aprende"
+                    <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:minHeight="64dp"
-                        android:text="@string/ir_aprende"
-                        android:textSize="18sp"
-                        app:backgroundTint="@color/acento"
-                        app:icon="@drawable/ic_aprende"
-                        app:iconSize="28dp" />
+                        android:layout_marginBottom="12dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/ir_aprende"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="64dp"
+                            android:paddingStart="20dp"
+                            android:paddingEnd="52dp"
+                            android:text="@string/ir_aprende"
+                            android:textSize="18sp"
+                            app:backgroundTint="@color/acento"
+                            app:icon="@drawable/ic_aprende"
+                            app:iconSize="28dp" />
+
+                        <!-- Vídeos pendientes: blanco sobre el botón naranja, para que se vea. -->
+                        <TextView
+                            android:id="@+id/aviso_aprende"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="end|center_vertical"
+                            android:layout_marginEnd="16dp"
+                            android:background="@drawable/fondo_aviso_blanco"
+                            android:elevation="6dp"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textColor="@color/tinta"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
