@@ -146,9 +146,6 @@
     <style name="Boton.Tonal.Icono" parent="Widget.Material3.Button.TonalButton.Icon">
         <item name="android:stateListAnimator">@animator/pulsar</item>
     </style>
-    <style name="Boton.Icono" parent="Widget.Material3.Button.IconButton">
-        <item name="android:stateListAnimator">@animator/pulsar</item>
-    </style>
     <style name="Boton.Icono.Relleno" parent="Widget.Material3.Button.IconButton.Filled">
         <item name="android:stateListAnimator">@animator/pulsar</item>
     </style>
