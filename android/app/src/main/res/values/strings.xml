@@ -319,7 +319,13 @@
     <string name="puntos_comparar">Comparar precios</string>
     <string name="puntos_otros">Otros puntos</string>
     <string name="en_la_familia">En la familia</string>
-    <string name="en_la_familia_explicacion">Quién ha conseguido cada logro. No hay clasificación: cada uno va a su ritmo.</string>
+    <string name="en_la_familia_explicacion">Aquí verás las medallas que vais consiguiendo en casa. No es una carrera: cada uno va a su ritmo.</string>
+    <plurals name="familia_medallas">
+        <item quantity="one">Entre todos tenéis %1$d medalla. No es una carrera: cada uno va a su ritmo.</item>
+        <item quantity="other">Entre todos tenéis %1$d medallas. No es una carrera: cada uno va a su ritmo.</item>
+    </plurals>
+    <string name="hito_todos">¡La tenéis todos!</string>
+    <string name="hito_cuantos">La tienen %1$d de %2$d</string>
     <string name="hito_lo_tienen">Lo tienen: %1$s</string>
     <string name="hito_falta">Le falta a: %1$s</string>
     <string name="subes_de_nivel">¡Nivel %1$d!</string>
@@ -447,6 +453,9 @@
     <string name="gasto_origen_ajuste_adulto">Las que han quitado los adultos</string>
     <string name="gasto_origen_canje">Cambiadas por euros</string>
     <string name="gasto_origen_servicio">Servicios de hermanos</string>
+    <string name="gasto_origen_adelanto">Adelantos de paga devueltos</string>
+    <string name="gasto_origen_huchas">Movimientos de las huchas</string>
+    <string name="gasto_origen_devuelto">Bellotas que se han devuelto</string>
     <string name="gasto_origen_otros">Otros gastos</string>
     <string name="interes_generado">Interés ganado</string>
     <string name="interes_generado_explicacion">Lo que te han dado tus huchas por tener el dinero guardado.</string>

@@ -74,11 +74,13 @@
                     android:text="@string/en_la_familia" />
 
                 <TextView
+                    android:id="@+id/familia_explicacion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="10dp"
                     android:text="@string/en_la_familia_explicacion"
-                    android:textAppearance="?attr/textAppearanceBodySmall" />
+                    android:textColor="@color/tinta_suave"
+                    android:textSize="15sp" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/hitos"

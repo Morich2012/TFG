@@ -56,7 +56,9 @@ public class LogrosActivity extends AppCompatActivity {
         vista.logros.setLayoutManager(new GridLayoutManager(this, 2));
         vista.logros.setAdapter(logros);
         AdaptadorTarjetas eventos = lista(vista.eventos);
-        AdaptadorTarjetas hitos = lista(vista.hitos);
+        AdaptadorHitos hitos = new AdaptadorHitos();
+        vista.hitos.setLayoutManager(new LinearLayoutManager(this));
+        vista.hitos.setAdapter(hitos);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
 
         modelo.estado().observe(this, e -> {
@@ -75,7 +77,13 @@ public class LogrosActivity extends AppCompatActivity {
             progreso.submitList(cabecera);
             logros.submitList(lista);
             eventos.submitList(tarjetasEventos(e.eventos));
-            hitos.submitList(tarjetasHitos(e.hitos, e.nombres));
+            hitos.mostrar(e.hitos, e.nombres, e.avatares);
+            int medallas = 0;
+            for (Dto.HitoFamiliar h : e.hitos) {
+                medallas += h.conseguidoPor == null ? 0 : h.conseguidoPor.size();
+            }
+            vista.familiaExplicacion.setText(medallas == 0 ? getString(R.string.en_la_familia_explicacion)
+                    : getResources().getQuantityString(R.plurals.familia_medallas, medallas, medallas));
             vista.sinEventos.setVisibility(!e.cargando && e.error == null && e.eventos.isEmpty()
                     ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -190,32 +198,5 @@ public class LogrosActivity extends AppCompatActivity {
             case "COMPARACION_ACERTADA": return R.drawable.ic_comparar;
             default: return R.drawable.ic_mas;
         }
-    }
-
-    /** Solo los logros que alguien tiene: «Primer sueldo: Lucía. Le falta a Pablo». */
-    private List<Tarjeta> tarjetasHitos(List<Dto.HitoFamiliar> lista, Map<Long, String> nombres) {
-        List<Tarjeta> tarjetas = new ArrayList<>();
-        for (Dto.HitoFamiliar h : lista) {
-            if (h.conseguidoPor == null || h.conseguidoPor.isEmpty()) {
-                continue;
-            }
-            String detalle = getString(R.string.hito_lo_tienen, nombres(h.conseguidoPor, nombres));
-            if (h.faltan != null && !h.faltan.isEmpty()) {
-                detalle += "\n" + getString(R.string.hito_falta, nombres(h.faltan, nombres));
-            }
-            tarjetas.add(Tarjeta.de("hito-" + h.logro.codigo, h.logro.nombre).detalle(detalle).crear());
-        }
-        return tarjetas;
-    }
-
-    private static String nombres(List<Long> ids, Map<Long, String> nombres) {
-        List<String> texto = new ArrayList<>();
-        for (Long id : ids) {
-            String n = nombres.get(id);
-            if (n != null) {
-                texto.add(n);
-            }
-        }
-        return String.join(", ", texto);
     }
 }

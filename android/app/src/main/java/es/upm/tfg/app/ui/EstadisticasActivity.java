@@ -309,6 +309,14 @@ public class EstadisticasActivity extends AppCompatActivity {
             case "AJUSTE_MANUAL": return getString(adulto ? R.string.gasto_origen_ajuste_adulto : R.string.gasto_origen_ajuste);
             case "CANJE_EUROS": return getString(R.string.gasto_origen_canje);
             case "SERVICIO": return getString(R.string.gasto_origen_servicio);
+            case "ADELANTO_PAGA": return getString(R.string.gasto_origen_adelanto);
+            case "AHORRO":
+            case "RETIRADA_HUCHA": return getString(R.string.gasto_origen_huchas);
+            case "RECOMPENSA_TAREA":
+            case "RECOMPENSA_RETO":
+            case "PAGA":
+            case "INTERES":
+            case "BONIFICACION_BLOQUEO": return getString(R.string.gasto_origen_devuelto);
             default: return getString(R.string.gasto_origen_otros);
         }
     }
@@ -328,6 +336,9 @@ public class EstadisticasActivity extends AppCompatActivity {
             case "AJUSTE_MANUAL": return R.drawable.ic_nav_familia;
             case "CANJE_EUROS": return R.drawable.ic_canje;
             case "SERVICIO": return R.drawable.ic_servicios;
+            case "ADELANTO_PAGA": return R.drawable.ic_adelanto;
+            case "AHORRO":
+            case "RETIRADA_HUCHA": return R.drawable.ic_nav_huchas;
             default: return R.drawable.ic_mas;
         }
     }
