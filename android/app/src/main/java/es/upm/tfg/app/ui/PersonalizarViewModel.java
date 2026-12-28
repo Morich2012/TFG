@@ -33,6 +33,7 @@ public class PersonalizarViewModel extends ModeloBase {
 
     public PersonalizarViewModel(@NonNull Application app) {
         super(app);
+        estado.setValue(recordado(estado.getValue()));
     }
 
     LiveData<Estado> estado() {
@@ -45,7 +46,9 @@ public class PersonalizarViewModel extends ModeloBase {
         cliente.enviar(cliente.api().listarAdornos(familiaId, miembroId), new ClienteApi.Resultado<>() {
             @Override
             public void ok(List<Dto.Adorno> lista) {
-                estado.setValue(new Estado(false, lista, null));
+                Estado listo = new Estado(false, lista, null);
+                recordar(listo);
+                estado.setValue(listo);
             }
 
             @Override

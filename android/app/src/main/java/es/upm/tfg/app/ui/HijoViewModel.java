@@ -73,9 +73,14 @@ public class HijoViewModel extends AndroidViewModel {
     private final ClienteApi cliente;
     private final long familiaId;
     private final long miembroId;
-    private final MutableLiveData<Estado> estado = new MutableLiveData<>(
-            new Estado(false, null, Collections.<Dto.Cuenta>emptyList(), Collections.<Dto.Asignacion>emptyList(),
-                    Collections.<Dto.Reto>emptyList(), null, null, null, null));
+    /**
+     * Lo último que se cargó de este hijo, para que una pestaña nueva (Yo, Tareas) arranque con sus
+     * datos de verdad mientras recarga, y no con «nivel 1» y listas vacías durante un momento.
+     */
+    private static Estado ultimo;
+    private static String ultimoDe;
+
+    private final MutableLiveData<Estado> estado = new MutableLiveData<>();
     private final MutableLiveData<Aviso> aviso = new MutableLiveData<>();
     /** La tarea que acaba de marcar como hecha, para la animación de la ardilla (una sola vez). */
     private final MutableLiveData<UnaVez<Dto.Asignacion>> hecha = new MutableLiveData<>();
@@ -87,6 +92,23 @@ public class HijoViewModel extends AndroidViewModel {
         SesionGuardada s = tfg.almacen().sesion();
         familiaId = s.familiaId;
         miembroId = s.miembroId;
+        estado.setValue(guardado(familiaId + "-" + miembroId));
+    }
+
+    /** El último estado de ese hijo, o uno vacío si es otro (o la primera vez). */
+    private static synchronized Estado guardado(String clave) {
+        if (ultimo != null && clave.equals(ultimoDe)) {
+            return ultimo.conCarga(false, null);
+        }
+        return new Estado(false, null, Collections.<Dto.Cuenta>emptyList(), Collections.<Dto.Asignacion>emptyList(),
+                Collections.<Dto.Reto>emptyList(), null, null, null, null);
+    }
+
+    private static synchronized void guardar(String clave, Estado e) {
+        if (e.error == null && e.progreso != null) {
+            ultimo = e;
+            ultimoDe = clave;
+        }
     }
 
     LiveData<Estado> estado() {
@@ -178,8 +200,12 @@ public class HijoViewModel extends AndroidViewModel {
         List<Dto.MecanicaMiembro> nuevas = new ArrayList<>();
         boolean[] llegaronMecanicas = {false};
         Dto.ReglaPaga[] paga = {antes.paga};
-        Espera espera = new Espera(6, error -> estado.setValue(new Estado(false, saldo[0], huchas, tareas, retos,
-                progreso[0], llegaronMecanicas[0] ? nuevas : mecanicas, paga[0], error)));
+        Espera espera = new Espera(6, error -> {
+            Estado nuevo = new Estado(false, saldo[0], huchas, tareas, retos, progreso[0],
+                    llegaronMecanicas[0] ? nuevas : mecanicas, paga[0], error);
+            guardar(familiaId + "-" + miembroId, nuevo);
+            estado.setValue(nuevo);
+        });
 
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId),
                 new ModeloBase.RecogerOpcional<>(espera, p -> paga[0] = p));

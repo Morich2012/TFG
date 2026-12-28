@@ -102,6 +102,7 @@ public class TiendaViewModel extends ModeloBase {
 
     public TiendaViewModel(@NonNull Application app) {
         super(app);
+        estado.setValue(recordado(estado.getValue()));
     }
 
     LiveData<Estado> estado() {
@@ -135,9 +136,11 @@ public class TiendaViewModel extends ModeloBase {
                         puedeSuscribir[0], comparacion[0], null);
                 Dto.Cuenta cercana = e.huchaMasCercana();
                 double ritmo = cercana == null ? 0 : Ritmos.semanal(paga[0], cercana.id, movimientos);
-                estado.setValue(new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
+                Estado listo = new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
                         presupuesto[0], e.tarea, ritmo, deseos, puedeDesear[0], suscripciones, puedeSuscribir[0],
-                        comparacion[0], null));
+                        comparacion[0], null);
+                recordar(listo);
+                estado.setValue(listo);
             }
         });
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));

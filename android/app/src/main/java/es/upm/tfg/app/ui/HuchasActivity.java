@@ -68,6 +68,10 @@ public class HuchasActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
+            // La primera vez, hasta que llegan los datos, no se enseña «0 bellotas» ni «sin interés».
+            int datos = modelo.conDatos() || e.error != null ? View.VISIBLE : View.INVISIBLE;
+            vista.monedero.getRoot().setVisibility(datos);
+            ((View) vista.interes.getParent()).setVisibility(datos);
             Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro,
                     !e.cargando && e.error == null ? modelo.familiaId + "-" + modelo.miembroId : null);
             Ayuda.marcar(vista.interes, textoInteres(e));

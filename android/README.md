@@ -448,6 +448,10 @@ app/src/main/java/es/upm/tfg/app/
     mismo los de las semanas siguientes («empieza el lunes 4/1») y «Ver menos» los recoge. Los propuestos se
     aceptan desde la tarjeta. Junto a «Tus retos», «Historial» despliega los pasados con la misma tarjeta en
     otro tono (verde oscuro si se consiguió, gris pizarra si no).
+- **Sin datos falsos al cambiar de pestaña:** cada pestaña del hijo (Inicio, Tareas, Yo, Tienda, Huchas, y
+  Personalizar) arranca con lo último que cargó para ese miembro mientras recarga (`HijoViewModel` y
+  `ModeloBase.recordar/recordado`); antes, al abrir Yo salía «nivel 1» y en Tienda o Huchas «0 bellotas» un momento.
+  La primera vez, el monedero y el interés no se enseñan hasta que llegan los datos.
 - **Ardilla animada (bloque 4):** al marcar una tarea como hecha, `LanzaBellotas` enseña una tarjeta en el centro
   donde la ardilla salta y lanza las bellotas (una por cada una de recompensa, hasta 6) en arco a un tarro que se
   llena y bota; al final, confeti y «Cuando la revisen, +5 bellotas para ti» (aún no son suyas: falta que un
