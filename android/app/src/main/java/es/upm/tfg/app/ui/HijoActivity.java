@@ -8,12 +8,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -88,6 +90,7 @@ public class HijoActivity extends AppCompatActivity {
             vista.saldo.setText(e.saldo == null ? "—" : Textos.numero(e.saldo));
             vista.saldo.setContentDescription(e.saldo == null ? null
                     : getString(R.string.saldo_descripcion, Textos.monedas(this, e.saldo)));
+            pintarArbol(e.saldo);
             pintarPaga(e.paga);
             pintarProgreso(e);
             pintarTareas(e);
@@ -120,6 +123,41 @@ public class HijoActivity extends AppCompatActivity {
         // Vuelve desde otra pestaña: marca Inicio y recarga por si algo ha cambiado.
         BarraHijo.poner(this, findViewById(R.id.barra_inferior), R.id.nav_inicio);
         modelo.cargar();
+    }
+
+    /**
+     * El árbol del monedero. Si ha pasado a una etapa nueva desde la última vez que lo vio, el
+     * árbol da un saltito y la ardilla lo dice (solo cuando crece: si gasta, cambia sin más).
+     */
+    private void pintarArbol(Long saldo) {
+        vista.tarjetaArbol.setVisibility(saldo == null ? View.GONE : View.VISIBLE);
+        if (saldo == null) {
+            return;
+        }
+        int etapa = Arbol.etapa(saldo);
+        String nombre = getResources().getStringArray(R.array.arbol_nombres)[etapa - 1];
+        long falta = Arbol.falta(saldo);
+        String detalle = falta == 0 ? getString(R.string.arbol_maximo)
+                : getString(R.string.arbol_falta, Textos.faltan(this, falta));
+        vista.arbol.setImageResource(Arbol.dibujo(etapa));
+        vista.arbolSaldo.setText(Textos.monedas(this, saldo));
+        vista.arbolNombre.setText(getString(R.string.arbol_etapa, etapa, nombre));
+        vista.arbolFalta.setText(detalle);
+        vista.tarjetaArbol.setContentDescription(getString(R.string.arbol_descripcion, Textos.monedas(this, saldo), detalle));
+
+        String clave = "arbol-" + claveMiembro;
+        int antes = preferencias.getInt(clave, 0);
+        preferencias.edit().putInt(clave, etapa).apply();
+        if (antes > 0 && etapa > antes) {
+            vista.arbolFalta.setText(getString(R.string.arbol_crecio));
+            vista.tarjetaArbol.announceForAccessibility(getString(R.string.arbol_crecio));
+            if (ValueAnimator.areAnimatorsEnabled()) {
+                vista.arbol.setScaleX(0.6f);
+                vista.arbol.setScaleY(0.6f);
+                vista.arbol.animate().scaleX(1f).scaleY(1f).setDuration(700)
+                        .setInterpolator(new OvershootInterpolator(2.5f)).start();
+            }
+        }
     }
 
     /** «Tu paga: 100 monedas el lunes 15/12 (30 irán a tu hucha)». */
