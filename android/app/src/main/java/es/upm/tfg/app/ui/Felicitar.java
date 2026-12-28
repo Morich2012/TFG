@@ -51,4 +51,10 @@ final class Felicitar {
             return true;
         });
     }
+
+    /** Al enviar una felicitación, el adulto también lo celebra: confeti y la misma fiesta que oirá el hijo. */
+    static void celebrarEnvio(Activity a) {
+        Sonidos.tocar(a, Sonidos.APLAUSO);
+        Confeti.lanzar(a);
+    }
 }

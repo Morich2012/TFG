@@ -327,7 +327,7 @@ public class HijoActivity extends Pantalla {
         vista.felicitacion.setOnClickListener(v -> modelo.leer(f));
         if (f.id != felicitacionCelebrada && !celebrando) {
             felicitacionCelebrada = f.id;
-            Sonidos.tocar(this, Sonidos.APLAUSO); // una felicitación de sus padres: aplausos
+            Sonidos.tocar(this, Sonidos.APLAUSO); // una felicitación: cañón de confeti, aplausos y silbidos
             Confeti.lanzar(this);
         }
     }

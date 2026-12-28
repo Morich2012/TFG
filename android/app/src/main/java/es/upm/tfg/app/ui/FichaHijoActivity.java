@@ -99,8 +99,10 @@ public class FichaHijoActivity extends Pantalla {
         vista.avatar.setOnClickListener(v -> pedirAvatar());
         vista.vincular.setOnClickListener(v -> modelo.generarCodigo());
         vista.felicitar.setOnClickListener(v -> Felicitar.pedir(this, nombre, texto -> modelo.felicitar(texto,
-                () -> Toast.makeText(this, getString(R.string.felicitacion_enviada, nombre), Toast.LENGTH_SHORT)
-                        .show())));
+                () -> {
+                    Toast.makeText(this, getString(R.string.felicitacion_enviada, nombre), Toast.LENGTH_SHORT).show();
+                    Felicitar.celebrarEnvio(this);
+                })));
         AdaptadorTarjetas progreso = new AdaptadorTarjetas();
         AdaptadorTarjetas mecanicas = new AdaptadorTarjetas();
         vista.progreso.setLayoutManager(new LinearLayoutManager(this));
