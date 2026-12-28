@@ -208,8 +208,8 @@ public class AdultoViewModel extends AndroidViewModel {
     }
 
     /** Manda una felicitación; al llegar, {@code enviada} (p. ej. para avisar y quitar la tarjeta). */
-    void felicitar(long hijoId, String texto, Runnable enviada) {
-        cliente.enviar(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto)),
+    void felicitar(long hijoId, String texto, String motivo, Runnable enviada) {
+        cliente.enviar(cliente.api().felicitar(familiaId, hijoId, new Dto.NuevaFelicitacion(texto, motivo)),
                 new ClienteApi.Resultado<Dto.Felicitacion>() {
                     @Override
                     public void ok(Dto.Felicitacion f) {

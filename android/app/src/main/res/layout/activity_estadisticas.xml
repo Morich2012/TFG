@@ -142,6 +142,7 @@
                     android:nestedScrollingEnabled="false" />
 
                 <TextView
+                    android:id="@+id/titulo_gasta"
                     style="@style/TituloSeccion"
                     android:text="@string/en_que_se_va" />
 

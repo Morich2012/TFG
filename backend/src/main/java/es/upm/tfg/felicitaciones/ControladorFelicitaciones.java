@@ -36,7 +36,8 @@ public class ControladorFelicitaciones {
     @PreAuthorize("hasAnyRole('ADULTO_ADMIN', 'ADULTO')")
     public ResponseEntity<FelicitacionDto> felicitar(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @PathVariable long miembroId, @Valid @RequestBody NuevaFelicitacionDto felicitacion) {
-        FelicitacionDto f = felicitaciones.felicitar(UsuarioActual.de(jwt, familiaId), miembroId, felicitacion.texto());
+        FelicitacionDto f = felicitaciones.felicitar(UsuarioActual.de(jwt, familiaId), miembroId, felicitacion.texto(),
+                felicitacion.motivo());
         return ResponseEntity.created(URI.create("/api/v1/familias/" + familiaId + "/felicitaciones/" + f.id()))
                 .body(f);
     }

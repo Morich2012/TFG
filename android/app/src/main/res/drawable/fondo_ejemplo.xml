@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recuadro del ejemplo de una palabra del diccionario: naranja claro, con borde naranja suave. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/acento_claro" />
+    <stroke android:width="1dp" android:color="#F9C98F" />
+    <corners android:radius="16dp" />
+</shape>

@@ -10,6 +10,12 @@ import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.style.ClickableSpan;
 import android.text.style.ImageSpan;
+import android.text.style.ReplacementSpan;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,18 +29,20 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.List;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.databinding.HojaPalabraBinding;
 import es.upm.tfg.app.datos.Glosario;
 import es.upm.tfg.app.datos.Glosario.Termino;
 
 /**
- * El «?» de las palabras difíciles. {@link #marcar} subraya la primera vez que sale cada palabra
- * del glosario en un texto y le pone un «?» detrás; al tocarla se abre su explicación para niños
- * con un ejemplo en monedas. Fuera de las palabras, el texto sigue dejando pasar los toques a la
+ * El «?» de las palabras difíciles. {@link #marcar} resalta en naranja claro la primera vez que sale
+ * cada palabra del glosario en un texto y le pone un «?» naranja detrás; al tocarla, la ardilla la
+ * explica en una hoja que sube desde abajo, con un ejemplo en bellotas. Fuera de las palabras, el texto sigue dejando pasar los toques a la
  * tarjeta o la fila que lo contiene.
  */
 public final class Ayuda {
@@ -61,8 +69,8 @@ public final class Ayuda {
             s.insert(p.fin, "\u00A0?"); // espacio que no se parte: el «?» no se queda solo en otra línea
             s.setSpan(new ImageSpan(icono(c, vista.getTextSize()), ImageSpan.ALIGN_BASELINE),
                     p.fin + 1, p.fin + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            s.setSpan(new Palabra(p.termino, true), p.inicio, p.fin, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            s.setSpan(new Palabra(p.termino, false), p.fin, p.fin + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new Resalte(c), p.inicio, p.fin, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new Palabra(p.termino), p.inicio, p.fin + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         vista.setLinkTextColor(ContextCompat.getColor(c, R.color.primario));
         vista.setText(s);
@@ -114,16 +122,29 @@ public final class Ayuda {
         }
     }
 
-    /** La explicación de una palabra, con un botón al diccionario entero. */
+    /** La explicación de una palabra, contada por la ardilla, con un botón al diccionario entero. */
     static void mostrar(Context c, Termino t) {
         int[] r = textos(t);
-        new MaterialAlertDialogBuilder(c)
-                .setIcon(icono(c, 24 * c.getResources().getDisplayMetrics().density))
-                .setTitle(c.getString(R.string.glosario_que_es, c.getString(r[0])))
-                .setMessage(c.getString(r[1]) + "\n\n" + ejemplo(c, t))
-                .setPositiveButton(R.string.glosario_entendido, null)
-                .setNeutralButton(R.string.glosario_ver_todas, (d, w) -> abrirDiccionario(c))
-                .show();
+        BottomSheetDialog hoja = new BottomSheetDialog(c);
+        HojaPalabraBinding v = HojaPalabraBinding.inflate(LayoutInflater.from(c));
+        v.ardilla.setImageResource(Ardilla.dibujo());
+        v.palabra.setText(mayuscula(c.getString(r[0])));
+        v.texto.setText(c.getString(r[1]));
+        v.ejemplo.setText(ejemplo(c, t));
+        v.entendido.setOnClickListener(x -> hoja.dismiss());
+        v.diccionario.setVisibility(c instanceof GlosarioActivity ? View.GONE : View.VISIBLE);
+        v.diccionario.setOnClickListener(x -> {
+            hoja.dismiss();
+            abrirDiccionario(c);
+        });
+        hoja.setContentView(v.getRoot());
+        hoja.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        hoja.getBehavior().setSkipCollapsed(true);
+        hoja.show();
+    }
+
+    static String mayuscula(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     /** «Por ejemplo, con 100 monedas…»: el ejemplo está escrito como frase suelta. */
@@ -177,8 +198,7 @@ public final class Ayuda {
     }
 
     private static Drawable icono(Context c, float tamano) {
-        Drawable d = ContextCompat.getDrawable(c, R.drawable.ic_ayuda).mutate();
-        d.setTint(ContextCompat.getColor(c, R.color.primario));
+        Drawable d = ContextCompat.getDrawable(c, R.drawable.ic_ayuda_palabra).mutate();
         int lado = Math.round(tamano * 0.95f);
         d.setBounds(0, 0, lado, lado);
         return d;
@@ -216,14 +236,12 @@ public final class Ayuda {
         return true;
     }
 
-    /** Una palabra marcada (subrayada en azul) o su «?»: las dos abren la explicación. */
+    /** Una palabra marcada y su «?»: abren la explicación (y son un enlace para TalkBack). */
     private static final class Palabra extends ClickableSpan {
         private final Termino termino;
-        private final boolean subrayar;
 
-        Palabra(Termino termino, boolean subrayar) {
+        Palabra(Termino termino) {
             this.termino = termino;
-            this.subrayar = subrayar;
         }
 
         @Override
@@ -233,8 +251,54 @@ public final class Ayuda {
 
         @Override
         public void updateDrawState(@NonNull TextPaint p) {
-            p.setUnderlineText(subrayar);
-            p.setColor(p.linkColor);
+            // Sin subrayado ni color de enlace: la palabra la dibuja Resalte.
+            p.setUnderlineText(false);
+        }
+    }
+
+    /**
+     * La palabra sobre un fondo naranja claro redondeado y en negrita, como las etiquetas de la app.
+     * Una palabra resaltada no se parte entre dos líneas (las del diccionario son cortas).
+     */
+    static final class Resalte extends ReplacementSpan {
+        private final int fondo;
+        private final int tinta;
+        private final float margen;
+        private final float radio;
+
+        Resalte(Context c) {
+            fondo = ContextCompat.getColor(c, R.color.acento_claro);
+            tinta = ContextCompat.getColor(c, R.color.resalte_tinta);
+            float dp = c.getResources().getDisplayMetrics().density;
+            margen = 4 * dp;
+            radio = 8 * dp;
+        }
+
+        private static Paint negrita(Paint p) {
+            Paint n = new Paint(p);
+            n.setTypeface(Typeface.create(p.getTypeface(), Typeface.BOLD));
+            return n;
+        }
+
+        @Override
+        public int getSize(@NonNull Paint p, CharSequence texto, int inicio, int fin, Paint.FontMetricsInt fm) {
+            if (fm != null) {
+                p.getFontMetricsInt(fm);
+            }
+            return Math.round(negrita(p).measureText(texto, inicio, fin) + 2 * margen);
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas, CharSequence texto, int inicio, int fin, float x, int arriba, int y,
+                int abajo, @NonNull Paint p) {
+            Paint n = negrita(p);
+            Paint.FontMetrics fm = n.getFontMetrics();
+            float ancho = n.measureText(texto, inicio, fin) + 2 * margen;
+            n.setColor(fondo);
+            canvas.drawRoundRect(new RectF(x, y + fm.ascent - margen / 2, x + ancho, y + fm.descent + margen / 2),
+                    radio, radio, n);
+            n.setColor(tinta);
+            canvas.drawText(texto, inicio, fin, x + margen, y, n);
         }
     }
 }

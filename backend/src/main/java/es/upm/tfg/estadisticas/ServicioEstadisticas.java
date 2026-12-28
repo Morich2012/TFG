@@ -92,8 +92,12 @@ public class ServicioEstadisticas {
         CalculoEstadisticas.Resultado r = CalculoEstadisticas.calcular(periodos, finales,
                 ((Number) saldo.get("monedero")).longValue(), ((Number) saldo.get("huchas")).longValue(), apuntes);
         Map<Long, CategoriaDto> categorias = categorias(u.familiaId());
-        List<GastoCategoria> gastos = r.gastos().entrySet().stream()
-                .map(e -> new GastoCategoria(e.getKey() == null ? null : categorias.get(e.getKey()), e.getValue()))
+        // Lo que tiene categoría va por categoría; lo demás, por su origen (nunca «sin categoría»).
+        List<GastoCategoria> gastos = java.util.stream.Stream.concat(
+                        r.gastos().entrySet().stream().filter(e -> e.getKey() != null)
+                                .map(e -> new GastoCategoria(categorias.get(e.getKey()), null, e.getValue())),
+                        r.sinCategoria().entrySet().stream()
+                                .map(e -> new GastoCategoria(null, e.getKey(), e.getValue())))
                 .sorted(Comparator.comparingLong(GastoCategoria::total).reversed())
                 .toList();
         return new EstadisticasDto(inicio, fin, agrupacion, r.serie(), r.ingresos(), gastos, r.interes(),

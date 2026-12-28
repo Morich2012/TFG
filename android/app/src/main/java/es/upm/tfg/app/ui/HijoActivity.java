@@ -234,7 +234,7 @@ public class HijoActivity extends AppCompatActivity {
             return;
         }
         Dto.Felicitacion f = lista.get(0);
-        vista.felicitacion.setText(getString(R.string.te_dice, f.autorNombre) + "\n«" + f.texto + "»\n"
+        vista.felicitacion.setText(Textos.quienFelicita(this, f) + "\n«" + f.texto + "»\n"
                 + getString(R.string.felicitacion_toca));
         vista.felicitacion.setVisibility(View.VISIBLE);
         vista.felicitacion.setOnClickListener(v -> modelo.leer(f));

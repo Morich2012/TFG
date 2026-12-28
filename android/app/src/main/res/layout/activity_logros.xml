@@ -43,10 +43,12 @@
                     style="@style/TituloSeccion"
                     android:text="@string/mis_logros" />
 
+                <!-- Rejilla de medallas (AdaptadorLogros); el margen negativo compensa el de cada celda. -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/logros"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="-5dp"
                     android:nestedScrollingEnabled="false" />
 
                 <TextView

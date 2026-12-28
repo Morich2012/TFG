@@ -285,8 +285,17 @@
     <string name="etapa_actual">Etapa %1$d: %2$s</string>
     <string name="mis_logros">Logros</string>
     <string name="logro_conseguido">Conseguido el %1$s</string>
-    <string name="logro_pendiente">Aún no</string>
-    <string name="logro_detalle">%1$s\nEnseña: %2$s</string>
+    <string name="logro_pendiente">Aún no lo tienes</string>
+    <string name="logros_cuenta_titulo">Medallas</string>
+    <string name="logros_cuenta">%1$d de %2$d</string>
+    <string name="logros_cuenta_detalle">Cada medalla te enseña algo del dinero. Las grises aún te faltan: debajo pone cómo conseguirlas.</string>
+    <string name="logro_descripcion_conseguido">Logro conseguido: %1$s. %2$s</string>
+    <string name="logro_descripcion_pendiente">Logro que aún no tienes: %1$s. %2$s</string>
+    <!-- Las áreas de PISA dichas para niños, en las medallas de Mis logros. -->
+    <string name="area_hijo_DT">Ganar y gastar</string>
+    <string name="area_hijo_PG">Ahorrar y planear</string>
+    <string name="area_hijo_RR">Hacer crecer el dinero</string>
+    <string name="area_hijo_PF">Pensar en los demás</string>
     <string name="de_donde_salen_los_puntos">De dónde salen tus puntos</string>
     <string name="sin_puntos_aun">Todavía no hay puntos. Haz tareas y ahorra para ganarlos.</string>
     <string name="mas_puntos">+%1$d</string>
@@ -354,7 +363,14 @@
     <string name="te_dice">%1$s te dice:</string>
     <string name="felicitacion_toca">Toca para guardarla en «Yo».</string>
     <string name="felicitaciones_titulo">Tus felicitaciones</string>
-    <string name="felicitacion_de">%1$s, el %2$s</string>
+    <string name="felicitacion_el">El %1$s</string>
+    <!-- «Has llenado tu hucha «Bici» y Mamá te ha felicitado así:» (el motivo lo escribe la app del adulto). -->
+    <string name="felicitacion_motivo">%1$s y %2$s te ha felicitado así:</string>
+    <string name="motivo_hucha">Has llenado tu hucha «%1$s»</string>
+    <string name="motivo_hucha_sin_nombre">Has llenado una hucha</string>
+    <string name="motivo_reto">Has superado tu reto de la semana</string>
+    <string name="motivo_logro">Has conseguido el logro «%1$s»</string>
+    <string name="motivo_y">" y "</string>
     <string name="momento_titulo">🎉 %1$s lo ha conseguido</string>
     <string name="momento_hucha">Ha llenado su hucha «%1$s».</string>
     <string name="momento_hucha_sin_nombre">Ha llenado una hucha.</string>
@@ -382,13 +398,35 @@
     <string name="grafica_descripcion">Gráfica de saldo: empezaste con %1$s en total y ahora tienes %2$s</string>
     <string name="tasa_ahorro">Tasa de ahorro</string>
     <string name="porcentaje">%1$d %%</string>
-    <string name="tasa_ahorro_explicacion">De cada 10 bellotas que has ganado, no has gastado %1$d.</string>
+    <!-- Mis números del hijo: frases cortas, con «de cada 10» en vez de porcentajes. -->
+    <string name="ahorro_titulo_hijo">Lo que has guardado</string>
+    <string name="de_cada_10">%1$d de cada 10</string>
+    <string name="ahorro_bien">De cada 10 bellotas que has ganado, has guardado %1$d. ¡Muy bien!</string>
+    <string name="ahorro_mas">De cada 10 bellotas que has ganado, has guardado %1$d. ¿Puedes guardar alguna más?</string>
+    <string name="interes_titulo_hijo">Lo que te han dado tus huchas</string>
+    <string name="parte_ganado">%1$d de cada 10 bellotas que has ganado</string>
+    <string name="parte_gastado">%1$d de cada 10 bellotas que has usado</string>
+    <string name="parte_ganado_poco">Menos de 1 de cada 10 bellotas que has ganado</string>
+    <string name="parte_gastado_poco">Menos de 1 de cada 10 bellotas que has usado</string>
+    <string name="en_que_se_va_adulto">En qué las ha usado</string>
+    <!-- Lo que sale sin categoría, por su origen (gastosPorCategoria[].origen). -->
+    <string name="gasto_origen_compra">Compras en la tienda</string>
+    <string name="gasto_origen_transferencia">Enviadas a hermanos</string>
+    <string name="gasto_origen_donacion">Donaciones</string>
+    <string name="gasto_origen_impuesto">Impuestos de la familia</string>
+    <string name="gasto_origen_gasto_comun">Bote común de la familia</string>
+    <string name="gasto_origen_prestamo">Préstamos a hermanos</string>
+    <string name="gasto_origen_devolucion_prestamo">Préstamos devueltos</string>
+    <string name="gasto_origen_ajuste">Las que han quitado tus padres</string>
+    <string name="gasto_origen_ajuste_adulto">Las que han quitado los adultos</string>
+    <string name="gasto_origen_canje">Cambiadas por euros</string>
+    <string name="gasto_origen_servicio">Servicios de hermanos</string>
+    <string name="gasto_origen_otros">Otros gastos</string>
     <string name="interes_generado">Interés ganado</string>
     <string name="interes_generado_explicacion">Lo que te han dado tus huchas por tener el dinero guardado.</string>
-    <string name="de_donde_viene">De dónde viene tu dinero</string>
-    <string name="en_que_se_va">En qué se va</string>
+    <string name="de_donde_viene">De dónde vienen tus bellotas</string>
+    <string name="en_que_se_va">En qué las has usado</string>
     <string name="nada_en_este_tiempo">Nada en este tiempo.</string>
-    <string name="sin_categoria">Sin categoría</string>
     <string name="ingreso_tareas">Tareas</string>
     <string name="ingreso_paga">Paga</string>
     <string name="ingreso_interes">Interés</string>
@@ -785,7 +823,7 @@
 
     <!-- Las mismas pantallas vistas por un adulto (Números, Presupuesto y Retos de un hijo): en tercera persona. -->
     <string name="lo_que_tiene">Lo que tiene</string>
-    <string name="de_donde_viene_adulto">De dónde viene su dinero</string>
+    <string name="de_donde_viene_adulto">De dónde vienen sus bellotas</string>
     <string name="grafica_descripcion_adulto">Gráfica de saldo: empezó con %1$s en total y ahora tiene %2$s</string>
     <string name="tasa_ahorro_explicacion_adulto">De cada 10 bellotas que ha ganado, no ha gastado %1$d.</string>
     <string name="interes_generado_explicacion_adulto">Lo que le han dado sus huchas por tener el dinero guardado.</string>
@@ -1044,11 +1082,12 @@
 
     <!-- Diccionario del dinero (ui/Ayuda, datos/Glosario): explicación para niños y un ejemplo. -->
     <string name="titulo_glosario">Diccionario del dinero</string>
-    <string name="glosario_explicacion">Palabras de dinero explicadas fácil. Por la app, cuando veas una palabra subrayada con un «?», tócala y te dirá qué significa.</string>
     <string name="glosario_ejemplo">Por ejemplo, %1$s</string>
-    <string name="glosario_ver_todas">Ver todas</string>
-    <string name="glosario_entendido">Entendido</string>
-    <string name="glosario_que_es">Qué es «%1$s»</string>
+    <string name="glosario_ver_todas">Ver el diccionario</string>
+    <string name="glosario_entendido">¡Entendido!</string>
+    <string name="glosario_pregunta">¿Qué significa…?</string>
+    <string name="glosario_buscar">Busca una palabra</string>
+    <string name="glosario_sin_resultados">No hay ninguna palabra con «%1$s». Prueba con otra.</string>
     <string name="glosario_interes_compuesto">Interés compuesto</string>
     <string name="glosario_interes_compuesto_texto">El premio también gana premio: cada vez se calcula sobre todo lo que tienes, incluido lo que ya ganaste. Por eso crece cada vez más rápido.</string>
     <string name="glosario_interes_compuesto_ejemplo" formatted="false">Con 100 bellotas al 10&#160;%: primero 110, luego 121, luego 133…</string>

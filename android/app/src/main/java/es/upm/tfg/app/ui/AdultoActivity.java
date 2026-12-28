@@ -237,13 +237,43 @@ public class AdultoActivity extends AppCompatActivity {
             b.secundaria.setText(R.string.felicitale);
             b.secundaria.setContentDescription(getString(R.string.felicitale_a, m.hijo.nombre));
             b.secundaria.setOnClickListener(v -> Felicitar.pedir(this, m.hijo.nombre,
-                    texto -> modelo.felicitar(m.hijo.id, texto, () -> {
+                    texto -> modelo.felicitar(m.hijo.id, texto, motivo(m.momentos), () -> {
                         Toast.makeText(this, getString(R.string.felicitacion_enviada, m.hijo.nombre),
                                 Toast.LENGTH_SHORT).show();
                         modelo.visto(m);
                     })));
             vista.momentos.addView(b.getRoot());
         }
+    }
+
+    /**
+     * Por qué se le felicita, dicho al hijo: «Has llenado tu hucha «Bici» y has superado tu reto de
+     * la semana». Se guarda con la felicitación para que lo vea junto al mensaje (140 caracteres como mucho).
+     */
+    private String motivo(List<Momentos.Momento> momentos) {
+        StringBuilder s = new StringBuilder();
+        for (Momentos.Momento m : momentos) {
+            String frase;
+            switch (m.tipo) {
+                case HUCHA_LLENA:
+                    frase = m.nombre.isEmpty() ? getString(R.string.motivo_hucha_sin_nombre)
+                            : getString(R.string.motivo_hucha, m.nombre);
+                    break;
+                case RETO_SUPERADO:
+                    frase = getString(R.string.motivo_reto);
+                    break;
+                default:
+                    frase = getString(R.string.motivo_logro, m.nombre);
+            }
+            String siguiente = s.length() == 0 ? frase
+                    : s + getString(R.string.motivo_y) + Character.toLowerCase(frase.charAt(0)) + frase.substring(1);
+            if (siguiente.length() > 140) {
+                break;
+            }
+            s.setLength(0);
+            s.append(siguiente);
+        }
+        return s.length() == 0 ? null : s.toString();
     }
 
     private String texto(Momentos.Momento m) {

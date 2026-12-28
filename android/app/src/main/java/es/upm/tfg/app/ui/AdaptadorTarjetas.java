@@ -98,6 +98,8 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.icono.setVisibility(t.icono == null ? View.GONE : View.VISIBLE);
         if (t.icono != null) {
             b.icono.setImageResource(t.icono);
+            b.icono.setImageTintList(t.tinteIcono == null ? null
+                    : android.content.res.ColorStateList.valueOf(ContextCompat.getColor(b.icono.getContext(), t.tinteIcono)));
             b.icono.setBackgroundResource(t.fondoIcono == null ? R.drawable.fondo_icono : t.fondoIcono);
             float dp = b.icono.getResources().getDisplayMetrics().density;
             if (t.fondoIcono == null) {

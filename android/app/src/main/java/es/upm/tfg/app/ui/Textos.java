@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import android.content.Context;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.Dto;
 
 /** Textos con formato que se usan en varias pantallas. */
 final class Textos {
@@ -45,6 +46,12 @@ final class Textos {
     }
 
     /** Nombre para el hijo de cada tipo de ingreso de las estadísticas. */
+    /** «Has llenado tu hucha «Bici» y Mamá te ha felicitado así:», o «Mamá te dice:» si no hay motivo. */
+    static String quienFelicita(Context c, Dto.Felicitacion f) {
+        return f.motivo == null || f.motivo.isEmpty() ? c.getString(R.string.te_dice, f.autorNombre)
+                : c.getString(R.string.felicitacion_motivo, f.motivo, f.autorNombre);
+    }
+
     static String tipoIngreso(Context c, String tipo) {
         return tipoIngreso(c, tipo, false);
     }

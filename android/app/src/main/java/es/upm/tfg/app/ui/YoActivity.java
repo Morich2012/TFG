@@ -177,7 +177,7 @@ public class YoActivity extends AppCompatActivity {
         vista.felicitaciones.setVisibility(lista.isEmpty() ? View.GONE : View.VISIBLE);
         for (Dto.Felicitacion f : lista) {
             Vacio v = new Vacio(this, null);
-            v.setText("«" + f.texto + "»\n" + getString(R.string.felicitacion_de, f.autorNombre, dia(f.creadaEn)));
+            v.setText(Textos.quienFelicita(this, f) + "\n«" + f.texto + "»\n" + getString(R.string.felicitacion_el, dia(f.creadaEn)));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
             p.topMargin = getResources().getDimensionPixelSize(R.dimen.separacion_pequena);
