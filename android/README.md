@@ -434,6 +434,9 @@ app/src/main/java/es/upm/tfg/app/
   - **De dónde salen tus puntos** (Mis logros), resumido por tipo con icono: «Tareas hechas: 6 veces, +30
     puntos», «Medallas conseguidas: 5 medallas, +90 puntos»… El servidor ya no devuelve códigos internos
     (RETO_SUPERADO, PRESUPUESTO_CUMPLIDO) como descripción de los puntos.
+  - **En la familia** (Mis logros, `AdaptadorHitos`): cada logro que alguien tiene, con su medalla y la cara de
+    cada hermano; en color y con un tic quien ya lo tiene, en gris quien aún no («La tienen 1 de 2», «¡La tenéis
+    todos!»). Arriba, «Entre todos tenéis 6 medallas»: sin puntos ni clasificación.
 
 ## Limitaciones conocidas
 
