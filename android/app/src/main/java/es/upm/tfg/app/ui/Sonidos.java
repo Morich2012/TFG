@@ -12,8 +12,9 @@ import es.upm.tfg.app.R;
 
 /**
  * Los sonidos de la app (res/raw, hechos con herramientas/sonidos.py): madera y marimba para lo que
- * se toca, bellotas que caen cuando se mueve dinero, un arpegio para los logros y aplausos para las
- * felicitaciones y los momentos grandes. Solo suenan con el timbre en modo normal (nunca en silencio
+ * se toca, bellotas que caen cuando se mueve dinero, un arpegio para los logros y, para las
+ * felicitaciones y los momentos grandes, una fiesta: cañón de confeti, papelitos cayendo, fanfarria,
+ * aplausos y silbidos. Solo suenan con el timbre en modo normal (nunca en silencio
  * ni en vibración) y si no se han quitado en el menú ⋮ («Sonidos»). Se cargan una vez al abrir la app
  * con un {@link SoundPool}, que es lo que recomienda Android para sonidos cortos que se repiten.
  */
@@ -26,7 +27,7 @@ public final class Sonidos {
     static final int APLAUSO = 4;
 
     private static final int[] ARCHIVOS = {R.raw.toque, R.raw.pop, R.raw.bellota, R.raw.logro, R.raw.aplauso};
-    private static final float[] VOLUMEN = {0.5f, 0.6f, 0.7f, 0.8f, 0.9f};
+    private static final float[] VOLUMEN = {0.5f, 0.6f, 0.7f, 0.8f, 1f};
     /** Como mucho estas bellotas suenan seguidas, para no hacer ruido con una compra grande. */
     private static final int MAXIMO_BELLOTAS = 6;
     private static final String PREFERENCIAS = "ajustes";

@@ -291,6 +291,7 @@ public class AdultoActivity extends Pantalla {
                     texto -> modelo.felicitar(m.hijo.id, texto, motivo(m.momentos), () -> {
                         Toast.makeText(this, getString(R.string.felicitacion_enviada, m.hijo.nombre),
                                 Toast.LENGTH_SHORT).show();
+                        Felicitar.celebrarEnvio(this);
                         modelo.visto(m);
                     })));
             vista.momentos.addView(b.getRoot());

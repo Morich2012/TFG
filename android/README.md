@@ -197,7 +197,7 @@ app/src/main/java/es/upm/tfg/app/
   ardilla, sus números («en 5 semanas, metiendo unas 20 a la semana»), lo que ha aprendido, los
   puntos y lo que se desbloquea; lo pequeño (nivel, reto, logro), con confeti y un diálogo. Graduar
   la celebración evita que todo parezca igual de importante. Los momentos grandes y las
-  felicitaciones suenan con fanfarria y aplausos, y los pequeños con un arpegio (ver «Sonidos»).
+  felicitaciones suenan con confeti, fanfarria, aplausos y silbidos, y los pequeños con un arpegio (ver «Sonidos»).
   Si las animaciones del sistema están desactivadas, no cae confeti. La primera vez en un móvil
   solo guarda la foto, para no celebrar todo de golpe; las fotos de versiones anteriores se leen.
 - **Para celebrar, en el inicio del adulto** (iteración 4): una tarjeta por hijo con sus huchas
@@ -484,8 +484,10 @@ app/src/main/java/es/upm/tfg/app/
   `Pantalla`, la base de todas las actividades, al levantar el dedo sobre ellos, sin tocar cada botón); bellotas
   que caen al comprar, aportar, transferir, al llegar al tarro al marcar una tarea, al crecer el monedero y al
   tocar tarros y montones; nota al tocar la ardilla, las reacciones y los iconos de tareas; arpegio en logros,
-  niveles, lecciones y vídeos acertados; fanfarria con aplausos en las felicitaciones, la megahucha llena y las
-  celebraciones grandes. Solo suenan con el timbre en modo normal y con «Sonidos» marcado en el menú ⋮.
+  niveles, lecciones y vídeos acertados; en las felicitaciones, la megahucha llena y las celebraciones grandes,
+  una fiesta de 2,8 s que va con el confeti de la pantalla: el «pum» de un cañón de confeti, los papelitos
+  cayendo, la fanfarria, aplausos fuertes y dos silbidos de alegría (con una compresión suave para que el
+  golpe del principio no apague lo demás). El adulto también la oye, con confeti, al enviar una felicitación. Solo suenan con el timbre en modo normal y con «Sonidos» marcado en el menú ⋮.
 - **Todo responde al tocarlo:** los botones, los chips y las filas de accesos se hunden un poco al pulsarlos y
   vuelven con un rebote (`animator/pulsar.xml` y `pulsar_suave.xml`, puestos en los estilos del tema: `Boton.*`,
   `Pastilla`, `FilaAcceso`, `Tarjeta`); como es un `stateListAnimator`, Android lo quita solo si el móvil tiene las
