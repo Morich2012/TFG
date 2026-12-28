@@ -153,6 +153,7 @@ public class HijoActivity extends AppCompatActivity {
     private void pintarProgreso(HijoViewModel.Estado e) {
         Dto.Progreso p = e.progreso;
         BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
+            BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
         int etapa = e.etapa();
         vista.ardilla.setImageResource(Ardilla.dibujo(etapa));
         vista.ardillaConsejo.setImageResource(Ardilla.dibujo(etapa));

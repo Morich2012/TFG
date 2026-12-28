@@ -448,6 +448,8 @@ app/src/main/java/es/upm/tfg/app/
     mismo los de las semanas siguientes («empieza el lunes 4/1») y «Ver menos» los recoge. Los propuestos se
     aceptan desde la tarjeta. Junto a «Tus retos», «Historial» despliega los pasados con la misma tarjeta en
     otro tono (verde oscuro si se consiguió, gris pizarra si no).
+  - Retos por aceptar: círculo naranja con su número sobre la pestaña Tareas (en todas las pestañas,
+    `BarraHijo.avisarRetos`) y en «Ver N retos más» si entre los que no se ven hay alguno por aceptar.
   - Huchas: menos texto (el interés en una línea) y bloquear en su propio botón con candado; el diálogo explica
     «¿Por qué merece la pena?». Tocar la hucha solo cambia su nombre o su meta.
 

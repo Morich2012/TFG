@@ -119,13 +119,35 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mas_retos"
-                    style="@style/Widget.Material3.Button.TonalButton.Icon"
+                <!-- «Ver N retos más», con un círculo naranja si entre los que no se ven hay retos por aceptar. -->
+                <FrameLayout
+                    android:id="@+id/caja_mas_retos"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    app:icon="@drawable/ic_reto" />
+                    android:visibility="gone">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/mas_retos"
+                        style="@style/Widget.Material3.Button.TonalButton.Icon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:icon="@drawable/ic_reto" />
+
+                    <TextView
+                        android:id="@+id/aviso_mas_retos"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="18dp"
+                        android:background="@drawable/fondo_aviso"
+                        android:elevation="4dp"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textColor="@android:color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
 
                 <LinearLayout
                     android:id="@+id/historial"

@@ -74,6 +74,7 @@ public class YoActivity extends AppCompatActivity {
             }
             vista.refrescar.setRefreshing(e.cargando);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
+            BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
             pintar(e);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
