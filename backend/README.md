@@ -536,6 +536,26 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   una donación, un impuesto, un ajuste...) se agrupa por su origen, el tipo de movimiento
   (`gastosPorCategoria[].origen`), y la app le pone nombre e icono. Los totales y el presupuesto no cambian.
 
+## El Clan: muro y megahucha (V25)
+
+- **Muro de la familia** (`mensaje_muro`, `reaccion_muro`, paquete `clan`). Todos los miembros escriben mensajes de
+  hasta 140 caracteres y reaccionan con uno de cuatro emojis fijos (`APLAUSO`, `CORAZON`, `RISA`, `FUERZA`; uno por
+  persona, `PUT`/`DELETE /muro/{mensajeId}/reacciones/{miembroId}`, solo el propio: otro id es 404). Además hay avisos
+  automáticos: `LOGRO` lo escribe un disparador al insertar en `logro_miembro`, y `APORTACION` y `MEGAHUCHA_LLENA`
+  los escribe `ServicioMegahucha`. Se listan los de los últimos 90 días (máximo 100), ordenados por id: el
+  disparador usa la hora de la transacción y la app la del reloj, y por hora el logro saldría detrás.
+- **Privacidad del menor.** Es el único texto libre que escribe un hijo, y se decidió así a propósito: no sale de
+  la familia (`ComprobadorFamilia`, 404 a otra familia), un adulto puede borrar cualquier mensaje y el autor solo
+  los suyos (403 a un hermano), se borra solo a los 90 días (tarea a las 3:50) y con la baja del miembro desaparece
+  todo lo que escribió (`ON DELETE CASCADE` y el oyente de la baja). No se guardan fotos ni enlaces.
+- **Megahucha** (`megahucha`, una por familia, y una cuenta `MEGAHUCHA` sin titular que no sale en `/cuentas`).
+  Un adulto la crea o la cambia (`PUT /megahucha`; la meta nueva tiene que superar lo que ya hay). Cada hijo aporta
+  desde su monedero (`POST /megahucha/aportaciones`, movimiento `APORTACION_COMUN`, con `Idempotency-Key`; sin
+  saldo, 409 `SALDO_INSUFICIENTE`). Al llegar a la meta se guarda `llena_en`, se avisa en el muro y todos los que
+  aportaron ganan el logro `EN_EQUIPO`; llena ya no admite más (409). Un adulto la usa (`POST /megahucha/usos`,
+  movimiento `USO_COMUN` al banco): se cierra y se puede empezar otra. Educa en el ahorro con un objetivo compartido:
+  cada uno pone lo que puede y entre todos se llega antes.
+
 ## Personalización (RF-42)
 
 - **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno

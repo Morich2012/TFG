@@ -173,6 +173,37 @@ public interface Api {
     Call<Dto.Bote> gastarBote(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
             @Body Dto.GastoBote gasto);
 
+    // ---- Clan: muro y megahucha
+    @GET("familias/{familiaId}/muro")
+    Call<List<Dto.MensajeMuro>> listarMuro(@Path("familiaId") long familiaId);
+
+    @POST("familias/{familiaId}/muro")
+    Call<Dto.MensajeMuro> escribirMuro(@Path("familiaId") long familiaId, @Body Dto.NuevoMensajeMuro mensaje);
+
+    @DELETE("familias/{familiaId}/muro/{mensajeId}")
+    Call<Void> borrarMensajeMuro(@Path("familiaId") long familiaId, @Path("mensajeId") long mensajeId);
+
+    @PUT("familias/{familiaId}/muro/{mensajeId}/reacciones/{miembroId}")
+    Call<Dto.MensajeMuro> reaccionarMuro(@Path("familiaId") long familiaId, @Path("mensajeId") long mensajeId,
+            @Path("miembroId") long miembroId, @Body Dto.ReaccionMuro reaccion);
+
+    @DELETE("familias/{familiaId}/muro/{mensajeId}/reacciones/{miembroId}")
+    Call<Dto.MensajeMuro> quitarReaccionMuro(@Path("familiaId") long familiaId, @Path("mensajeId") long mensajeId,
+            @Path("miembroId") long miembroId);
+
+    @GET("familias/{familiaId}/megahucha")
+    Call<Dto.Megahucha> obtenerMegahucha(@Path("familiaId") long familiaId);
+
+    @PUT("familias/{familiaId}/megahucha")
+    Call<Dto.Megahucha> configurarMegahucha(@Path("familiaId") long familiaId, @Body Dto.ConfigMegahucha config);
+
+    @POST("familias/{familiaId}/megahucha/aportaciones")
+    Call<Dto.Megahucha> aportarMegahucha(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave,
+            @Body Dto.AportacionMegahucha aportacion);
+
+    @POST("familias/{familiaId}/megahucha/usos")
+    Call<Dto.Megahucha> usarMegahucha(@Path("familiaId") long familiaId, @Header("Idempotency-Key") String clave);
+
     // ---- Aprende
 
     @GET("familias/{familiaId}/videos")

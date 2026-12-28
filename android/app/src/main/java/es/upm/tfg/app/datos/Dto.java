@@ -1,6 +1,7 @@
 package es.upm.tfg.app.datos;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -616,6 +617,90 @@ public final class Dto {
         /** ENTRADA o SALIDA respecto a la cuenta consultada en el historial. */
         public String sentido;
         public String creadoEn;
+    }
+
+    /**
+     * Esquema MensajeMuro: un mensaje del muro del Clan (MENSAJE, con texto) o un aviso automático
+     * (LOGRO, APORTACION, MEGAHUCHA_LLENA), con sus reacciones.
+     */
+    public static class MensajeMuro {
+        public long id;
+        public String tipo;
+        public long autorId;
+        public String autorNombre;
+        public String autorAvatar;
+        public String texto;
+        public String logroCodigo;
+        public String logroNombre;
+        public Long cantidad;
+        public String creadoEn;
+        public Map<String, Integer> reacciones = new HashMap<>();
+        public String miReaccion;
+        public boolean puedoBorrar;
+
+        public int reacciones(String emoji) {
+            Integer n = reacciones == null ? null : reacciones.get(emoji);
+            return n == null ? 0 : n;
+        }
+    }
+
+    public static class NuevoMensajeMuro {
+        public final String texto;
+
+        public NuevoMensajeMuro(String texto) {
+            this.texto = texto;
+        }
+    }
+
+    public static class ReaccionMuro {
+        public final String emoji;
+
+        public ReaccionMuro(String emoji) {
+            this.emoji = emoji;
+        }
+    }
+
+    /** Esquema Megahucha: la meta común de la familia y lo que ha puesto cada uno. */
+    public static class Megahucha {
+        public boolean existe;
+        public String nombre;
+        public long meta;
+        public long saldo;
+        public String llenaEn;
+        public List<AportacionMiembro> aportaciones = new ArrayList<>();
+
+        public boolean llena() {
+            return llenaEn != null;
+        }
+
+        public int porcentaje() {
+            return meta <= 0 ? 0 : (int) Math.min(100, saldo * 100 / meta);
+        }
+    }
+
+    /** Lo que ha puesto un miembro en la megahucha. */
+    public static class AportacionMiembro {
+        public long miembroId;
+        public String nombre;
+        public long total;
+    }
+
+    public static class ConfigMegahucha {
+        public final String nombre;
+        public final long meta;
+
+        public ConfigMegahucha(String nombre, long meta) {
+            this.nombre = nombre;
+            this.meta = meta;
+        }
+    }
+
+    public static class AportacionMegahucha {
+        public final long cantidad;
+
+        public AportacionMegahucha(long cantidad) {
+            this.cantidad = cantidad;
+        }
     }
 
     /** Esquema Felicitacion: un mensaje corto de un adulto a un hijo. */

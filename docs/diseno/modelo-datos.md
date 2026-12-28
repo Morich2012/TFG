@@ -225,3 +225,21 @@ Reglas de cálculo nuevas:
 | Impuesto | `floor(pago × porcentaje / 100)`, con porcentaje de 0 a 50, en la misma transacción que el pago de la tarea |
 | Préstamo | Intereses en monedas, como mucho la mitad de lo prestado (`prestamo_intereses_max`); plazo de 1 a 60 días. En la fecha se cobra todo o nada; si no hay saldo queda `VENCIDO` y se reintenta cada hora |
 | Suscripción | Se cobra cada lunes; 52 semanas al año y `round(semanal × 52 / 12)` al mes. Sin saldo o sin existencias se pausa (no hay deudas) |
+
+## 7. Ampliaciones de diciembre (V21 a V25)
+
+Borrador. Mismo criterio que la sección 6: cada mecánica trae su migración y el núcleo solo cambia en
+los `CHECK` de tipos y en `movimiento_aplicar_saldos()`.
+
+| Migración | Mecánica | Tablas y columnas | Cambio en el núcleo |
+|---|---|---|---|
+| V21 | Aprende | `video`, `visualizacion`, `video_oculto`, `video_recomendado`, `tarea.video_id` | Ninguno |
+| V22 | Personalización | `adorno`, columnas de apariencia en `miembro` | Ninguno |
+| V23 | Bellotas como moneda | `familia.nombre_moneda` por defecto «bellotas» | Ninguno |
+| V24 | Motivo de la felicitación | `felicitacion.motivo` | Ninguno |
+| V25 | El Clan | `megahucha`, `mensaje_muro`, `reaccion_muro`; disparador `logro_miembro_muro`; logro `EN_EQUIPO` | Tipo de cuenta `MEGAHUCHA` (de la familia, sin titular); movimientos `APORTACION_COMUN` (monedero → megahucha) y `USO_COMUN` (megahucha → banco) |
+
+Diferencias con lo previsto en la sección 5 para el Clan: en lugar de `evento_muro`, `mensaje` y
+`participacion` hay una sola tabla `mensaje_muro` (mensajes y avisos automáticos, con su `tipo`) y las
+reacciones en `reaccion_muro`; lo que ha puesto cada uno se calcula de los movimientos
+`APORTACION_COMUN`, sin tabla aparte. Los mensajes caducan a los 90 días.
