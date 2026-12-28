@@ -210,6 +210,7 @@ public class HijoActivity extends AppCompatActivity {
             ItemHuchaInicioBinding f = ItemHuchaInicioBinding.inflate(getLayoutInflater(), vista.huchasFila, false);
             int lleno = Consejos.porcentaje(h);
             f.tarro.poner(lleno, h.bloqueadaHasta != null);
+            f.tarro.setOnClickListener(v -> f.tarro.agitar());
             f.nombre.setText(h.nombre);
             boolean conMeta = h.meta != null && h.meta > 0;
             f.cuanto.setText(conMeta ? getString(R.string.de_meta, h.saldo, h.meta) : String.valueOf(h.saldo));

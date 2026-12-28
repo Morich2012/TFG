@@ -36,6 +36,9 @@ public class Tarro extends View {
     private float dibujado = -1;
     private boolean bloqueado;
     private ValueAnimator animacion;
+    /** 0-1 mientras las bellotas botan al tocar el tarro; -1 si están quietas. */
+    private float bote = -1;
+    private ValueAnimator botando;
 
     public Tarro(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -90,6 +93,36 @@ public class Tarro extends View {
         super.onDetachedFromWindow();
     }
 
+    /** Al tocarlo: las bellotas de dentro botan en ola y el tarro se aplasta un poco y rebota. */
+    void agitar() {
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            return;
+        }
+        if (botando != null) {
+            botando.cancel();
+        }
+        botando = ValueAnimator.ofFloat(0f, 1f);
+        botando.setDuration(900);
+        botando.addUpdateListener(x -> {
+            bote = (float) x.getAnimatedValue();
+            invalidate();
+        });
+        botando.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator a) {
+                bote = -1;
+                invalidate();
+            }
+        });
+        botando.start();
+        setPivotX(getWidth() / 2f);
+        setPivotY(getHeight());
+        animate().cancel();
+        animate().scaleX(1.06f).scaleY(0.94f).setDuration(100).withEndAction(() ->
+                animate().scaleX(1f).scaleY(1f).setDuration(380)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start()).start();
+    }
+
     @Override
     protected void onMeasure(int anchoSpec, int altoSpec) {
         // Mantiene la proporción del dibujo a partir del ancho.
@@ -116,7 +149,17 @@ public class Tarro extends View {
             int fila = 0;
             for (float y = 118; y > arriba + 6; y -= 20, fila++) {
                 for (int i = 0; i < 5; i++) {
-                    bellota.dibujar(canvas, 22 + i * 19 + (fila % 2 == 1 ? 9 : 0), y, .85f, 0);
+                    float dy = 0;
+                    float giro = 0;
+                    if (bote >= 0) {
+                        // Una ola: botan de izquierda a derecha y de abajo arriba, una detrás de otra.
+                        float q = (bote - i * 0.07f - fila * 0.05f) / 0.5f;
+                        if (q > 0 && q < 1) {
+                            dy = -(float) Math.sin(Math.PI * q) * 9;
+                            giro = (float) Math.sin(Math.PI * 2 * q) * 14;
+                        }
+                    }
+                    bellota.dibujar(canvas, 22 + i * 19 + (fila % 2 == 1 ? 9 : 0), y + dy, .85f, giro);
                 }
             }
         }

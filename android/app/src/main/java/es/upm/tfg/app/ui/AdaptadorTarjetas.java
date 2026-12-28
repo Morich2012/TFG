@@ -92,8 +92,14 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         if (t.tarro != null) {
             b.tarro.poner(t.tarro, t.tarroBloqueado);
             b.tarro.setContentDescription(t.tarroDescripcion);
-            b.tarro.setClickable(t.alTocarTarro != null);
-            b.tarro.setOnClickListener(t.alTocarTarro == null ? null : x -> ejecutar(v, c -> c.alTocarTarro));
+            // Al tocarlo, las bellotas botan; si además abre algo (el simulador), espera a verlo.
+            b.tarro.setClickable(true);
+            b.tarro.setOnClickListener(x -> {
+                b.tarro.agitar();
+                if (t.alTocarTarro != null) {
+                    x.postDelayed(() -> ejecutar(v, c -> c.alTocarTarro), android.animation.ValueAnimator.areAnimatorsEnabled() ? 450 : 0);
+                }
+            });
         }
         b.icono.setVisibility(t.icono == null ? View.GONE : View.VISIBLE);
         if (t.icono != null) {

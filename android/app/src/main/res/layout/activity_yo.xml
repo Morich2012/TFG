@@ -34,24 +34,34 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/fondo_cabecera"
+                    android:clipChildren="false"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
                     android:paddingHorizontal="24dp"
                     android:paddingBottom="20dp">
 
-                    <!-- La ardilla con el marco y el emblema que haya elegido (Personalizar). -->
+                    <!-- La ardilla con el marco y el emblema que haya elegido (Personalizar). El círculo es
+                         del marco, no de la ardilla, para que al saltar se mueva solo ella. -->
                     <FrameLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false">
 
-                        <ImageView
-                            android:id="@+id/ardilla"
+                        <FrameLayout
+                            android:id="@+id/marco_ardilla"
                             android:layout_width="160dp"
                             android:layout_height="160dp"
                             android:background="@drawable/fondo_ardilla"
-                            android:contentDescription="@string/tu_ardilla_sin_etapa"
-                            android:padding="12dp"
-                            android:src="@drawable/ardilla_1" />
+                            android:clipChildren="false">
+
+                            <ImageView
+                                android:id="@+id/ardilla"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="@string/tu_ardilla_sin_etapa"
+                                android:padding="12dp"
+                                android:src="@drawable/ardilla_1" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/emblema"

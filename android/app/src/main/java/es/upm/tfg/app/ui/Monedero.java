@@ -29,6 +29,7 @@ final class Monedero {
         Context c = v.getRoot().getContext();
         int etapa = Monton.etapa(saldo);
         v.monton.setImageResource(Monton.dibujo(etapa));
+        v.monton.setOnClickListener(x -> SaltanBellotas.desde(x));
         v.saldo.setText(Textos.monedas(c, saldo));
         String euros = euros(c, saldo, monedasPorEuro);
         v.saldoEuros.setText(euros);
