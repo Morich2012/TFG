@@ -8,14 +8,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.animation.OvershootInterpolator;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -122,37 +120,15 @@ public class HijoActivity extends AppCompatActivity {
         modelo.cargar();
     }
 
-    /**
-     * El monedero en pequeño, en la cabecera: el árbol, las bellotas y su valor en euros. Si el árbol
-     * ha pasado a una etapa nueva desde la última vez que lo vio, da un saltito (si gasta, cambia sin más).
-     */
+    /** Las bellotas del monedero en la cabecera: el número y el logo de la bellota. */
     private void pintarMonedero(HijoViewModel.Estado e) {
         if (e.saldo == null) {
             vista.saldo.setText("—");
-            vista.saldoEuros.setVisibility(View.GONE);
             vista.monedero.setContentDescription(null);
             return;
         }
-        int etapa = Arbol.etapa(e.saldo);
-        String euros = Monedero.euros(this, e.saldo, e.monedasPorEuro);
-        vista.arbol.setImageResource(Arbol.dibujo(etapa));
         vista.saldo.setText(Textos.numero(e.saldo));
-        vista.saldoEuros.setText(euros);
-        vista.saldoEuros.setVisibility(euros == null ? View.GONE : View.VISIBLE);
-        vista.monedero.setContentDescription(Monedero.descripcion(this, e.saldo, euros));
-
-        String clave = "arbol-" + claveMiembro;
-        int antes = preferencias.getInt(clave, 0);
-        preferencias.edit().putInt(clave, etapa).apply();
-        if (antes > 0 && etapa > antes) {
-            vista.monedero.announceForAccessibility(getString(R.string.arbol_crecio));
-            if (ValueAnimator.areAnimatorsEnabled()) {
-                vista.arbol.setScaleX(0.5f);
-                vista.arbol.setScaleY(0.5f);
-                vista.arbol.animate().scaleX(1f).scaleY(1f).setDuration(700)
-                        .setInterpolator(new OvershootInterpolator(2.5f)).start();
-            }
-        }
+        vista.monedero.setContentDescription(Monedero.descripcion(this, e.saldo, null));
     }
 
     /** «Tu paga: 100 monedas el lunes 15/12 (30 irán a tu hucha)». */

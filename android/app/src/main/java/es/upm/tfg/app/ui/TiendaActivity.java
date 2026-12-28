@@ -65,7 +65,8 @@ public class TiendaActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
-            Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro);
+            Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro,
+                    !e.cargando && e.error == null ? modelo.familiaId + "-" + modelo.miembroId : null);
             recompensas.submitList(tarjetasRecompensas(e));
             compras.submitList(tarjetasCompras(e));
             boolean listo = !e.cargando && e.error == null;

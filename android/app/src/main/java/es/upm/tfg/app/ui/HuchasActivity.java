@@ -68,7 +68,8 @@ public class HuchasActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
-            Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro);
+            Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro,
+                    !e.cargando && e.error == null ? modelo.familiaId + "-" + modelo.miembroId : null);
             Ayuda.marcar(vista.interes, textoInteres(e));
             huchas.submitList(tarjetas(e), () -> bajarHastaLaNueva(e));
             vista.sinHuchas.setVisibility(!e.cargando && e.error == null && e.huchas.isEmpty() ? View.VISIBLE : View.GONE);
