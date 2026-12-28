@@ -59,8 +59,8 @@ public class ServicioDonaciones {
         }
         int mpe = cambio.monedasPorEuro(u.familiaId());
         if (!TipoDeCambio.centimosExactos(cantidad, mpe)) {
-            throw ErrorApi.datosInvalidos("Con " + mpe + " monedas por euro, " + cantidad
-                    + " monedas no dan céntimos exactos; prueba con " + TipoDeCambio.cantidadValidaCercana(cantidad, mpe));
+            throw ErrorApi.datosInvalidos("Con " + mpe + " bellotas por euro, " + cantidad
+                    + " bellotas no dan céntimos exactos; prueba con " + TipoDeCambio.cantidadValidaCercana(cantidad, mpe));
         }
         long id = jdbc.sql("SELECT nextval(pg_get_serial_sequence('donacion', 'id'))").query(Long.class).single();
         Movimiento m = libro.registrar(NuevoMovimiento.de(u.familiaId(), h.getId(), libro.banco(u.familiaId()), cantidad,

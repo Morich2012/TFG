@@ -19,7 +19,7 @@ public class Familia {
 
     private String nombre;
 
-    private String nombreMoneda = "monedas";
+    private String nombreMoneda = "bellotas";
 
     /** Cuántas monedas equivalen a 1 euro (RF-35). */
     private Integer monedasPorEuro = 10;

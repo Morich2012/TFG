@@ -40,7 +40,7 @@ class AvisosTest extends PruebaIntegracion {
                 "{\"resultado\":\"APROBADA\"}"))).andExpect(status().isCreated());
         mvc.perform(con(lucia, get(fam(lucia) + "/avisos").param("desde", desde)))
                 .andExpect(jsonPath("$[0].tipo").value("DINERO"))
-                .andExpect(jsonPath("$[0].titulo").value("Te han llegado 10 monedas"))
+                .andExpect(jsonPath("$[0].titulo").value("Te han llegado 10 bellotas"))
                 .andExpect(jsonPath("$[0].texto").value("Poner la mesa"));
         // Ya revisada: el adulto no tiene nada pendiente.
         mvc.perform(con(adulto, get(fam(adulto) + "/avisos").param("desde", desde))).andExpect(jsonPath("$.length()").value(0));

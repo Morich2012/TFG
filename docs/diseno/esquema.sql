@@ -42,7 +42,7 @@ CREATE DOMAIN periodicidad AS VARCHAR(10)
 CREATE TABLE familia (
     id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre                  VARCHAR(60)  NOT NULL,
-    nombre_moneda           VARCHAR(30)  NOT NULL DEFAULT 'monedas',
+    nombre_moneda           VARCHAR(30)  NOT NULL DEFAULT 'bellotas',  -- 'monedas' hasta V23
     -- Cuántas monedas equivalen a 1 euro (RF-35). Ej.: 10 -> 10 monedas = 1 €.
     monedas_por_euro        INTEGER      NOT NULL DEFAULT 10 CHECK (monedas_por_euro > 0),
     -- Zona IANA en la que empiezan el día, la semana y el mes de la familia.

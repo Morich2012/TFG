@@ -36,7 +36,7 @@ public record RecompensaPeticion(
         return (packUnidades == null) == (packPrecio == null);
     }
 
-    @AssertTrue(message = "indica el precio en monedas o en euros, pero no los dos")
+    @AssertTrue(message = "indica el precio en bellotas o en euros, pero no los dos")
     public boolean isUnSoloPrecio() {
         return (precio == null) != (precioEuros == null);
     }

@@ -22,6 +22,7 @@ public final class Glosario {
         PORCENTAJE("porcentajes?|por ciento"),
         AHORRAR("ahorr(?:ar|o|os|as|a|amos|ando|ado|ada)"),
         PAGA("(?:la|tu|su|una|cada|próxima|siguiente) pagas?|paga semanal"),
+        MONEDA("monedas?"),
         MONEDERO("monederos?"),
         META("metas?"),
         HUCHA_BLOQUEADA("huchas? bloqueadas?|bloquear(?:la)?"),

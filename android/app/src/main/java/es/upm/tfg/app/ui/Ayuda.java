@@ -147,6 +147,7 @@ public final class Ayuda {
             case PORCENTAJE: return new int[]{R.string.glosario_porcentaje, R.string.glosario_porcentaje_texto, R.string.glosario_porcentaje_ejemplo};
             case AHORRAR: return new int[]{R.string.glosario_ahorrar, R.string.glosario_ahorrar_texto, R.string.glosario_ahorrar_ejemplo};
             case PAGA: return new int[]{R.string.glosario_paga, R.string.glosario_paga_texto, R.string.glosario_paga_ejemplo};
+            case MONEDA: return new int[]{R.string.glosario_moneda, R.string.glosario_moneda_texto, R.string.glosario_moneda_ejemplo};
             case MONEDERO: return new int[]{R.string.glosario_monedero, R.string.glosario_monedero_texto, R.string.glosario_monedero_ejemplo};
             case META: return new int[]{R.string.glosario_meta, R.string.glosario_meta_texto, R.string.glosario_meta_ejemplo};
             case HUCHA_BLOQUEADA: return new int[]{R.string.glosario_hucha_bloqueada, R.string.glosario_hucha_bloqueada_texto, R.string.glosario_hucha_bloqueada_ejemplo};

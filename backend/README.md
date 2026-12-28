@@ -516,6 +516,16 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   marque sin verlo.
 - **Privacidad.** El servidor solo guarda ids de YouTube; la app los reproduce con `youtube-nocookie.com`.
 
+## Bellotas (V23)
+
+- **La moneda de la app es la bellota.** La ardilla es la protagonista y las huchas son tarros de bellotas,
+  así que los textos que ve la familia dicen «bellotas» (mensajes de error, conceptos, retos, avisos). V23 cambia
+  el valor por defecto de `familia.nombre_moneda` y los textos ya guardados (logros y preguntas de los
+  cuestionarios) con `regexp_replace` y límites de palabra (`\m`, `\M`), para no tocar «monedero». Las columnas
+  y la API siguen hablando de monedas (`monedasPorEuro`, precio en monedas): es la unidad de cuenta del diseño
+  y cambiarla rompería el contrato sin ganar nada. Los vídeos del catálogo no cambian: allí las monedas y los
+  billetes son el dinero de verdad.
+
 ## Personalización (RF-42)
 
 - **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno

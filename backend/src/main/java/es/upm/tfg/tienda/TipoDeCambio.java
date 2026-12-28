@@ -30,8 +30,8 @@ public class TipoDeCambio {
     static long aMonedas(BigDecimal euros, int monedasPorEuro) {
         BigDecimal monedas = euros.multiply(BigDecimal.valueOf(monedasPorEuro)).stripTrailingZeros();
         if (monedas.scale() > 0) {
-            throw ErrorApi.datosInvalidos("Con " + monedasPorEuro + " monedas por euro, " + euros.toPlainString()
-                    + " € no son monedas exactas");
+            throw ErrorApi.datosInvalidos("Con " + monedasPorEuro + " bellotas por euro, " + euros.toPlainString()
+                    + " € no son bellotas exactas");
         }
         return monedas.longValueExact();
     }

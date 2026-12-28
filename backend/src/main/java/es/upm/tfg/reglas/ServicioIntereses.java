@@ -194,7 +194,7 @@ public class ServicioIntereses {
             return false;
         }
         String concepto = "Interés " + (r.modalidad() == Modalidad.SIMPLE ? "simple " : "compuesto ")
-                + porcentaje(r.tipoPb()) + " % sobre " + baseCalculo + " monedas ("
+                + porcentaje(r.tipoPb()) + " % sobre " + baseCalculo + " bellotas ("
                 + (r.periodicidad() == PeriodicidadRegla.SEMANAL ? "semana del " : "mes del ") + periodo.format(DIA) + ")";
         Movimiento m = libro.registrar(NuevoMovimiento.de(familiaId, libro.banco(familiaId), hucha, interes,
                 TipoMovimiento.INTERES, concepto, null).originadoPor(ORIGEN, liquidacion));

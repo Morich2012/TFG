@@ -49,7 +49,7 @@ public class ServicioAvisos {
 
     private void avisosHijo(long f, long yo, OffsetDateTime desde, List<AvisoDto> lista) {
         consulta(lista, """
-                SELECT 'mov' || m.id, 'DINERO', 'Te han llegado ' || m.cantidad || CASE WHEN m.cantidad = 1 THEN ' moneda' ELSE ' monedas' END,
+                SELECT 'mov' || m.id, 'DINERO', 'Te han llegado ' || m.cantidad || CASE WHEN m.cantidad = 1 THEN ' bellota' ELSE ' bellotas' END,
                        m.concepto, m.creado_en
                   FROM movimiento m JOIN cuenta c ON c.id = m.cuenta_destino_id
                  WHERE m.familia_id = :f AND c.titular_id = :yo AND m.creado_en > :desde
@@ -69,7 +69,7 @@ public class ServicioAvisos {
                 f, yo, desde);
         consulta(lista, """
                 SELECT 'prestamo' || p.id, 'PRESTAMO_PEDIDO', m.nombre || ' te pide un préstamo',
-                       p.cantidad || ' monedas, y te devolverá ' || (p.cantidad + p.intereses) || '.', p.creado_en
+                       p.cantidad || ' bellotas, y te devolverá ' || (p.cantidad + p.intereses) || '.', p.creado_en
                   FROM prestamo p JOIN miembro m ON m.id = p.prestatario_id
                  WHERE p.familia_id = :f AND p.prestamista_id = :yo AND p.estado = 'PROPUESTO' AND p.creado_en > :desde""",
                 f, yo, desde);
@@ -92,13 +92,13 @@ public class ServicioAvisos {
                   FROM compra c JOIN recompensa r ON r.id = c.recompensa_id JOIN miembro m ON m.id = c.hijo_id
                  WHERE c.familia_id = :f AND c.estado = 'PEDIDA' AND c.pedida_en > :desde""", f, null, desde);
         consulta(lista, """
-                SELECT 'aceptado' || p.id, 'PRESTAMO_ACEPTADO', b.nombre || ' presta ' || p.cantidad || ' monedas a ' || a.nombre,
+                SELECT 'aceptado' || p.id, 'PRESTAMO_ACEPTADO', b.nombre || ' presta ' || p.cantidad || ' bellotas a ' || a.nombre,
                        'Falta tu aprobación.', p.aceptado_en
                   FROM prestamo p JOIN miembro a ON a.id = p.prestatario_id JOIN miembro b ON b.id = p.prestamista_id
                  WHERE p.familia_id = :f AND p.estado = 'ACEPTADO' AND p.aceptado_en > :desde""", f, null, desde);
         consulta(lista, """
                 SELECT 'adelanto' || ad.id, 'ADELANTO_PEDIDO', m.nombre || ' pide un adelanto de la paga',
-                       ad.cantidad || ' monedas. Falta tu respuesta.', ad.creado_en
+                       ad.cantidad || ' bellotas. Falta tu respuesta.', ad.creado_en
                   FROM adelanto_paga ad JOIN miembro m ON m.id = ad.hijo_id
                  WHERE ad.familia_id = :f AND ad.estado = 'PEDIDO' AND ad.creado_en > :desde""", f, null, desde);
         consulta(lista, """

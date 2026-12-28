@@ -84,6 +84,6 @@ public class ServicioLibro {
 
     static ErrorApi saldoInsuficiente(long falta) {
         return new ErrorApi(CodigoError.SALDO_INSUFICIENTE,
-                "Faltan " + falta + (falta == 1 ? " moneda" : " monedas"));
+                "Faltan " + falta + (falta == 1 ? " bellota" : " bellotas"));
     }
 }

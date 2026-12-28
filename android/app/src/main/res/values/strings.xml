@@ -17,11 +17,11 @@
     <string name="tu_ardilla">Tu ardilla, etapa %1$d</string>
     <string name="tu_ardilla_nombre">Tu ardilla, etapa %1$d: %2$s</string>
     <plurals name="monedas">
-        <item quantity="one">%1$d moneda</item>
-        <item quantity="other">%1$d monedas</item>
+        <item quantity="one">%1$d bellota</item>
+        <item quantity="other">%1$d bellotas</item>
     </plurals>
     <string name="tareas_hoy">Tus tareas de hoy</string>
-    <string name="sin_tareas">Hoy no tienes tareas. Pide a tus padres que te pongan alguna: cada tarea hecha son monedas.</string>
+    <string name="sin_tareas">Hoy no tienes tareas. Pide a tus padres que te pongan alguna: cada tarea hecha son bellotas.</string>
     <string name="hecha">¡Hecha!</string>
     <string name="recompensa">+%1$d</string>
     <string name="estado_pendiente">Por hacer</string>
@@ -90,20 +90,20 @@
     <string name="piensa">Antes de gastar…</string>
     <string name="compra_pedida">Pedida: esperando a que te la den</string>
     <string name="compra_entregada">Entregada</string>
-    <string name="compra_cancelada">Cancelada: te devolvieron las monedas</string>
+    <string name="compra_cancelada">Cancelada: te devolvieron las bellotas</string>
     <string name="canjear_euros">Cambiar por euros</string>
     <string name="canjear_explicacion">Cada euro cuesta %1$s. Tus padres te darán el dinero en mano.</string>
     <string name="canjear">Cambiar</string>
     <string name="no_exacto">Esa cantidad no da euros exactos</string>
     <string name="falta_cantidad">Escribe una cantidad mayor que 0</string>
     <string name="falta_nombre">Escribe un nombre</string>
-    <string name="cuantas_monedas">¿Cuántas monedas?</string>
+    <string name="cuantas_monedas">¿Cuántas bellotas?</string>
     <string name="tus_huchas">Tus huchas</string>
     <string name="sin_huchas">Aún no tienes huchas. Crea una para ahorrar para algo que quieras.</string>
     <string name="nueva_hucha">Nueva hucha</string>
-    <string name="hucha_ayuda">Ponle nombre a lo que quieres conseguir y cuántas monedas necesitas.</string>
+    <string name="hucha_ayuda">Ponle nombre a lo que quieres conseguir y cuántas bellotas necesitas.</string>
     <string name="hucha_nombre">¿Para qué ahorras?</string>
-    <string name="hucha_meta">Meta (monedas)</string>
+    <string name="hucha_meta">Meta (bellotas)</string>
     <string name="crear">Crear</string>
     <string name="de_meta">%1$d / %2$d</string>
     <string name="meta_conseguida">¡Meta conseguida!</string>
@@ -116,10 +116,10 @@
     <string name="explica_simple">Es interés simple: se calcula solo sobre lo que tú has metido.</string>
     <string name="explica_compuesto">Es interés compuesto: los intereses también ganan intereses.</string>
     <string name="proyeccion">Si no tocas la hucha, en %1$s tendrás %2$s.</string>
-    <string name="interes_aun_cero">Con tan poco, el interés aún no llega a una moneda (se redondea hacia abajo). Cuando tengas %1$s en la hucha, empezará a crecer sola.</string>
+    <string name="interes_aun_cero">Con tan poco, el interés aún no llega a una bellota (se redondea hacia abajo). Cuando tengas %1$s en la hucha, empezará a crecer sola.</string>
     <string name="proyeccion_compuesto">Con interés compuesto serían %1$d.</string>
     <string name="solo_interes_meta">Solo con el interés llegarías a la meta en %1$s.</string>
-    <string name="solo_interes_no_llega">Solo con el interés tardarías muchísimo: mejor seguir metiendo monedas.</string>
+    <string name="solo_interes_no_llega">Solo con el interés tardarías muchísimo: mejor seguir metiendo bellotas.</string>
     <string name="meter">Meter</string>
     <string name="meter_en">Meter en «%1$s»</string>
     <string name="tienes_en_monedero">Tienes %1$s en el monedero.</string>
@@ -145,7 +145,7 @@
     <string name="interes_tipo" formatted="false">Tipo (% por periodo)</string>
     <string name="interes_activo">Activo</string>
     <string name="interes_tipo_invalido">Escribe un porcentaje entre 0,01 y 100 con hasta dos decimales.</string>
-    <string name="interes_ejemplo">Una hucha con 100 monedas gana %1$d en el primer periodo; en %2$s tendría %3$d.</string>
+    <string name="interes_ejemplo">Una hucha con 100 bellotas gana %1$d en el primer periodo; en %2$s tendría %3$d.</string>
     <string name="cambiar">Cambiar</string>
     <string name="guardar">Guardar</string>
     <string name="por_entregar">Compras por entregar</string>
@@ -159,14 +159,14 @@
     <string name="nada_debes">No debes nada</string>
     <string name="debes_a">Debes a %1$s</string>
     <string name="origen_compra">Recompensa en dinero real</string>
-    <string name="origen_canje">Cambio de monedas por euros</string>
+    <string name="origen_canje">Cambio de bellotas por euros</string>
     <string name="ya_pagado">Ya pagado</string>
     <string name="a_la_venta">A la venta</string>
     <string name="nueva_recompensa">Nueva recompensa</string>
     <string name="desde_plantilla">Desde plantilla</string>
     <string name="sin_recompensas_adulto">Aún no hay recompensas. Crea una o parte de una plantilla.</string>
     <string name="recompensa_nombre">Nombre</string>
-    <string name="recompensa_precio">Precio (monedas)</string>
+    <string name="recompensa_precio">Precio (bellotas)</string>
     <string name="recompensa_tipo">Tipo</string>
     <string name="tipo_regalo">Regalo</string>
     <string name="tipo_actividad">Actividad</string>
@@ -189,10 +189,10 @@
     <string name="leer_privacidad">Leer la política de privacidad</string>
     <string name="privacidad_menu">Privacidad y datos</string>
     <string name="privacidad_titulo">Privacidad y datos</string>
-    <string name="privacidad_texto">Esta app es un prototipo de un Trabajo Fin de Grado de la Universidad Politécnica de Madrid (ETSIINF) y solo se usa en una prueba con unas pocas familias.\n\n<b>Qué se guarda.</b> De los adultos: nombre, correo y contraseña (cifrada, nadie puede leerla). De los hijos, solo un nombre o apodo, un dibujo de animal, el año de nacimiento y un PIN cifrado: nada de correo, teléfono, fotos ni ubicación. Además, lo que hacéis en la app: tareas, monedas, huchas, compras de la tienda y respuestas a los cuestionarios.\n\n<b>Para qué.</b> Solo para que la app funcione y, de forma anónima (sin nombres), para evaluar la app en el trabajo. No hay publicidad, no se venden ni se ceden datos y las monedas no son dinero real.\n\n<b>Dónde.</b> En un servidor de la Unión Europea, con la conexión cifrada (HTTPS). En el móvil, la sesión se guarda cifrada.\n\n<b>Cuánto tiempo.</b> Hasta que termine la evaluación; después se borran todas las familias.\n\n<b>Tus derechos.</b> Un adulto puede dar de baja a un miembro (sus datos se anonimizan) y el administrador puede borrar la familia entera desde aquí cuando quiera. Para cualquier duda o para ejercer otros derechos (acceso, rectificación), escribe al responsable de la prueba.</string>
+    <string name="privacidad_texto">Esta app es un prototipo de un Trabajo Fin de Grado de la Universidad Politécnica de Madrid (ETSIINF) y solo se usa en una prueba con unas pocas familias.\n\n<b>Qué se guarda.</b> De los adultos: nombre, correo y contraseña (cifrada, nadie puede leerla). De los hijos, solo un nombre o apodo, un dibujo de animal, el año de nacimiento y un PIN cifrado: nada de correo, teléfono, fotos ni ubicación. Además, lo que hacéis en la app: tareas, bellotas, huchas, compras de la tienda y respuestas a los cuestionarios.\n\n<b>Para qué.</b> Solo para que la app funcione y, de forma anónima (sin nombres), para evaluar la app en el trabajo. No hay publicidad, no se venden ni se ceden datos y las bellotas no son dinero real.\n\n<b>Dónde.</b> En un servidor de la Unión Europea, con la conexión cifrada (HTTPS). En el móvil, la sesión se guarda cifrada.\n\n<b>Cuánto tiempo.</b> Hasta que termine la evaluación; después se borran todas las familias.\n\n<b>Tus derechos.</b> Un adulto puede dar de baja a un miembro (sus datos se anonimizan) y el administrador puede borrar la familia entera desde aquí cuando quiera. Para cualquier duda o para ejercer otros derechos (acceso, rectificación), escribe al responsable de la prueba.</string>
     <string name="privacidad_borrar">Borrar la familia</string>
     <string name="borrar_familia_titulo">¿Borrar la familia y todos sus datos?</string>
-    <string name="borrar_familia_texto">Se borran para siempre todos los miembros, monedas, huchas, tareas y el historial de la familia, también en los móviles de los hijos. No se puede deshacer.\n\nPara confirmarlo, escribe BORRAR.</string>
+    <string name="borrar_familia_texto">Se borran para siempre todos los miembros, bellotas, huchas, tareas y el historial de la familia, también en los móviles de los hijos. No se puede deshacer.\n\nPara confirmarlo, escribe BORRAR.</string>
     <string name="borrar_familia_palabra">BORRAR</string>
     <string name="borrar_familia_pista">Escribe BORRAR</string>
     <string name="borrar_familia_no_coincide">Escribe BORRAR en mayúsculas para confirmarlo.</string>
@@ -212,7 +212,7 @@
     <string name="sin_tareas_adulto">Aún no hay tareas. Crea una o parte de una plantilla.</string>
     <string name="tareas_sin_hijos">Primero añade a un hijo en la pantalla principal.</string>
     <string name="tarea_titulo">¿Qué hay que hacer?</string>
-    <string name="tarea_recompensa">Recompensa (monedas)</string>
+    <string name="tarea_recompensa">Recompensa (bellotas)</string>
     <string name="tarea_cuando">¿Cuándo?</string>
     <string name="tarea_unica">Una vez</string>
     <string name="tarea_diaria">Cada día</string>
@@ -383,7 +383,7 @@
     <string name="grafica_descripcion">Gráfica de saldo: empezaste con %1$s en total y ahora tienes %2$s</string>
     <string name="tasa_ahorro">Tasa de ahorro</string>
     <string name="porcentaje">%1$d %%</string>
-    <string name="tasa_ahorro_explicacion">De cada 10 monedas que has ganado, no has gastado %1$d.</string>
+    <string name="tasa_ahorro_explicacion">De cada 10 bellotas que has ganado, no has gastado %1$d.</string>
     <string name="interes_generado">Interés ganado</string>
     <string name="interes_generado_explicacion">Lo que te han dado tus huchas por tener el dinero guardado.</string>
     <string name="de_donde_viene">De dónde viene tu dinero</string>
@@ -443,20 +443,20 @@
     <string name="area_RR">Riesgo y recompensa</string>
     <string name="area_PF">Panorama financiero</string>
     <!-- Iteración 4: paga e inflación -->
-    <string name="ajuste_menu">Dar o quitar monedas</string>
-    <string name="ajuste_titulo">Monedas de %1$s</string>
+    <string name="ajuste_menu">Dar o quitar bellotas</string>
+    <string name="ajuste_titulo">Bellotas de %1$s</string>
     <string name="ajuste_explicacion">Para un regalo o para arreglar un error. Lo verá en su historial con el motivo que escribas.</string>
     <string name="ajuste_dar">Dar</string>
     <string name="ajuste_quitar">Quitar</string>
-    <string name="ajuste_cantidad">Monedas</string>
+    <string name="ajuste_cantidad">Bellotas</string>
     <string name="ajuste_concepto">Motivo (p. ej. regalo de cumpleaños)</string>
     <string name="ajuste_falta_motivo">Escribe un motivo de al menos 3 letras</string>
     <string name="ajuste_dado">Hecho: %1$s más en su monedero.</string>
     <string name="ajuste_quitado">Hecho: %1$s menos en su monedero.</string>
-    <string name="ajuste_sin_saldo">No tiene tantas monedas en el monedero (%1$s).</string>
+    <string name="ajuste_sin_saldo">No tiene tantas bellotas en el monedero (%1$s).</string>
     <string name="baja_menu">Dar de baja</string>
     <string name="baja_titulo">¿Dar de baja a %1$s?</string>
-    <string name="baja_mensaje">Se borran su nombre y sus datos, y su móvil deja de estar vinculado. Su historial de monedas se conserva sin nombre, porque no se puede borrar un movimiento. No se puede deshacer.</string>
+    <string name="baja_mensaje">Se borran su nombre y sus datos, y su móvil deja de estar vinculado. Su historial de bellotas se conserva sin nombre, porque no se puede borrar un movimiento. No se puede deshacer.</string>
     <string name="baja_boton">Dar de baja</string>
     <string name="baja_hecha">%1$s ya no está en la familia.</string>
     <string name="paga">Paga</string>
@@ -465,8 +465,8 @@
     <string name="paga_quitar">Quitar paga</string>
     <string name="paga_quitar_mensaje">%1$s dejará de recibir la paga. Lo que ya ha cobrado no cambia.</string>
     <string name="paga_de">Paga de %1$s</string>
-    <string name="paga_cantidad">Monedas por paga</string>
-    <string name="paga_cantidad_invalida">Escribe cuántas monedas, más de 0.</string>
+    <string name="paga_cantidad">Bellotas por paga</string>
+    <string name="paga_cantidad_invalida">Escribe cuántas bellotas, más de 0.</string>
     <string name="paga_dia">Qué día</string>
     <string name="paga_ahorro">A la hucha: %1$d %%</string>
     <string name="paga_ahorro_descripcion">Parte de la paga que va directa a la hucha</string>
@@ -496,8 +496,8 @@
     <string name="inflacion_explicacion">El día 1 de cada mes suben los precios de la tienda (menos los de dinero real).</string>
     <string name="inflacion_tipo" formatted="false">Subida (% al mes)</string>
     <string name="inflacion_tipo_invalido">Escribe un porcentaje entre 0,01 y 20 con hasta dos decimales.</string>
-    <string name="inflacion_ejemplo">Dentro de un año, un premio de 100 monedas costará %1$d.</string>
-    <string name="inflacion_compra">📈 Cuando llegó a la tienda, el %1$s, costaba %2$s; ahora cuesta %3$s. Es la inflación: con las mismas monedas, cada mes compras un poco menos.</string>
+    <string name="inflacion_ejemplo">Dentro de un año, un premio de 100 bellotas costará %1$d.</string>
+    <string name="inflacion_compra">📈 Cuando llegó a la tienda, el %1$s, costaba %2$s; ahora cuesta %3$s. Es la inflación: con las mismas bellotas, cada mes compras un poco menos.</string>
     <string name="inflacion_hijo">Los precios de la tienda suben un %1$s cada mes: dentro de un año, lo que hoy cuesta 100 costará %2$d. Si guardas el dinero en una hucha con interés, no pierde valor tan rápido. Próxima subida: %3$s.</string>
     <!-- Iteración 4: presupuesto -->
     <string name="titulo_presupuesto">Presupuesto</string>
@@ -555,8 +555,8 @@
     <string name="titulo_retos">Retos</string>
     <string name="retos_de">Retos de %1$s</string>
     <string name="retos_ficha">Los retos semanales que le has propuesto y cómo le van.</string>
-    <string name="retos_explicacion_hijo">Tus padres te proponen un reto para la semana. Si lo aceptas y lo consigues, ganas las monedas del premio y experiencia. Aceptar un reto es un trato: piénsalo antes.</string>
-    <string name="retos_explicacion_adulto">Propón a cada hijo un reto para la semana con un premio en monedas. El domingo por la noche la app comprueba si lo ha conseguido y le paga. Un reto aceptado ya no se puede retirar.</string>
+    <string name="retos_explicacion_hijo">Tus padres te proponen un reto para la semana. Si lo aceptas y lo consigues, ganas las bellotas del premio y experiencia. Aceptar un reto es un trato: piénsalo antes.</string>
+    <string name="retos_explicacion_adulto">Propón a cada hijo un reto para la semana con un premio en bellotas. El domingo por la noche la app comprueba si lo ha conseguido y le paga. Un reto aceptado ya no se puede retirar.</string>
     <string name="retos_vacio_hijo">Aún no tienes retos.</string>
     <string name="retos_vacio_adulto">Aún no hay retos. Empieza por uno fácil: un primer éxito anima a seguir.</string>
     <string name="reto_proponer">Proponer un reto</string>
@@ -570,7 +570,7 @@
     <string name="reto_estado_propuesto">Te lo proponen: ¿lo aceptas?</string>
     <string name="reto_estado_propuesto_adulto">Esperando a que lo acepte.</string>
     <string name="reto_estado_aceptado">Aceptado. Se comprueba el domingo por la noche.</string>
-    <string name="reto_estado_superado">¡Conseguido! Monedas cobradas y experiencia: +%1$d.</string>
+    <string name="reto_estado_superado">¡Conseguido! Bellotas cobradas y experiencia: +%1$d.</string>
     <string name="reto_estado_fallado">No se consiguió. La próxima semana, otra oportunidad.</string>
     <string name="reto_estado_caducado">Nadie lo aceptó a tiempo.</string>
     <string name="reto_estado_retirado">Retirado.</string>
@@ -591,8 +591,8 @@
     <string name="reto_tipo">Reto</string>
     <string name="reto_categoria">Categoría</string>
     <string name="reto_todas_categorias">Todas</string>
-    <string name="reto_recompensa">Premio (monedas)</string>
-    <string name="reto_recompensa_invalida">Escribe cuántas monedas gana, más de 0.</string>
+    <string name="reto_recompensa">Premio (bellotas)</string>
+    <string name="reto_recompensa_invalida">Escribe cuántas bellotas gana, más de 0.</string>
     <string name="reto_objetivo_invalido">Escribe un número mayor que 0.</string>
     <string name="reto_objetivo_porcentaje">Escribe un porcentaje entre 1 y 100.</string>
     <string-array name="tipos_reto">
@@ -616,7 +616,7 @@
         <item>Gastar menos que la semana anterior, en una categoría o en total.</item>
     </string-array>
     <string-array name="tipos_reto_objetivo">
-        <item>Monedas a ahorrar</item>
+        <item>Bellotas a ahorrar</item>
         <item>Tareas aprobadas</item>
         <item>-</item>
         <item>-</item>
@@ -627,10 +627,10 @@
     </string-array>
     <!-- Iteración 4: transferencias y hucha bloqueada -->
     <string name="titulo_transferir">Enviar a un hermano</string>
-    <string name="transferir_explicacion">Puedes enviar monedas de tu monedero a un hermano: para devolverle lo que te prestó o para comprar algo a medias. Escribe siempre para qué es, como en una transferencia de verdad.</string>
-    <string name="transferir_sin_hermanos">No tienes hermanos en la familia a los que enviar monedas.</string>
+    <string name="transferir_explicacion">Puedes enviar bellotas de tu monedero a un hermano: para devolverle lo que te prestó o para comprar algo a medias. Escribe siempre para qué es, como en una transferencia de verdad.</string>
+    <string name="transferir_sin_hermanos">No tienes hermanos en la familia a los que enviar bellotas.</string>
     <string name="transferir_a">¿A quién?</string>
-    <string name="transferir_cantidad">Monedas</string>
+    <string name="transferir_cantidad">Bellotas</string>
     <string name="transferir_concepto">¿Para qué es?</string>
     <string name="transferir_concepto_ayuda">Por ejemplo: «Mi mitad del regalo de mamá»</string>
     <string name="transferir_falta_concepto">Escribe para qué es el envío.</string>
@@ -641,11 +641,11 @@
     <string name="transferir_idea_regalo">Mi parte del regalo</string>
     <string name="transferir_idea_devolver">Te devuelvo lo que me prestaste</string>
     <string name="transferir_idea_medias">Para comprarlo a medias</string>
-    <string name="transferir_ardilla_inicio">Elige a quién y cuántas monedas. En el monedero tienes %1$s.</string>
+    <string name="transferir_ardilla_inicio">Elige a quién y cuántas bellotas. En el monedero tienes %1$s.</string>
     <string name="transferir_ardilla_queda">Si envías %1$s a %2$s, te quedarán %3$s.</string>
-    <string name="transferir_ardilla_todo">Si envías %1$s a %2$s, te quedarás sin monedas en el monedero. ¿Seguro que no necesitas nada esta semana?</string>
+    <string name="transferir_ardilla_todo">Si envías %1$s a %2$s, te quedarás sin bellotas en el monedero. ¿Seguro que no necesitas nada esta semana?</string>
     <string name="transferir_ardilla_falta">No tienes tantas: te %1$s. Puedes enviar como mucho %2$s.</string>
-    <string name="transferir_confirmar_titulo">¿Enviar las monedas?</string>
+    <string name="transferir_confirmar_titulo">¿Enviar las bellotas?</string>
     <string name="transferir_confirmar">Vas a enviar %1$s a %2$s por «%3$s». Te quedarán %4$s. Una vez enviadas, no se pueden recuperar.</string>
     <string name="transferencia_titulo">Enviado</string>
     <string name="transferencia_hecha">Has enviado %1$s a %2$s.</string>
@@ -663,7 +663,7 @@
     <string name="sacar_igualmente">Sacar igualmente</string>
     <string name="perder_premio">Está bloqueada: perderás el premio de %1$s.</string>
     <string name="bloqueo_adulto_titulo">Premio por bloquear huchas</string>
-    <string name="bloqueo_adulto_resumen">%1$s por semana. Ejemplo: 100 monedas bloqueadas 4 semanas ganan %2$d.</string>
+    <string name="bloqueo_adulto_resumen">%1$s por semana. Ejemplo: 100 bellotas bloqueadas 4 semanas ganan %2$d.</string>
     <string name="bloqueo_adulto_sin_premio">Sin premio: los hijos pueden bloquear sus huchas, pero no ganan nada por esperar.</string>
     <string name="bloqueo_adulto_explicacion">Porcentaje que gana cada semana una hucha bloqueada, sobre lo que tenía al bloquearla (0 = sin premio, máximo 10). Solo cuenta para los bloqueos nuevos.</string>
     <string name="bloqueo_adulto_tipo">Porcentaje por semana</string>
@@ -688,12 +688,42 @@
         <item quantity="one">%1$d de %2$d hecha</item>
         <item quantity="other">%1$d de %2$d hechas</item>
     </plurals>
+    <!-- Árbol del monedero (Arbol.java): una etapa cada 10 bellotas. -->
+    <string name="arbol_titulo">Tu monedero</string>
+    <string name="arbol_etapa">Árbol %1$d de 20 · %2$s</string>
+    <!-- «Te faltan 9 bellotas para que tu árbol crezca» (Textos.faltan) -->
+    <string name="arbol_falta">Te %1$s para que tu árbol crezca</string>
+    <string name="arbol_maximo">¡Tu árbol ya es el más grande del bosque!</string>
+    <string name="arbol_crecio">¡Tu árbol ha crecido!</string>
+    <string name="arbol_descripcion">Tu árbol del monedero: %1$s. %2$s</string>
+    <string-array name="arbol_nombres">
+        <item>Arbolito</item>
+        <item>Primera bellota</item>
+        <item>Hierba nueva</item>
+        <item>Flores</item>
+        <item>Visita de un pájaro</item>
+        <item>Árbol joven</item>
+        <item>Nido</item>
+        <item>Casa de ardilla</item>
+        <item>Setas</item>
+        <item>Mariposas</item>
+        <item>Columpio</item>
+        <item>Bellotas en el suelo</item>
+        <item>Farolillo</item>
+        <item>Casita</item>
+        <item>Cartel con nombre</item>
+        <item>Más pájaros</item>
+        <item>Escalera de cuerda</item>
+        <item>Banderines</item>
+        <item>Arcoíris</item>
+        <item>Roble dorado</item>
+    </string-array>
     <string name="hucha_cercana">Tu hucha más cercana</string>
     <plurals name="consejo_hucha">
         <item quantity="one">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semana.</item>
         <item quantity="other">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semanas.</item>
     </plurals>
-    <string name="consejo_hucha_sin_paga">Te %1$s para «%2$s». Cada moneda que guardas te acerca un poco más.</string>
+    <string name="consejo_hucha_sin_paga">Te %1$s para «%2$s». Cada bellota que guardas te acerca un poco más.</string>
     <string-array name="consejos">
         <item>Antes de comprar algo, espera un día. Si al día siguiente aún lo quieres, es que de verdad lo quieres.</item>
         <item>Guarda primero y gasta después: aparta una parte de lo que ganas antes de pensar en qué gastarlo.</item>
@@ -756,10 +786,10 @@
     <string name="guia_saltar">Saltar</string>
     <string name="guia_siguiente">Siguiente</string>
     <string name="guia_fin">¡Entendido!</string>
-    <string name="guia_hijo_cabecera">¡Hola! Soy tu ardilla. Aquí ves tu nivel y tus monedas. Cuanto mejor uses tu dinero, más creceré.</string>
+    <string name="guia_hijo_cabecera">¡Hola! Soy tu ardilla. Aquí ves tu nivel y tus bellotas. Cuanto mejor uses tu dinero, más creceré.</string>
     <string name="guia_hijo_tareas">Estas son tus tareas de hoy. Cuando acabes una, márcala: tus padres la revisan y te pagan.</string>
-    <string name="guia_hijo_tienda">En la Tienda cambias monedas por recompensas. Antes de comprar te enseño lo que dejas de ahorrar.</string>
-    <string name="guia_hijo_huchas">En Huchas guardas monedas para algo más grande. Ahorrar con paciencia tiene premio.</string>
+    <string name="guia_hijo_tienda">En la Tienda cambias bellotas por recompensas. Antes de comprar te enseño lo que dejas de ahorrar.</string>
+    <string name="guia_hijo_huchas">En Huchas guardas bellotas para algo más grande. Ahorrar con paciencia tiene premio.</string>
     <string name="guia_hijo_yo">En Yo están tus logros, tus retos y tus números.</string>
     <string name="guia_adulto_pendiente">Aquí aparece lo que te toca hacer: aprobar tareas, entregar compras y pagar lo que pidan en euros.</string>
     <string name="guia_adulto_hijos">Empieza añadiendo a tus hijos. Después, desde su ficha, vincula su móvil con un código.</string>
@@ -768,7 +798,7 @@
     <!-- Tarros de las huchas (bloque 8.5): estimación de la ardilla y simulador. -->
     <string name="tarro_descripcion">Tarro de %1$s, lleno al %2$d %%.</string>
     <string name="tarro_toca">%1$s Toca para probar otros ritmos.</string>
-    <string name="tarro_lleno">¡Tarro lleno! Puedes seguir ahorrando o sacar las monedas para lo que querías.</string>
+    <string name="tarro_lleno">¡Tarro lleno! Puedes seguir ahorrando o sacar las bellotas para lo que querías.</string>
     <string name="tarro_ritmo_paga">Tu paga mete %1$s a la semana: lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
     <string name="tarro_ritmo">A tu ritmo de %1$s a la semana lo llenas en %2$s. ¡Toca el tarro y prueba otros ritmos!</string>
     <string name="tarro_sin_ritmo">Estas semanas no has metido nada aquí. Toca el tarro y mira cuándo lo llenarías con un poco cada semana.</string>
@@ -777,7 +807,7 @@
     <string name="simulador_titulo">¿Y si meto…?</string>
     <string name="simulador_explicacion">Te %1$s para llenar «%2$s». Mueve la barra para elegir cuánto meterías cada semana.</string>
     <string name="simulador_por_semana">%1$s a la semana</string>
-    <string name="simulador_cantidad">Monedas que meterías cada semana</string>
+    <string name="simulador_cantidad">Bellotas que meterías cada semana</string>
     <string name="simulador_resultado">Metiendo %1$s cada semana, lo llenas en %2$s.</string>
     <string name="guia_adulto_familia">En Familia ves a todos, propones retos y haces el cuestionario.</string>
 
@@ -785,7 +815,7 @@
     <string name="lo_que_tiene">Lo que tiene</string>
     <string name="de_donde_viene_adulto">De dónde viene su dinero</string>
     <string name="grafica_descripcion_adulto">Gráfica de saldo: empezó con %1$s en total y ahora tiene %2$s</string>
-    <string name="tasa_ahorro_explicacion_adulto">De cada 10 monedas que ha ganado, no ha gastado %1$d.</string>
+    <string name="tasa_ahorro_explicacion_adulto">De cada 10 bellotas que ha ganado, no ha gastado %1$d.</string>
     <string name="interes_generado_explicacion_adulto">Lo que le han dado sus huchas por tener el dinero guardado.</string>
     <string name="ingreso_ajuste_adulto">De los adultos de la familia</string>
     <string name="presupuesto_explicacion_adulto">Cada semana decide antes cuánto quiere gastar en cada cosa. Si la termina sin pasarse, gana experiencia; y lo que no gasta lo puede ahorrar.</string>
@@ -848,20 +878,20 @@
 
     <!-- Adelanto de paga -->
     <string name="titulo_adelanto">Pedir un adelanto</string>
-    <string name="adelanto_explicacion">Un adelanto es dinero prestado: te dan ahora parte de tu próxima paga, y esa paga llega más pequeña. Y pedir prestado cuesta: devuelves un 10&#160;% más (al menos 1 moneda), que se llama comisión.</string>
+    <string name="adelanto_explicacion">Un adelanto es dinero prestado: te dan ahora parte de tu próxima paga, y esa paga llega más pequeña. Y pedir prestado cuesta: devuelves un 10&#160;% más (al menos 1 bellota), que se llama comisión.</string>
     <string name="adelanto_puedes">Tu paga es de %1$s (la próxima, el %2$s). Puedes pedir hasta %3$s, la mitad.</string>
     <string name="adelanto_sin_paga">Sin paga no hay adelanto: pide a tus padres que te pongan una.</string>
     <string name="adelanto_paga_pequena">Tu paga es tan pequeña que no da para un adelanto.</string>
     <string name="adelanto_esperando">Has pedido %1$s. Tus padres lo verán en su inicio y dirán sí o no.</string>
     <string name="adelanto_aprobado">Te adelantaron %1$s. Tu paga del %2$s llegará con %3$s menos. Hasta entonces no puedes pedir otro.</string>
     <string name="adelanto_proxima_paga">próximo día de paga</string>
-    <string name="adelanto_cantidad">¿Cuántas monedas necesitas?</string>
+    <string name="adelanto_cantidad">¿Cuántas bellotas necesitas?</string>
     <string name="adelanto_ayuda">Recibes %1$s ahora y el %2$s te quitan %3$s: cobrarás %4$s en vez de %5$s.</string>
     <string name="adelanto_maximo">Como mucho %1$s, la mitad de tu paga</string>
     <string name="adelanto_pedir">Pedir el adelanto</string>
     <string name="adelanto_confirmar_titulo">Pedir prestado: %1$s</string>
     <string name="adelanto_pregunta">¿Lo necesitas ahora o puedes esperar a la paga? Esperar te sale gratis.</string>
-    <string name="adelanto_pedido">Pedido. Tus padres lo verán en su inicio; si dicen que sí, tendrás las monedas en el monedero.</string>
+    <string name="adelanto_pedido">Pedido. Tus padres lo verán en su inicio; si dicen que sí, tendrás las bellotas en el monedero.</string>
     <string name="pendiente_adelanto">%1$s pide un adelanto de %2$s</string>
     <string name="pendiente_adelanto_detalle">Se descontará de su próxima paga con %1$s de comisión: %2$s en total.</string>
     <string name="rechazar">Rechazar</string>
@@ -897,9 +927,9 @@
     <string name="servicio_ayuda">¿Qué sabes hacer que pueda servir en casa? Lavar el coche, enseñar a usar el móvil a los abuelos, ordenar la estantería…</string>
     <string name="servicio_nombre">¿Qué ofreces?</string>
     <string name="servicio_descripcion">¿Qué incluye? (opcional)</string>
-    <string name="servicio_precio">Precio en monedas</string>
+    <string name="servicio_precio">Precio en bellotas</string>
     <string name="servicio_precio_referencia">Para comparar: «%1$s» te paga %2$s</string>
-    <string name="servicio_precio_maximo">Como mucho 1000 monedas</string>
+    <string name="servicio_precio_maximo">Como mucho 1000 bellotas</string>
     <string name="servicio_publicado">«%1$s» ya está en tu oferta. Tus padres lo verán y podrán contratarlo.</string>
     <string name="servicios_contratados">Contratados</string>
     <string name="servicios_en_oferta">En oferta</string>
@@ -983,7 +1013,7 @@
     <string name="bote_ayuda">Un porcentaje de entre 0 y 50. Se redondea hacia abajo: con un 10&#160;%, una tarea de 5 no paga nada.</string>
     <string name="bote_nombre">Para qué es (p. ej. Cena de pizza)</string>
     <string name="bote_porcentaje">Porcentaje de cada tarea</string>
-    <string name="bote_meta">Meta en monedas (opcional)</string>
+    <string name="bote_meta">Meta en bellotas (opcional)</string>
     <string name="bote_porcentaje_error">De 0 a 50</string>
     <string name="bote_guardado">Guardado: desde ahora se retiene el %1$d %% de cada tarea.</string>
     <string name="bote_sin_impuesto">Guardado: ya no se retiene nada de las tareas.</string>
@@ -1003,7 +1033,7 @@
     <string name="prestamo_pedir_a">Pedir prestado a %1$s</string>
     <string name="prestamo_ayuda">Los intereses son lo que pagas a tu hermano por dejarte el dinero: como mucho, la mitad de lo que pides.</string>
     <string name="prestamo_cantidad">Cuánto pides</string>
-    <string name="prestamo_intereses">Intereses (monedas de más)</string>
+    <string name="prestamo_intereses">Intereses (bellotas de más)</string>
     <string name="prestamo_dias">Lo devuelves dentro de (días)</string>
     <string name="prestamo_motivo">Para qué (opcional)</string>
     <string name="prestamo_resumen">Devolverás %1$s el %2$s: un %3$s %% más de lo que te prestan.</string>
@@ -1049,34 +1079,37 @@
     <string name="glosario_que_es">Qué es «%1$s»</string>
     <string name="glosario_interes_compuesto">Interés compuesto</string>
     <string name="glosario_interes_compuesto_texto">El premio también gana premio: cada vez se calcula sobre todo lo que tienes, incluido lo que ya ganaste. Por eso crece cada vez más rápido.</string>
-    <string name="glosario_interes_compuesto_ejemplo" formatted="false">Con 100 monedas al 10&#160;%: primero 110, luego 121, luego 133…</string>
+    <string name="glosario_interes_compuesto_ejemplo" formatted="false">Con 100 bellotas al 10&#160;%: primero 110, luego 121, luego 133…</string>
     <string name="glosario_interes_simple">Interés simple</string>
     <string name="glosario_interes_simple_texto">El premio se calcula siempre sobre lo que guardaste al principio, así que cada vez ganas lo mismo.</string>
-    <string name="glosario_interes_simple_ejemplo" formatted="false">Con 100 monedas al 10&#160;%: 110, luego 120, luego 130…</string>
+    <string name="glosario_interes_simple_ejemplo" formatted="false">Con 100 bellotas al 10&#160;%: 110, luego 120, luego 130…</string>
     <string name="glosario_interes">Interés</string>
-    <string name="glosario_interes_texto">Es un premio por dejar tus monedas guardadas: un trocito de lo que tienes. Y si eres tú quien pide prestado, es lo que pagas de más por ese favor.</string>
-    <string name="glosario_interes_ejemplo" formatted="false">Con 100 monedas y un interés del 2&#160;%, ganas 2 monedas.</string>
+    <string name="glosario_interes_texto">Es un premio por dejar tus bellotas guardadas: un trocito de lo que tienes. Y si eres tú quien pide prestado, es lo que pagas de más por ese favor.</string>
+    <string name="glosario_interes_ejemplo" formatted="false">Con 100 bellotas y un interés del 2&#160;%, ganas 2 bellotas.</string>
     <string name="glosario_porcentaje" formatted="false">Porcentaje (%)</string>
     <string name="glosario_porcentaje_texto">Quiere decir «de cada 100». Sirve para hablar de un trozo de algo, sea grande o pequeño.</string>
-    <string name="glosario_porcentaje_ejemplo" formatted="false">El 10&#160;% de 50 monedas son 5 monedas.</string>
+    <string name="glosario_porcentaje_ejemplo" formatted="false">El 10&#160;% de 50 bellotas son 5 bellotas.</string>
     <string name="glosario_ahorrar">Ahorrar</string>
-    <string name="glosario_ahorrar_texto">Guardar parte de tus monedas en vez de gastarlas todas, para poder comprar algo más grande más adelante.</string>
-    <string name="glosario_ahorrar_ejemplo">Si guardas 5 monedas cada semana, en 4 semanas tendrás 20.</string>
+    <string name="glosario_ahorrar_texto">Guardar parte de tus bellotas en vez de gastarlas todas, para poder comprar algo más grande más adelante.</string>
+    <string name="glosario_ahorrar_ejemplo">Si guardas 5 bellotas cada semana, en 4 semanas tendrás 20.</string>
     <string name="glosario_paga">Paga</string>
-    <string name="glosario_paga_texto">Las monedas que te dan tus padres cada semana, siempre el mismo día. Tú decides qué hacer con ellas.</string>
-    <string name="glosario_paga_ejemplo">Si tu paga es de 10, cada lunes llegan 10 monedas a tu monedero.</string>
+    <string name="glosario_paga_texto">Las bellotas que te dan tus padres cada semana, siempre el mismo día. Tú decides qué hacer con ellas.</string>
+    <string name="glosario_paga_ejemplo">Si tu paga es de 10, cada lunes llegan 10 bellotas a tu monedero.</string>
+    <string name="glosario_moneda">Moneda</string>
+    <string name="glosario_moneda_texto">Lo que se usa para pagar las cosas. En la vida real son los euros, en monedas y billetes; en esta app, la moneda son las bellotas: las ganas, las ahorras y las gastas igual que el dinero.</string>
+    <string name="glosario_moneda_ejemplo">Si tu familia dice que 10 bellotas son 1 euro, un premio de 30 bellotas vale 3 euros.</string>
     <string name="glosario_monedero">Monedero</string>
-    <string name="glosario_monedero_texto">Donde están las monedas que puedes gastar ya. Las que pones en las huchas están guardadas aparte.</string>
+    <string name="glosario_monedero_texto">Donde están las bellotas que puedes gastar ya. Las que pones en las huchas están guardadas aparte.</string>
     <string name="glosario_monedero_ejemplo">Tienes 30 en el monedero y 50 en la hucha: puedes gastar 30.</string>
     <string name="glosario_meta">Meta</string>
-    <string name="glosario_meta_texto">Cuántas monedas quieres juntar en una hucha. Te ayuda a saber cuánto te falta.</string>
+    <string name="glosario_meta_texto">Cuántas bellotas quieres juntar en una hucha. Te ayuda a saber cuánto te falta.</string>
     <string name="glosario_meta_ejemplo">Hucha «Patines» con meta 100: si tienes 80, te faltan 20.</string>
     <string name="glosario_hucha_bloqueada">Hucha bloqueada</string>
-    <string name="glosario_hucha_bloqueada_texto">Una hucha que cierras durante unas semanas. Mientras tanto no puedes sacar las monedas, pero al final te dan un premio por esperar.</string>
+    <string name="glosario_hucha_bloqueada_texto">Una hucha que cierras durante unas semanas. Mientras tanto no puedes sacar las bellotas, pero al final te dan un premio por esperar.</string>
     <string name="glosario_hucha_bloqueada_ejemplo">Bloqueas 50 durante 4 semanas y al abrirla tienes 52.</string>
     <string name="glosario_inflacion">Inflación</string>
-    <string name="glosario_inflacion_texto">Cuando las cosas suben de precio con el paso del tiempo. Con las mismas monedas puedes comprar menos.</string>
-    <string name="glosario_inflacion_ejemplo">Un helado costaba 10 y ahora cuesta 11: tus 10 monedas ya no llegan.</string>
+    <string name="glosario_inflacion_texto">Cuando las cosas suben de precio con el paso del tiempo. Con las mismas bellotas puedes comprar menos.</string>
+    <string name="glosario_inflacion_ejemplo">Un helado costaba 10 y ahora cuesta 11: tus 10 bellotas ya no llegan.</string>
     <string name="glosario_presupuesto">Presupuesto</string>
     <string name="glosario_presupuesto_texto">Un plan de cuánto vas a gastar en cada cosa, hecho antes de empezar a gastar.</string>
     <string name="glosario_presupuesto_ejemplo">Esta semana: 10 para chuches y 5 para cromos, ni una más.</string>
@@ -1088,9 +1121,9 @@
     <string name="glosario_oferta_demanda_ejemplo">Si solo quedan 2 helados, cuestan un poco más que cuando hay muchos.</string>
     <string name="glosario_suscripcion">Suscripción</string>
     <string name="glosario_suscripcion_texto">Pagar lo mismo cada semana o cada mes por algo, sin tener que comprarlo cada vez. Cada pago parece pequeño, pero al año suma mucho.</string>
-    <string name="glosario_suscripcion_ejemplo">5 monedas a la semana son 260 monedas al año.</string>
+    <string name="glosario_suscripcion_ejemplo">5 bellotas a la semana son 260 bellotas al año.</string>
     <string name="glosario_prestamo">Préstamo</string>
-    <string name="glosario_prestamo_texto">Cuando alguien te deja monedas y tú prometes devolvérselas en una fecha. A veces hay que devolver un poco más (los intereses).</string>
+    <string name="glosario_prestamo_texto">Cuando alguien te deja bellotas y tú prometes devolvérselas en una fecha. A veces hay que devolver un poco más (los intereses).</string>
     <string name="glosario_prestamo_ejemplo">Tu hermano te presta 10 y se las devuelves el sábado.</string>
     <string name="glosario_deuda">Deuda</string>
     <string name="glosario_deuda_texto">Lo que debes a alguien que te ha prestado. Hasta que lo devuelves, ese dinero no es tuyo del todo.</string>
@@ -1103,40 +1136,40 @@
     <string name="glosario_comision_ejemplo" formatted="false">Te adelantan 10 con un 10&#160;% de comisión: luego te quitan 11.</string>
     <string name="glosario_adelanto">Adelanto de paga</string>
     <string name="glosario_adelanto_texto">Recibir la paga antes del día que toca. Después, de tu paga siguiente se quita lo adelantado y la comisión.</string>
-    <string name="glosario_adelanto_ejemplo">Hoy recibes 10 y el lunes tu paga llega con 11 monedas menos.</string>
+    <string name="glosario_adelanto_ejemplo">Hoy recibes 10 y el lunes tu paga llega con 11 bellotas menos.</string>
     <string name="glosario_impuesto">Impuesto</string>
     <string name="glosario_impuesto_texto">Una parte de lo que ganas que va a un bote de todos, para pagar cosas que disfruta toda la familia.</string>
-    <string name="glosario_impuesto_ejemplo" formatted="false">Con un impuesto del 10&#160;%, de cada 20 monedas que ganas, 2 van al bote.</string>
+    <string name="glosario_impuesto_ejemplo" formatted="false">Con un impuesto del 10&#160;%, de cada 20 bellotas que ganas, 2 van al bote.</string>
     <string name="glosario_bien_comun">Bote común</string>
-    <string name="glosario_bien_comun_texto">Monedas que son de toda la familia y se juntan entre todos para algo que disfrutan todos.</string>
+    <string name="glosario_bien_comun_texto">Bellotas que son de toda la familia y se juntan entre todos para algo que disfrutan todos.</string>
     <string name="glosario_bien_comun_ejemplo">El bote «Cena de pizza»: cuando llegue a la meta, la pizza es para todos.</string>
     <string name="glosario_donacion">Donación</string>
-    <string name="glosario_donacion_texto">Dar monedas para ayudar a otras personas o a una buena causa, sin recibir nada a cambio.</string>
-    <string name="glosario_donacion_ejemplo">Donas 5 monedas a un refugio de animales.</string>
+    <string name="glosario_donacion_texto">Dar bellotas para ayudar a otras personas o a una buena causa, sin recibir nada a cambio.</string>
+    <string name="glosario_donacion_ejemplo">Donas 5 bellotas a un refugio de animales.</string>
     <string name="glosario_servicio">Servicio</string>
     <string name="glosario_servicio_texto">Un trabajo que ofreces a cambio de un precio. Cuando alguien lo acepta, hacéis un trato: tú lo haces y te pagan.</string>
-    <string name="glosario_servicio_ejemplo">Ofreces lavar el coche por 15 monedas; papá lo contrata y, al terminar, te paga.</string>
+    <string name="glosario_servicio_ejemplo">Ofreces lavar el coche por 15 bellotas; papá lo contrata y, al terminar, te paga.</string>
     <string name="glosario_compra_impulsiva">Compra impulsiva</string>
     <string name="glosario_compra_impulsiva_texto">Comprar algo sin pensarlo, solo porque te apetece ahora mismo. Esperar unos días antes de comprar ayuda a saber si de verdad lo quieres.</string>
     <string name="glosario_compra_impulsiva_ejemplo">Lo apuntas en tu lista de deseos y, si a los 2 días aún lo quieres, lo compras.</string>
     <string name="glosario_transferencia">Transferencia</string>
-    <string name="glosario_transferencia_texto">Mandar monedas de tu monedero al de otra persona.</string>
-    <string name="glosario_transferencia_ejemplo">Le mandas 5 monedas a tu hermana para su regalo.</string>
+    <string name="glosario_transferencia_texto">Mandar bellotas de tu monedero al de otra persona.</string>
+    <string name="glosario_transferencia_ejemplo">Le mandas 5 bellotas a tu hermana para su regalo.</string>
     <string name="glosario_tipo_cambio">Tipo de cambio</string>
-    <string name="glosario_tipo_cambio_texto">Cuántos euros vale cada moneda de la app. Sirve para pasar de monedas a euros y al revés.</string>
-    <string name="glosario_tipo_cambio_ejemplo">Si 10 monedas son 1 €, 50 monedas son 5 €.</string>
+    <string name="glosario_tipo_cambio_texto">Cuántos euros vale cada bellota de la app. Sirve para pasar de bellotas a euros y al revés.</string>
+    <string name="glosario_tipo_cambio_ejemplo">Si 10 bellotas son 1 €, 50 bellotas son 5 €.</string>
     <string name="glosario_coste_oportunidad">Coste de oportunidad</string>
-    <string name="glosario_coste_oportunidad_texto">Lo que dejas de tener al elegir otra cosa. Las monedas solo se gastan una vez: si compras una cosa, renuncias a las demás.</string>
+    <string name="glosario_coste_oportunidad_texto">Lo que dejas de tener al elegir otra cosa. Las bellotas solo se gastan una vez: si compras una cosa, renuncias a las demás.</string>
     <string name="glosario_coste_oportunidad_ejemplo">Si te gastas 12 en un helado, ya no tienes esas 12 para los patines.</string>
     <string name="glosario_gratificacion_diferida">Esperar el premio</string>
     <string name="glosario_gratificacion_diferida_texto">Aguantarte las ganas ahora para conseguir algo mejor después. Cuesta, pero suele merecer la pena.</string>
-    <string name="glosario_gratificacion_diferida_ejemplo">Dejas 50 monedas bloqueadas 4 semanas y al final tienes 52.</string>
+    <string name="glosario_gratificacion_diferida_ejemplo">Dejas 50 bellotas bloqueadas 4 semanas y al final tienes 52.</string>
     <string name="glosario_poder_adquisitivo">Poder de compra</string>
-    <string name="glosario_poder_adquisitivo_texto">Cuántas cosas puedes comprar con tu dinero. Si los precios suben y tus monedas no, puedes comprar menos.</string>
-    <string name="glosario_poder_adquisitivo_ejemplo">Con 20 monedas comprabas 2 helados; si cada uno sube a 11, solo te llega para 1.</string>
+    <string name="glosario_poder_adquisitivo_texto">Cuántas cosas puedes comprar con tu dinero. Si los precios suben y tus bellotas no, puedes comprar menos.</string>
+    <string name="glosario_poder_adquisitivo_ejemplo">Con 20 bellotas comprabas 2 helados; si cada uno sube a 11, solo te llega para 1.</string>
     <string name="glosario_emprender">Emprender</string>
     <string name="glosario_emprender_texto">Tener una idea para ganar dinero por tu cuenta y ponerla en marcha: decidir qué ofreces, a qué precio y hacerlo bien para que vuelvan a contar contigo.</string>
-    <string name="glosario_emprender_ejemplo">Ofreces regar las plantas de los vecinos por 5 monedas cada vez.</string>
+    <string name="glosario_emprender_ejemplo">Ofreces regar las plantas de los vecinos por 5 bellotas cada vez.</string>
     <string name="mecanica_aprende">Lo que aprende: %1$s</string>
 
     <!-- Aprende y lecciones de la ardilla -->

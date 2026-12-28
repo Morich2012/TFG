@@ -380,13 +380,13 @@ public class ServicioRetos {
     String descripcion(Reto r) {
         CategoriaDto c = categoria(r.categoriaId());
         return switch (r.tipo()) {
-            case AHORRAR_CANTIDAD -> "Mete al menos " + r.objetivo() + " monedas en tus huchas esta semana";
+            case AHORRAR_CANTIDAD -> "Mete al menos " + r.objetivo() + " bellotas en tus huchas esta semana";
             case COMPLETAR_TAREAS -> "Completa al menos " + r.objetivo() + " tareas esta semana";
             case CUMPLIR_PRESUPUESTO -> "Termina la semana dentro de tu presupuesto";
             case NO_GASTAR_EN_CATEGORIA -> "No gastes nada en «" + c.nombre() + "» esta semana";
             case TASA_AHORRO -> "Guarda al menos el " + r.objetivo() + " % de lo que ganes esta semana";
             case NO_TOCAR_HUCHA -> "No saques dinero de tus huchas esta semana";
-            case SALDO_MINIMO -> "Que tu monedero no baje de " + r.objetivo() + " monedas en toda la semana";
+            case SALDO_MINIMO -> "Que tu monedero no baje de " + r.objetivo() + " bellotas en toda la semana";
             case GASTAR_MENOS -> c == null ? "Gasta menos que la semana pasada"
                     : "Gasta menos en «" + c.nombre() + "» que la semana pasada";
         };

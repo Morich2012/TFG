@@ -109,7 +109,7 @@ class RetosTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.estado").value("PROPUESTO"))
                 .andExpect(jsonPath("$.semana").value(esteLunes().toString()))
                 .andExpect(jsonPath("$.puntos").value(ServicioRetos.PUNTOS_RETO))
-                .andExpect(jsonPath("$.descripcion").value("Mete al menos 50 monedas en tus huchas esta semana"))
+                .andExpect(jsonPath("$.descripcion").value("Mete al menos 50 bellotas en tus huchas esta semana"))
                 .andExpect(jsonPath("$.progreso").doesNotExist())
                 .andReturn().getResponse().getContentAsString(), "$.id");
         // Uno por semana.
