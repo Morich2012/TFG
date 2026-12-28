@@ -76,6 +76,7 @@ public class YoActivity extends AppCompatActivity {
             vista.refrescar.setRefreshing(e.cargando);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
             BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
+            BarraHijo.avisarVideos(findViewById(R.id.barra_inferior), e);
             pintar(e);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
@@ -122,6 +123,11 @@ public class YoActivity extends AppCompatActivity {
             vista.falta.setText(getResources().getQuantityString(R.plurals.faltan_puntos_nivel, falta, falta,
                     p.nivel + 1));
         }
+        int pendientes = e.videos == null ? 0 : e.videosPendientes().size();
+        vista.avisoAprende.setVisibility(pendientes > 0 ? View.VISIBLE : View.GONE);
+        vista.avisoAprende.setText(String.valueOf(pendientes));
+        vista.irAprende.setContentDescription(pendientes == 0 ? null : getString(R.string.ir_aprende) + ". "
+                + getResources().getQuantityString(R.plurals.videos_pendientes, pendientes, pendientes));
         boton(vista.irPresupuesto, R.drawable.ic_presupuesto, e, "PRESUPUESTO", PresupuestoActivity.class);
         boton(vista.irTransferir, R.drawable.ic_enviar, e, "TRANSFERENCIAS", TransferirActivity.class);
         boton(vista.irAdelanto, R.drawable.ic_adelanto, e, "ADELANTO_PAGA", AdelantoActivity.class);
@@ -145,7 +151,16 @@ public class YoActivity extends AppCompatActivity {
     /** Fila que abre una pantalla según la mecánica: normal si está desbloqueada, con candado si se abre pronto, y oculta si no. */
     private void boton(MaterialButton b, int icono, HijoViewModel.Estado e, String codigo, Class<?> pantalla) {
         Dto.MecanicaMiembro m = Desbloqueos.buscar(e.mecanicas, codigo);
-        if (m == null || m.desbloqueada()) {
+        Dto.Video llave = m == null || m.desbloqueada() ? Llaves.llave(e.videos, codigo) : null;
+        if (llave != null) {
+            // Desbloqueada por nivel, pero su vídeo es la llave: primero el vídeo y su pregunta.
+            String nombre = b.getText().toString();
+            b.setVisibility(View.VISIBLE);
+            b.setIconResource(R.drawable.ic_aprende);
+            b.setIconTintResource(R.color.acento);
+            b.setContentDescription(getString(R.string.llave_descripcion, nombre));
+            b.setOnClickListener(v -> VideoActivity.abrirLlave(this, llave.id, pantalla, nombre));
+        } else if (m == null || m.desbloqueada()) {
             b.setVisibility(View.VISIBLE);
             b.setIconResource(icono);
             b.setIconTintResource(R.color.primario);

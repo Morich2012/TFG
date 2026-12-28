@@ -6,7 +6,10 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Paint;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.widget.LinearLayout;
 import android.widget.Toast;
@@ -29,10 +32,19 @@ import es.upm.tfg.app.databinding.ActivityVideoBinding;
  * vídeos recomendados al terminar, para que el niño no acabe en otro sitio de YouTube. Debajo, su
  * pregunta: si la acierta gana puntos y se entregan solas sus tareas de ver ese vídeo. El adulto lo
  * ve sin responder, para revisarlo.
+ *
+ * <p>La pregunta sale sola al acabar el vídeo: el reproductor avisa con los mensajes de la API de
+ * iframes de YouTube ({@code enablejsapi=1}, sin cargar su script, que vendría de youtube.com). Si el
+ * reproductor no responde en unos segundos, sale «Ya lo he visto» para no dejar al niño atascado.
+ * Si el vídeo es la llave de una pantalla ({@link Llaves}), al acertar aparece el botón que la abre.
  */
 public class VideoActivity extends AppCompatActivity {
 
     private static final String VIDEO = "video";
+    private static final String DESPUES = "despues";
+    private static final String DESPUES_NOMBRE = "despuesNombre";
+    /** Si el reproductor no ha dicho nada en este tiempo, se ofrece «Ya lo he visto». */
+    private static final long SIN_REPRODUCTOR_MS = 10_000;
     /** Origen de la página del reproductor: YouTube pide un Referer para dejar incrustar. */
     private static final String ORIGEN = "https://hucha-familiar.duckdns.org/";
 
@@ -40,9 +52,32 @@ public class VideoActivity extends AppCompatActivity {
     private AprendeViewModel modelo;
     private long videoId;
     private boolean cargado;
+    private boolean reproductorListo;
+    private boolean preguntaVista;
+    private final Handler hilo = new Handler(Looper.getMainLooper());
+    private Runnable alAcabar = () -> { };
 
     static void abrir(Context c, long videoId) {
         c.startActivity(new Intent(c, VideoActivity.class).putExtra(VIDEO, videoId));
+    }
+
+    /** El vídeo como llave: al pasarlo, ofrece abrir {@code pantalla} (que se llama {@code nombre}). */
+    static void abrirLlave(Context c, long videoId, Class<?> pantalla, String nombre) {
+        c.startActivity(new Intent(c, VideoActivity.class).putExtra(VIDEO, videoId)
+                .putExtra(DESPUES, pantalla.getName()).putExtra(DESPUES_NOMBRE, nombre));
+    }
+
+    /** Lo que el reproductor le cuenta a la app; solo enseña la pregunta, así que no hay nada que proteger. */
+    private final class Puente {
+        @JavascriptInterface
+        public void listo() {
+            hilo.post(() -> reproductorListo = true);
+        }
+
+        @JavascriptInterface
+        public void terminado() {
+            hilo.post(() -> alAcabar.run());
+        }
     }
 
     @Override
@@ -89,14 +124,33 @@ public class VideoActivity extends AppCompatActivity {
         WebSettings ajustes = vista.reproductor.getSettings();
         ajustes.setJavaScriptEnabled(true);
         ajustes.setDomStorageEnabled(true);
+        vista.reproductor.addJavascriptInterface(new Puente(), "App");
+        // Se escucha al reproductor con el protocolo de mensajes de la API de iframes: «listening»
+        // pide los eventos; estado 0 = el vídeo ha terminado.
+        String origen = ORIGEN.substring(0, ORIGEN.length() - 1);
         String html = "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width\">"
                 + "<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style>"
-                + "</head><body><iframe src=\"https://www.youtube-nocookie.com/embed/" + v.youtubeId
-                + "?rel=0&playsinline=1&modestbranding=1\" allow=\"autoplay; encrypted-media\"></iframe></body></html>";
+                + "</head><body><iframe id=\"f\" src=\"https://www.youtube-nocookie.com/embed/" + v.youtubeId
+                + "?rel=0&playsinline=1&modestbranding=1&enablejsapi=1&origin=" + origen
+                + "\" allow=\"autoplay; encrypted-media\"></iframe><script>"
+                + "var f=document.getElementById('f'),fin=false;"
+                + "function oir(){f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');}"
+                + "f.addEventListener('load',function(){oir();setTimeout(oir,1500);});"
+                + "window.addEventListener('message',function(e){var d;try{d=JSON.parse(e.data);}catch(x){return;}"
+                + "if(!d||!d.event)return;App.listo();"
+                + "var s=d.event==='onStateChange'?d.info:(d.info&&d.info.playerState);"
+                + "if(s===0&&!fin){fin=true;App.terminado();}});"
+                + "</script></body></html>";
         vista.reproductor.loadDataWithBaseURL(ORIGEN, html, "text/html", "utf-8", null);
         vista.titulo.setText(v.titulo);
         vista.canal.setText(v.canal == null ? getString(R.string.video_de_familia)
                 : getString(R.string.video_canal, v.canal));
+        String despues = getIntent().getStringExtra(DESPUES_NOMBRE);
+        if (despues != null && !modelo.adulto) {
+            vista.llave.setVisibility(View.VISIBLE);
+            vista.llave.setText(getString(v.pregunta == null ? R.string.video_llave_sin_pregunta : R.string.video_llave,
+                    despues));
+        }
         if (modelo.adulto) {
             if (v.pregunta != null) {
                 vista.tarjetaPregunta.setVisibility(View.VISIBLE);
@@ -106,15 +160,33 @@ public class VideoActivity extends AppCompatActivity {
             return;
         }
         if (v.pregunta == null) {
-            vista.visto.setVisibility(View.VISIBLE);
-            vista.visto.setOnClickListener(b -> modelo.ver(v, null, r -> {
+            Runnable visto = () -> modelo.ver(v, null, r -> {
                 vista.visto.setEnabled(false);
                 terminar(r);
-            }));
+            });
+            vista.visto.setVisibility(View.VISIBLE);
+            vista.visto.setOnClickListener(b -> visto.run());
+            alAcabar = () -> {
+                if (vista.visto.isEnabled()) {
+                    visto.run();
+                }
+            };
             return;
         }
         modelo.ver(v, null, null); // queda apuntado que lo ha visto
-        vista.tarjetaPregunta.setVisibility(View.VISIBLE);
+        if (v.acertado) {
+            ensenarPregunta();
+        } else {
+            // La pregunta, al acabar el vídeo; si el reproductor no habla, «Ya lo he visto» la enseña.
+            vista.espera.setVisibility(View.VISIBLE);
+            alAcabar = this::ensenarPregunta;
+            vista.visto.setOnClickListener(b -> ensenarPregunta());
+            hilo.postDelayed(() -> {
+                if (!reproductorListo && !preguntaVista) {
+                    vista.visto.setVisibility(View.VISIBLE);
+                }
+            }, SIN_REPRODUCTOR_MS);
+        }
         vista.pregunta.setText(getString(R.string.video_pregunta, v.pregunta.enunciado));
         List<MaterialButton> botones = new ArrayList<>();
         for (String r : v.pregunta.respuestas) {
@@ -139,6 +211,24 @@ public class VideoActivity extends AppCompatActivity {
             vista.resultado.setVisibility(View.VISIBLE);
             vista.resultado.setText(R.string.video_ya_acertado);
         }
+    }
+
+    /** Enseña la pregunta (al acabar el vídeo) con una pequeña entrada, y baja hasta ella. */
+    private void ensenarPregunta() {
+        if (preguntaVista) {
+            return;
+        }
+        preguntaVista = true;
+        vista.espera.setVisibility(View.GONE);
+        vista.visto.setVisibility(View.GONE);
+        vista.tarjetaPregunta.setVisibility(View.VISIBLE);
+        if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            vista.tarjetaPregunta.setAlpha(0f);
+            vista.tarjetaPregunta.setTranslationY(40 * getResources().getDisplayMetrics().density);
+            vista.tarjetaPregunta.animate().alpha(1f).translationY(0f).setDuration(350).start();
+        }
+        vista.tarjetaPregunta.post(() -> vista.desliza.smoothScrollTo(0, vista.tarjetaPregunta.getTop()));
+        vista.tarjetaPregunta.announceForAccessibility(vista.pregunta.getText());
     }
 
     private void responder(MaterialButton elegido, Dto.Visualizacion r, List<MaterialButton> botones) {
@@ -179,10 +269,33 @@ public class VideoActivity extends AppCompatActivity {
                     r.tareasEntregadas));
         }
         vista.resultado.setText(t);
+        abrirDespues();
+    }
+
+    /** Si era la llave de una pantalla, ya se puede abrir: un botón grande lo ofrece. */
+    private void abrirDespues() {
+        String clase = getIntent().getStringExtra(DESPUES);
+        String nombre = getIntent().getStringExtra(DESPUES_NOMBRE);
+        if (clase == null || nombre == null) {
+            return;
+        }
+        vista.llave.setText(getString(R.string.video_abierto, nombre));
+        vista.abrir.setText(getString(R.string.video_abrir, nombre));
+        vista.abrir.setVisibility(View.VISIBLE);
+        vista.abrir.setOnClickListener(b -> {
+            try {
+                startActivity(new Intent(this, Class.forName(clase)));
+                finish();
+            } catch (ClassNotFoundException e) {
+                finish();
+            }
+        });
+        vista.abrir.post(() -> vista.desliza.smoothScrollTo(0, vista.abrir.getBottom()));
     }
 
     @Override
     protected void onDestroy() {
+        hilo.removeCallbacksAndMessages(null);
         if (vista != null) {
             vista.reproductor.destroy();
         }

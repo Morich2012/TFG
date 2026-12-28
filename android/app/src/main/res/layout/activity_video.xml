@@ -20,6 +20,7 @@
         android:background="#000000" />
 
     <ScrollView
+        android:id="@+id/desliza"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -51,6 +52,27 @@
                 android:layout_marginTop="8dp"
                 android:textColor="@color/aviso"
                 android:visibility="gone" />
+
+            <!-- Si el vídeo es la llave de una pantalla, la ardilla lo explica. -->
+            <es.upm.tfg.app.ui.Vacio
+                android:id="@+id/llave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/espera"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="@string/video_pregunta_al_acabar"
+                android:textColor="@color/tinta_suave"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_reloj"
+                app:drawableTint="@color/tinta_suave" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/tarjeta_pregunta"
@@ -98,6 +120,18 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/video_visto"
                 android:visibility="gone" />
+
+            <!-- Tras acertar el vídeo llave: abre la pantalla que estaba cerrada. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/abrir"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="64dp"
+                android:textSize="18sp"
+                android:visibility="gone"
+                app:backgroundTint="@color/acento"
+                app:icon="@drawable/ic_aprende" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

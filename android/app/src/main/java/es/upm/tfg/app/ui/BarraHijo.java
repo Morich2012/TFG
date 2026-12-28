@@ -27,6 +27,8 @@ final class BarraHijo {
     private static boolean tieneHuchas;
     /** Retos que le han propuesto y aún no ha aceptado: el círculo naranja de la pestaña Tareas. */
     private static int retosPorAceptar;
+    /** Vídeos pendientes (llaves y recomendados): el círculo naranja de la pestaña Yo. */
+    private static int videosPendientes;
 
     private BarraHijo() {
     }
@@ -54,16 +56,32 @@ final class BarraHijo {
         pintarAviso(barra);
     }
 
+    /**
+     * Recuerda los vídeos pendientes y pone el círculo naranja con su número sobre «Yo» (donde está
+     * Aprende). Con {@code videos} null (aún no han llegado) se deja lo que había.
+     */
+    static void avisarVideos(BottomNavigationView barra, HijoViewModel.Estado e) {
+        if (e.videos != null) {
+            videosPendientes = e.videosPendientes().size();
+        }
+        pintarAviso(barra);
+    }
+
     private static void pintarAviso(BottomNavigationView barra) {
-        if (retosPorAceptar <= 0) {
-            barra.removeBadge(R.id.nav_tareas);
+        circulo(barra, R.id.nav_tareas, retosPorAceptar, R.plurals.retos_por_aceptar);
+        circulo(barra, R.id.nav_yo, videosPendientes, R.plurals.videos_pendientes);
+    }
+
+    private static void circulo(BottomNavigationView barra, int pestana, int numero, int descripcion) {
+        if (numero <= 0) {
+            barra.removeBadge(pestana);
             return;
         }
-        BadgeDrawable aviso = barra.getOrCreateBadge(R.id.nav_tareas);
-        aviso.setNumber(retosPorAceptar);
+        BadgeDrawable aviso = barra.getOrCreateBadge(pestana);
+        aviso.setNumber(numero);
         aviso.setBackgroundColor(ContextCompat.getColor(barra.getContext(), R.color.acento));
         aviso.setBadgeTextColor(ContextCompat.getColor(barra.getContext(), android.R.color.white));
-        aviso.setContentDescriptionQuantityStringsResource(R.plurals.retos_por_aceptar);
+        aviso.setContentDescriptionQuantityStringsResource(descripcion);
         aviso.setVisible(true);
     }
 
