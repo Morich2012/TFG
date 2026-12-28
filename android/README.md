@@ -465,8 +465,9 @@ app/src/main/java/es/upm/tfg/app/
 - **Todo responde al tocarlo:** los botones, los chips y las filas de accesos se hunden un poco al pulsarlos y
   vuelven con un rebote (`animator/pulsar.xml` y `pulsar_suave.xml`, puestos en los estilos del tema: `Boton.*`,
   `Pastilla`, `FilaAcceso`, `Tarjeta`); como es un `stateListAnimator`, Android lo quita solo si el móvil tiene las
-  animaciones desactivadas. Los iconos de las tareas aparecen con un saltito escalonado al abrir la lista, se
-  menean al tocarlos y botan cuando la tarea cambia de estado (`Animar`). La barra inferior no se anima: el
+  animaciones desactivadas. Los iconos de las tareas se menean al tocarlos, botan cuando la tarea cambia de
+  estado y una tarea nueva que llega con la pantalla abierta aparece con un saltito (`Animar`); al abrir la
+  pantalla no se anima nada, porque cada pestaña es una pantalla nueva y todos los iconos saltaban. La barra inferior no se anima: el
   botecito del icono al cambiar de pestaña parecía que la barra temblaba.
 - **El Clan (bloque 7):** «El clan: muro y megahucha», en Yo (hijo) y en Familia (adulto), abre `ClanActivity`.
   Arriba, la **megahucha**: un tarro con lo que lleva, quién ha puesto cuánto y lo que falta. El hijo aporta desde su
