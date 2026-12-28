@@ -42,6 +42,9 @@
         <item name="toolbarStyle">@style/BarraSuperior</item>
         <item name="materialCardViewStyle">@style/Tarjeta</item>
         <item name="materialButtonStyle">@style/Boton</item>
+        <item name="materialButtonOutlinedStyle">@style/Boton.Contorno</item>
+        <item name="borderlessButtonStyle">@style/Boton.Texto</item>
+        <item name="chipStyle">@style/Pastilla</item>
         <item name="bottomNavigationStyle">@style/BarraInferior</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
@@ -117,11 +120,43 @@
         <item name="cardBackgroundColor">@android:color/white</item>
         <item name="cardCornerRadius">20dp</item>
         <item name="cardElevation">0dp</item>
+        <!-- Solo se mueve si la tarjeta se puede tocar: las demás nunca están pulsadas. -->
+        <item name="android:stateListAnimator">@animator/pulsar_suave</item>
     </style>
 
     <!-- Zona táctil de al menos 48 dp (WCAG 2.2, 2.5.8, y guía de Android). -->
     <style name="Boton" parent="Widget.Material3.Button">
         <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+
+    <!-- Los demás botones de Material 3 con la misma animación al pulsar (animator/pulsar.xml). -->
+    <style name="Boton.Texto" parent="Widget.Material3.Button.TextButton">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Texto.Icono" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Contorno" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Tonal.Icono" parent="Widget.Material3.Button.TonalButton.Icon">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Icono" parent="Widget.Material3.Button.IconButton">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Icono.Relleno" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Boton.Icono.Contorno" parent="Widget.Material3.Button.IconButton.Outlined">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+    <style name="Pastilla" parent="Widget.Material3.Chip.Assist">
+        <item name="android:stateListAnimator">@animator/pulsar</item>
     </style>
 
     <!-- Barra inferior blanca; la pestaña elegida, en azul sobre una píldora azul clara. -->
@@ -149,6 +184,7 @@
         <item name="iconPadding">16dp</item>
         <item name="iconSize">24dp</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
+        <item name="android:stateListAnimator">@animator/pulsar_suave</item>
     </style>
 
     <!-- Título de cada sección de una pantalla con varias listas. -->

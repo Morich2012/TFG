@@ -105,7 +105,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/anadir_hijo"
-                    style="@style/Widget.Material3.Button.TonalButton.Icon"
+                    style="@style/Boton.Tonal.Icono"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/anadir_hijo"

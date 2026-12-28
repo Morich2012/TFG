@@ -454,6 +454,12 @@ app/src/main/java/es/upm/tfg/app/
   cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
   que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
   sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
+- **Todo responde al tocarlo:** los botones, los chips y las filas de accesos se hunden un poco al pulsarlos y
+  vuelven con un rebote (`animator/pulsar.xml` y `pulsar_suave.xml`, puestos en los estilos del tema: `Boton.*`,
+  `Pastilla`, `FilaAcceso`, `Tarjeta`); como es un `stateListAnimator`, Android lo quita solo si el móvil tiene las
+  animaciones desactivadas. Los iconos de las tareas aparecen con un saltito escalonado al abrir la lista, se
+  menean al tocarlos y botan cuando la tarea cambia de estado (`Animar`); el icono de la pestaña que se abre da
+  un botecito (`Pestanas.botarIcono`), porque las pestañas cambian sin animación.
 - **El Clan (bloque 7):** «El clan: muro y megahucha», en Yo (hijo) y en Familia (adulto), abre `ClanActivity`.
   Arriba, la **megahucha**: un tarro con lo que lleva, quién ha puesto cuánto y lo que falta. El hijo aporta desde su
   monedero (el diálogo dice cuántas bellotas le quedarían; con `Idempotency-Key`) y, cuando se llena, salen confeti y

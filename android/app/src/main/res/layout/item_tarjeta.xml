@@ -89,7 +89,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/extra"
-            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            style="@style/Boton.Tonal.Icono"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -105,7 +105,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/secundario"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Boton.Texto"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
 

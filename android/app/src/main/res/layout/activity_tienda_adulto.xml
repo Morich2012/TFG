@@ -58,7 +58,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/cambiar_interes"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Boton.Texto"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="end"
@@ -78,7 +78,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/cambiar_bloqueo"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Boton.Texto"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="end"
@@ -98,7 +98,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/cambiar_espera_deseos"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Boton.Texto"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="end"
@@ -131,7 +131,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/cambiar_inflacion"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Boton.Texto"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="end"
@@ -195,7 +195,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/desde_plantilla"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Boton.Contorno"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
