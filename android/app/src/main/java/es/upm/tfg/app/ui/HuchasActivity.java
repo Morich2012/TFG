@@ -199,8 +199,6 @@ public class HuchasActivity extends AppCompatActivity {
             if (h.bloqueadaHasta != null) {
                 detalle.append('\n').append(getString(R.string.bloqueada_hasta, Textos.dia(h.bloqueadaHasta),
                         Textos.monedas(this, h.bonificacionPrometida == null ? 0 : h.bonificacionPrometida)));
-            } else if (bloqueable) {
-                detalle.append('\n').append(getString(R.string.bloqueo_pista));
             }
             int lleno = Finanzas.porcentaje(h.saldo, meta);
             double ritmo = e.ritmos.containsKey(h.id) ? e.ritmos.get(h.id) : 0;
@@ -213,19 +211,18 @@ public class HuchasActivity extends AppCompatActivity {
                     .ardilla(estimacion(h.saldo, meta, ritmo, e.conPaga.contains(h.id)))
                     .detalle(detalle.toString())
                     .principal(getString(R.string.meter), () -> pedirAportacion(h, e.saldo), e.saldo > 0);
+            if (bloqueable) {
+                // Bloquear va en su propio botón, con el candado: tocar la hucha solo cambia su nombre o meta.
+                tarjeta.extra(getString(R.string.bloquear_boton), R.drawable.ic_candado,
+                        () -> pedirBloqueo(h, e.bloqueoPbSemanal));
+            }
             if (h.solidaria()) {
                 // En la solidaria lo normal es donar; sacar queda en el menú de la tarjeta.
                 tarjeta.secundaria(getString(R.string.donar), () -> pedirDonacion(h, e.monedasPorEuro))
-                        .alPulsar(() -> elegir(h, bloqueable, e.bloqueoPbSemanal));
+                        .alPulsar(() -> elegir(h));
             } else {
                 tarjeta.secundaria(getString(R.string.sacar), () -> pedirRetirada(h))
-                        .alPulsar(() -> {
-                            if (bloqueable) {
-                                elegir(h, true, e.bloqueoPbSemanal);
-                            } else {
-                                pedirHucha(h);
-                            }
-                        });
+                        .alPulsar(() -> pedirHucha(h));
             }
             lista.add(tarjeta.crear());
         }
@@ -347,17 +344,11 @@ public class HuchasActivity extends AppCompatActivity {
     }
 
     /** Al tocar una hucha: bloquearla (si se puede), sacar (si es solidaria) o editarla. */
-    private void elegir(Dto.Cuenta h, boolean bloqueable, int pbSemanal) {
+    private void elegir(Dto.Cuenta h) {
         List<CharSequence> opciones = new ArrayList<>();
         List<Runnable> acciones = new ArrayList<>();
-        if (bloqueable) {
-            opciones.add(getString(R.string.bloquear_hucha));
-            acciones.add(() -> pedirBloqueo(h, pbSemanal));
-        }
-        if (h.solidaria()) {
-            opciones.add(getString(R.string.sacar_o_cerrar));
-            acciones.add(() -> pedirRetirada(h));
-        }
+        opciones.add(getString(R.string.sacar_o_cerrar));
+        acciones.add(() -> pedirRetirada(h));
         opciones.add(getString(R.string.editar_hucha));
         acciones.add(() -> pedirHucha(h));
         new MaterialAlertDialogBuilder(this)
@@ -410,6 +401,7 @@ public class HuchasActivity extends AppCompatActivity {
         Ayuda.marcar(d.explicacion, pbSemanal > 0
                 ? getString(R.string.bloqueo_explicacion, Finanzas.tipo(pbSemanal), Textos.monedas(this, h.saldo))
                 : getString(R.string.bloqueo_sin_premio));
+        d.porQue.setText(R.string.bloqueo_por_que);
         Runnable resumen = () -> {
             int semanas = (int) d.semanas.getValue();
             Ayuda.marcar(d.resumen, getString(R.string.bloqueo_resumen,

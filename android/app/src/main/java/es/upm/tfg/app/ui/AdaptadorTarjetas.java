@@ -116,6 +116,12 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         } else {
             b.ardilla.setText(t.ardilla);
         }
+        b.extra.setVisibility(t.textoExtra == null ? View.GONE : View.VISIBLE);
+        b.extra.setText(t.textoExtra);
+        if (t.iconoExtra != null) {
+            b.extra.setIconResource(t.iconoExtra);
+        }
+        b.extra.setOnClickListener(t.extra == null ? null : x -> ejecutar(v, c -> c.extra));
         b.botones.setVisibility(t.textoPrincipal == null && t.textoSecundario == null ? View.GONE : View.VISIBLE);
     }
 

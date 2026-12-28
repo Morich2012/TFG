@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="24dp"
     android:paddingTop="8dp">
+
+    <TextView
+        android:id="@+id/por_que"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/fondo_ejemplo"
+        android:drawablePadding="10dp"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:textColor="@color/tinta"
+        app:drawableStartCompat="@drawable/ic_candado"
+        app:drawableTint="@color/acento" />
 
     <TextView
         android:id="@+id/explicacion"

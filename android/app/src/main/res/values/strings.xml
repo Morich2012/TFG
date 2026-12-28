@@ -115,7 +115,7 @@
     <string name="explica_simple">Es interés simple: se calcula solo sobre lo que tú has metido.</string>
     <string name="explica_compuesto">Es interés compuesto: los intereses también ganan intereses.</string>
     <string name="proyeccion">Si no tocas la hucha, en %1$s tendrás %2$s.</string>
-    <string name="interes_aun_cero">Con tan poco, el interés aún no llega a una bellota (se redondea hacia abajo). Cuando tengas %1$s en la hucha, empezará a crecer sola.</string>
+    <string name="interes_aun_cero">Con %1$s o más, el interés la hará crecer sola.</string>
     <string name="proyeccion_compuesto">Con interés compuesto serían %1$d.</string>
     <string name="solo_interes_meta">Solo con el interés llegarías a la meta en %1$s.</string>
     <string name="solo_interes_no_llega">Solo con el interés tardarías muchísimo: mejor seguir metiendo bellotas.</string>
@@ -722,14 +722,15 @@
     <string name="transferir_confirmar">Vas a enviar %1$s a %2$s por «%3$s». Te quedarán %4$s. Una vez enviadas, no se pueden recuperar.</string>
     <string name="transferencia_titulo">Enviado</string>
     <string name="transferencia_hecha">Has enviado %1$s a %2$s.</string>
-    <string name="bloquear_hucha">Bloquear y ganar un premio</string>
+    <string name="bloquear_hucha">Bloquear</string>
     <string name="bloquear_titulo">Bloquear «%1$s»</string>
     <string name="bloqueo_semanas">Semanas de bloqueo</string>
-    <string name="bloqueo_explicacion">Si prometes no sacar nada durante unas semanas, ganas un premio del %1$s por semana sobre lo que hay ahora (%2$s). Lo que metas después no cambia el premio. Si sacas dinero antes, lo pierdes.</string>
+    <string name="bloqueo_explicacion">Si prometes no sacar nada durante unas semanas, ganas un premio del %1$s por semana sobre lo que hay ahora (%2$s). Lo que añadas después no cambia el premio. Si sacas dinero antes, lo pierdes.</string>
     <string name="bloqueo_sin_premio">Tu familia no ha puesto premio por bloquear, pero puedes bloquearla igualmente para no caer en la tentación.</string>
     <string name="bloqueo_resumen">%1$s, hasta el %2$s. Premio: %3$s</string>
     <string name="bloqueo_hecho">«%1$s» está bloqueada hasta el %2$s. Si aguantas sin sacar nada, ganarás %3$s.</string>
-    <string name="bloqueo_pista">Toca la hucha para bloquearla y ganar un premio por esperar.</string>
+    <string name="bloquear_boton">Bloquear y ganar premio</string>
+    <string name="bloqueo_por_que">¿Por qué merece la pena? Esperar tiene premio: cuanto más tiempo aguantas sin sacar nada, más bellotas ganas. Y así no te las gastas en un capricho.</string>
     <string name="bloqueada_hasta">Bloqueada hasta el %1$s. Si no sacas nada, ganarás %2$s.</string>
     <string name="sacar_bloqueada_titulo">Esta hucha está bloqueada</string>
     <string name="sacar_bloqueada">Prometiste no tocarla hasta el %1$s. Si sacas dinero ahora, pierdes el premio de %2$s. ¿Seguro?</string>
@@ -764,7 +765,9 @@
     <!-- Monedero del hijo (Monedero.java), con el montón de bellotas que crece con lo que tiene (Monton.java). -->
     <string name="monedero_titulo">Tu monedero</string>
     <string name="monton_crecio">¡Tu montón de bellotas ha crecido!</string>
-    <string name="hucha_cercana">Tu hucha más cercana</string>
+    <string name="tus_huchas_inicio">Tus huchas</string>
+    <string name="tu_hucha_inicio">Tu hucha</string>
+    <string name="de_meta_falta">%1$d de %2$s\nTe %3$s</string>
     <plurals name="consejo_hucha">
         <item quantity="one">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semana.</item>
         <item quantity="other">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semanas.</item>
@@ -789,6 +792,11 @@
     <string name="reto_premio_largo">Premio: %1$s</string>
     <string name="reto_ver_y_aceptar">Ver el reto</string>
     <string name="todos_mis_retos">Todos mis retos</string>
+    <string name="tus_retos">Tus retos</string>
+    <plurals name="ver_mas_retos">
+        <item quantity="one">Ver %1$d reto más</item>
+        <item quantity="other">Ver %1$d retos más</item>
+    </plurals>
     <string name="nav_familia">Familia</string>
     <string name="hola_adulto">Hola, %1$s</string>
     <plurals name="cosas_pendientes">

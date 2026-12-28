@@ -438,6 +438,15 @@ app/src/main/java/es/upm/tfg/app/
     cada hermano; en color y con un tic quien ya lo tiene, en gris quien aún no («La tienen 1 de 2», «¡La tenéis
     todos!»). Arriba, «Entre todos tenéis 6 medallas»: sin puntos ni clasificación. Cada fila lleva la etiqueta
     de su tipo (el color de la medalla) y, al tocarla, la pantalla sube a esa medalla en la rejilla y la hace botar.
+- **Pantallas del hijo más visuales (bloque 3 de las mejoras del 28 dic):**
+  - Inicio: cada hucha con su tarro pequeño lleno según lo que lleva (`item_hucha_inicio.xml`); con una sola,
+    al lado va «40 de 100 bellotas / Te faltan 60 bellotas».
+  - Tareas: cada tarea con su dibujo según las palabras del título (`IconoTarea`: cama, mascota, mesa, platos,
+    basura, plantas, ropa, deberes, compra, ordenar; si no, el tic) y su estado con icono y color (reloj
+    naranja si espera revisión, tic verde si está cobrada). «¡Hecha!» va debajo, para que las filas sean iguales.
+  - Retos dentro de Tareas: los dos primeros retos abiertos (los propuestos antes) y «Ver N retos más» si hay más.
+  - Huchas: menos texto (el interés en una línea) y bloquear en su propio botón con candado; el diálogo explica
+    «¿Por qué merece la pena?». Tocar la hucha solo cambia su nombre o su meta.
 
 ## Limitaciones conocidas
 

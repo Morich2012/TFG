@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Huella de mascota (dibujo de tarea, IconoTarea). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M12,12.5c-2.6,0 -5.5,3 -5.5,5.3c0,1.6 1.3,2.4 2.8,2.4c1.1,0 1.8,-0.6 2.7,-0.6s1.6,0.6 2.7,0.6c1.5,0 2.8,-0.8 2.8,-2.4c0,-2.3 -2.9,-5.3 -5.5,-5.3Z"/>
+    <path android:fillColor="#FF000000" android:pathData="M3,10.5a2,2.4 0 1,0 4,0a2,2.4 0 1,0 -4,0Z"/>
+    <path android:fillColor="#FF000000" android:pathData="M17,10.5a2,2.4 0 1,0 4,0a2,2.4 0 1,0 -4,0Z"/>
+    <path android:fillColor="#FF000000" android:pathData="M6.8,6a2,2.5 0 1,0 4,0a2,2.5 0 1,0 -4,0Z"/>
+    <path android:fillColor="#FF000000" android:pathData="M13.2,6a2,2.5 0 1,0 4,0a2,2.5 0 1,0 -4,0Z"/>
+</vector>

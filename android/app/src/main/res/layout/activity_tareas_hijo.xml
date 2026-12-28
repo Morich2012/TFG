@@ -30,83 +30,6 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/tarjeta_reto"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:visibility="gone"
-                    app:cardBackgroundColor="@color/tinta"
-                    app:cardCornerRadius="22dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/reto_etiqueta"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:drawablePadding="8dp"
-                            android:gravity="center_vertical"
-                            android:text="@string/reto_de_la_semana"
-                            android:textColor="@android:color/white"
-                            app:drawableStartCompat="@drawable/ic_reto"
-                            app:drawableTint="#FFCE3D" />
-
-                        <TextView
-                            android:id="@+id/reto_descripcion"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:fontFamily="@font/nunito_extrabold"
-                            android:textColor="@android:color/white"
-                            android:textSize="20sp" />
-
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/reto_barra"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:importantForAccessibility="no"
-                            android:max="100"
-                            app:indicatorColor="@color/acento"
-                            app:trackColor="#34507D"
-                            app:trackCornerRadius="7dp"
-                            app:trackStopIndicatorSize="0dp"
-                            app:trackThickness="14dp" />
-
-                        <TextView
-                            android:id="@+id/reto_progreso"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:textColor="@android:color/white" />
-
-                        <TextView
-                            android:id="@+id/reto_premio"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:drawablePadding="6dp"
-                            android:gravity="center_vertical"
-                            android:textColor="@android:color/white"
-                            app:drawableStartCompat="@drawable/ic_bellota" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/reto_ver"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:backgroundTint="@color/acento"
-                            android:text="@string/reto_ver_y_aceptar"
-                            android:textColor="@color/tinta"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -150,6 +73,23 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
+
+                <!-- Los retos abiertos (los que esperan respuesta primero); si hay más, «Ver más retos». -->
+                <TextView
+                    android:id="@+id/titulo_retos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/tus_retos"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/retos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/ir_retos"

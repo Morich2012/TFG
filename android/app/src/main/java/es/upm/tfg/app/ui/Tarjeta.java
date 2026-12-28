@@ -37,6 +37,10 @@ final class Tarjeta {
     final Integer colorProgreso;
     /** Color con el que se pinta un icono de línea (los de la app, negros); null = sus colores. */
     final Integer tinteIcono;
+    /** Botón aparte, encima de los otros dos, con su icono (p. ej. «Bloquear»), o null. */
+    final String textoExtra;
+    final Integer iconoExtra;
+    final Runnable extra;
 
     private Tarjeta(Builder b) {
         clave = b.clave;
@@ -59,6 +63,9 @@ final class Tarjeta {
         fondoIcono = b.fondoIcono;
         colorProgreso = b.colorProgreso;
         tinteIcono = b.tinteIcono;
+        textoExtra = b.textoExtra;
+        iconoExtra = b.iconoExtra;
+        extra = b.extra;
     }
 
     static Builder de(String clave, String titulo) {
@@ -73,12 +80,16 @@ final class Tarjeta {
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
                 && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla)
                 && Objects.equals(icono, o.icono) && Objects.equals(fondoIcono, o.fondoIcono)
-                && Objects.equals(colorProgreso, o.colorProgreso) && Objects.equals(tinteIcono, o.tinteIcono);
+                && Objects.equals(colorProgreso, o.colorProgreso) && Objects.equals(tinteIcono, o.tinteIcono)
+                && Objects.equals(textoExtra, o.textoExtra) && Objects.equals(iconoExtra, o.iconoExtra);
     }
 
     static final class Builder {
         private final String clave;
         private final String titulo;
+        private String textoExtra;
+        private Integer iconoExtra;
+        private Runnable extra;
         private String cifra;
         private String detalle;
         private Integer progreso;
@@ -166,6 +177,14 @@ final class Tarjeta {
         Builder progreso(Integer p, int color) {
             progreso = p;
             colorProgreso = color;
+            return this;
+        }
+
+        /** Botón aparte con icono, encima de los otros dos. */
+        Builder extra(String texto, int icono, Runnable accion) {
+            textoExtra = texto;
+            iconoExtra = icono;
+            extra = accion;
             return this;
         }
 
