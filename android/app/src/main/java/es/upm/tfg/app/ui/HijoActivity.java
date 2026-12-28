@@ -87,10 +87,7 @@ public class HijoActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
-            vista.saldo.setText(e.saldo == null ? "—" : Textos.numero(e.saldo));
-            vista.saldo.setContentDescription(e.saldo == null ? null
-                    : getString(R.string.saldo_descripcion, Textos.monedas(this, e.saldo)));
-            pintarArbol(e.saldo);
+            pintarMonedero(e);
             pintarPaga(e.paga);
             pintarProgreso(e);
             pintarTareas(e);
@@ -126,34 +123,32 @@ public class HijoActivity extends AppCompatActivity {
     }
 
     /**
-     * El árbol del monedero. Si ha pasado a una etapa nueva desde la última vez que lo vio, el
-     * árbol da un saltito y la ardilla lo dice (solo cuando crece: si gasta, cambia sin más).
+     * El monedero en pequeño, en la cabecera: el árbol, las bellotas y su valor en euros. Si el árbol
+     * ha pasado a una etapa nueva desde la última vez que lo vio, da un saltito (si gasta, cambia sin más).
      */
-    private void pintarArbol(Long saldo) {
-        vista.tarjetaArbol.setVisibility(saldo == null ? View.GONE : View.VISIBLE);
-        if (saldo == null) {
+    private void pintarMonedero(HijoViewModel.Estado e) {
+        if (e.saldo == null) {
+            vista.saldo.setText("—");
+            vista.saldoEuros.setVisibility(View.GONE);
+            vista.monedero.setContentDescription(null);
             return;
         }
-        int etapa = Arbol.etapa(saldo);
-        String nombre = getResources().getStringArray(R.array.arbol_nombres)[etapa - 1];
-        long falta = Arbol.falta(saldo);
-        String detalle = falta == 0 ? getString(R.string.arbol_maximo)
-                : getString(R.string.arbol_falta, Textos.faltan(this, falta));
+        int etapa = Arbol.etapa(e.saldo);
+        String euros = Monedero.euros(this, e.saldo, e.monedasPorEuro);
         vista.arbol.setImageResource(Arbol.dibujo(etapa));
-        vista.arbolSaldo.setText(Textos.monedas(this, saldo));
-        vista.arbolNombre.setText(getString(R.string.arbol_etapa, etapa, nombre));
-        vista.arbolFalta.setText(detalle);
-        vista.tarjetaArbol.setContentDescription(getString(R.string.arbol_descripcion, Textos.monedas(this, saldo), detalle));
+        vista.saldo.setText(Textos.numero(e.saldo));
+        vista.saldoEuros.setText(euros);
+        vista.saldoEuros.setVisibility(euros == null ? View.GONE : View.VISIBLE);
+        vista.monedero.setContentDescription(Monedero.descripcion(this, e.saldo, euros));
 
         String clave = "arbol-" + claveMiembro;
         int antes = preferencias.getInt(clave, 0);
         preferencias.edit().putInt(clave, etapa).apply();
         if (antes > 0 && etapa > antes) {
-            vista.arbolFalta.setText(getString(R.string.arbol_crecio));
-            vista.tarjetaArbol.announceForAccessibility(getString(R.string.arbol_crecio));
+            vista.monedero.announceForAccessibility(getString(R.string.arbol_crecio));
             if (ValueAnimator.areAnimatorsEnabled()) {
-                vista.arbol.setScaleX(0.6f);
-                vista.arbol.setScaleY(0.6f);
+                vista.arbol.setScaleX(0.5f);
+                vista.arbol.setScaleY(0.5f);
                 vista.arbol.animate().scaleX(1f).scaleY(1f).setDuration(700)
                         .setInterpolator(new OvershootInterpolator(2.5f)).start();
             }

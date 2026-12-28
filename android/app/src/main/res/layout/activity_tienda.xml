@@ -41,41 +41,9 @@
                     android:layout_marginBottom="12dp"
                     android:visibility="gone" />
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/en_tu_monedero" />
-
-                        <TextView
-                            android:id="@+id/saldo"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
-
-                        <TextView
-                            android:id="@+id/saldo_euros"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/canjear"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/canjear_euros" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                <include
+                    android:id="@+id/monedero"
+                    layout="@layout/monedero" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

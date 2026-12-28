@@ -56,7 +56,8 @@ public class TiendaActivity extends AppCompatActivity {
         vista.compras.setLayoutManager(new LinearLayoutManager(this));
         vista.compras.setAdapter(compras);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.canjear.setOnClickListener(v -> pedirCanje(modelo.estado().getValue()));
+        vista.monedero.canjear.setVisibility(View.VISIBLE);
+        vista.monedero.canjear.setOnClickListener(v -> pedirCanje(modelo.estado().getValue()));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -64,9 +65,7 @@ public class TiendaActivity extends AppCompatActivity {
                 return;
             }
             vista.refrescar.setRefreshing(e.cargando);
-            vista.saldo.setText(Textos.monedas(this, e.saldo));
-            long centimos = Finanzas.centimos(e.saldo, e.monedasPorEuro);
-            vista.saldoEuros.setText(centimos >= 0 ? getString(R.string.equivale_a, Finanzas.euros(centimos)) : null);
+            Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro);
             recompensas.submitList(tarjetasRecompensas(e));
             compras.submitList(tarjetasCompras(e));
             boolean listo = !e.cargando && e.error == null;
