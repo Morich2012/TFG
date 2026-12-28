@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -31,7 +30,7 @@ import es.upm.tfg.app.databinding.ActivityTiendaBinding;
  * parte de su hucha más cercana a la meta supone (coste de oportunidad). Antes de comprar se le
  * pregunta si lo necesita o solo le apetece, y después se le muestra el mensaje del servidor.
  */
-public class TiendaActivity extends AppCompatActivity {
+public class TiendaActivity extends Pantalla {
 
     private ActivityTiendaBinding vista;
     private TiendaViewModel modelo;

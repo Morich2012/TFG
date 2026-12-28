@@ -15,7 +15,6 @@ import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -36,7 +35,7 @@ import es.upm.tfg.app.databinding.DialogoPagaBinding;
  * su paga (RF-11) y la lista de mecánicas. Al tocar una se puede dejar automática (por edad y nivel), adelantarla o
  * desactivarla. Las mecánicas que aún no existen en la app no se enseñan.
  */
-public class FichaHijoActivity extends AppCompatActivity {
+public class FichaHijoActivity extends Pantalla {
 
     static final String EXTRA_HIJO = "hijo";
     static final String EXTRA_NOMBRE = "nombre";

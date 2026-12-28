@@ -95,6 +95,7 @@ public class Tarro extends View {
 
     /** Al tocarlo: las bellotas de dentro botan en ola y el tarro se aplasta un poco y rebota. */
     void agitar() {
+        Sonidos.bellotas(getContext(), 3);
         if (!ValueAnimator.areAnimatorsEnabled()) {
             return;
         }

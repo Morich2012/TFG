@@ -19,6 +19,13 @@ final class Menus {
             actualizar.run();
             return true;
         }
+        if (id == R.id.sonidos) {
+            boolean ahora = !Sonidos.activados(a);
+            Sonidos.activar(a, ahora);
+            item.setChecked(ahora);
+            Sonidos.tocar(a, Sonidos.POP); // si se acaban de poner, se oye uno de muestra
+            return true;
+        }
         if (id == R.id.aprende) {
             a.startActivity(new android.content.Intent(a, AprendeActivity.class));
             return true;

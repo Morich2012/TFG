@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -26,7 +25,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * Debajo, el muro: frases hechas de un toque o un texto propio de hasta 140 caracteres, los avisos
  * automáticos de logros y aportaciones, y las reacciones. Un adulto puede borrar cualquier mensaje.
  */
-public class ClanActivity extends AppCompatActivity {
+public class ClanActivity extends Pantalla {
 
     private static final int[] FRASES = {R.string.muro_frase_1, R.string.muro_frase_2, R.string.muro_frase_3,
             R.string.muro_frase_4, R.string.muro_frase_5, R.string.muro_frase_6};
@@ -179,6 +178,7 @@ public class ClanActivity extends AppCompatActivity {
                         : getString(R.string.megahucha_falta, Textos.monedas(this, m.meta - m.saldo))));
         vista.megaQuien.setText(quien(m));
         if (Boolean.FALSE.equals(estabaLlena) && m.llena()) {
+            Sonidos.tocar(this, Sonidos.APLAUSO);
             Confeti.lanzar(this);
             Dialogos.informar(this, getString(R.string.megahucha_titulo), getString(R.string.megahucha_llena_aviso));
         }

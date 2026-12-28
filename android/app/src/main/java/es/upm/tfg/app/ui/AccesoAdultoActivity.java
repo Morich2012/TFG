@@ -4,7 +4,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import es.upm.tfg.app.datos.ClienteApi;
 import es.upm.tfg.app.datos.Dto;
@@ -12,7 +11,7 @@ import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.databinding.ActivityAccesoAdultoBinding;
 
 /** Login de un adulto con correo y contraseña (POST /sesiones, tipo CONTRASENA). */
-public class AccesoAdultoActivity extends AppCompatActivity {
+public class AccesoAdultoActivity extends Pantalla {
 
     private ActivityAccesoAdultoBinding vista;
 

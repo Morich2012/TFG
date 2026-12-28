@@ -37,6 +37,7 @@ final class Monedero {
         v.getRoot().setContentDescription(descripcion(c, saldo, euros));
         if (claveMiembro != null && crecio(c, claveMiembro, etapa)) {
             v.getRoot().announceForAccessibility(c.getString(R.string.monton_crecio));
+            Sonidos.bellotas(c, 4);
             if (ValueAnimator.areAnimatorsEnabled()) {
                 v.monton.setScaleX(0.5f);
                 v.monton.setScaleY(0.5f);

@@ -4,9 +4,6 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
@@ -31,7 +28,7 @@ import es.upm.tfg.app.databinding.PantallaCelebracionBinding;
 /**
  * Celebración a pantalla completa para los momentos grandes (hucha llena, nueva etapa): confeti de
  * fondo, la ardilla, sus números, lo que ha aprendido, los puntos ganados y lo que se desbloquea, con
- * un «tachán» corto si el móvil no está en silencio o en vibración. Los momentos pequeños usan
+ * aplausos si el móvil no está en silencio ni en vibración ({@link Sonidos}). Los momentos pequeños usan
  * {@link Confeti#lanzar} y el diálogo de novedades.
  */
 final class Celebracion {
@@ -141,20 +138,8 @@ final class Celebracion {
         t.setText(texto);
     }
 
-    /** Un «tachán» corto, solo con el timbre en modo normal (respeta el silencio y la vibración). */
+    /** Fanfarria de marimba con aplausos (respeta el silencio, la vibración y el menú «Sonidos»). */
     private static void sonar(Context c) {
-        AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
-        if (audio == null || audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
-            return;
-        }
-        AudioAttributes atributos = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-        MediaPlayer reproductor = MediaPlayer.create(c, R.raw.tachan, atributos, audio.generateAudioSessionId());
-        if (reproductor != null) {
-            reproductor.setOnCompletionListener(MediaPlayer::release);
-            reproductor.start();
-        }
+        Sonidos.tocar(c, Sonidos.APLAUSO);
     }
 }

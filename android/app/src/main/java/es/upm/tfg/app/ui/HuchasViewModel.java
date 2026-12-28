@@ -226,6 +226,7 @@ public class HuchasViewModel extends ModeloBase {
         String operacion = "aportar " + cantidad + " a " + hucha.id;
         accion(cliente.api().aportarHucha(familiaId, hucha.id, clave(operacion), new Dto.Cantidad(cantidad)), operacion,
                 m -> {
+                    Sonidos.bellotas(getApplication(), cantidad);
                     if (hucha.meta != null && antes < hucha.meta && antes + cantidad >= hucha.meta) {
                         llena.setValue(new UnaVez<>(hucha));
                     }

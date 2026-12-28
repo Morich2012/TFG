@@ -11,7 +11,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -31,7 +30,7 @@ import es.upm.tfg.app.databinding.DialogoRecompensaBinding;
  * Tienda y ahorro para el adulto: entregar o cancelar compras, marcar lo que ha pagado en mano,
  * publicar o retirar recompensas y fijar el interés de las huchas.
  */
-public class TiendaAdultoActivity extends AppCompatActivity {
+public class TiendaAdultoActivity extends Pantalla {
 
     /** El máximo del servidor: 2000 = 20 % al mes. */
     private static final int MAXIMA_INFLACION_PB = 2000;

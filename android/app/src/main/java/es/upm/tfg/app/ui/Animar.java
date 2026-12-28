@@ -42,6 +42,7 @@ final class Animar {
 
     /** Se menea a un lado y a otro, como diciendo «¡aquí estoy!». */
     static void menear(View v) {
+        Sonidos.tocar(v.getContext(), Sonidos.POP, 1.1f);
         if (!activas()) {
             return;
         }

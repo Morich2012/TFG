@@ -11,7 +11,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -31,7 +30,7 @@ import es.upm.tfg.app.datos.Presupuestos;
  * siguiente entre categorías y ve cuánto lleva de cada partida. Arriba, cómo le fue la semana
  * pasada. Desde la ficha del hijo, los padres lo ven sin poder cambiarlo.
  */
-public class PresupuestoActivity extends AppCompatActivity {
+public class PresupuestoActivity extends Pantalla {
 
     static final String EXTRA_HIJO = "hijo";
     static final String EXTRA_NOMBRE = "nombre";

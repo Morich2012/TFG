@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,7 +32,7 @@ import es.upm.tfg.app.datos.Glosario.Termino;
  * para niños y un ejemplo en bellotas, y un buscador (sin tildes ni mayúsculas: «interes» encuentra
  * «interés»). No necesita el servidor, así que lo pueden abrir el hijo y el adulto en cualquier momento.
  */
-public class GlosarioActivity extends AppCompatActivity {
+public class GlosarioActivity extends Pantalla {
 
     /** Una palabra ya con sus textos, y la versión sin tildes para buscar. */
     static final class Entrada {

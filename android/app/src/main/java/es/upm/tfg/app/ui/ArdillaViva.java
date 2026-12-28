@@ -48,7 +48,10 @@ final class ArdillaViva {
             v.postDelayed(saltito[0], CADA / 2);
         }
         if (alTocar) {
-            v.setOnClickListener(ArdillaViva::saltar);
+            v.setOnClickListener(x -> {
+                Sonidos.tocar(x.getContext(), Sonidos.POP);
+                saltar(x);
+            });
         }
     }
 

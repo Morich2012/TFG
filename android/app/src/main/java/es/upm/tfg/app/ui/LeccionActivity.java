@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
@@ -25,7 +24,7 @@ import es.upm.tfg.app.databinding.ActivityLeccionBinding;
  * Aprende): tres pasos y una pregunta rápida. Si se falla, se puede volver a intentar; al acertar sale
  * la explicación. No necesita el servidor.
  */
-public class LeccionActivity extends AppCompatActivity {
+public class LeccionActivity extends Pantalla {
 
     private static final String CODIGOS = "codigos";
     private static final String NOMBRES = "nombres";
@@ -160,6 +159,7 @@ public class LeccionActivity extends AppCompatActivity {
         vista.resultado.setTextColor(ContextCompat.getColor(this, R.color.tinta));
         vista.resultado.setText(getString(R.string.leccion_bien, textos[Lecciones.EXPLICACION]));
         Ayuda.marcar(vista.resultado, vista.resultado.getText());
+        Sonidos.tocar(this, Sonidos.LOGRO);
         Confeti.lanzar(this);
         String codigo = codigos[leccion];
         vista.secundario.setVisibility(View.VISIBLE);

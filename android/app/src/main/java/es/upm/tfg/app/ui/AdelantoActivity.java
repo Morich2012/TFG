@@ -6,7 +6,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import es.upm.tfg.app.R;
@@ -20,7 +19,7 @@ import es.upm.tfg.app.datos.ErrorApi;
  * pedirlo ve, con sus números, que recibe ahora y que la próxima paga llegará más pequeña de lo que
  * le dieron: «recibes 10 ahora y el lunes te quitan 11». Los padres lo aprueban desde su inicio.
  */
-public class AdelantoActivity extends AppCompatActivity {
+public class AdelantoActivity extends Pantalla {
 
     private ActivityAdelantoBinding vista;
     private AdelantoViewModel modelo;

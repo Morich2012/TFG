@@ -3,7 +3,6 @@ package es.upm.tfg.app.ui;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.ClienteApi;
@@ -16,7 +15,7 @@ import es.upm.tfg.app.databinding.ActivityVincularBinding;
  * tipo CODIGO_VINCULACION). El hijo no tiene correo ni contraseña: a partir de aquí entra con el
  * token de refresco guardado en este dispositivo.
  */
-public class VincularActivity extends AppCompatActivity {
+public class VincularActivity extends Pantalla {
 
     private ActivityVincularBinding vista;
 

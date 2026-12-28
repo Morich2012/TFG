@@ -18,7 +18,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.widget.TextViewCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -34,7 +33,7 @@ import es.upm.tfg.app.databinding.ActivityTareasHijoBinding;
  * Pestaña Tareas del hijo: arriba, el reto de la semana con cómo va (o el que le han propuesto y aún
  * no ha aceptado); debajo, sus tareas de hoy con el botón para marcarlas como hechas (RF-07).
  */
-public class TareasHijoActivity extends AppCompatActivity {
+public class TareasHijoActivity extends Pantalla {
 
     private ActivityTareasHijoBinding vista;
     private HijoViewModel modelo;
