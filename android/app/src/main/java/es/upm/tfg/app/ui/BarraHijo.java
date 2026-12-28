@@ -5,6 +5,9 @@ import java.util.List;
 import android.app.Activity;
 import android.widget.Toast;
 
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import es.upm.tfg.app.R;
@@ -22,6 +25,8 @@ final class BarraHijo {
     /** Lo último que se sabe de sus mecánicas; null hasta que el inicio lo carga (y entonces no se bloquea nada). */
     private static List<Dto.MecanicaMiembro> mecanicas;
     private static boolean tieneHuchas;
+    /** Retos que le han propuesto y aún no ha aceptado: el círculo naranja de la pestaña Tareas. */
+    private static int retosPorAceptar;
 
     private BarraHijo() {
     }
@@ -32,8 +37,39 @@ final class BarraHijo {
         tieneHuchas = huchas;
     }
 
+    /** Cuántos retos esperan respuesta (lo llaman las pantallas que cargan los retos). */
+    static int porAceptar(List<Dto.Reto> retos) {
+        int n = 0;
+        for (Dto.Reto r : retos) {
+            if ("PROPUESTO".equals(r.estado)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Recuerda los retos por aceptar y pone el círculo naranja con su número sobre «Tareas». */
+    static void avisarRetos(BottomNavigationView barra, List<Dto.Reto> retos) {
+        retosPorAceptar = porAceptar(retos);
+        pintarAviso(barra);
+    }
+
+    private static void pintarAviso(BottomNavigationView barra) {
+        if (retosPorAceptar <= 0) {
+            barra.removeBadge(R.id.nav_tareas);
+            return;
+        }
+        BadgeDrawable aviso = barra.getOrCreateBadge(R.id.nav_tareas);
+        aviso.setNumber(retosPorAceptar);
+        aviso.setBackgroundColor(ContextCompat.getColor(barra.getContext(), R.color.acento));
+        aviso.setBadgeTextColor(ContextCompat.getColor(barra.getContext(), android.R.color.white));
+        aviso.setContentDescriptionQuantityStringsResource(R.plurals.retos_por_aceptar);
+        aviso.setVisible(true);
+    }
+
     static void poner(Activity actividad, BottomNavigationView barra, int actual) {
         barra.setSelectedItemId(actual);
+        pintarAviso(barra);
         barra.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == actual) {

@@ -794,6 +794,10 @@
     <string name="tus_retos">Tus retos</string>
     <string name="sin_retos_tareas">Esta semana no tienes ningún reto. ¡Pídeles uno a tus padres!</string>
     <string name="retos_historial">Historial</string>
+    <plurals name="retos_por_aceptar">
+        <item quantity="one">%1$d reto por aceptar</item>
+        <item quantity="other">%1$d retos por aceptar</item>
+    </plurals>
     <string name="retos_historial_ocultar">Ocultar</string>
     <string name="retos_historial_titulo">Retos anteriores</string>
     <string name="retos_ver_menos">Ver menos</string>

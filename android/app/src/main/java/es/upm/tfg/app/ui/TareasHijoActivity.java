@@ -81,6 +81,7 @@ public class TareasHijoActivity extends AppCompatActivity {
             }
             vista.refrescar.setRefreshing(e.cargando);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
+            BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
             pintarReto(e);
             adaptador.submitList(e.tareas);
             int hechas = 0;
@@ -152,9 +153,17 @@ public class TareasHijoActivity extends AppCompatActivity {
             vista.retos.addView(tarjetaAbierto(reto, lunes));
         }
         int mas = abiertos.size() - 1;
-        vista.masRetos.setVisibility(mas > 0 ? View.VISIBLE : View.GONE);
-        vista.masRetos.setText(verTodos ? getString(R.string.retos_ver_menos)
-                : getResources().getQuantityString(R.plurals.ver_mas_retos, Math.max(mas, 1), Math.max(mas, 1)));
+        vista.cajaMasRetos.setVisibility(mas > 0 ? View.VISIBLE : View.GONE);
+        String texto = verTodos ? getString(R.string.retos_ver_menos)
+                : getResources().getQuantityString(R.plurals.ver_mas_retos, Math.max(mas, 1), Math.max(mas, 1));
+        // Círculo naranja: cuántos de los que no se ven esperan respuesta, para que no se le pasen.
+        int ocultosPorAceptar = verTodos || abiertos.size() < 2 ? 0
+                : BarraHijo.porAceptar(abiertos.subList(1, abiertos.size()));
+        vista.avisoMasRetos.setVisibility(ocultosPorAceptar > 0 ? View.VISIBLE : View.GONE);
+        vista.avisoMasRetos.setText(String.valueOf(ocultosPorAceptar));
+        vista.masRetos.setText(texto);
+        vista.masRetos.setContentDescription(ocultosPorAceptar == 0 ? texto : texto + ". "
+                + getResources().getQuantityString(R.plurals.retos_por_aceptar, ocultosPorAceptar, ocultosPorAceptar));
 
         vista.verHistorial.setVisibility(pasados.isEmpty() ? View.GONE : View.VISIBLE);
         vista.verHistorial.setText(verHistorial ? R.string.retos_historial_ocultar : R.string.retos_historial);
