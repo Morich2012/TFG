@@ -59,4 +59,44 @@ public class ResumenesTest {
         assertNull(Resumenes.retoActual(retos, 3));
         assertNull(Resumenes.retoActual(Collections.emptyList(), 3));
     }
+
+    private static Dto.Cuenta hucha(long id, long titular, long saldo, Long meta) {
+        Dto.Cuenta c = cuenta("HUCHA", titular, saldo);
+        c.id = id;
+        c.meta = meta;
+        return c;
+    }
+
+    private static Dto.Asignacion asignacion(long hijo, String estado) {
+        Dto.Asignacion a = new Dto.Asignacion();
+        a.hijoId = hijo;
+        a.estado = estado;
+        return a;
+    }
+
+    @Test
+    public void laHuchaDestacadaEsLaMasAvanzadaDeLasQueAunNoHanLlegadoASuMeta() {
+        List<Dto.Cuenta> cuentas = Arrays.asList(hucha(1, 3, 100, 100L), hucha(2, 3, 30, 100L),
+                hucha(3, 3, 60, 100L), hucha(4, 3, 500, null), hucha(5, 4, 99, 100L));
+        assertEquals(3, Resumenes.huchaDestacada(cuentas, 3).id);
+        assertEquals(60, Resumenes.porcentaje(Resumenes.huchaDestacada(cuentas, 3)));
+    }
+
+    @Test
+    public void siTodasEstanLlenasSeEnsenaLaMasAvanzadaYSinMetaNinguna() {
+        List<Dto.Cuenta> llenas = Arrays.asList(hucha(1, 3, 100, 100L), hucha(2, 3, 150, 100L));
+        assertEquals(2, Resumenes.huchaDestacada(llenas, 3).id);
+        assertEquals(100, Resumenes.porcentaje(Resumenes.huchaDestacada(llenas, 3)));
+        assertNull(Resumenes.huchaDestacada(Collections.singletonList(hucha(1, 3, 10, null)), 3));
+    }
+
+    @Test
+    public void lasTareasDeHoyCuentanEntregadasYAprobadasComoHechas() {
+        List<Dto.Asignacion> hoy = Arrays.asList(asignacion(3, "HECHA"), asignacion(3, "APROBADA"),
+                asignacion(3, "PENDIENTE"), asignacion(3, "CADUCADA"), asignacion(4, "HECHA"));
+        assertEquals(2, Resumenes.hoy(hoy, 3)[0]);
+        assertEquals(4, Resumenes.hoy(hoy, 3)[1]);
+        assertEquals(1, Resumenes.porRevisar(hoy, 3));
+        assertEquals(0, Resumenes.hoy(hoy, 9)[1]);
+    }
 }

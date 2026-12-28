@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cara de un miembro en la cabecera azul de Familia: círculo claro con un borde del azul de la
+     cabecera, para que las caras montadas unas sobre otras se separen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/primario_claro" />
+    <stroke android:width="3dp" android:color="@color/primario" />
+</shape>

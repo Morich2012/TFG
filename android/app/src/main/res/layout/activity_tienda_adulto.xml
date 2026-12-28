@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tienda del adulto (propuesta B): arriba lo que le toca hacer (compras por entregar y dinero que
+     debe, solo si hay algo); luego los premios a la venta en cuadrícula, las reglas del dinero de la
+     familia en tarjetas que se deslizan de lado y el botón flotante de nuevo premio. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,211 +16,168 @@
         android:layout_height="wrap_content"
         android:title="@string/titulo_tienda_adulto" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/refrescar"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.core.widget.NestedScrollView
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/refrescar"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <LinearLayout
+            <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_height="match_parent">
 
-                <TextView
-                    android:id="@+id/error"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/aviso"
-                    android:visibility="gone" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/interes_huchas"
-                            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                        <TextView
-                            android:id="@+id/interes"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/cambiar_interes"
-                            style="@style/Boton.Texto"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="@string/cambiar" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/bloqueo_adulto_titulo"
-                            android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-                        <TextView
-                            android:id="@+id/bloqueo"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/cambiar_bloqueo"
-                            style="@style/Boton.Texto"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="@string/cambiar" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/deseos_adulto_titulo"
-                            android:textAppearance="?attr/textAppearanceTitleSmall" />
-
-                        <TextView
-                            android:id="@+id/espera_deseos"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/cambiar_espera_deseos"
-                            style="@style/Boton.Texto"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="@string/cambiar" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/inflacion_tienda"
-                            android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                        <TextView
-                            android:id="@+id/inflacion"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/cambiar_inflacion"
-                            style="@style/Boton.Texto"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="@string/cambiar" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/por_entregar"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-                <TextView
-                    android:id="@+id/nada_por_entregar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/nada_por_entregar"
-                    android:visibility="gone" />
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/por_entregar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/dinero_debes"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-                <TextView
-                    android:id="@+id/nada_debes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/nada_debes"
-                    android:visibility="gone" />
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/pagos"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/a_la_venta"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:id="@+id/contenido"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingBottom="96dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/nueva"
-                        android:layout_width="wrap_content"
+                    <TextView
+                        android:id="@+id/error"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/nueva_recompensa" />
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/aviso"
+                        android:visibility="gone" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/desde_plantilla"
-                        style="@style/Boton.Contorno"
-                        android:layout_width="wrap_content"
+                    <TextView
+                        android:id="@+id/titulo_por_entregar"
+                        style="@style/TituloSeccion"
+                        android:accessibilityHeading="true"
+                        android:text="@string/por_entregar"
+                        android:visibility="gone"
+                        tools:targetApi="28" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/por_entregar"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/desde_plantilla" />
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/titulo_debes"
+                        style="@style/TituloSeccion"
+                        android:accessibilityHeading="true"
+                        android:text="@string/dinero_debes"
+                        android:visibility="gone"
+                        tools:targetApi="28" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/pagos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/TituloSeccion"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            android:text="@string/a_la_venta"
+                            tools:targetApi="28" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/desde_plantilla"
+                            style="@style/Boton.Texto"
+                            android:layout_marginTop="12dp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/desde_plantilla" />
+                    </LinearLayout>
+
+                    <es.upm.tfg.app.ui.Vacio
+                        android:id="@+id/sin_recompensas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sin_recompensas_adulto"
+                        android:visibility="gone" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recompensas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-5dp"
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        style="@style/TituloSeccion"
+                        android:accessibilityHeading="true"
+                        android:text="@string/reglas_dinero"
+                        tools:targetApi="28" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/reglas_dinero_explicacion"
+                        android:textColor="@color/tinta_suave" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-16dp"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="16dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <include
+                                android:id="@+id/regla_interes"
+                                layout="@layout/item_regla"
+                                android:layout_width="160dp"
+                                android:layout_height="match_parent" />
+
+                            <include
+                                android:id="@+id/regla_bloqueo"
+                                layout="@layout/item_regla"
+                                android:layout_width="160dp"
+                                android:layout_height="match_parent" />
+
+                            <include
+                                android:id="@+id/regla_deseos"
+                                layout="@layout/item_regla"
+                                android:layout_width="160dp"
+                                android:layout_height="match_parent" />
+
+                            <include
+                                android:id="@+id/regla_inflacion"
+                                layout="@layout/item_regla"
+                                android:layout_width="160dp"
+                                android:layout_height="match_parent" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
                 </LinearLayout>
-                <es.upm.tfg.app.ui.Vacio
-                    android:id="@+id/sin_recompensas"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/sin_recompensas_adulto"
-                    android:visibility="gone" />
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recompensas"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false" />
-            </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            </androidx.core.widget.NestedScrollView>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/nueva"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:text="@string/nuevo_premio"
+            android:textColor="@color/tinta"
+            app:backgroundTint="@color/acento"
+            app:icon="@drawable/ic_mas"
+            app:iconTint="@color/tinta" />
+    </FrameLayout>
 
     <include layout="@layout/barra_inferior_adulto" />
 </LinearLayout>

@@ -23,6 +23,67 @@ public final class Resumenes {
         return sumar(cuentas, "HUCHA");
     }
 
+    /**
+     * La hucha que se enseña en la tarjeta del hijo: entre las que tienen meta y aún no la han
+     * alcanzado, la que va más avanzada; si no hay, la más avanzada de todas con meta; null si no tiene
+     * ninguna con meta.
+     */
+    public static Dto.Cuenta huchaDestacada(List<Dto.Cuenta> cuentas, long hijoId) {
+        Dto.Cuenta sinLlenar = null;
+        Dto.Cuenta cualquiera = null;
+        for (Dto.Cuenta c : cuentas) {
+            if (!"HUCHA".equals(c.tipo) || c.titularId == null || c.titularId != hijoId || c.meta == null || c.meta <= 0) {
+                continue;
+            }
+            if (cualquiera == null || avance(c) > avance(cualquiera)) {
+                cualquiera = c;
+            }
+            if (c.saldo < c.meta && (sinLlenar == null || avance(c) > avance(sinLlenar))) {
+                sinLlenar = c;
+            }
+        }
+        return sinLlenar != null ? sinLlenar : cualquiera;
+    }
+
+    /** 0-100: cuánto lleva de su meta (100 si ya la ha alcanzado o pasado). */
+    public static int porcentaje(Dto.Cuenta hucha) {
+        return hucha.meta == null || hucha.meta <= 0 ? 0 : (int) Math.min(100, hucha.saldo * 100 / hucha.meta);
+    }
+
+    private static double avance(Dto.Cuenta c) {
+        return c.saldo / (double) c.meta;
+    }
+
+    /**
+     * Las tareas de hoy de un hijo: {hechas, total}. Cuentan como hechas las entregadas (a la espera
+     * de revisión) y las ya aprobadas; las caducadas siguen contando en el total.
+     */
+    public static int[] hoy(List<Dto.Asignacion> deHoy, long hijoId) {
+        int hechas = 0;
+        int total = 0;
+        for (Dto.Asignacion a : deHoy) {
+            if (a.hijoId != hijoId) {
+                continue;
+            }
+            total++;
+            if ("HECHA".equals(a.estado) || "APROBADA".equals(a.estado)) {
+                hechas++;
+            }
+        }
+        return new int[] {hechas, total};
+    }
+
+    /** Cuántas tareas de un hijo esperan que un adulto las revise. */
+    public static int porRevisar(List<Dto.Asignacion> entregadas, long hijoId) {
+        int n = 0;
+        for (Dto.Asignacion a : entregadas) {
+            if (a.hijoId == hijoId && "HECHA".equals(a.estado)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     private static Map<Long, Long> sumar(List<Dto.Cuenta> cuentas, String tipo) {
         Map<Long, Long> suma = new HashMap<>();
         for (Dto.Cuenta c : cuentas) {

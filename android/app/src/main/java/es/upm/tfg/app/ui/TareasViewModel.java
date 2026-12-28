@@ -13,7 +13,11 @@ import androidx.lifecycle.MutableLiveData;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
-/** Las tareas de la familia vistas por el adulto: crearlas (también desde plantilla) y archivarlas (RF-06). */
+/**
+ * Las tareas de la familia vistas por el adulto: las de hoy de cada hijo, para aprobarlas o
+ * devolverlas sin salir de la pestaña (RF-08), y todas las tareas, para crearlas (también desde
+ * plantilla), cambiarlas y archivarlas (RF-06).
+ */
 public class TareasViewModel extends ModeloBase {
 
     static final class Estado {
@@ -21,10 +25,20 @@ public class TareasViewModel extends ModeloBase {
         final List<Dto.Tarea> tareas;
         final List<Dto.Miembro> hijos;
         final List<Dto.PlantillaTarea> plantillas;
+        /** Las de hoy de todos los hijos. */
+        final List<Dto.Asignacion> hoy;
+        final boolean cargado;
         final ErrorApi error;
 
         Estado(boolean cargando, List<Dto.Tarea> tareas, List<Dto.Miembro> hijos, List<Dto.PlantillaTarea> plantillas,
                 ErrorApi error) {
+            this(cargando, tareas, hijos, plantillas, Collections.emptyList(), false, error);
+        }
+
+        Estado(boolean cargando, List<Dto.Tarea> tareas, List<Dto.Miembro> hijos, List<Dto.PlantillaTarea> plantillas,
+                List<Dto.Asignacion> hoy, boolean cargado, ErrorApi error) {
+            this.hoy = Collections.unmodifiableList(new ArrayList<>(hoy));
+            this.cargado = cargado;
             this.cargando = cargando;
             this.tareas = Collections.unmodifiableList(new ArrayList<>(tareas));
             this.hijos = Collections.unmodifiableList(new ArrayList<>(hijos));
@@ -33,7 +47,7 @@ public class TareasViewModel extends ModeloBase {
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, tareas, hijos, plantillas, error);
+            return new Estado(cargando, tareas, hijos, plantillas, hoy, cargado, error);
         }
 
         String nombre(long id) {
@@ -51,6 +65,7 @@ public class TareasViewModel extends ModeloBase {
 
     public TareasViewModel(@NonNull Application app) {
         super(app);
+        estado.setValue(recordado(estado.getValue()));
     }
 
     LiveData<Estado> estado() {
@@ -63,9 +78,17 @@ public class TareasViewModel extends ModeloBase {
         List<Dto.Tarea> tareas = new ArrayList<>();
         List<Dto.Miembro> hijos = new ArrayList<>();
         List<Dto.PlantillaTarea> plantillas = new ArrayList<>();
-        Espera espera = new Espera(3, error -> estado.setValue(error != null
-                ? estado.getValue().conCarga(false, error)
-                : new Estado(false, tareas, hijos, plantillas, null)));
+        List<Dto.Asignacion> hoy = new ArrayList<>();
+        Espera espera = new Espera(4, error -> {
+            if (error != null) {
+                estado.setValue(estado.getValue().conCarga(false, error));
+                return;
+            }
+            Estado listo = new Estado(false, tareas, hijos, plantillas, hoy, true, null);
+            recordar(listo);
+            estado.setValue(listo);
+        });
+        cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new Recoger<>(espera, hoy::addAll));
         cliente.enviar(cliente.api().listarTareas(familiaId), new Recoger<>(espera, tareas::addAll));
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, miembros -> {
             for (Dto.Miembro m : miembros) {
@@ -85,6 +108,20 @@ public class TareasViewModel extends ModeloBase {
     void editar(Dto.Tarea tarea, Dto.CambiosTarea cambios) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().editarTarea(familiaId, tarea.id, cambios), null);
+    }
+
+    void aprobar(Dto.Asignacion a) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        // La misma Idempotency-Key mientras no responda el servidor: si se pierde la respuesta, no se paga dos veces.
+        String operacion = "aprobar " + a.id;
+        accion(cliente.api().revisarTarea(familiaId, a.id, clave(operacion), new Dto.Revision("APROBADA", null)),
+                operacion, null);
+    }
+
+    void devolver(Dto.Asignacion a, String motivo) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().revisarTarea(familiaId, a.id, java.util.UUID.randomUUID().toString(),
+                new Dto.Revision("RECHAZADA", motivo)), null);
     }
 
     void archivar(Dto.Tarea tarea) {

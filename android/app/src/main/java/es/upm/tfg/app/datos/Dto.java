@@ -33,6 +33,8 @@ public final class Dto {
         /** Solo los hijos tienen etapa (1 a 5). */
         public Integer nivel;
         public Integer etapa;
+        /** Solo de los hijos: el año (nunca la fecha entera, por privacidad del menor). */
+        public Integer anioNacimiento;
         /** Adornos equipados (RF-42); puede faltar. */
         public Apariencia apariencia;
 

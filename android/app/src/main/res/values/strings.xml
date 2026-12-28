@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Hucha familiar</string>
     <string name="bienvenida">Aprende a manejar tu dinero haciendo tareas en casa</string>
     <string name="soy_adulto">Soy madre, padre o tutor</string>
@@ -148,19 +148,27 @@
     <string name="cambiar">Cambiar</string>
     <string name="guardar">Guardar</string>
     <string name="por_entregar">Compras por entregar</string>
-    <string name="nada_por_entregar">No hay compras por entregar</string>
     <string name="pedida_por">Pedida por %1$s</string>
     <string name="entregar">Entregar</string>
     <string name="cancelar_compra">Cancelar</string>
     <string name="cancelar_compra_titulo">¿Cancelar «%1$s»?</string>
     <string name="cancelar_compra_mensaje">A %1$s se le devolverán %2$s.</string>
     <string name="dinero_debes">Dinero que debes</string>
-    <string name="nada_debes">No debes nada</string>
     <string name="debes_a">Debes a %1$s</string>
     <string name="origen_compra">Recompensa en dinero real</string>
     <string name="origen_canje">Cambio de bellotas por euros</string>
     <string name="ya_pagado">Ya pagado</string>
     <string name="a_la_venta">A la venta</string>
+    <string name="nuevo_premio">Nuevo premio</string>
+    <string name="reglas_dinero">Reglas del dinero</string>
+    <string name="reglas_dinero_explicacion">Toca una para cambiarla.</string>
+    <string name="regla_desactivada">Sin activar</string>
+    <string name="regla_interes">%1$s%2$s</string>
+    <string name="regla_semana">/semana</string>
+    <string name="regla_mes">/mes</string>
+    <string name="regla_descripcion">%1$s: %2$s. Toca para cambiarla</string>
+    <string name="premio_sin_limite">Sin límite</string>
+    <string name="premio_descripcion">%1$s, %2$s. %3$s. Toca para editarlo o retirarlo</string>
     <string name="nueva_recompensa">Nueva recompensa</string>
     <string name="desde_plantilla">Desde plantilla</string>
     <string name="sin_recompensas_adulto">Aún no hay recompensas. Crea una o parte de una plantilla.</string>
@@ -207,6 +215,15 @@
     <string name="titulo_tareas">Tareas</string>
     <string name="cambiar_tarea">Cambiar la tarea</string>
     <string name="cambiar_tarea_aviso">Los cambios valen para lo que venga. Lo que ya tiene asignado conserva la recompensa que pactasteis, y si quitas a un hijo se le borran las pendientes. Cada cuánto se repite no se puede cambiar.</string>
+    <string name="tareas_ver_hoy">Hoy</string>
+    <string name="tareas_todas">Todas</string>
+    <string name="tareas_por_revisar">Por revisar</string>
+    <string name="tareas_servicios">Servicios</string>
+    <string name="tareas_prestamos">Préstamos</string>
+    <string name="tareas_bote">Bote común</string>
+    <string name="tareas_hoy_cuenta" tools:ignore="PluralsCandidate">%1$d de %2$d hoy</string>
+    <string name="tareas_hoy_nada">Hoy no tiene tareas</string>
+    <string name="tareas_hoy_descripcion" tools:ignore="PluralsCandidate">%1$s: %2$d de %3$d tareas hechas hoy</string>
     <string name="nueva_tarea">Nueva tarea</string>
     <string name="sin_tareas_adulto">Aún no hay tareas. Crea una o parte de una plantilla.</string>
     <string name="tareas_sin_hijos">Primero añade a un hijo en la pantalla principal.</string>
@@ -241,7 +258,6 @@
     </plurals>
     <string name="proximos_desbloqueos">Lo próximo que desbloqueas</string>
     <string name="proximo_desbloqueo">• %1$s: %2$s</string>
-    <string name="toca_un_hijo">Toca un hijo para ver su nivel y qué puede usar.</string>
     <string name="nivel_n">Nivel %1$d</string>
     <plurals name="puntos_xp">
         <item quantity="one">%1$d punto</item>
@@ -826,19 +842,25 @@
         <item quantity="one">Tienes %1$d cosa pendiente</item>
         <item quantity="other">Tienes %1$d cosas pendientes</item>
     </plurals>
+    <string name="te_esperan">Te esperan</string>
+    <string name="panel_monedero">Monedero</string>
+    <string name="panel_hoy">Hoy</string>
+    <string name="sin_dato">—</string>
+    <string name="panel_sin_hucha">Sin hucha</string>
+    <string name="panel_nivel">Nivel %1$d · %2$s</string>
+    <string name="panel_hoy_cifra">%1$d/%2$d</string>
+    <plurals name="panel_por_revisar">
+        <item quantity="one">%d tarea por revisar</item>
+        <item quantity="other">%d tareas por revisar</item>
+    </plurals>
+    <string name="panel_todo_revisado">Todo revisado</string>
+    <string name="panel_descripcion" tools:ignore="PluralsCandidate">%1$s. %2$s. Monedero: %3$s. %4$s. Hoy: %5$d de %6$d tareas hechas. Toca para ver su ficha</string>
+    <string name="panel_hucha_descripcion">Hucha «%1$s»: %2$d %%</string>
+    <string name="anadir_hijo_detalle">Dale su propio monedero y vincula su móvil</string>
     <string name="todo_al_dia">Todo al día</string>
-    <string name="pendiente">Pendiente</string>
     <string name="nada_pendiente">No tienes nada pendiente. Cuando tus hijos entreguen una tarea o compren algo, aparecerá aquí.</string>
-    <string name="tus_hijos">Tus hijos</string>
-    <string name="sin_hijos">Aún no has añadido a ningún hijo. Añádelo y vincula su móvil para empezar.</string>
     <string name="pendiente_compra">Lo ha comprado %1$s</string>
     <string name="pendiente_pago">Debes %1$s a %2$s</string>
-    <string name="hijo_nivel_reto">Nivel %1$d · %2$s</string>
-    <string name="reto_en_marcha">reto en marcha</string>
-    <string name="reto_por_aceptar">reto por aceptar</string>
-    <string name="sin_reto">sin reto</string>
-    <string name="en_huchas">En huchas</string>
-    <string name="ver_ficha">Ver ficha</string>
     <string name="elige_animal">Elige su animal</string>
     <string name="cambiar_animal">Cambiar su animal</string>
     <string name="avatar_de">%1$s (%2$s)</string>
@@ -854,7 +876,22 @@
     </string-array>
     <string name="rol_adulto">Adulto</string>
     <string name="tu">Tú</string>
-    <string name="miembros">Miembros</string>
+    <string name="familia_hijos">Hijos</string>
+    <string name="familia_adultos">Adultos</string>
+    <string name="familia_para_todos">Para toda la familia</string>
+    <string name="familia_clan">El clan</string>
+    <string name="familia_hijo_detalle">Nació en %1$d\n%2$s</string>
+    <string name="invitar_adulto_corto">Invitar adulto</string>
+    <string name="familia_hijo_descripcion">%1$s, %2$s. Toca para ver su ficha</string>
+    <string name="familia_admin">Administra la familia</string>
+    <plurals name="familia_miembros">
+        <item quantity="one">%d miembro</item>
+        <item quantity="other">%d miembros</item>
+    </plurals>
+    <plurals name="familia_adultos_n">
+        <item quantity="one">%d adulto</item>
+        <item quantity="other">%d adultos</item>
+    </plurals>
     <string name="mas">Más</string>
 
     <!-- Guía de bienvenida (bloque 8.4): la ardilla explica la pantalla real, paso a paso. -->

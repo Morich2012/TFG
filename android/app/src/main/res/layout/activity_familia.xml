@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pestaña Familia del adulto: miembros, añadir un hijo y otros accesos. -->
+<!-- Pestaña Familia del adulto (propuesta B): cabecera azul con el nombre de la familia y las caras de
+     todos; una tarjeta grande por hijo (abre su ficha y vincula su móvil); añadir hijo e invitar a
+     otro adulto; los adultos, y los accesos de toda la familia (el clan, los retos, el cuestionario). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/raiz"
     android:layout_width="match_parent"
@@ -12,7 +13,7 @@
         android:id="@+id/barra"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:title="@string/titulo_adulto" />
+        android:title="@string/titulo_adulto" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/refrescar"
@@ -25,103 +26,140 @@
             android:layout_height="match_parent">
 
             <LinearLayout
+                android:id="@+id/contenido"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingBottom="16dp">
 
-                <TextView
-                    android:id="@+id/error"
+                <LinearLayout
+                    android:id="@+id/cabecera"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:textColor="@color/aviso"
-                    android:visibility="gone" />
+                    android:background="@drawable/fondo_cabecera"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="20dp"
+                    android:paddingBottom="24dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/miembros"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    tools:targetApi="28" />
+                    <LinearLayout
+                        android:id="@+id/caras"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:orientation="horizontal" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/toca_un_hijo"
-                    android:textColor="?android:attr/textColorSecondary" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/miembros"
+                    <TextView
+                        android:id="@+id/resumen"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false"
-                        android:paddingVertical="6dp" />
-                </com.google.android.material.card.MaterialCardView>
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/primario_claro"
+                        android:textSize="14sp" />
+                </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/anadir_hijo"
-                    style="@style/Boton.Tonal.Icono"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/anadir_hijo"
-                    app:icon="@drawable/ic_mas" />
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/invitar_adulto"
-                    style="@style/Boton.Texto"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/invitar_adulto"
-                    android:visibility="gone" />
+                    <TextView
+                        android:id="@+id/error"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/aviso"
+                        android:visibility="gone" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:layout_marginBottom="8dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/mas"
-                    android:textAppearance="?attr/textAppearanceTitleLarge"
-                    tools:targetApi="28" />
+                    <TextView
+                        style="@style/TituloSeccion"
+                        android:layout_marginTop="16dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/familia_hijos"
+                        tools:targetApi="28" />
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    <LinearLayout
+                        android:id="@+id/hijos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingVertical="6dp">
+                        android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/ir_clan"
-                            style="@style/FilaAcceso"
-                            android:text="@string/ir_clan"
-                            app:icon="@drawable/ic_nav_familia" />
+                            android:id="@+id/anadir_hijo"
+                            style="@style/Boton.Contorno"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/anadir_hijo" />
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/ir_retos"
-                            style="@style/FilaAcceso"
-                            android:text="@string/titulo_retos"
-                            app:icon="@drawable/ic_reto" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/ir_cuestionario"
-                            style="@style/FilaAcceso"
-                            android:text="@string/titulo_cuestionario"
-                            app:icon="@drawable/ic_cuestionario" />
+                            android:id="@+id/invitar_adulto"
+                            style="@style/Boton.Contorno"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:contentDescription="@string/invitar_adulto"
+                            android:text="@string/invitar_adulto_corto" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        style="@style/TituloSeccion"
+                        android:accessibilityHeading="true"
+                        android:text="@string/familia_adultos"
+                        tools:targetApi="28" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
+                            android:id="@+id/adultos"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingVertical="4dp" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        style="@style/TituloSeccion"
+                        android:accessibilityHeading="true"
+                        android:text="@string/familia_para_todos"
+                        tools:targetApi="28" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/ir_clan"
+                            layout="@layout/item_acceso_familia" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <include
+                            android:id="@+id/ir_retos"
+                            layout="@layout/item_acceso_familia" />
+
+                        <Space
+                            android:layout_width="10dp"
+                            android:layout_height="1dp" />
+
+                        <include
+                            android:id="@+id/ir_cuestionario"
+                            layout="@layout/item_acceso_familia" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

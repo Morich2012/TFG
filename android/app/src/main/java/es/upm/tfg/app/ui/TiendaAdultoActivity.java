@@ -5,13 +5,16 @@ import java.util.List;
 import java.util.Locale;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -25,10 +28,13 @@ import es.upm.tfg.app.databinding.DialogoInflacionBinding;
 import es.upm.tfg.app.databinding.DialogoCantidadBinding;
 import es.upm.tfg.app.databinding.DialogoInteresBinding;
 import es.upm.tfg.app.databinding.DialogoRecompensaBinding;
+import es.upm.tfg.app.databinding.ItemReglaBinding;
 
 /**
- * Tienda y ahorro para el adulto: entregar o cancelar compras, marcar lo que ha pagado en mano,
- * publicar o retirar recompensas y fijar el interés de las huchas.
+ * Tienda y ahorro para el adulto (propuesta B): arriba, entregar o cancelar compras y marcar lo que
+ * ha pagado en mano (solo si hay algo); luego los premios a la venta en cuadrícula (al tocar uno, se
+ * edita o se retira) y las reglas del dinero de la familia: interés de las huchas, premio por
+ * bloquearlas, espera de la lista de deseos e inflación.
  */
 public class TiendaAdultoActivity extends Pantalla {
 
@@ -54,20 +60,24 @@ public class TiendaAdultoActivity extends Pantalla {
         modelo = new ViewModelProvider(this).get(TiendaAdultoViewModel.class);
         AdaptadorTarjetas porEntregar = new AdaptadorTarjetas();
         AdaptadorTarjetas pagos = new AdaptadorTarjetas();
-        AdaptadorTarjetas recompensas = new AdaptadorTarjetas();
+        AdaptadorPremios recompensas = new AdaptadorPremios(r -> opcionesPremio(modelo.estado().getValue(), r));
         vista.porEntregar.setLayoutManager(new LinearLayoutManager(this));
         vista.porEntregar.setAdapter(porEntregar);
         vista.pagos.setLayoutManager(new LinearLayoutManager(this));
         vista.pagos.setAdapter(pagos);
-        vista.recompensas.setLayoutManager(new LinearLayoutManager(this));
+        vista.recompensas.setLayoutManager(new GridLayoutManager(this, 2));
         vista.recompensas.setAdapter(recompensas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         vista.nueva.setOnClickListener(v -> pedirRecompensa(modelo.estado().getValue(), null, null));
         vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
-        vista.cambiarInteres.setOnClickListener(v -> pedirInteres(modelo.estado().getValue().interes));
-        vista.cambiarInflacion.setOnClickListener(v -> pedirInflacion(modelo.estado().getValue().inflacion));
-        vista.cambiarBloqueo.setOnClickListener(v -> pedirBloqueo(modelo.estado().getValue().bloqueoPbSemanal));
-        vista.cambiarEsperaDeseos.setOnClickListener(v -> pedirEsperaDeseos(modelo.estado().getValue().diasEsperaDeseos));
+        regla(vista.reglaInteres, R.drawable.ic_nav_huchas, R.color.area_pg, R.color.area_pg_claro, R.string.interes_huchas,
+                v -> pedirInteres(modelo.estado().getValue().interes));
+        regla(vista.reglaBloqueo, R.drawable.ic_candado, R.color.primario, R.color.primario_claro,
+                R.string.bloqueo_adulto_titulo, v -> pedirBloqueo(modelo.estado().getValue().bloqueoPbSemanal));
+        regla(vista.reglaDeseos, R.drawable.ic_reloj, R.color.area_rr, R.color.acento_claro, R.string.deseos_adulto_titulo,
+                v -> pedirEsperaDeseos(modelo.estado().getValue().diasEsperaDeseos));
+        regla(vista.reglaInflacion, R.drawable.ic_grafica, R.color.area_pf, R.color.area_pf_claro, R.string.inflacion_tienda,
+                v -> pedirInflacion(modelo.estado().getValue().inflacion));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -75,20 +85,26 @@ public class TiendaAdultoActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
-            vista.interes.setText(textoInteres(e.interes));
-            vista.inflacion.setText(textoInflacion(e.inflacion));
-            vista.bloqueo.setText(e.bloqueoPbSemanal > 0
-                    ? getString(R.string.bloqueo_adulto_resumen, Finanzas.tipo(e.bloqueoPbSemanal),
-                            Finanzas.premioBloqueo(100, e.bloqueoPbSemanal, 4))
-                    : getString(R.string.bloqueo_adulto_sin_premio));
-            vista.esperaDeseos.setText(getString(R.string.deseos_adulto_resumen,
-                    getResources().getQuantityString(R.plurals.dias, e.diasEsperaDeseos, e.diasEsperaDeseos)));
+            Animar.revelar(vista.contenido, e.cargado || e.error != null);
+            boolean interes = e.interes != null && Boolean.TRUE.equals(e.interes.activa);
+            valorRegla(vista.reglaInteres, interes ? getString(R.string.regla_interes, Finanzas.tipo(e.interes.tipoPb),
+                    getString("MENSUAL".equals(e.interes.periodicidad) ? R.string.regla_mes : R.string.regla_semana))
+                    : getString(R.string.regla_desactivada), textoInteres(e.interes));
+            valorRegla(vista.reglaBloqueo, e.bloqueoPbSemanal > 0 ? "+" + getString(R.string.regla_interes,
+                    Finanzas.tipo(e.bloqueoPbSemanal), getString(R.string.regla_semana)) : getString(R.string.regla_desactivada),
+                    e.bloqueoPbSemanal > 0 ? getString(R.string.bloqueo_adulto_resumen, Finanzas.tipo(e.bloqueoPbSemanal),
+                            Finanzas.premioBloqueo(100, e.bloqueoPbSemanal, 4)) : getString(R.string.bloqueo_adulto_sin_premio));
+            String dias = getResources().getQuantityString(R.plurals.dias, e.diasEsperaDeseos, e.diasEsperaDeseos);
+            valorRegla(vista.reglaDeseos, dias, getString(R.string.deseos_adulto_resumen, dias));
+            boolean inflacion = e.inflacion != null && Boolean.TRUE.equals(e.inflacion.activa);
+            valorRegla(vista.reglaInflacion, inflacion ? getString(R.string.regla_interes, Finanzas.tipo(e.inflacion.tipoMensualPb),
+                    getString(R.string.regla_mes)) : getString(R.string.regla_desactivada), textoInflacion(e.inflacion));
             porEntregar.submitList(tarjetasCompras(e));
             pagos.submitList(tarjetasPagos(e));
-            recompensas.submitList(tarjetasRecompensas(e));
-            boolean listo = !e.cargando && e.error == null;
-            vista.nadaPorEntregar.setVisibility(listo && e.porEntregar.isEmpty() ? View.VISIBLE : View.GONE);
-            vista.nadaDebes.setVisibility(listo && e.pagos.isEmpty() ? View.VISIBLE : View.GONE);
+            recompensas.submitList(e.recompensas);
+            boolean listo = e.cargado && e.error == null;
+            vista.tituloPorEntregar.setVisibility(e.porEntregar.isEmpty() ? View.GONE : View.VISIBLE);
+            vista.tituloDebes.setVisibility(e.pagos.isEmpty() ? View.GONE : View.VISIBLE);
             vista.sinRecompensas.setVisibility(listo && e.recompensas.isEmpty() ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
@@ -163,24 +179,34 @@ public class TiendaAdultoActivity extends Pantalla {
         return lista;
     }
 
-    private List<Tarjeta> tarjetasRecompensas(TiendaAdultoViewModel.Estado e) {
-        List<Tarjeta> lista = new ArrayList<>();
-        for (Dto.Recompensa r : e.recompensas) {
-            String detalle = (r.categoria == null ? "" : r.categoria.nombre)
-                    + (r.precioEuros == null ? "" : " · " + Finanzas.euros(Math.round(r.precioEuros * 100)))
-                    + (r.existencias == null ? "" : " · " + getString(R.string.quedan, r.existencias));
-            lista.add(Tarjeta.de("r" + r.id, r.nombre)
-                    .icono(Iconos.dibujo(r.icono, r.tipo))
-                    .cifra(r.suscripcion ? getString(R.string.precio_semanal, Textos.monedas(this, r.precio))
-                            : Textos.monedas(this, r.precio))
-                    .detalle(detalle)
-                    .secundaria(getString(R.string.retirar), () -> Dialogos.confirmar(this,
-                            getString(R.string.retirar_titulo, r.nombre), getString(R.string.retirar_mensaje),
-                            getString(R.string.retirar), () -> modelo.archivar(r)))
-                    .principal(getString(R.string.editar), () -> pedirRecompensa(e, null, r), true)
-                    .crear());
-        }
-        return lista;
+    /** Pinta una tarjeta de regla: su icono con sus colores y su nombre; al tocarla, {@code alTocar}. */
+    private void regla(ItemReglaBinding r, int icono, int color, int fondo, int nombre, View.OnClickListener alTocar) {
+        r.icono.setImageResource(icono);
+        r.icono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, color)));
+        r.icono.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, fondo)));
+        r.nombre.setText(nombre);
+        r.getRoot().setOnClickListener(alTocar);
+    }
+
+    /** El valor en corto en la tarjeta; el lector de pantalla lee la explicación larga. */
+    private void valorRegla(ItemReglaBinding r, String valor, String explicacion) {
+        r.valor.setText(valor);
+        r.getRoot().setContentDescription(getString(R.string.regla_descripcion, r.nombre.getText(), explicacion));
+    }
+
+    /** Al tocar un premio: editarlo o retirarlo de la tienda. */
+    private void opcionesPremio(TiendaAdultoViewModel.Estado e, Dto.Recompensa r) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(r.nombre)
+                .setItems(new String[] {getString(R.string.editar), getString(R.string.retirar)}, (d, i) -> {
+                    if (i == 0) {
+                        pedirRecompensa(e, null, r);
+                    } else {
+                        Dialogos.confirmar(this, getString(R.string.retirar_titulo, r.nombre),
+                                getString(R.string.retirar_mensaje), getString(R.string.retirar), () -> modelo.archivar(r));
+                    }
+                })
+                .show();
     }
 
     private void elegirPlantilla(TiendaAdultoViewModel.Estado e) {

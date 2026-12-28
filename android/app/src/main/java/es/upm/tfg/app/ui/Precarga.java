@@ -18,6 +18,15 @@ final class Precarga {
     private Precarga() {
     }
 
+    /** Las pestañas Tareas, Tienda y Familia del adulto. */
+    static synchronized void adulto(Application app, String miembro) {
+        if (HECHAS.add("adulto-" + miembro)) {
+            new TareasViewModel(app).cargar();
+            new TiendaAdultoViewModel(app).cargar();
+            new FamiliaViewModel(app).cargar();
+        }
+    }
+
     static synchronized void hijo(Application app, String miembro) {
         if (HECHAS.add("hijo-" + miembro)) {
             new TiendaViewModel(app).cargar();

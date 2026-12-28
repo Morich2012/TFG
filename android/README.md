@@ -13,7 +13,7 @@ de `docs/diseno/api/openapi.yaml`.
 | Adulto | Invitar a otro adulto (iteración 4) | El administrador genera en «Familia» un código de invitación (48 h, un solo uso); el otro adulto pulsa en el inicio «Tengo una invitación de otro adulto» y escribe el código, su nombre, su correo y una contraseña, y entra como adulto |
 | Adulto | Familia | Ver las tareas entregadas y aprobarlas (se paga la recompensa) o devolverlas con un motivo; ver el monedero de cada hijo y generar el código para vincular su móvil; añadir hijos (nombre, año de nacimiento opcional y consentimiento) |
 | Adulto | Ficha del hijo: monedas y baja (iteración 4) | En el menú de la ficha: dar o quitar monedas con un motivo que el hijo ve en su historial (un regalo, arreglar un error); el administrador puede dar de baja a un hijo (se anonimiza y se desvincula su móvil; su historial se conserva sin nombre) |
-| Adulto | Tareas | Ver las tareas, crearlas en blanco o desde una plantilla (una vez, cada día o algunos días de la semana, para uno o varios hijos) y archivarlas |
+| Adulto | Tareas | Ver las tareas de hoy de cada hijo y aprobar o devolver allí mismo las entregadas; ver todas las tareas, crearlas en blanco o desde una plantilla (una vez, cada día o algunos días de la semana, para uno o varios hijos), cambiarlas y archivarlas |
 | Hijo | Vincular | Vincular su móvil con el código de un solo uso que genera un adulto |
 | Hijo | Inicio | Ver su saldo y sus tareas de hoy, marcarlas como hechas y ver por qué le han devuelto una |
 | Hijo | Tienda | Comprar recompensas con su saldo viendo cuánto le quedaría o le falta y qué parte de su hucha supone; leer el coste de oportunidad tras comprar; seguir sus compras; cambiar monedas por euros |
@@ -128,8 +128,11 @@ app/src/main/java/es/upm/tfg/app/
     ├── Dialogos.java      Confirmar, informar y pedir una cantidad con ayuda en vivo
     ├── TiendaActivity / HuchasActivity            Pantallas del hijo
     ├── TiendaAdultoActivity                       Tienda y ahorro del adulto
-    ├── AdultoActivity                             Inicio del adulto: lo pendiente y una tarjeta por hijo
-    ├── FamiliaActivity                            Miembros, alta de hijos, retos y cuestionario (adulto)
+    ├── AdultoActivity / AdaptadorPanelHijos       Inicio del adulto: una tarjeta grande por hijo y lo pendiente
+    ├── TareasActivity                             Tareas del adulto: las de hoy por hijo y todas
+    ├── AdaptadorPremios                           Premios a la venta en cuadrícula (Tienda del adulto)
+    ├── FamiliaActivity                            Familia del adulto: hijos, adultos, el clan, retos y cuestionario
+    ├── Motivo                                     Diálogo del motivo al devolver una tarea
     ├── FichaHijoActivity                          Animal, vincular móvil, nivel, etapa, paga y mecánicas de un hijo
     ├── BarraHijo / BarraAdulto / Pestanas         Barras inferiores y cambio de pestaña sin apilar
     ├── Avatares / SelectorAvatar / AltaHijo       Los 8 animales, su selector y el diálogo de alta de hijo
@@ -266,12 +269,33 @@ app/src/main/java/es/upm/tfg/app/
   vuelve al Inicio y desde él sale, como recomienda la guía de navegación de Android. Inicio, Tareas y Yo
   comparten `HijoViewModel`. La barra es blanca y sin elevación, porque la elevación de Material 3 la
   teñiría de azul.
-- **Inicio del adulto: primero lo que le espera** (iteración 4): el adulto entra para hacer algo, así que
-  arriba van las tareas por aprobar, las compras por entregar y los pagos en euros pendientes, cada uno con
-  su botón, y la barra superior dice cuántos hay. Debajo, una tarjeta por hijo con su monedero, lo que
-  tiene en huchas y si tiene reto (`Resumenes`). Las pestañas del adulto (Inicio, Tareas, Tienda y
-  Familia) usan el mismo `Pestanas` que las del hijo. Las compras y pagos siguen también en la pestaña
-  Tienda, donde está el contexto completo.
+- **Interfaz del adulto (propuesta B, «panel por hijo», 28 dic):** el adulto entra para ver cómo van sus
+  hijos y hacer algo, así que cada pestaña empieza por eso, con el mismo estilo que las del hijo pero con menos
+  explicaciones:
+  - **Inicio:** sobre la cabecera azul, una tarjeta grande por hijo que se desliza de lado y se para de una en
+    una (`AdaptadorPanelHijos`, `PagerSnapHelper`, con un puntito por tarjeta): su cara, nivel y etapa, su
+    monedero, su hucha más avanzada que aún no ha llegado a la meta, un anillo con las tareas de hoy y un botón
+    naranja «N tareas por revisar» (o verde «Todo revisado»); al tocarla se abre su ficha. La última tarjeta es
+    «Añadir hijo». Debajo, lo que hay para celebrar y «Te esperan» (tareas por aprobar, compras por entregar y
+    pagos en euros, cada uno con su botón). Las cuentas están en `Resumenes` (`huchaDestacada`, `hoy`,
+    `porRevisar`), con sus pruebas.
+  - **Tareas:** «Hoy», una tarjeta por hijo con sus tareas de hoy y una barra de lo que lleva, y en las
+    entregadas los botones redondos de devolver (pide el motivo) y aprobar (con `Idempotency-Key`); «Todas»,
+    la lista para cambiarlas o archivarlas. Abajo, Servicios, Préstamos y Bote común, y el botón flotante
+    naranja «Nueva tarea».
+  - **Tienda y ahorro:** arriba, solo si hay algo, las compras por entregar y el dinero que debe; luego los
+    premios a la venta en cuadrícula de dos (al tocar uno se edita o se retira) y las **reglas del dinero** en
+    tarjetas que se deslizan (interés de las huchas, premio por bloquear, espera de la lista de deseos e
+    inflación), cada una con su valor en corto y la explicación larga para el lector de pantalla. Botón
+    flotante «Nuevo premio».
+  - **Familia:** el nombre de la familia y las caras de todos en la cabecera; una tarjeta por hijo (año de
+    nacimiento, nivel y etapa; abre su ficha) con su botón «Vincular móvil», que da el código ahí mismo;
+    añadir hijo e invitar adulto; los adultos, y los accesos al clan, los retos y el cuestionario.
+
+  Las cuatro pestañas usan el mismo `Pestanas` que las del hijo, recuerdan lo último que cargaron y, en cuanto
+  el Inicio tiene datos, `Precarga.adulto` carga las otras tres; así se abren ya con sus datos. Al recargar,
+  «Hoy» no se rehace si nada ha cambiado (al rehacerla, la barra de avance salía vacía un instante; se vio
+  grabando el cambio de pestaña a 60 fps).
 - **Avatares de animales** (iteración 4): el hijo no sube fotos (privacidad del menor); elige uno de 8
   animales dibujados en vectores (`drawable/avatar_1` a `avatar_8`). Se guarda el código (`avatar-3`) en el
   campo `avatar` que ya tenía el contrato, así que no hizo falta tocar el servidor. Cada animal tiene su
