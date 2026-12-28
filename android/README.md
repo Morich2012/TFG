@@ -436,7 +436,8 @@ app/src/main/java/es/upm/tfg/app/
     (RETO_SUPERADO, PRESUPUESTO_CUMPLIDO) como descripción de los puntos.
   - **En la familia** (Mis logros, `AdaptadorHitos`): cada logro que alguien tiene, con su medalla y la cara de
     cada hermano; en color y con un tic quien ya lo tiene, en gris quien aún no («La tienen 1 de 2», «¡La tenéis
-    todos!»). Arriba, «Entre todos tenéis 6 medallas»: sin puntos ni clasificación.
+    todos!»). Arriba, «Entre todos tenéis 6 medallas»: sin puntos ni clasificación. Cada fila lleva la etiqueta
+    de su tipo (el color de la medalla) y, al tocarla, la pantalla sube a esa medalla en la rejilla y la hace botar.
 
 ## Limitaciones conocidas
 

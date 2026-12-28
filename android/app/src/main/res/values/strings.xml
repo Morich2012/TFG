@@ -325,6 +325,7 @@
         <item quantity="other">Entre todos tenéis %1$d medallas. No es una carrera: cada uno va a su ritmo.</item>
     </plurals>
     <string name="hito_todos">¡La tenéis todos!</string>
+    <string name="hito_ver_medalla">Toca para ver la medalla</string>
     <string name="hito_cuantos">La tienen %1$d de %2$d</string>
     <string name="hito_lo_tienen">Lo tienen: %1$s</string>
     <string name="hito_falta">Le falta a: %1$s</string>

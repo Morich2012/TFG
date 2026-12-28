@@ -56,7 +56,7 @@ public class LogrosActivity extends AppCompatActivity {
         vista.logros.setLayoutManager(new GridLayoutManager(this, 2));
         vista.logros.setAdapter(logros);
         AdaptadorTarjetas eventos = lista(vista.eventos);
-        AdaptadorHitos hitos = new AdaptadorHitos();
+        AdaptadorHitos hitos = new AdaptadorHitos(codigo -> irAlLogro(logros, codigo));
         vista.hitos.setLayoutManager(new LinearLayoutManager(this));
         vista.hitos.setAdapter(hitos);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
@@ -115,6 +115,36 @@ public class LogrosActivity extends AppCompatActivity {
                         + (p.nombreEtapa == null ? "" : "\n" + getString(R.string.etapa_actual, p.etapa, p.nombreEtapa)))
                 .progreso(p.porcentajeNivel())
                 .crear();
+    }
+
+    /**
+     * Sube hasta la medalla de un logro en la rejilla y la hace botar un momento, para que se vea
+     * cuál es y lo que hay que hacer para conseguirla.
+     */
+    private void irAlLogro(AdaptadorLogros logros, String codigo) {
+        int posicion = -1;
+        for (int i = 0; i < logros.getCurrentList().size(); i++) {
+            if (logros.getCurrentList().get(i).codigo.equals(codigo)) {
+                posicion = i;
+                break;
+            }
+        }
+        RecyclerView.ViewHolder fila = posicion < 0 ? null : vista.logros.findViewHolderForAdapterPosition(posicion);
+        if (fila == null) {
+            return;
+        }
+        View medalla = fila.itemView;
+        int y = vista.logros.getTop() + medalla.getTop() - Math.round(16 * getResources().getDisplayMetrics().density);
+        vista.desliza.smoothScrollTo(0, Math.max(0, y));
+        medalla.postDelayed(() -> {
+            medalla.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                return;
+            }
+            medalla.animate().scaleX(1.08f).scaleY(1.08f).setDuration(180).withEndAction(() ->
+                    medalla.animate().scaleX(1f).scaleY(1f).setDuration(260)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start()).start();
+        }, 450);
     }
 
     /** «Medallas: 6 de 18», con una barra. */
