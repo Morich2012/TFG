@@ -44,6 +44,8 @@ public class TiendaViewModel extends ModeloBase {
         final Dto.Presupuesto presupuesto;
         /** La tarea que más le han aprobado, para dar los precios en tareas; null si no hay. */
         final CosteCompra.Tarea tarea;
+        /** Las tareas distintas que tiene o ha hecho, para dar cada premio en una tarea distinta. */
+        final List<CosteCompra.Tarea> tareas;
         /** Monedas por semana que mete en su hucha más cercana (0 si no se sabe). */
         final double ritmo;
         /** Lista de deseos que esperan, por id de recompensa, y si tiene la mecánica LISTA_DESEOS. */
@@ -58,7 +60,7 @@ public class TiendaViewModel extends ModeloBase {
 
         Estado(boolean cargando, long saldo, int monedasPorEuro, List<Dto.Recompensa> recompensas,
                 List<Dto.Compra> compras, List<Dto.Cuenta> huchas, Dto.ReglaInflacion inflacion, Dto.Presupuesto presupuesto,
-                CosteCompra.Tarea tarea, double ritmo, Map<Long, Dto.Deseo> deseos, boolean puedeDesear,
+                CosteCompra.Tarea tarea, List<CosteCompra.Tarea> tareas, double ritmo, Map<Long, Dto.Deseo> deseos, boolean puedeDesear,
                 Map<Long, Dto.Suscripcion> suscripciones, boolean puedeSuscribir, Dto.Comparacion comparacion,
                 ErrorApi error) {
             this.comparacion = comparacion;
@@ -67,6 +69,7 @@ public class TiendaViewModel extends ModeloBase {
             this.deseos = Collections.unmodifiableMap(new HashMap<>(deseos));
             this.puedeDesear = puedeDesear;
             this.tarea = tarea;
+            this.tareas = Collections.unmodifiableList(new ArrayList<>(tareas));
             this.ritmo = ritmo;
             this.cargando = cargando;
             this.saldo = saldo;
@@ -81,7 +84,7 @@ public class TiendaViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, saldo, monedasPorEuro, recompensas, compras, huchas, inflacion, presupuesto,
-                    tarea, ritmo, deseos, puedeDesear, suscripciones, puedeSuscribir, comparacion, error);
+                    tarea, tareas, ritmo, deseos, puedeDesear, suscripciones, puedeSuscribir, comparacion, error);
         }
 
         /** La hucha a la que menos le falta para su meta, o null. */
@@ -97,7 +100,8 @@ public class TiendaViewModel extends ModeloBase {
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, 0, 10,
-            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null, 0,
+            Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), null, null, null,
+            Collections.emptyList(), 0,
             Collections.emptyMap(), false, Collections.emptyMap(), false, null, null));
 
     public TiendaViewModel(@NonNull Application app) {
@@ -121,23 +125,28 @@ public class TiendaViewModel extends ModeloBase {
         Dto.Presupuesto[] presupuesto = {null};
         Dto.ReglaPaga[] paga = {null};
         List<Dto.Asignacion> aprobadas = new ArrayList<>();
+        List<Dto.Asignacion> actuales = new ArrayList<>();
+        List<CosteCompra.Tarea> tareas = new ArrayList<>();
         List<Dto.Movimiento> movimientos = new ArrayList<>();
         Map<Long, Dto.Deseo> deseos = new HashMap<>();
         boolean[] puedeDesear = {false};
         Map<Long, Dto.Suscripcion> suscripciones = new HashMap<>();
         boolean[] puedeSuscribir = {false};
         Dto.Comparacion[] comparacion = {null};
-        Espera espera = new Espera(12, error -> {
+        Espera espera = new Espera(13, error -> {
+            List<Dto.Asignacion> todas = new ArrayList<>(aprobadas);
+            todas.addAll(actuales);
+            tareas.addAll(CosteCompra.tareasDistintas(todas));
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
                 Estado e = new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
-                        presupuesto[0], CosteCompra.tareaHabitual(aprobadas), 0, deseos, puedeDesear[0], suscripciones,
+                        presupuesto[0], CosteCompra.tareaHabitual(aprobadas), tareas, 0, deseos, puedeDesear[0], suscripciones,
                         puedeSuscribir[0], comparacion[0], null);
                 Dto.Cuenta cercana = e.huchaMasCercana();
                 double ritmo = cercana == null ? 0 : Ritmos.semanal(paga[0], cercana.id, movimientos);
                 Estado listo = new Estado(false, saldo[0], cambio[0], recompensas, compras, huchas, inflacion[0],
-                        presupuesto[0], e.tarea, ritmo, deseos, puedeDesear[0], suscripciones, puedeSuscribir[0],
+                        presupuesto[0], e.tarea, tareas, ritmo, deseos, puedeDesear[0], suscripciones, puedeSuscribir[0],
                         comparacion[0], null);
                 recordar(listo);
                 estado.setValue(listo);
@@ -146,6 +155,8 @@ public class TiendaViewModel extends ModeloBase {
         cliente.enviar(cliente.api().obtenerPaga(familiaId, miembroId), new RecogerOpcional<>(espera, p -> paga[0] = p));
         cliente.enviar(cliente.api().listarAsignaciones(familiaId, "APROBADA"),
                 new Recoger<>(espera, aprobadas::addAll));
+        // Las de esta semana también cuentan: así salen todas sus tareas, no solo las ya aprobadas.
+        cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new Recoger<>(espera, actuales::addAll));
         cliente.enviar(cliente.api().obtenerInflacion(familiaId), new RecogerOpcional<>(espera, r -> inflacion[0] = r));
         cliente.enviar(cliente.api().obtenerPresupuesto(familiaId, miembroId, "actual"),
                 new RecogerOpcional<>(espera, p -> presupuesto[0] = p));
@@ -222,7 +233,7 @@ public class TiendaViewModel extends ModeloBase {
      */
     private void cargarMovimientosCercana(List<Dto.Cuenta> huchas, List<Dto.Movimiento> movimientos, Espera espera) {
         Dto.Cuenta cercana = new Estado(false, 0, 10, Collections.emptyList(), Collections.emptyList(), huchas, null,
-                null, null, 0, Collections.emptyMap(), false, Collections.emptyMap(), false, null, null).huchaMasCercana();
+                null, null, Collections.emptyList(), 0, Collections.emptyMap(), false, Collections.emptyMap(), false, null, null).huchaMasCercana();
         if (cercana == null) {
             espera.ok();
             return;
