@@ -89,7 +89,10 @@ public class HijoActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
+            if (!e.cargando && e.error == null && e.progreso != null) {
+                Precarga.hijo(getApplication(), claveMiembro);
+            }
             pintarMonedero(e);
             pintarPaga(e.paga);
             pintarProgreso(e);

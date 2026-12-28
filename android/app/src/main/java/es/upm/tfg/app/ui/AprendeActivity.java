@@ -111,7 +111,7 @@ public class AprendeActivity extends Pantalla {
     private void pintar() {
         AprendeViewModel.Estado e = videos.estado().getValue();
         HijoViewModel.Estado h = hijo == null ? null : hijo.estado().getValue();
-        vista.refrescar.setRefreshing(e.cargando || (h != null && h.cargando));
+        Refresco.poner(vista.refrescar, e.cargando || (h != null && h.cargando));
         var error = e.error != null ? e.error : h == null ? null : h.error;
         vista.error.setVisibility(error == null ? View.GONE : View.VISIBLE);
         vista.error.setText(error == null ? null : error.getMessage());

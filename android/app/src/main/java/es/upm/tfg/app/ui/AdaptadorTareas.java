@@ -48,22 +48,10 @@ class AdaptadorTareas extends ListAdapter<Dto.Asignacion, AdaptadorTareas.Fila> 
     }
 
     /**
-     * El último estado pintado de cada asignación. Lo que ya estaba al abrir la pantalla no se anima
-     * (cada pestaña es una pantalla nueva y, si no, todos los iconos saltarían al cambiar de pestaña);
-     * solo bota el icono de una tarea que cambia de estado (p. ej. de «Por hacer» a «Hecha») y aparece
-     * con un saltito una tarea nueva que llega con la pantalla abierta.
+     * El último estado pintado de cada asignación: si no está, su icono aún no ha salido (aparece con un
+     * saltito); si ha cambiado (p. ej. de «Por hacer» a «Hecha»), el icono bota.
      */
     private final Map<Long, String> pintado = new HashMap<>();
-
-    @Override
-    public void onCurrentListChanged(@NonNull java.util.List<Dto.Asignacion> antes,
-            @NonNull java.util.List<Dto.Asignacion> ahora) {
-        if (pintado.isEmpty()) {
-            for (Dto.Asignacion a : ahora) {
-                pintado.put(a.id, a.estado);
-            }
-        }
-    }
 
     @NonNull
     @Override

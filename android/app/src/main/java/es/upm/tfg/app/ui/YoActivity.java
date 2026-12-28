@@ -73,7 +73,7 @@ public class YoActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
             BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
             BarraHijo.avisarVideos(findViewById(R.id.barra_inferior), e);

@@ -85,7 +85,7 @@ public class EstadisticasActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             datos = e.datos;

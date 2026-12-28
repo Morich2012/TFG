@@ -61,7 +61,7 @@ public class AdelantoActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             Ayuda.marcar(vista.situacion, situacion(e));
             boolean puedePedir = !e.cargando && e.error == null && e.hayPaga() && e.abierto == null
                     && Adelantos.maximo(e.paga.cantidad) > 0;

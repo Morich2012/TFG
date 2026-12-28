@@ -64,9 +64,9 @@ public class TiendaActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
-            // La primera vez, hasta que llegan los datos, no se enseña «0 bellotas».
-            vista.monedero.getRoot().setVisibility(modelo.conDatos() || e.error != null ? View.VISIBLE : View.INVISIBLE);
+            Refresco.poner(vista.refrescar, e.cargando);
+            // La primera vez, hasta que llegan los datos, no se enseña «0 bellotas»; luego sale todo junto.
+            Animar.revelar((View) vista.monedero.getRoot().getParent(), modelo.conDatos() || e.error != null);
             Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro,
                     !e.cargando && e.error == null ? modelo.familiaId + "-" + modelo.miembroId : null);
             recompensas.submitList(tarjetasRecompensas(e));

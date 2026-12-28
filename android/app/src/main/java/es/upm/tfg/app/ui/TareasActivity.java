@@ -62,7 +62,7 @@ public class TareasActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             tareas.submitList(tarjetas(e));
             boolean listo = !e.cargando && e.error == null;
             boolean hayHijos = !e.hijos.isEmpty();

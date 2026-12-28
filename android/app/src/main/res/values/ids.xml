@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Etiquetas de vistas que no salen en ningún diseño. -->
+    <item name="refresco_pendiente" type="id" />
+    <item name="revelado" type="id" />
+</resources>
