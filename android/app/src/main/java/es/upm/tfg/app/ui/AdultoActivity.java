@@ -114,7 +114,7 @@ public class AdultoActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             pendientes.submitList(e.pendientes);
             hijos.submitList(e.hijos);
             boolean listo = e.cargado && e.error == null;

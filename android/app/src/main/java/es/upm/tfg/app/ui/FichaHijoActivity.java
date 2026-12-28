@@ -114,7 +114,7 @@ public class FichaHijoActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             List<Tarjeta> cabecera = new ArrayList<>();
             if (e.progreso != null) {
                 cabecera.add(tarjetaProgreso(e.progreso));

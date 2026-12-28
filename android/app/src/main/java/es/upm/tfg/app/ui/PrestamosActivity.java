@@ -60,7 +60,7 @@ public class PrestamosActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             adaptador.submitList(tarjetas(e, adulto));
             boolean listo = !e.cargando && e.error == null;
             vista.sinPrestamos.setVisibility(listo && e.prestamos.isEmpty() ? View.VISIBLE : View.GONE);

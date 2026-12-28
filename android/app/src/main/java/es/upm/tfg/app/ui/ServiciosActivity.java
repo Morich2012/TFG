@@ -64,7 +64,7 @@ public class ServiciosActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             servicios.submitList(tarjetasServicios(e, adulto));
             contratos.submitList(tarjetasContratos(e, adulto));
             boolean listo = !e.cargando && e.error == null;

@@ -74,7 +74,7 @@ public class TiendaAdultoActivity extends Pantalla {
                 Navegacion.volverAlInicio(this, true);
                 return;
             }
-            vista.refrescar.setRefreshing(e.cargando);
+            Refresco.poner(vista.refrescar, e.cargando);
             vista.interes.setText(textoInteres(e.interes));
             vista.inflacion.setText(textoInflacion(e.inflacion));
             vista.bloqueo.setText(e.bloqueoPbSemanal > 0

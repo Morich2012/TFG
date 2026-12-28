@@ -2,7 +2,10 @@ package es.upm.tfg.app.ui;
 
 import android.animation.ValueAnimator;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
+
+import es.upm.tfg.app.R;
 
 /**
  * Animaciones cortas de los iconos de las listas: aparecer con un saltito la primera vez que se ven,
@@ -38,6 +41,31 @@ final class Animar {
                 .setStartDelay(Math.min(RETRASO_MAXIMO_MS, orden * ESCALON_MS))
                 .setDuration(320).setInterpolator(new OvershootInterpolator(2.6f))
                 .withEndAction(() -> v.animate().setStartDelay(0)).start();
+    }
+
+    /**
+     * Enseña de una vez todo el contenido de una pantalla cuando llegan sus datos (sube un poco
+     * mientras aparece), en vez de ir apareciendo a trozos. Si ya había datos al abrirla (la pantalla
+     * los recuerda de la vez anterior) no se anima nada: se ve directamente.
+     */
+    static void revelar(View contenido, boolean listo) {
+        Object marca = contenido.getTag(R.id.revelado);
+        if (Boolean.TRUE.equals(marca)) {
+            return;
+        }
+        if (!listo) {
+            contenido.setTag(R.id.revelado, Boolean.FALSE);
+            contenido.setAlpha(0f);
+            return;
+        }
+        contenido.setTag(R.id.revelado, Boolean.TRUE);
+        if (marca == null || !activas()) {
+            contenido.setAlpha(1f);
+            return;
+        }
+        contenido.setTranslationY(12 * contenido.getResources().getDisplayMetrics().density);
+        contenido.animate().alpha(1f).translationY(0f).setStartDelay(0).setDuration(260)
+                .setInterpolator(new DecelerateInterpolator()).start();
     }
 
     /** Se menea a un lado y a otro, como diciendo «¡aquí estoy!». */
