@@ -85,6 +85,14 @@
                     android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:visibility="gone" />
 
+                <TextView
+                    android:id="@+id/sin_retos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sin_retos_tareas"
+                    android:textColor="@color/tinta_suave"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/retos"
                     android:layout_width="match_parent"
@@ -98,7 +106,17 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/todos_mis_retos"
+                    android:visibility="gone"
                     app:icon="@drawable/ic_reto" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retos_anteriores"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:text="@string/retos_anteriores"
+                    android:visibility="gone" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

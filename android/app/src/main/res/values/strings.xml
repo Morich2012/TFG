@@ -793,6 +793,9 @@
     <string name="reto_ver_y_aceptar">Ver el reto</string>
     <string name="todos_mis_retos">Todos mis retos</string>
     <string name="tus_retos">Tus retos</string>
+    <string name="sin_retos_tareas">Esta semana no tienes ningún reto. ¡Pídeles uno a tus padres!</string>
+    <string name="retos_anteriores">Ver retos anteriores</string>
+    <string name="reto_semana_que_viene">%1$s · empieza el %2$s</string>
     <plurals name="ver_mas_retos">
         <item quantity="one">Ver %1$d reto más</item>
         <item quantity="other">Ver %1$d retos más</item>
