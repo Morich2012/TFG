@@ -55,7 +55,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/menos"
-            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            style="@style/Boton.Icono.Contorno"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:insetTop="0dp"
@@ -74,7 +74,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/mas"
-            style="@style/Widget.Material3.Button.IconButton.Filled"
+            style="@style/Boton.Icono.Relleno"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:insetTop="0dp"

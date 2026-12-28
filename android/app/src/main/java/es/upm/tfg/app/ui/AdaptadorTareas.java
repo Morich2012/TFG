@@ -1,5 +1,7 @@
 package es.upm.tfg.app.ui;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -45,6 +47,12 @@ class AdaptadorTareas extends ListAdapter<Dto.Asignacion, AdaptadorTareas.Fila> 
         this.alMarcarHecha = alMarcarHecha;
     }
 
+    /**
+     * El último estado pintado de cada asignación: si no está, su icono aún no ha salido (aparece con un
+     * saltito); si ha cambiado (p. ej. de «Por hacer» a «Hecha»), el icono bota.
+     */
+    private final Map<Long, String> pintado = new HashMap<>();
+
     @NonNull
     @Override
     public Fila onCreateViewHolder(@NonNull ViewGroup padre, int tipo) {
@@ -61,6 +69,13 @@ class AdaptadorTareas extends ListAdapter<Dto.Asignacion, AdaptadorTareas.Fila> 
         fila.vista.icono.setImageResource(icono.dibujo);
         fila.vista.icono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, icono.color)));
         fila.vista.icono.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, icono.fondo)));
+        String antes = pintado.put(a.id, a.estado);
+        if (antes == null) {
+            Animar.aparecer(fila.vista.icono, posicion);
+        } else if (!antes.equals(a.estado)) {
+            Animar.botar(fila.vista.icono);
+        }
+        fila.vista.icono.setOnClickListener(Animar::menear);
         pintarEstado(fila.vista.estado, a.estado);
         boolean pendiente = "PENDIENTE".equals(a.estado);
         boolean devuelta = pendiente && a.comentario != null;

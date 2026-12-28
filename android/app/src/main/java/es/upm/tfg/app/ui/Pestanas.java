@@ -15,6 +15,21 @@ final class Pestanas {
     private Pestanas() {
     }
 
+    /**
+     * El icono de la pestaña recién abierta da un botecito, para que se note el cambio aunque las
+     * pantallas se abran sin animación. La vista de cada opción de la barra tiene el id de su opción.
+     */
+    static void botarIcono(com.google.android.material.bottomnavigation.BottomNavigationView barra, int actual) {
+        barra.post(() -> {
+            android.view.View opcion = barra.findViewById(actual);
+            android.view.View icono = opcion == null ? null
+                    : opcion.findViewById(com.google.android.material.R.id.navigation_bar_item_icon_view);
+            if (icono != null) {
+                Animar.botar(icono);
+            }
+        });
+    }
+
     static void ir(Activity desde, Class<?> destino, Class<?> inicio) {
         Intent i = new Intent(desde, destino).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         i.addFlags(destino == inicio ? Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP

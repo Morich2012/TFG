@@ -41,7 +41,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/proponer"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/Boton.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/reto_proponer"

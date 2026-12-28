@@ -59,21 +59,21 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/vincular"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Boton.Tonal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/vincular_movil" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/cambiar_avatar"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Boton.Texto"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/cambiar_animal" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/felicitar"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Boton.Texto"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/felicitale"
