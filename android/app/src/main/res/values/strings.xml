@@ -56,7 +56,6 @@
     <string name="titulo_tienda">Tienda</string>
     <string name="titulo_huchas">Mis huchas</string>
     <string name="titulo_tienda_adulto">Tienda y ahorro</string>
-    <string name="en_tu_monedero">En tu monedero</string>
     <string name="equivale_a">Equivale a %1$s</string>
     <string name="recompensas">Recompensas</string>
     <string name="sin_recompensas">Todavía no hay recompensas. Pide a tus padres que añadan alguna.</string>
@@ -688,36 +687,9 @@
         <item quantity="one">%1$d de %2$d hecha</item>
         <item quantity="other">%1$d de %2$d hechas</item>
     </plurals>
-    <!-- Árbol del monedero (Arbol.java): una etapa cada 10 bellotas. -->
+    <!-- Monedero del hijo (Monedero.java), con el árbol que crece cada 10 bellotas (Arbol.java). -->
     <string name="arbol_titulo">Tu monedero</string>
-    <string name="arbol_etapa">Árbol %1$d de 20 · %2$s</string>
-    <!-- «Te faltan 9 bellotas para que tu árbol crezca» (Textos.faltan) -->
-    <string name="arbol_falta">Te %1$s para que tu árbol crezca</string>
-    <string name="arbol_maximo">¡Tu árbol ya es el más grande del bosque!</string>
-    <string name="arbol_crecio">¡Tu árbol ha crecido!</string>
-    <string name="arbol_descripcion">Tu árbol del monedero: %1$s. %2$s</string>
-    <string-array name="arbol_nombres">
-        <item>Arbolito</item>
-        <item>Primera bellota</item>
-        <item>Hierba nueva</item>
-        <item>Flores</item>
-        <item>Visita de un pájaro</item>
-        <item>Árbol joven</item>
-        <item>Nido</item>
-        <item>Casa de ardilla</item>
-        <item>Setas</item>
-        <item>Mariposas</item>
-        <item>Columpio</item>
-        <item>Bellotas en el suelo</item>
-        <item>Farolillo</item>
-        <item>Casita</item>
-        <item>Cartel con nombre</item>
-        <item>Más pájaros</item>
-        <item>Escalera de cuerda</item>
-        <item>Banderines</item>
-        <item>Arcoíris</item>
-        <item>Roble dorado</item>
-    </string-array>
+    <string name="arbol_crecio">¡Tu árbol del monedero ha crecido!</string>
     <string name="hucha_cercana">Tu hucha más cercana</string>
     <plurals name="consejo_hucha">
         <item quantity="one">Tu paga guarda %1$s cada semana en «%2$s». A ese ritmo, la llenas en %3$d semana.</item>

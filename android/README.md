@@ -406,11 +406,12 @@ app/src/main/java/es/upm/tfg/app/
   (`Finanzas.PORCENTAJE`); errores del servidor sin códigos («Algo ha fallado en el servidor. Prueba otra vez
   dentro de un rato.»); textos de presupuesto, servicios y préstamos corregidos.
 - **Bellotas y el árbol del monedero** (28 dic): la moneda de la app es la bellota (icono `ic_bellota`, textos y
-  «Moneda» en el Diccionario, que explica que las bellotas son como el dinero). En el inicio del hijo, la tarjeta
-  «Tu monedero» enseña un árbol que crece con lo que tiene para gastar, de 10 en 10 bellotas (`Arbol`): 20
-  dibujos propios (`arbol_01` … `arbol_20`) generados con `herramientas/arboles.py`, cada uno con más bellotas y
-  un detalle nuevo que se queda (nido, columpio, casita…). Cuando pasa a una etapa nueva, el árbol da un salto
-  y dice «¡Tu árbol ha crecido!»; si gasta, cambia sin más.
+  «Moneda» en el Diccionario, que explica que las bellotas son como el dinero). El monedero es igual en todas las
+  pestañas (`Monedero`): un árbol que crece con lo que tiene para gastar, de 10 en 10 bellotas (`Arbol`), las
+  bellotas y lo que valen en euros. En Tienda y Huchas es la tarjeta `monedero.xml` (en la Tienda, con «Cambiar
+  por euros»); en el Inicio, la versión pequeña de la cabecera. Los 20 dibujos (`arbol_01` … `arbol_20`) son
+  propios y se generan con `herramientas/arboles.py`: cada uno tiene más bellotas y un detalle nuevo que se queda
+  (nido, columpio, casita…). Cuando pasa a una etapa nueva, el árbol da un salto; si gasta, cambia sin más.
 
 ## Limitaciones conocidas
 
