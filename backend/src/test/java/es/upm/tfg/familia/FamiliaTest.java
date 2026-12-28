@@ -23,12 +23,25 @@ class FamiliaTest extends PruebaIntegracion {
     JdbcClient jdbc;
 
     @Test
+    void laMonedaDeUnaFamiliaNuevaEsLaBellota() throws Exception {
+        Sesion s = registrarFamilia();
+        mvc.perform(con(s, get(fam(s))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nombreMoneda").value("bellotas"));
+        // V23 también cambia los textos ya guardados, sin tocar «monedero».
+        assertThat(jdbc.sql("SELECT descripcion FROM logro WHERE codigo = 'INTERES_10'").query(String.class).single())
+                .isEqualTo("Tus huchas han generado 10 bellotas de interés");
+        assertThat(jdbc.sql("SELECT count(*) FROM pregunta WHERE enunciado ~ '\\mmonedas?\\M'").query(Long.class).single())
+                .isZero();
+    }
+
+    @Test
     void unAdultoCambiaElNombreDeLaMonedaYElTipoDeCambio() throws Exception {
         Sesion s = registrarFamilia();
-        mvc.perform(con(s, json(patch(fam(s)), "{\"nombreMoneda\":\"bellotas\",\"monedasPorEuro\":20}")))
+        mvc.perform(con(s, json(patch(fam(s)), "{\"nombreMoneda\":\"euros\",\"monedasPorEuro\":20}")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nombre").value("Familia de prueba"))
-                .andExpect(jsonPath("$.nombreMoneda").value("bellotas"))
+                .andExpect(jsonPath("$.nombreMoneda").value("euros"))
                 .andExpect(jsonPath("$.monedasPorEuro").value(20));
 
         mvc.perform(con(s, json(patch(fam(s)), "{}")))

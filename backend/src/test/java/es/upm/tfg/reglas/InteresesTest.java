@@ -117,7 +117,7 @@ class InteresesTest extends PruebaIntegracion {
         assertThat(saldo(hucha)).isEqualTo(153);
         String concepto = jdbc.sql("SELECT concepto FROM movimiento WHERE cuenta_destino_id = ? AND tipo = 'INTERES'")
                 .param(hucha).query(String.class).single();
-        assertThat(concepto).startsWith("Interés simple 2 % sobre 150 monedas (semana del ");
+        assertThat(concepto).startsWith("Interés simple 2 % sobre 150 bellotas (semana del ");
 
         // La semana siguiente, en simple, la base sigue siendo 150 (los 3 de interés no cuentan).
         assertThat(intereses.liquidarFamilia(adulto.familiaId(), dia.plusWeeks(1))).isEqualTo(1);

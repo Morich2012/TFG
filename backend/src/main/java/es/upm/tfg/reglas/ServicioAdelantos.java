@@ -53,7 +53,7 @@ public class ServicioAdelantos {
             throw ErrorApi.estadoInvalido("Con esta paga no se puede pedir un adelanto");
         }
         if (cantidad > maximo) {
-            throw ErrorApi.datosInvalidos("Puedes pedir como mucho " + maximo + " monedas: la mitad de tu paga");
+            throw ErrorApi.datosInvalidos("Puedes pedir como mucho " + maximo + " bellotas: la mitad de tu paga");
         }
         boolean abierto = jdbc.sql("SELECT count(*) FROM adelanto_paga WHERE hijo_id = ? AND estado IN ('PEDIDO', 'APROBADO')")
                 .param(u.miembroId()).query(Long.class).single() > 0;

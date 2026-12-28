@@ -93,7 +93,7 @@
                             android:drawablePadding="6dp"
                             android:gravity="center_vertical"
                             android:textColor="@android:color/white"
-                            app:drawableStartCompat="@drawable/ic_moneda" />
+                            app:drawableStartCompat="@drawable/ic_bellota" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/reto_ver"

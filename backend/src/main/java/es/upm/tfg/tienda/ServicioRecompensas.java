@@ -199,8 +199,8 @@ public class ServicioRecompensas {
     /** Una recompensa en dinero real tiene que poder pagarse en céntimos exactos. */
     private static void comprobarDineroReal(TipoRecompensa tipo, long precio, int mpe) {
         if (tipo == TipoRecompensa.DINERO_REAL && !TipoDeCambio.centimosExactos(precio, mpe)) {
-            throw ErrorApi.datosInvalidos("Con " + mpe + " monedas por euro, " + precio
-                    + " monedas no son céntimos exactos; prueba con " + TipoDeCambio.cantidadValidaCercana(precio, mpe));
+            throw ErrorApi.datosInvalidos("Con " + mpe + " bellotas por euro, " + precio
+                    + " bellotas no son céntimos exactos; prueba con " + TipoDeCambio.cantidadValidaCercana(precio, mpe));
         }
     }
 

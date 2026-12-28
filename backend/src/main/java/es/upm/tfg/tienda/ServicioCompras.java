@@ -83,7 +83,7 @@ public class ServicioCompras {
                     : "Solo quedan " + r.existencias() + " de «" + r.nombre() + "»: no llega para el pack");
         }
         if (p.precioEsperado() != null && p.precioEsperado() != r.precio()) {
-            throw new ErrorApi(CodigoError.PRECIO_CAMBIADO, "«" + r.nombre() + "» ahora cuesta " + r.precio() + " monedas");
+            throw new ErrorApi(CodigoError.PRECIO_CAMBIADO, "«" + r.nombre() + "» ahora cuesta " + r.precio() + " bellotas");
         }
         if (r.suscripcion()) {
             throw ErrorApi.estadoInvalido("«" + r.nombre() + "» es una suscripción: se paga cada semana");
@@ -216,9 +216,9 @@ public class ServicioCompras {
             String nombre = (String) hucha.get()[0];
             long falta = (Long) hucha.get()[1];
             if (precio >= falta) {
-                return "Con estas " + precio + " monedas habrías completado tu hucha «" + nombre + "»";
+                return "Con estas " + precio + " bellotas habrías completado tu hucha «" + nombre + "»";
             }
-            return "Si hubieras ahorrado estas " + precio + " monedas, te faltarían " + (falta - precio)
+            return "Si hubieras ahorrado estas " + precio + " bellotas, te faltarían " + (falta - precio)
                     + " en vez de " + falta + " para tu hucha «" + nombre + "»";
         }
         Double media = jdbc.sql("""
@@ -229,7 +229,7 @@ public class ServicioCompras {
             return null;
         }
         long tareas = Math.max(1, Math.round(precio / media));
-        return "Estas " + precio + " monedas equivalen a " + (tareas == 1 ? "una tarea" : "unas " + tareas + " tareas")
+        return "Estas " + precio + " bellotas equivalen a " + (tareas == 1 ? "una tarea" : "unas " + tareas + " tareas")
                 + " de las tuyas";
     }
 

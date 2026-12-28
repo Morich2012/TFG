@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bellota, la moneda de la app (dibujo propio, la misma que en Bellota.java). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="20dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#E39A45" android:pathData="M6.06,11.28Q6.06,20.52 12.00,23.82Q17.94,20.52 17.94,11.28Z"/>
+    <path android:strokeColor="#F8C98B" android:strokeWidth="1.4" android:strokeLineCap="round" android:pathData="M8.04,12.60Q8.04,17.88 10.68,20.52"/>
+    <path android:fillColor="#8A4B1E" android:pathData="M4.74,11.94Q4.74,5.34 12.00,5.34Q19.26,5.34 19.26,11.94Z"/>
+    <path android:strokeColor="#8A4B1E" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M12.00,5.34L12.00,2.04"/>
+</vector>

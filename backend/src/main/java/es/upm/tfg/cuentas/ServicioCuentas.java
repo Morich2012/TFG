@@ -73,7 +73,7 @@ public class ServicioCuentas {
             return consultas.movimiento(u.familiaId(), repetido.get().getId());
         }
         if (p.destinatarioId() == u.miembroId()) {
-            throw ErrorApi.datosInvalidos("No puedes enviarte monedas a ti mismo");
+            throw ErrorApi.datosInvalidos("No puedes enviarte bellotas a ti mismo");
         }
         boolean hermano = jdbc.sql("""
                 SELECT count(*) > 0 FROM miembro
@@ -81,7 +81,7 @@ public class ServicioCuentas {
                 .params(p.destinatarioId(), u.familiaId()).query(Boolean.class).single();
         Optional<Long> monederoHermano = hermano ? libro.monedero(u.familiaId(), p.destinatarioId()) : Optional.empty();
         long destino = monederoHermano
-                .orElseThrow(() -> ErrorApi.datosInvalidos("Solo puedes enviar monedas a un hermano"));
+                .orElseThrow(() -> ErrorApi.datosInvalidos("Solo puedes enviar bellotas a un hermano"));
         long origen = libro.monedero(u.familiaId(), u.miembroId()).orElseThrow(ErrorApi::noEncontrado);
         NuevoMovimiento n = NuevoMovimiento.de(u.familiaId(), origen, destino, p.cantidad(),
                 TipoMovimiento.TRANSFERENCIA, p.concepto().strip(), u.miembroId()).conClave(clave);

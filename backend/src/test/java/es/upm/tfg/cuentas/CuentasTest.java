@@ -81,7 +81,7 @@ class CuentasTest extends PruebaIntegracion {
         ajuste(adulto, hijo, -31, null)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("SALDO_INSUFICIENTE"))
-                .andExpect(jsonPath("$.detail").value("Faltan 1 moneda"));
+                .andExpect(jsonPath("$.detail").value("Faltan 1 bellota"));
         assertThat(saldo(adulto, monedero)).isEqualTo(30);
 
         ajuste(adulto, hijo, 0, null).andExpect(status().isBadRequest());

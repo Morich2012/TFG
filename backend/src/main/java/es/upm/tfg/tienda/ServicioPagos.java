@@ -51,8 +51,8 @@ public class ServicioPagos {
         }
         int mpe = cambio.monedasPorEuro(u.familiaId());
         if (!TipoDeCambio.centimosExactos(cantidad, mpe)) {
-            throw ErrorApi.datosInvalidos("Con " + mpe + " monedas por euro, " + cantidad
-                    + " monedas no dan céntimos exactos; prueba con " + TipoDeCambio.cantidadValidaCercana(cantidad, mpe));
+            throw ErrorApi.datosInvalidos("Con " + mpe + " bellotas por euro, " + cantidad
+                    + " bellotas no dan céntimos exactos; prueba con " + TipoDeCambio.cantidadValidaCercana(cantidad, mpe));
         }
         long centimos = TipoDeCambio.aCentimos(cantidad, mpe);
         long monedero = libro.monedero(u.familiaId(), u.miembroId()).orElseThrow(ErrorApi::noEncontrado);

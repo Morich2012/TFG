@@ -2981,7 +2981,7 @@ components:
       properties:
         id: { $ref: '#/components/schemas/Id' }
         nombre: { type: string }
-        nombreMoneda: { type: string, examples: [monedas] }
+        nombreMoneda: { type: string, examples: [bellotas] }
         monedasPorEuro: { type: integer, minimum: 1, examples: [10] }
         bloqueoPbSemanal:
           type: integer

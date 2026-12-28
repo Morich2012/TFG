@@ -144,7 +144,7 @@ class TiendaTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.precioPagado").value(20))
                 .andExpect(jsonPath("$.saldoRestante").value(50))
                 .andExpect(jsonPath("$.mensajeCosteOportunidad")
-                        .value("Si hubieras ahorrado estas 20 monedas, te faltarían 30 en vez de 50 para tu hucha «Bici nueva»"));
+                        .value("Si hubieras ahorrado estas 20 bellotas, te faltarían 30 en vez de 50 para tu hucha «Bici nueva»"));
         assertThat(saldoMonedero(hijo)).isEqualTo(50);
 
         // El gasto queda en el libro con la categoría de la recompensa.
@@ -180,7 +180,7 @@ class TiendaTest extends PruebaIntegracion {
         comprar(lucia, helado, 20L, null)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("SALDO_INSUFICIENTE"))
-                .andExpect(jsonPath("$.detail").value("Faltan 5 monedas"));
+                .andExpect(jsonPath("$.detail").value("Faltan 5 bellotas"));
 
         ingresar(adulto, hijo, 20);
         mvc.perform(con(adulto, json(patch(fam(adulto) + "/recompensas/{id}", helado), "{\"precio\":25}")))
