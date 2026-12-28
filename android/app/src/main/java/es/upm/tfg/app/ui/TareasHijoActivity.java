@@ -1,5 +1,8 @@
 package es.upm.tfg.app.ui;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
@@ -17,6 +20,7 @@ import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Retos;
+import es.upm.tfg.app.databinding.ItemRetoDestacadoBinding;
 import es.upm.tfg.app.databinding.ActivityTareasHijoBinding;
 
 /**
@@ -49,8 +53,6 @@ public class TareasHijoActivity extends AppCompatActivity {
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         View.OnClickListener abrirRetos = v -> startActivity(new Intent(this, RetosActivity.class));
         vista.irRetos.setOnClickListener(abrirRetos);
-        vista.tarjetaReto.setOnClickListener(abrirRetos);
-        vista.retoVer.setOnClickListener(abrirRetos);
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -87,30 +89,40 @@ public class TareasHijoActivity extends AppCompatActivity {
         }
     }
 
-    /** El primer reto abierto (los propuestos, que esperan respuesta, antes que los aceptados). */
+    /** Cuántos retos abiertos se ven en Tareas; el resto, en «Ver más retos». */
+    static final int RETOS_EN_TAREAS = 2;
+
+    /** Los retos abiertos (los propuestos, que esperan respuesta, antes que los aceptados). */
     private void pintarReto(HijoViewModel.Estado e) {
-        Dto.Reto reto = null;
+        List<Dto.Reto> abiertos = new ArrayList<>();
         for (Dto.Reto r : Retos.ordenar(e.retos)) {
             if (Retos.abierto(r)) {
-                reto = r;
-                break;
+                abiertos.add(r);
             }
         }
-        vista.tarjetaReto.setVisibility(reto == null ? View.GONE : View.VISIBLE);
-        if (reto == null) {
-            return;
+        vista.retos.removeAllViews();
+        vista.tituloRetos.setVisibility(abiertos.isEmpty() ? View.GONE : View.VISIBLE);
+        View.OnClickListener abrirRetos = v -> startActivity(new Intent(this, RetosActivity.class));
+        for (Dto.Reto reto : abiertos.subList(0, Math.min(RETOS_EN_TAREAS, abiertos.size()))) {
+            ItemRetoDestacadoBinding b = ItemRetoDestacadoBinding.inflate(getLayoutInflater(), vista.retos, false);
+            boolean propuesto = "PROPUESTO".equals(reto.estado);
+            b.retoEtiqueta.setText(propuesto ? R.string.reto_te_proponen : R.string.reto_de_la_semana);
+            b.retoDescripcion.setText(reto.descripcion);
+            Integer barra = TextosReto.barra(reto);
+            b.retoBarra.setVisibility(barra == null || propuesto ? View.GONE : View.VISIBLE);
+            b.retoBarra.setProgress(barra == null ? 0 : barra);
+            String progreso = propuesto ? null : TextosReto.progreso(this, reto, false);
+            b.retoProgreso.setVisibility(progreso == null ? View.GONE : View.VISIBLE);
+            b.retoProgreso.setText(progreso);
+            b.retoPremio.setText(getString(R.string.reto_premio_largo, Textos.monedas(this, reto.recompensa)));
+            b.retoVer.setVisibility(propuesto ? View.VISIBLE : View.GONE);
+            b.retoVer.setOnClickListener(abrirRetos);
+            b.getRoot().setOnClickListener(abrirRetos);
+            vista.retos.addView(b.getRoot());
         }
-        boolean propuesto = "PROPUESTO".equals(reto.estado);
-        vista.retoEtiqueta.setText(propuesto ? R.string.reto_te_proponen : R.string.reto_de_la_semana);
-        vista.retoDescripcion.setText(reto.descripcion);
-        Integer barra = TextosReto.barra(reto);
-        vista.retoBarra.setVisibility(barra == null || propuesto ? View.GONE : View.VISIBLE);
-        vista.retoBarra.setProgress(barra == null ? 0 : barra);
-        String progreso = propuesto ? null : TextosReto.progreso(this, reto, false);
-        vista.retoProgreso.setVisibility(progreso == null ? View.GONE : View.VISIBLE);
-        vista.retoProgreso.setText(progreso);
-        vista.retoPremio.setText(getString(R.string.reto_premio_largo, Textos.monedas(this, reto.recompensa)));
-        vista.retoVer.setVisibility(propuesto ? View.VISIBLE : View.GONE);
+        int mas = abiertos.size() - RETOS_EN_TAREAS;
+        vista.irRetos.setText(mas > 0 ? getResources().getQuantityString(R.plurals.ver_mas_retos, mas, mas)
+                : getString(R.string.todos_mis_retos));
     }
 
     @Override

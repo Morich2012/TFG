@@ -13,7 +13,10 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -33,6 +36,7 @@ import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.datos.Novedades;
 import es.upm.tfg.app.databinding.ActivityHijoBinding;
+import es.upm.tfg.app.databinding.ItemHuchaInicioBinding;
 
 /**
  * Inicio del hijo (pestaña Inicio): primero sus tareas de hoy (RF-07); arriba, en pequeño, su ardilla,
@@ -182,16 +186,55 @@ public class HijoActivity extends AppCompatActivity {
         vista.vacio.setVisibility(!e.cargando && e.error == null && !hay ? View.VISIBLE : View.GONE);
     }
 
-    /** La hucha que tiene más cerca de su meta; null si no tiene ninguna con meta pendiente. */
+    /**
+     * Sus huchas, cada una con un tarro pequeño lleno según lo que lleva (las más avanzadas primero).
+     * Devuelve la que tiene más cerca de su meta, para el consejo; null si no tiene ninguna pendiente.
+     */
     private Dto.Cuenta pintarHucha(HijoViewModel.Estado e) {
-        Dto.Cuenta h = Consejos.huchaMasCercana(e.huchas);
-        vista.tarjetaHucha.setVisibility(h == null ? View.GONE : View.VISIBLE);
-        if (h != null) {
-            vista.huchaNombre.setText(h.nombre);
-            vista.huchaProgreso.setProgress(Consejos.porcentaje(h));
-            vista.huchaFalta.setText(getString(R.string.te_faltan, Textos.faltan(this, Consejos.falta(h))));
+        List<Dto.Cuenta> huchas = new ArrayList<>(e.huchas);
+        huchas.sort((a, b) -> Integer.compare(Consejos.porcentaje(b), Consejos.porcentaje(a)));
+        vista.tarjetaHucha.setVisibility(huchas.isEmpty() ? View.GONE : View.VISIBLE);
+        vista.huchasTitulo.setText(huchas.size() == 1 ? R.string.tu_hucha_inicio : R.string.tus_huchas_inicio);
+        vista.huchasFila.removeAllViews();
+        StringBuilder descripcion = new StringBuilder(vista.huchasTitulo.getText());
+        for (Dto.Cuenta h : huchas) {
+            ItemHuchaInicioBinding f = ItemHuchaInicioBinding.inflate(getLayoutInflater(), vista.huchasFila, false);
+            int lleno = Consejos.porcentaje(h);
+            f.tarro.poner(lleno, h.bloqueadaHasta != null);
+            f.nombre.setText(h.nombre);
+            boolean conMeta = h.meta != null && h.meta > 0;
+            f.cuanto.setText(conMeta ? getString(R.string.de_meta, h.saldo, h.meta) : String.valueOf(h.saldo));
+            vista.huchasFila.addView(f.getRoot());
+            descripcion.append(". ").append(getString(R.string.tarro_descripcion, h.nombre, lleno));
         }
-        return h;
+        if (huchas.size() == 1) {
+            // Con una sola hucha, al lado del tarro va lo que le falta (si no, el tarro queda solo).
+            Dto.Cuenta h = huchas.get(0);
+            ItemHuchaInicioBinding f = ItemHuchaInicioBinding.bind(vista.huchasFila.getChildAt(0));
+            f.getRoot().setOrientation(LinearLayout.HORIZONTAL);
+            f.getRoot().getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            f.getRoot().setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginStart(Math.round(16 * getResources().getDisplayMetrics().density));
+            LinearLayout textos = new LinearLayout(this);
+            textos.setOrientation(LinearLayout.VERTICAL);
+            f.getRoot().removeView(f.nombre);
+            f.getRoot().removeView(f.cuanto);
+            textos.addView(f.nombre);
+            textos.addView(f.cuanto);
+            f.getRoot().addView(textos, lp);
+            f.nombre.setGravity(Gravity.START);
+            f.nombre.setTextSize(18);
+            f.cuanto.setGravity(Gravity.START);
+            f.cuanto.setTextSize(15);
+            long falta = Consejos.falta(h);
+            f.cuanto.setText(h.meta == null || h.meta <= 0 ? f.cuanto.getText()
+                    : falta > 0 ? getString(R.string.de_meta_falta, h.saldo, Textos.monedas(this, h.meta), Textos.faltan(this, falta))
+                    : getString(R.string.meta_conseguida));
+        }
+        vista.tarjetaHucha.setContentDescription(descripcion);
+        return Consejos.huchaMasCercana(e.huchas);
     }
 
     /**

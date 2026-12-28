@@ -1,60 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Una tarea del hijo: su dibujo (IconoTarea), el título con su estado y la recompensa; si está por
+     hacer, el botón «¡Hecha!» debajo, para que todas las filas tengan la misma forma. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp">
 
-    <!-- La recompensa y el botón van a la derecha si caben; con letra grande bajan debajo del
-         título para que el nombre de la tarea no se parta letra a letra. -->
-    <es.upm.tfg.app.ui.FilaTitulo
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        app:centrarCifra="true">
+        android:orientation="vertical"
+        android:paddingVertical="14dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="16dp">
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/titulo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-            <TextView
-                android:id="@+id/estado"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:id="@+id/comentario"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/aviso"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/recompensa"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <ImageView
+                android:id="@+id/icono"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:layout_marginEnd="12dp"
-                android:textAppearance="?attr/textAppearanceTitleLarge" />
+                android:background="@drawable/fondo_icono"
+                android:importantForAccessibility="no"
+                android:padding="10dp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/hecha"
-                android:layout_width="wrap_content"
+            <!-- La recompensa va a la derecha si cabe; con letra grande baja debajo del título para
+                 que el nombre de la tarea no se parta letra a letra. -->
+            <es.upm.tfg.app.ui.FilaTitulo
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="@string/hecha" />
+                android:layout_weight="1"
+                app:centrarCifra="true">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/titulo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/estado"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:drawablePadding="5dp"
+                        android:gravity="center_vertical"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/comentario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/aviso"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/recompensa"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceTitleLarge" />
+            </es.upm.tfg.app.ui.FilaTitulo>
         </LinearLayout>
-    </es.upm.tfg.app.ui.FilaTitulo>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/hecha"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="6dp"
+            android:text="@string/hecha" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
