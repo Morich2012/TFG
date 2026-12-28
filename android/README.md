@@ -473,14 +473,18 @@ app/src/main/java/es/upm/tfg/app/
   de una vez. El circulito de «cargando» solo sale si la carga tarda más de 0,6 s o si se tira de la pantalla
   (`Refresco`), y las pestañas se abren y cierran sin animación también en Android 14 o más. La barra inferior no se anima: el
   botecito del icono al cambiar de pestaña parecía que la barra temblaba.
-- **El Clan (bloque 7):** «El clan: muro y megahucha», en Yo (hijo) y en Familia (adulto), abre `ClanActivity`.
-  Arriba, la **megahucha**: un tarro con lo que lleva, quién ha puesto cuánto y lo que falta. El hijo aporta desde su
-  monedero (el diálogo dice cuántas bellotas le quedarían; con `Idempotency-Key`) y, cuando se llena, salen confeti y
-  el aviso del logro «En equipo». El adulto la crea, cambia el nombre o la meta y la usa (se gastan sus bellotas y se
-  cierra; vacía no se puede usar). Debajo, el **muro**: frases hechas de un toque para los pequeños o un texto propio
-  de hasta 140 caracteres, los avisos automáticos en naranja (logros, aportaciones, megahucha llena) y cuatro
-  reacciones fijas (👏 ❤️ 😄 💪; la propia va resaltada y tocarla otra vez la quita). La papelera sale en lo propio y,
-  para un adulto, en todo (`AdaptadorMuro`, `ClanViewModel`).
+- **El Clan (bloque 7), como el chat de la familia:** «El clan: muro y megahucha», en Yo (hijo) y en Familia
+  (adulto), abre `ClanActivity`. Arriba, fija, la tira de la **megahucha**: un tarro pequeño, lo que lleva sobre la
+  meta y una barra con lo que ha puesto cada uno en su color (`BarraAportes`, `ColoresMiembro`); al tocarla sale el
+  detalle (quién ha puesto cuánto y lo que falta). El hijo aporta desde su monedero (el diálogo dice cuántas bellotas
+  le quedarían; con `Idempotency-Key`) y, cuando se llena, salen aplausos, confeti y el aviso del logro «En equipo».
+  El adulto la crea, cambia el nombre o la meta y la usa (se gastan sus bellotas y se cierra; vacía no se puede usar).
+  En medio, el **muro** como un chat (`AdaptadorMuro`): del más antiguo arriba al más nuevo abajo, con un separador por
+  día; lo propio a la derecha en burbuja azul, lo de los demás a la izquierda con su cara y su nombre en su color, y los
+  avisos automáticos (logros, aportaciones, megahucha llena) en el centro. Al tocar un mensaje salen las cuatro
+  reacciones fijas (👏 ❤️ 😄 💪; la propia va resaltada y tocarla otra vez la quita) y la papelera, que sale en lo
+  propio y, para un adulto, en todo; debajo de cada mensaje se ven las reacciones que tiene. Abajo, fijos, las frases
+  hechas de un toque para los pequeños y el campo para un texto propio de hasta 140 caracteres (`ClanViewModel`).
 - **Vídeos, llave de su mecánica (bloque 6):** las pantallas de «Yo» con mecánica (presupuesto, transferencias,
   adelanto, servicios, préstamos y bote) ya desbloqueadas por nivel no se abren hasta ver uno de sus vídeos y acertar
   la pregunta (o verlo, si no tiene): su botón lleva el icono de vídeo y abre el vídeo; al acertar, «Abrir «…»»

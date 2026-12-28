@@ -1342,12 +1342,10 @@
     <!-- El Clan: muro de la familia y megahucha (bloque 7, V25) -->
     <string name="titulo_clan">El clan de la familia</string>
     <string name="ir_clan">El clan: muro y megahucha</string>
-    <string name="clan_explicacion">Aquí está toda la familia: escribid en el muro, celebrad los logros de cada uno y juntad bellotas entre todos en la megahucha.</string>
     <string name="megahucha_titulo">Megahucha de la familia</string>
     <string name="megahucha_ayuda">Una meta para toda la familia (una excursión, una peli en el cine…). Cada hijo aporta desde su monedero y entre todos se llega antes.</string>
     <string name="megahucha_nombre">¿Para qué es?</string>
     <string name="megahucha_meta">¿Cuántas bellotas hacen falta?</string>
-    <string name="megahucha_cifra">%1$s de %2$s\n%3$s</string>
     <string name="megahucha_llena">¡Llena! Entre todos lo habéis conseguido.</string>
     <string name="megahucha_falta">Faltan %1$s</string>
     <string name="megahucha_nadie">Aún no ha aportado nadie.</string>
@@ -1365,7 +1363,6 @@
     <string name="megahucha_usar_explicacion">Se gastan las %1$s de «%2$s» (lo compráis fuera de la app) y la megahucha se cierra. Después podéis crear otra.</string>
     <string name="megahucha_llena_aviso">¡Megahucha llena! Todos los que habéis aportado ganáis el logro «En equipo».</string>
     <string name="megahucha_descripcion">Megahucha «%1$s»: %2$s de %3$s</string>
-    <string name="muro_titulo">Muro de la familia</string>
     <string name="muro_escribe">Escribe algo a tu familia</string>
     <string name="muro_enviar">Enviar al muro</string>
     <string name="muro_vacio">El muro está vacío. ¡Escribe el primer mensaje!</string>
@@ -1375,6 +1372,18 @@
     <string name="muro_logro">🏅 Ha conseguido el logro «%1$s». ¡Felicítale!</string>
     <string name="muro_aportacion">🐿️ Ha puesto %1$s en la megahucha.</string>
     <string name="muro_megahucha_llena">🎉 ¡La megahucha está llena! Lo habéis conseguido entre todos.</string>
+    <string name="muro_aviso_logro">%1$s ha conseguido el logro «%2$s». ¡Felicítale!</string>
+    <string name="muro_aviso_aportacion">%1$s ha puesto %2$s en la megahucha</string>
+    <string name="muro_aviso_llena">¡La megahucha está llena! Lo habéis conseguido entre todos.</string>
+    <string name="muro_reaccion_numero">%1$s %2$d</string>
+    <string name="muro_dia_hoy">Hoy</string>
+    <string name="muro_dia_ayer">Ayer</string>
+    <string name="muro_mensaje_de">%1$s: %2$s. Toca para reaccionar</string>
+    <string name="megahucha_crear_corto">Crear</string>
+    <string name="cerrar">Cerrar</string>
+    <string name="megahucha_tira">%1$s / %2$s</string>
+    <string name="megahucha_detalle_titulo">«%1$s»</string>
+    <string name="megahucha_detalle">%1$s de %2$s bellotas. %3$s\n\n%4$s</string>
     <string name="muro_hoy">Hoy, %1$s</string>
     <string name="muro_ayer">Ayer, %1$s</string>
     <string name="muro_reaccion_descripcion">%1$s (%2$d). Toca para reaccionar</string>

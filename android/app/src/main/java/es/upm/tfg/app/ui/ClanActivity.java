@@ -20,10 +20,12 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
 /**
- * El Clan de la familia (RF-46 a RF-48). Arriba, la megahucha: un tarro que se llena con lo que
- * aporta cada hijo, quién ha puesto cuánto y lo que falta; un adulto la crea, la cambia y la usa.
- * Debajo, el muro: frases hechas de un toque o un texto propio de hasta 140 caracteres, los avisos
- * automáticos de logros y aportaciones, y las reacciones. Un adulto puede borrar cualquier mensaje.
+ * El Clan de la familia (RF-46 a RF-48), como un chat. Arriba, fija, la tira de la megahucha: un
+ * tarro pequeño, lo que lleva sobre la meta y una barra con lo que ha puesto cada uno en su color;
+ * al tocarla se ve el detalle. Los hijos aportan y un adulto la crea, la cambia y la usa. En medio,
+ * el muro: mensajes, avisos automáticos de logros y aportaciones, y reacciones (al tocar un mensaje).
+ * Abajo, frases hechas de un toque o un texto propio de hasta 140 caracteres. Un adulto puede borrar
+ * cualquier mensaje.
  */
 public class ClanActivity extends Pantalla {
 
@@ -52,9 +54,17 @@ public class ClanActivity extends Pantalla {
         setTitle(R.string.titulo_clan);
 
         modelo = new ViewModelProvider(this).get(ClanViewModel.class);
-        AdaptadorMuro mensajes = new AdaptadorMuro(modelo::reaccionar, this::confirmarBorrar);
-        vista.mensajes.setLayoutManager(new LinearLayoutManager(this));
+        AdaptadorMuro mensajes = new AdaptadorMuro(modelo.miembroId(), modelo::reaccionar, this::confirmarBorrar);
+        LinearLayoutManager filas = new LinearLayoutManager(this);
+        filas.setStackFromEnd(true); // como en un chat: lo último, abajo, junto al campo de escribir
+        vista.mensajes.setLayoutManager(filas);
         vista.mensajes.setAdapter(mensajes);
+        // Al abrir el teclado se encoge la lista: se sigue viendo el último mensaje.
+        vista.mensajes.addOnLayoutChangeListener((v, l, a, r, b, ol, oa, or, ob) -> {
+            if (b < ob && mensajes.getItemCount() > 0) {
+                vista.mensajes.post(() -> vista.mensajes.scrollToPosition(mensajes.getItemCount() - 1));
+            }
+        });
         vista.refrescar.setOnRefreshListener(modelo::cargar);
         for (int f : FRASES) {
             Chip chip = new Chip(this);
@@ -68,14 +78,15 @@ public class ClanActivity extends Pantalla {
         vista.enviar.setOnClickListener(v -> {
             String t = vista.texto.getText() == null ? "" : vista.texto.getText().toString().strip();
             if (t.isEmpty()) {
-                vista.campoTexto.setError(getString(R.string.muro_escribe));
+                vista.texto.requestFocus();
+                Animar.menear(vista.texto);
                 return;
             }
-            vista.campoTexto.setError(null);
             ArdillaViva.saltar(v);
             enviar(t);
         });
         vista.tarro.setOnClickListener(v -> vista.tarro.agitar());
+        vista.tira.setOnClickListener(v -> detalle(modelo.estado().getValue().megahucha));
 
         modelo.estado().observe(this, e -> {
             if (e.error != null && e.error.sesionCaducada()) {
@@ -86,7 +97,13 @@ public class ClanActivity extends Pantalla {
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             pintarMegahucha(e.megahucha);
-            mensajes.submitList(e.muro);
+            int antes = mensajes.getItemCount();
+            mensajes.poner(this, e.muro, () -> {
+                // Al llegar mensajes nuevos (o la primera vez), se baja hasta el último.
+                if (mensajes.getItemCount() > antes) {
+                    vista.mensajes.scrollToPosition(mensajes.getItemCount() - 1);
+                }
+            });
             vista.sinMensajes.setVisibility(!e.cargando && e.error == null && e.muro.isEmpty() ? View.VISIBLE : View.GONE);
         });
         modelo.aviso().observe(this, a -> {
@@ -137,10 +154,7 @@ public class ClanActivity extends Pantalla {
 
     private void enviar(String texto) {
         vista.enviar.setEnabled(false);
-        modelo.escribir(texto, () -> {
-            vista.texto.setText(null);
-            vista.desliza.post(() -> vista.desliza.smoothScrollTo(0, vista.mensajes.getTop()));
-        });
+        modelo.escribir(texto, () -> vista.texto.setText(null));
         vista.enviar.postDelayed(() -> vista.enviar.setEnabled(true), 800);
     }
 
@@ -149,34 +163,36 @@ public class ClanActivity extends Pantalla {
                 getString(R.string.muro_borrar), () -> modelo.borrar(m));
     }
 
-    /** El tarro con lo que lleva, quién ha puesto cuánto y los botones de cada rol. */
+    /** La tira de arriba: el tarro, lo que lleva sobre la meta, quién ha puesto cuánto y el botón de cada rol. */
     private void pintarMegahucha(Dto.Megahucha m) {
-        boolean existe = m != null && m.existe;
-        vista.filaMegahucha.setVisibility(existe ? View.VISIBLE : View.GONE);
-        vista.sinMegahucha.setVisibility(m != null && !existe ? View.VISIBLE : View.GONE);
-        vista.sinMegahucha.setText(modelo.adulto ? R.string.megahucha_sin_adulto : R.string.megahucha_sin_hijo);
-        vista.megaPrincipal.setVisibility(View.GONE);
-        vista.megaSecundario.setVisibility(View.GONE);
+        vista.tira.setVisibility(m == null ? View.INVISIBLE : View.VISIBLE);
         if (m == null) {
             return;
         }
+        boolean existe = m.existe;
+        vista.megaPrincipal.setVisibility(View.GONE);
+        vista.megaCifra.setVisibility(existe ? View.VISIBLE : View.GONE);
+        vista.aportes.setVisibility(existe ? View.VISIBLE : View.GONE);
+        vista.sinMegahucha.setVisibility(existe ? View.GONE : View.VISIBLE);
         if (!existe) {
             estabaLlena = null;
+            vista.tarro.poner(0, false);
+            vista.megaNombre.setText(R.string.megahucha_titulo);
+            vista.sinMegahucha.setText(modelo.adulto ? R.string.megahucha_sin_adulto : R.string.megahucha_sin_hijo);
+            vista.tira.setContentDescription(vista.sinMegahucha.getText());
             if (modelo.adulto) {
                 vista.megaPrincipal.setVisibility(View.VISIBLE);
-                vista.megaPrincipal.setText(R.string.megahucha_crear);
+                vista.megaPrincipal.setText(R.string.megahucha_crear_corto);
                 vista.megaPrincipal.setOnClickListener(v -> pedirMegahucha(null));
             }
             return;
         }
         vista.tarro.poner(m.porcentaje(), false);
-        vista.tarro.setContentDescription(getString(R.string.megahucha_descripcion, m.nombre,
-                Textos.monedas(this, m.saldo), Textos.monedas(this, m.meta)));
         vista.megaNombre.setText(m.nombre);
-        vista.megaCifra.setText(getString(R.string.megahucha_cifra, Textos.numero(m.saldo), Textos.monedas(this, m.meta),
-                m.llena() ? getString(R.string.megahucha_llena)
-                        : getString(R.string.megahucha_falta, Textos.monedas(this, m.meta - m.saldo))));
-        vista.megaQuien.setText(quien(m));
+        vista.megaCifra.setText(getString(R.string.megahucha_tira, Textos.numero(m.saldo), Textos.numero(m.meta)));
+        vista.aportes.poner(m);
+        vista.tira.setContentDescription(getString(R.string.megahucha_descripcion, m.nombre,
+                Textos.monedas(this, m.saldo), Textos.monedas(this, m.meta)));
         if (Boolean.FALSE.equals(estabaLlena) && m.llena()) {
             Sonidos.tocar(this, Sonidos.APLAUSO);
             Confeti.lanzar(this);
@@ -184,21 +200,54 @@ public class ClanActivity extends Pantalla {
         }
         estabaLlena = m.llena();
         if (modelo.adulto) {
-            vista.megaSecundario.setVisibility(View.VISIBLE);
-            vista.megaSecundario.setText(R.string.megahucha_cambiar);
-            vista.megaSecundario.setOnClickListener(v -> pedirMegahucha(m));
-            // Vacía no hay nada que usar: solo se puede cambiar.
-            vista.megaPrincipal.setVisibility(m.saldo > 0 ? View.VISIBLE : View.GONE);
-            vista.megaPrincipal.setText(R.string.megahucha_usar);
-            vista.megaPrincipal.setOnClickListener(v -> Dialogos.confirmar(this,
-                    getString(R.string.megahucha_usar_pregunta),
-                    getString(R.string.megahucha_usar_explicacion, Textos.monedas(this, m.saldo), m.nombre),
-                    getString(R.string.megahucha_usar), modelo::usar));
+            // Vacía no hay nada que usar: el botón es para cambiarla.
+            vista.megaPrincipal.setVisibility(View.VISIBLE);
+            vista.megaPrincipal.setText(m.saldo > 0 ? R.string.megahucha_usar : R.string.megahucha_cambiar);
+            vista.megaPrincipal.setOnClickListener(v -> {
+                if (m.saldo > 0) {
+                    usar(m);
+                } else {
+                    pedirMegahucha(m);
+                }
+            });
         } else if (!m.llena()) {
             vista.megaPrincipal.setVisibility(View.VISIBLE);
             vista.megaPrincipal.setText(R.string.megahucha_aportar);
             vista.megaPrincipal.setOnClickListener(v -> aportar(m));
         }
+    }
+
+    /** Al tocar la tira: lo que lleva, lo que falta y quién ha puesto cuánto, con las acciones del rol. */
+    private void detalle(Dto.Megahucha m) {
+        if (m == null || !m.existe) {
+            if (m != null && modelo.adulto) {
+                pedirMegahucha(null);
+            }
+            return;
+        }
+        vista.tarro.agitar();
+        MaterialAlertDialogBuilder d = new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.megahucha_detalle_titulo, m.nombre))
+                .setMessage(getString(R.string.megahucha_detalle, Textos.numero(m.saldo), Textos.numero(m.meta),
+                        m.llena() ? getString(R.string.megahucha_llena)
+                                : getString(R.string.megahucha_falta, Textos.monedas(this, m.meta - m.saldo)),
+                        quien(m)))
+                .setNegativeButton(R.string.cerrar, null);
+        if (modelo.adulto) {
+            d.setNeutralButton(R.string.megahucha_cambiar, (x, y) -> pedirMegahucha(m));
+            if (m.saldo > 0) {
+                d.setPositiveButton(R.string.megahucha_usar, (x, y) -> usar(m));
+            }
+        } else if (!m.llena()) {
+            d.setPositiveButton(R.string.megahucha_aportar, (x, y) -> aportar(m));
+        }
+        d.show();
+    }
+
+    private void usar(Dto.Megahucha m) {
+        Dialogos.confirmar(this, getString(R.string.megahucha_usar_pregunta),
+                getString(R.string.megahucha_usar_explicacion, Textos.monedas(this, m.saldo), m.nombre),
+                getString(R.string.megahucha_usar), modelo::usar);
     }
 
     private String quien(Dto.Megahucha m) {
