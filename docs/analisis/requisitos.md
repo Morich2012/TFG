@@ -73,6 +73,7 @@ otras mecánicas nuevas que no tenían requisito (marcadas con «—»). Todas d
 | — | Comparar precios (precio unitario) | `POST /familias/{familiaId}/compras` (`pack`), `GET /familias/{familiaId}/comparaciones/hoy`, `PUT /familias/{familiaId}/comparaciones/{comparacionId}/respuesta` | recompensa (`pack_unidades`, `pack_precio`), compra (`unidades`), comparacion | V18 | `CompararPreciosTest` |
 | RF-40, RF-53 | El Estado familiar (impuestos y bienes comunes) | `GET`, `PUT /familias/{familiaId}/bote`, `POST /familias/{familiaId}/bote/gastos` | bote_comun, cuenta (tipo `BOTE`) | V19 | `BoteComunTest` |
 | RF-38, RF-52 | Préstamos entre hermanos (crédito y negociación) | `/familias/{familiaId}/prestamos`, `PUT /familias/{familiaId}/prestamos/{prestamoId}/estado` | prestamo | V20 | `PrestamosTest` |
+| RF-46, RF-47, RF-48 | El Clan (ahorro con un objetivo común) | `/familias/{familiaId}/muro`, `PUT`/`DELETE /familias/{familiaId}/muro/{mensajeId}/reacciones/{miembroId}`, `GET`, `PUT /familias/{familiaId}/megahucha`, `POST /familias/{familiaId}/megahucha/aportaciones`, `POST /familias/{familiaId}/megahucha/usos` | megahucha, mensaje_muro, reaccion_muro, cuenta (tipo `MEGAHUCHA`) | V25 | `ClanTest` |
 | RF-28 | Avisos (notificaciones locales, sin servicios de terceros) | `GET /familias/{familiaId}/avisos` | — (se calculan) | — | `AvisosTest` |
 
 Diferencias con el diseño previsto en el [modelo de datos](../diseno/modelo-datos.md) (sección 5): el

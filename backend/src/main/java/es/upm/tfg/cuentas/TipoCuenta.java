@@ -5,5 +5,7 @@ public enum TipoCuenta {
     MONEDERO,
     HUCHA,
     /** El bote común de la familia (mecánica ESTADO_FAMILIAR): sin titular. */
-    BOTE
+    BOTE,
+    /** La megahucha del Clan: meta común a la que aportan los hijos; sin titular (V25). */
+    MEGAHUCHA
 }

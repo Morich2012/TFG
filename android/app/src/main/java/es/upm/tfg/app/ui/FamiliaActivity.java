@@ -75,6 +75,7 @@ public class FamiliaActivity extends AppCompatActivity {
                         .show();
             }
         });
+        vista.irClan.setOnClickListener(v -> startActivity(new Intent(this, ClanActivity.class)));
         vista.irRetos.setOnClickListener(v -> startActivity(new Intent(this, RetosActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
 

@@ -28,5 +28,9 @@ public enum TipoMovimiento {
     /** De un monedero a otro: un hermano presta a otro (V20). */
     PRESTAMO,
     /** De un monedero a otro: se devuelve lo prestado más los intereses (V20). */
-    DEVOLUCION_PRESTAMO
+    DEVOLUCION_PRESTAMO,
+    /** Del monedero de un hijo a la megahucha del Clan (V25). */
+    APORTACION_COMUN,
+    /** De la megahucha al banco: la familia usa lo que ha juntado (V25). */
+    USO_COMUN
 }

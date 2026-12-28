@@ -104,6 +104,12 @@
                         android:paddingVertical="6dp">
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/ir_clan"
+                            style="@style/FilaAcceso"
+                            android:text="@string/ir_clan"
+                            app:icon="@drawable/ic_nav_familia" />
+
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/ir_retos"
                             style="@style/FilaAcceso"
                             android:text="@string/titulo_retos"

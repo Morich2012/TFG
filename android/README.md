@@ -95,7 +95,8 @@ los cálculos que la app enseña al niño (interés simple y compuesto, periodos
 de monedas a euros), que siguen la misma fórmula que el servidor: `floor(base × tipo / 10000)`. De la
 interfaz se prueba la lógica que no necesita un móvil: `EsperaTest` (varias llamadas a la vez avisan una
 sola vez, con el primer error), `IconosTest` (cada código y categoría del servidor tiene dibujo) y
-`TarjetaTest` (qué cuenta como contenido para que la lista repinte). El workflow `.github/workflows/android.yml`
+`TarjetaTest` (qué cuenta como contenido para que la lista repinte), `LlavesTest` (qué vídeo abre cada pantalla) y
+`ClanTest` (lo lleno de la megahucha y las reacciones). El workflow `.github/workflows/android.yml`
 las pasa en cada pull request y deja el APK de depuración como artefacto.
 
 ## Estructura
@@ -453,6 +454,14 @@ app/src/main/java/es/upm/tfg/app/
   cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
   que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
   sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
+- **El Clan (bloque 7):** «El clan: muro y megahucha», en Yo (hijo) y en Familia (adulto), abre `ClanActivity`.
+  Arriba, la **megahucha**: un tarro con lo que lleva, quién ha puesto cuánto y lo que falta. El hijo aporta desde su
+  monedero (el diálogo dice cuántas bellotas le quedarían; con `Idempotency-Key`) y, cuando se llena, salen confeti y
+  el aviso del logro «En equipo». El adulto la crea, cambia el nombre o la meta y la usa (se gastan sus bellotas y se
+  cierra; vacía no se puede usar). Debajo, el **muro**: frases hechas de un toque para los pequeños o un texto propio
+  de hasta 140 caracteres, los avisos automáticos en naranja (logros, aportaciones, megahucha llena) y cuatro
+  reacciones fijas (👏 ❤️ 😄 💪; la propia va resaltada y tocarla otra vez la quita). La papelera sale en lo propio y,
+  para un adulto, en todo (`AdaptadorMuro`, `ClanViewModel`).
 - **Vídeos, llave de su mecánica (bloque 6):** las pantallas de «Yo» con mecánica (presupuesto, transferencias,
   adelanto, servicios, préstamos y bote) ya desbloqueadas por nivel no se abren hasta ver uno de sus vídeos y acertar
   la pregunta (o verlo, si no tiene): su botón lleva el icono de vídeo y abre el vídeo; al acertar, «Abrir «…»»

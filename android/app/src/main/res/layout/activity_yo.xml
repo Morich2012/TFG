@@ -193,6 +193,12 @@
                                 app:icon="@drawable/ic_logros" />
 
                             <com.google.android.material.button.MaterialButton
+                                android:id="@+id/ir_clan"
+                                style="@style/FilaAcceso"
+                                android:text="@string/ir_clan"
+                                app:icon="@drawable/ic_nav_familia" />
+
+                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_personalizar"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_personalizar"

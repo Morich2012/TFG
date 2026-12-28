@@ -66,6 +66,7 @@ public class YoActivity extends AppCompatActivity {
                 .putExtra(PersonalizarActivity.ETAPA, modelo.estado().getValue().etapa())));
         vista.irNumeros.setOnClickListener(v -> startActivity(new Intent(this, EstadisticasActivity.class)));
         vista.irCuestionario.setOnClickListener(v -> startActivity(new Intent(this, CuestionarioActivity.class)));
+        vista.irClan.setOnClickListener(v -> startActivity(new Intent(this, ClanActivity.class)));
         vista.irAprende.setOnClickListener(v -> startActivity(new Intent(this, AprendeActivity.class)));
         vista.irGlosario.setOnClickListener(v -> startActivity(new Intent(this, GlosarioActivity.class)));
         modelo.estado().observe(this, e -> {

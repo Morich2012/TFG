@@ -68,6 +68,8 @@ tags:
     description: Retos semanales que proponen los adultos y aceptan los hijos
   - name: Felicitaciones
     description: Mensajes cortos de los adultos a un hijo por lo que ha conseguido
+  - name: Clan
+    description: Muro de la familia y megahucha común
   - name: Estadísticas
     description: Datos para las gráficas
   - name: Cuestionarios
@@ -2437,6 +2439,202 @@ paths:
         '404': { $ref: '#/components/responses/NoEncontrado' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/muro:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Clan]
+      operationId: listarMuro
+      summary: El muro de la familia (últimos 90 días)
+      description: |
+        Mensajes de los miembros y avisos automáticos (logros conseguidos, aportaciones a la
+        megahucha y megahucha llena), de lo más nuevo a lo más antiguo, como mucho 100. Cada uno con
+        las reacciones, la del que pregunta y si puede borrarlo. Todo se borra a los 90 días.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      responses:
+        '200':
+          description: El muro
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MensajeMuro' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Clan]
+      operationId: escribirMuro
+      summary: Escribe un mensaje en el muro (hasta 140 caracteres)
+      description: Una frase hecha de la app o un texto propio. Cualquier miembro.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevoMensajeMuro' }
+      responses:
+        '201':
+          description: El mensaje
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeMuro' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /familias/{familiaId}/muro/{mensajeId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: mensajeId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    delete:
+      tags: [Clan]
+      operationId: borrarMensajeMuro
+      summary: Borra un mensaje del muro
+      description: Un adulto puede borrar cualquiera (también los avisos); los demás, solo sus mensajes.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      responses:
+        '204': { description: Borrado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /familias/{familiaId}/muro/{mensajeId}/reacciones/{miembroId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: mensajeId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+      - $ref: '#/components/parameters/MiembroId'
+    put:
+      tags: [Clan]
+      operationId: reaccionarMuro
+      summary: Pone o cambia la reacción del miembro a un mensaje
+      description: Solo la propia (otro miembroId responde 404). Una por miembro y mensaje.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReaccionMuro' }
+      responses:
+        '200':
+          description: El mensaje con sus reacciones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeMuro' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      tags: [Clan]
+      operationId: quitarReaccionMuro
+      summary: Quita la reacción del miembro
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      responses:
+        '200':
+          description: El mensaje con sus reacciones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MensajeMuro' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /familias/{familiaId}/megahucha:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Clan]
+      operationId: obtenerMegahucha
+      summary: La megahucha de la familia, con lo que ha aportado cada uno
+      description: '`existe` es false hasta que un adulto la crea (y después de usarla).'
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
+      responses:
+        '200':
+          description: La megahucha
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Megahucha' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    put:
+      tags: [Clan]
+      operationId: configurarMegahucha
+      summary: Crea la megahucha o cambia su nombre y su meta
+      description: |
+        Crea una cuenta MEGAHUCHA de la familia, sin titular. Si aún no está llena, la meta tiene
+        que ser mayor que lo que ya hay dentro.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MegahuchaConfig' }
+      responses:
+        '200':
+          description: La megahucha
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Megahucha' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /familias/{familiaId}/megahucha/aportaciones:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    post:
+      tags: [Clan]
+      operationId: aportarMegahucha
+      summary: Un hijo aporta bellotas de su monedero a la megahucha
+      description: |
+        Movimiento APORTACION_COMUN del monedero a la megahucha y aviso en el muro. Si con esto se
+        llena, el muro lo celebra y todos los que aportaron ganan el logro «En equipo». Llena, ya no
+        admite más (ESTADO_INVALIDO) hasta que un adulto la usa.
+      x-roles: [HIJO]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AportacionMegahucha' }
+      responses:
+        '200':
+          description: La megahucha tras la aportación
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Megahucha' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/SaldoInsuficiente' }
+
+  /familias/{familiaId}/megahucha/usos:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    post:
+      tags: [Clan]
+      operationId: usarMegahucha
+      summary: Un adulto usa lo juntado y la megahucha se cierra
+      description: |
+        Movimiento USO_COMUN de todo el saldo al banco (lo comprado se paga fuera de la app). La
+        megahucha se cierra y se puede crear otra. Se puede usar antes de llenarla.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Sin megahucha (existe = false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Megahucha' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+
   /familias/{familiaId}/felicitaciones/{felicitacionId}/lectura:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2830,13 +3028,13 @@ components:
       description: Dinero y transacciones, Planificación y gestión, Riesgo y recompensa, Panorama financiero.
     TipoCuenta:
       type: string
-      enum: [BANCO, MONEDERO, HUCHA, BOTE]
+      enum: [BANCO, MONEDERO, HUCHA, BOTE, MEGAHUCHA]
     TipoMovimiento:
       type: string
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
              BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
              RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO, IMPUESTO, GASTO_COMUN,
-             PRESTAMO, DEVOLUCION_PRESTAMO]
+             PRESTAMO, DEVOLUCION_PRESTAMO, APORTACION_COMUN, USO_COMUN]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -3711,6 +3909,65 @@ components:
               concepto: { type: string }
               importe: { type: integer, format: int64 }
               fecha: { type: string, format: date-time }
+    MensajeMuro:
+      type: object
+      required: [id, tipo, autorId, autorNombre, creadoEn, reacciones, puedoBorrar]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        tipo: { type: string, enum: [MENSAJE, LOGRO, APORTACION, MEGAHUCHA_LLENA] }
+        autorId: { $ref: '#/components/schemas/Id' }
+        autorNombre: { type: string }
+        autorAvatar: { type: [string, 'null'] }
+        texto: { type: [string, 'null'], maxLength: 140, description: Solo en los MENSAJE }
+        logroCodigo: { type: [string, 'null'] }
+        logroNombre: { type: [string, 'null'] }
+        cantidad: { type: [integer, 'null'], format: int64, description: Solo en las APORTACION }
+        creadoEn: { type: string, format: date-time }
+        reacciones:
+          type: object
+          description: Cuántos han reaccionado con cada emoji
+          additionalProperties: { type: integer }
+        miReaccion: { type: [string, 'null'], enum: [APLAUSO, CORAZON, RISA, FUERZA, null] }
+        puedoBorrar: { type: boolean }
+    NuevoMensajeMuro:
+      type: object
+      required: [texto]
+      properties:
+        texto: { type: string, minLength: 1, maxLength: 140 }
+    ReaccionMuro:
+      type: object
+      required: [emoji]
+      properties:
+        emoji: { type: string, enum: [APLAUSO, CORAZON, RISA, FUERZA] }
+    Megahucha:
+      type: object
+      required: [existe, meta, saldo, aportaciones]
+      properties:
+        existe: { type: boolean }
+        nombre: { type: [string, 'null'], examples: [Excursión al parque de atracciones] }
+        meta: { type: integer, format: int64 }
+        saldo: { $ref: '#/components/schemas/Monedas' }
+        llenaEn: { type: [string, 'null'], format: date-time }
+        aportaciones:
+          type: array
+          items:
+            type: object
+            required: [miembroId, nombre, total]
+            properties:
+              miembroId: { $ref: '#/components/schemas/Id' }
+              nombre: { type: string }
+              total: { type: integer, format: int64 }
+    MegahuchaConfig:
+      type: object
+      required: [nombre, meta]
+      properties:
+        nombre: { type: string, maxLength: 60 }
+        meta: { type: integer, format: int64, minimum: 1, maximum: 100000 }
+    AportacionMegahucha:
+      type: object
+      required: [cantidad]
+      properties:
+        cantidad: { type: integer, format: int64, minimum: 1, maximum: 100000 }
     BoteConfig:
       type: object
       required: [nombre, porcentaje]
