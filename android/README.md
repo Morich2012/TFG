@@ -448,6 +448,11 @@ app/src/main/java/es/upm/tfg/app/
     mismo los de las semanas siguientes («empieza el lunes 4/1») y «Ver menos» los recoge. Los propuestos se
     aceptan desde la tarjeta. Junto a «Tus retos», «Historial» despliega los pasados con la misma tarjeta en
     otro tono (verde oscuro si se consiguió, gris pizarra si no).
+- **Presupuesto con bellotas (bloque 5):** los «sobres» pasan a ser **apartados**. Al repartir, arriba está el
+  montón de la paga (`PilaBellotas`, una bellota por bellota hasta 15, en pirámide), que baja con cada + y sube con
+  cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
+  que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
+  sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
 - **Sin datos falsos al cambiar de pestaña:** cada pestaña del hijo (Inicio, Tareas, Yo, Tienda, Huchas, y
   Personalizar) arranca con lo último que cargó para ese miembro mientras recarga (`HijoViewModel` y
   `ModeloBase.recordar/recordado`); antes, al abrir Yo salía «nivel 1» y en Tienda o Huchas «0 bellotas» un momento.

@@ -11,7 +11,7 @@ public class TarjetaTest {
 
     private static Tarjeta.Builder sobre() {
         return Tarjeta.de("sobre-1", "Ocio").cifra("3 de 10").detalle("Te quedan 7 monedas.")
-                .icono(R.drawable.icono_entrada, R.drawable.fondo_sobre).progreso(30, R.color.bien);
+                .icono(R.drawable.icono_entrada, R.drawable.fondo_icono).progreso(30, R.color.bien);
     }
 
     @Test

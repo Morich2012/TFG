@@ -47,6 +47,53 @@
                     android:layout_marginBottom="8dp"
                     android:visibility="gone" />
 
+                <!-- Lo que le queda en cada apartado esta semana, apilado; al final, lo que sobra. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/reparto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingVertical="16dp">
+
+                        <TextView
+                            android:id="@+id/reparto_titulo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="16dp"
+                            android:text="@string/reparto_titulo"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="@color/tinta" />
+
+                        <TextView
+                            android:id="@+id/reparto_detalle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="16dp"
+                            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:clipToPadding="false"
+                            android:paddingHorizontal="8dp"
+                            android:scrollbars="none">
+
+                            <LinearLayout
+                                android:id="@+id/apartados"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal" />
+                        </HorizontalScrollView>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/actual"
                     android:layout_width="match_parent"
