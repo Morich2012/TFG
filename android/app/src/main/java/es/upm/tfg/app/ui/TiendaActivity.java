@@ -263,11 +263,11 @@ public class TiendaActivity extends Pantalla {
         } else if ("PAUSADA".equals(s.estado)) {
             detalle.append('\n').append(getString(R.string.suscripcion_pausada));
             t.principal(getString(R.string.reactivar), () -> modelo.cambiarSuscripcion(s, false), e.saldo >= r.precio)
-                    .secundaria(getString(R.string.darme_de_baja), () -> confirmarBaja(s));
+                    .secundaria(getString(R.string.darme_de_baja), () -> confirmarBaja(s, r));
         } else {
             detalle.append('\n').append(getString(R.string.suscripcion_activa, Textos.dia(s.proximoCobro),
                     Textos.monedas(this, s.gastado)));
-            t.secundaria(getString(R.string.darme_de_baja), () -> confirmarBaja(s));
+            t.secundaria(getString(R.string.darme_de_baja), () -> confirmarBaja(s, r));
         }
         return t.detalle(detalle.toString()).crear();
     }
@@ -290,9 +290,9 @@ public class TiendaActivity extends Pantalla {
         d.nombre = r.nombre;
         d.icono = Iconos.dibujo(r.icono, r.tipo);
         d.precio = getString(R.string.precio_semanal, Textos.monedas(this, r.precio));
-        d.montones.add(new HojaCompra.Columna(r.precio, r.precio, getString(R.string.suscribirse_semana), false));
-        d.montones.add(new HojaCompra.Columna(r.precio, mes, getString(R.string.suscribirse_mes), false));
-        d.montones.add(new HojaCompra.Columna(r.precio, anio, getString(R.string.suscribirse_anio), true));
+        d.montones.add(new HojaCompra.Columna(r.precio, r.precio, getString(R.string.suscribirse_semana), R.color.tinta));
+        d.montones.add(new HojaCompra.Columna(r.precio, mes, getString(R.string.suscribirse_mes), R.color.tinta));
+        d.montones.add(new HojaCompra.Columna(r.precio, anio, getString(R.string.suscribirse_anio), R.color.acento));
         d.descripcionMontones = getString(R.string.suscribirse_montones_descripcion, Textos.monedas(this, r.precio),
                 Textos.monedas(this, mes), Textos.monedas(this, anio));
         d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_calendario, R.color.area_dt_claro,
@@ -308,10 +308,38 @@ public class TiendaActivity extends Pantalla {
         HojaCompra.mostrar(this, d);
     }
 
-    private void confirmarBaja(Dto.Suscripcion s) {
-        Dialogos.confirmar(this, getString(R.string.suscripcion_baja_titulo, s.nombreRecompensa),
-                getString(R.string.suscripcion_baja_explicacion, Textos.monedas(this, s.precioSemanal), Textos.monedas(this, s.alAnio)),
-                getString(R.string.darme_de_baja), () -> modelo.cambiarSuscripcion(s, true));
+    /**
+     * Antes de darse de baja, la misma hoja: lo que se ahorra a la semana, al mes y al año (en verde) y
+     * que lo de esta semana ya está pagado (salvo si estaba pausada); si lleva varias semanas, lo que ha pagado hasta hoy.
+     */
+    private void confirmarBaja(Dto.Suscripcion s, Dto.Recompensa r) {
+        long semana = s.precioSemanal;
+        long mes = Suscripciones.alMes(semana);
+        long anio = Suscripciones.alAnio(semana);
+        HojaCompra.Datos d = new HojaCompra.Datos();
+        d.nombre = s.nombreRecompensa;
+        d.icono = Iconos.dibujo(r.icono, r.tipo);
+        d.precio = getString(R.string.precio_semanal, Textos.monedas(this, semana));
+        d.tituloMontones = getString(R.string.baja_te_ahorras);
+        d.montones.add(new HojaCompra.Columna(semana, semana, getString(R.string.suscribirse_semana), R.color.tinta));
+        d.montones.add(new HojaCompra.Columna(semana, mes, getString(R.string.suscribirse_mes), R.color.tinta));
+        d.montones.add(new HojaCompra.Columna(semana, anio, getString(R.string.suscribirse_anio), R.color.bien));
+        d.descripcionMontones = getString(R.string.baja_montones_descripcion, Textos.monedas(this, semana),
+                Textos.monedas(this, mes), Textos.monedas(this, anio));
+        if (!"PAUSADA".equals(s.estado)) { // pausada por falta de saldo, esta semana no se cobró
+            d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_calendario, R.color.area_dt_claro,
+                    getString(R.string.baja_esta_semana), getString(R.string.baja_esta_semana_detalle)));
+        }
+        if (s.cobros > 1) {
+            d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_grafica, R.color.acento_claro,
+                    getString(R.string.baja_pagado, Textos.monedas(this, s.gastado)),
+                    getString(R.string.baja_pagado_detalle, getResources().getQuantityString(R.plurals.semanas, s.cobros, s.cobros))));
+        }
+        d.pregunta = getString(R.string.baja_pregunta);
+        d.textoSi = getString(R.string.darme_de_baja);
+        d.textoNo = getString(R.string.baja_seguir);
+        d.si = () -> modelo.cambiarSuscripcion(s, true);
+        HojaCompra.mostrar(this, d);
     }
 
     private List<Tarjeta> tarjetasCompras(TiendaViewModel.Estado e) {
@@ -361,8 +389,8 @@ public class TiendaActivity extends Pantalla {
         d.icono = Iconos.dibujo(r.icono, r.tipo);
         d.precio = Textos.monedas(this, precio);
         long despues = e.saldo - precio;
-        d.montones.add(new HojaCompra.Columna(e.saldo, e.saldo, getString(R.string.compra_ahora), false));
-        d.montones.add(new HojaCompra.Columna(e.saldo, despues, getString(R.string.compra_despues), true));
+        d.montones.add(new HojaCompra.Columna(e.saldo, e.saldo, getString(R.string.compra_ahora), R.color.tinta));
+        d.montones.add(new HojaCompra.Columna(e.saldo, despues, getString(R.string.compra_despues), R.color.acento));
         d.descripcionMontones = getString(R.string.compra_monedero_descripcion, Textos.monedas(this, e.saldo),
                 Textos.monedas(this, despues));
         d.pregunta = getString(R.string.compra_pregunta);

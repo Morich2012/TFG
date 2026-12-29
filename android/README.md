@@ -143,7 +143,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Confeti                                    Lluvia de papelitos y bellotas
     ├── Celebracion                                Celebración a pantalla completa con aplausos
     ├── Felicitar                                  Diálogo «Felicítale»: frases hechas o texto propio
-    ├── HojaCompra                                 Pausa antes de comprar o suscribirse: montones y pegatinas
+    ├── HojaCompra                                 Pausa antes de comprar, suscribirse o darse de baja
     ├── Iconos / SelectorIcono                     Los 16 iconos de recompensa y su selector (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
@@ -369,7 +369,8 @@ app/src/main/java/es/upm/tfg/app/
 - **Suscripciones** (25 dic): en la tienda, las recompensas semanales se ven como «5 monedas/semana · unas 22 al
   mes y 260 al año». «Suscribirme» abre la misma hoja que al comprar (`HojaCompra`): tres montones que crecen, «Cada semana → Al
   mes → Al año», una pegatina «Se paga solo cada lunes» y, si ya tiene otras, cuánto suman todas;
-  la tarjeta dice el próximo cobro y lo pagado, con «Darme de baja» (y «Reactivar» si se pausó por falta de
+  la tarjeta dice el próximo cobro y lo pagado, con «Darme de baja» (también en la hoja: «Lo que te ahorras» a la
+  semana, al mes y al año en verde, que lo de esta semana ya está pagado y, si lleva varias, lo pagado hasta hoy) (y «Reactivar» si se pausó por falta de
   saldo). El adulto marca la casilla «Suscripción» al crear o editar la recompensa (`Suscripciones`: las mismas
   cuentas que el servidor).
 - **Mis servicios** (25 dic): en «Yo», el hijo ofrece un servicio con su precio (el campo le recuerda cuánto le
