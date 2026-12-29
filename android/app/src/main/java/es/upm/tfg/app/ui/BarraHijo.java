@@ -87,6 +87,7 @@ final class BarraHijo {
 
     static void poner(Activity actividad, BottomNavigationView barra, int actual) {
         barra.setSelectedItemId(actual);
+        Pestanas.preparar(barra, actual);
         pintarAviso(barra);
         barra.setOnItemSelectedListener(item -> {
             int id = item.getItemId();

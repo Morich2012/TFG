@@ -478,16 +478,19 @@ app/src/main/java/es/upm/tfg/app/
   cada −; cada apartado tiene su icono y sus bellotas apiladas, y la bellota nueva cae encima. En la pantalla, «Lo
   que te queda esta semana» enseña un montón por apartado con lo que le queda (baja al gastar) y, al final, lo que
   sobró de la paga para ahorrar. Tocar un montón hace saltar sus bellotas.
-- **Sonidos (estilo madera):** `herramientas/sonidos.py` sintetiza los cinco sonidos de `res/raw` (marimba,
+- **Sonidos (estilo madera):** `herramientas/sonidos.py` sintetiza los seis sonidos de `res/raw` (marimba,
   toques de madera, bellotas y aplausos de ruido filtrado; sin grabaciones ni licencias de terceros) y `Sonidos`
   los carga una vez en un `SoundPool`. Toque de madera en los botones rellenos y nota corta en los chips (lo pone
   `Pantalla`, la base de todas las actividades, al levantar el dedo sobre ellos, sin tocar cada botón); bellotas
   que caen al comprar, aportar, transferir, al llegar al tarro al marcar una tarea, al crecer el monedero y al
   tocar tarros y montones; nota al tocar la ardilla, las reacciones y los iconos de tareas; arpegio en logros,
-  niveles, lecciones y vídeos acertados; en las felicitaciones, la megahucha llena y las celebraciones grandes,
+  niveles, lecciones y vídeos acertados; un aplauso corto (1,5 s, con un «¡ding!» de marimba) al marcar una
+  tarea como hecha, cuando sale el confeti de la ardilla; en las felicitaciones, la megahucha llena y las celebraciones grandes,
   una fiesta de 2,8 s que va con el confeti de la pantalla: el «pum» de un cañón de confeti, los papelitos
   cayendo, la fanfarria, aplausos fuertes y dos silbidos de alegría (con una compresión suave para que el
-  golpe del principio no apague lo demás). El adulto también la oye, con confeti, al enviar una felicitación. Solo suenan con el timbre en modo normal y con «Sonidos» marcado en el menú ⋮.
+  golpe del principio no apague lo demás). El adulto también la oye, con confeti, al enviar una felicitación. Cada felicitación se celebra una sola
+  vez: la última celebrada se guarda en las preferencias, así que girar el móvil (que vuelve a crear la
+  pantalla) o volver a abrir la app no repite la fiesta. Solo suenan con el timbre en modo normal y con «Sonidos» marcado en el menú ⋮.
 - **Todo responde al tocarlo:** los botones, los chips y las filas de accesos se hunden un poco al pulsarlos y
   vuelven con un rebote (`animator/pulsar.xml` y `pulsar_suave.xml`, puestos en los estilos del tema: `Boton.*`,
   `Pastilla`, `FilaAcceso`, `Tarjeta`); como es un `stateListAnimator`, Android lo quita solo si el móvil tiene las
@@ -497,8 +500,11 @@ app/src/main/java/es/upm/tfg/app/
   la Tienda y las Huchas, y cada pantalla recuerda lo último que cargó; así una pestaña se abre ya con sus
   datos en vez de vacía y apareciendo a trozos. Si aún no hay datos, `Animar.revelar` lo enseña todo junto
   de una vez. El circulito de «cargando» solo sale si la carga tarda más de 0,6 s o si se tira de la pantalla
-  (`Refresco`), y las pestañas se abren y cierran sin animación también en Android 14 o más. La barra inferior no se anima: el
-  botecito del icono al cambiar de pestaña parecía que la barra temblaba.
+  (`Refresco`), y las pestañas se abren y cierran sin animación también en Android 14 o más. Cada pantalla trae su
+  propia barra inferior y Material 1.12 coloca el icono y la píldora en un segundo paso, así que el primer
+  fotograma salía con todos los iconos unos píxeles más arriba y sin píldora (un saltito de todos a la vez).
+  `Pestanas.preparar`, antes del primer dibujo, le pide que lo coloque ya (`setItemActiveIndicatorWidth`) y
+  repite la colocación sin dibujar ese fotograma (sigue viéndose la pantalla anterior, con la barra igual) y, ya colocada, la píldora de la pestaña nueva crece desde el centro y su icono da un botecito.
 - **El Clan (bloque 7), como el chat de la familia:** «El clan: muro y megahucha», en Yo (hijo) y en Familia
   (adulto), abre `ClanActivity`. Arriba, fija, la tira de la **megahucha**: un tarro pequeño, lo que lleva sobre la
   meta y una barra con lo que ha puesto cada uno en su color (`BarraAportes`, `ColoresMiembro`); al tocarla sale el

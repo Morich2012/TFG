@@ -311,8 +311,14 @@ public class HijoActivity extends Pantalla {
         return "MENSUAL".equals(p.periodicidad) ? ahorro / 4 : ahorro;
     }
 
-    /** La última felicitación que se ha recibido con confeti, para no lanzarlo cada vez que se recarga. */
-    private long felicitacionCelebrada = -1;
+    /**
+     * La felicitación más reciente que ya se celebró con confeti y aplausos. Se guarda en las
+     * preferencias, no en la pantalla: al girar el móvil Android vuelve a crear la pantalla y, si no,
+     * la fiesta sonaría otra vez (y también al volver a abrir la app con ella aún sin leer).
+     */
+    private long felicitacionCelebrada() {
+        return preferencias.getLong("felicitacion-" + claveFoto, -1);
+    }
 
     /** La felicitación sin leer más reciente, dicha por la ardilla; al tocarla se lee y sale la siguiente. */
     private void pintarFelicitacion(List<Dto.Felicitacion> lista) {
@@ -325,8 +331,8 @@ public class HijoActivity extends Pantalla {
                 + getString(R.string.felicitacion_toca));
         vista.felicitacion.setVisibility(View.VISIBLE);
         vista.felicitacion.setOnClickListener(v -> modelo.leer(f));
-        if (f.id != felicitacionCelebrada && !celebrando) {
-            felicitacionCelebrada = f.id;
+        if (f.id > felicitacionCelebrada() && !celebrando) {
+            preferencias.edit().putLong("felicitacion-" + claveFoto, f.id).apply();
             Sonidos.tocar(this, Sonidos.APLAUSO); // una felicitación: cañón de confeti, aplausos y silbidos
             Confeti.lanzar(this);
         }
