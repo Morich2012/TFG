@@ -96,6 +96,12 @@ public class TiendaActivity extends Pantalla {
                 Dialogos.informar(this, getString(R.string.piensa), texto);
             }
         });
+        modelo.suscrito().observe(this, x -> {
+            Dto.Suscripcion s = x.tomar();
+            if (s != null) {
+                avisoSuscrito(s);
+            }
+        });
         modelo.resultadoComparacion().observe(this, m -> {
             String texto = m.tomar();
             if (texto != null) {
@@ -306,6 +312,39 @@ public class TiendaActivity extends Pantalla {
         d.textoSi = getString(R.string.suscribirse_si);
         d.si = () -> modelo.suscribirse(r);
         HojaCompra.mostrar(this, d);
+    }
+
+    /**
+     * Recién suscrito: la misma hoja, con un solo botón. Cuándo es el próximo cobro (se paga solo),
+     * lo que ha pagado hoy y que se puede dar de baja cuando quiera.
+     */
+    private void avisoSuscrito(Dto.Suscripcion s) {
+        HojaCompra.Datos d = new HojaCompra.Datos();
+        d.nombre = s.nombreRecompensa;
+        d.icono = R.drawable.ic_estrella;
+        TiendaViewModel.Estado e = modelo.estado().getValue();
+        if (e != null) {
+            for (Dto.Recompensa r : e.recompensas) {
+                if (r.id == s.recompensaId) {
+                    d.icono = Iconos.dibujo(r.icono, r.tipo);
+                }
+            }
+        }
+        d.precio = getString(R.string.precio_semanal, Textos.monedas(this, s.precioSemanal));
+        d.tituloMontones = getString(R.string.suscrito_titulo);
+        d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_calendario, R.color.area_dt_claro,
+                getString(R.string.suscrito_proximo, Textos.dia(s.proximoCobro)),
+                getString(R.string.suscrito_proximo_detalle)));
+        d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_bellota, R.color.acento_claro,
+                getString(R.string.suscrito_pagado, Textos.monedas(this, s.precioSemanal)),
+                getString(R.string.suscrito_pagado_detalle, Textos.monedas(this, s.alAnio))));
+        d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_devolver, R.color.area_pg_claro,
+                getString(R.string.suscrito_baja), getString(R.string.suscrito_baja_detalle)));
+        d.textoSi = getString(R.string.genial);
+        d.unBoton = true;
+        d.si = () -> { };
+        HojaCompra.mostrar(this, d);
+        Sonidos.tocar(this, Sonidos.LOGRO);
     }
 
     /**

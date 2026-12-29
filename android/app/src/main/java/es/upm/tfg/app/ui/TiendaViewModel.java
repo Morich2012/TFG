@@ -297,6 +297,12 @@ public class TiendaViewModel extends ModeloBase {
 
     /** El resultado del reto de comparar, con su propio título (no es una pausa antes de gastar). */
     private final MutableLiveData<UnaVez<String>> resultadoComparacion = new MutableLiveData<>();
+    /** La suscripción recién hecha, para enseñarla en la hoja de la tienda (no en un párrafo). */
+    private final MutableLiveData<UnaVez<Dto.Suscripcion>> suscrito = new MutableLiveData<>();
+
+    LiveData<UnaVez<Dto.Suscripcion>> suscrito() {
+        return suscrito;
+    }
 
     LiveData<UnaVez<String>> resultadoComparacion() {
         return resultadoComparacion;
@@ -336,8 +342,7 @@ public class TiendaViewModel extends ModeloBase {
     void suscribirse(Dto.Recompensa r) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().suscribirse(familiaId, new Dto.NuevaSuscripcion(r.id)),
-                s -> mostrarMensaje(getApplication().getString(R.string.suscrito, r.nombre,
-                        Textos.dia(s.proximoCobro))));
+                s -> suscrito.setValue(new UnaVez<>(s)));
     }
 
     /** Darse de baja (ACTIVA → CANCELADA) o reactivar una pausada (paga la semana). */

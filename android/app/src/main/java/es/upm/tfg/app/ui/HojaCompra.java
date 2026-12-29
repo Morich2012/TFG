@@ -29,7 +29,7 @@ import es.upm.tfg.app.databinding.ItemPegatinaBinding;
  * ahora y lo que le quedaría, o lo que suma una suscripción a la semana, al mes y al año; los números
  * se mueven hasta su valor y el montón bota; al darse de baja, lo que se ahorra), una pegatina de color por cada cosa que conviene pensar y
  * la pregunta («¿lo necesitas o solo te apetece?», compra impulsiva) con el botón para seguir y el de
- * pensárselo.
+ * pensárselo. También sirve de aviso con un solo botón (recién suscrito).
  */
 final class HojaCompra {
 
@@ -78,6 +78,8 @@ final class HojaCompra {
         String textoSi;
         /** Texto del botón de no seguir; null = «Me lo pienso» o «Ahora no». */
         String textoNo;
+        /** Solo un botón (un aviso, no una pregunta): sin montones ni pregunta si no se ponen. */
+        boolean unBoton;
         Runnable si;
         Runnable pensar;
     }
@@ -106,6 +108,7 @@ final class HojaCompra {
             montones.add(b);
         }
         v.montones.setContentDescription(d.descripcionMontones);
+        v.montones.setVisibility(d.montones.isEmpty() ? View.GONE : View.VISIBLE);
         if (d.tituloMontones != null) {
             v.tituloMontones.setText(d.tituloMontones);
             v.tituloMontones.setVisibility(View.VISIBLE);
@@ -126,6 +129,14 @@ final class HojaCompra {
         }
         v.ardilla.setImageResource(Ardilla.dibujo());
         v.pregunta.setText(d.pregunta);
+        v.filaPregunta.setVisibility(d.pregunta == null ? View.GONE : View.VISIBLE);
+        v.pensar.setVisibility(d.unBoton ? View.GONE : View.VISIBLE);
+        if (d.unBoton) { // solo, centrado: sin el hueco que lo separaba del otro
+            android.view.ViewGroup.MarginLayoutParams lp =
+                    (android.view.ViewGroup.MarginLayoutParams) v.comprar.getLayoutParams();
+            lp.setMarginStart(0);
+            v.comprar.setLayoutParams(lp);
+        }
         v.comprar.setText(d.textoSi);
         if (d.textoNo != null) {
             v.pensar.setText(d.textoNo);
