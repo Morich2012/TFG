@@ -8,6 +8,7 @@
     android:layout_height="wrap_content">
 
     <LinearLayout
+        android:id="@+id/cuerpo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -62,12 +63,22 @@
             </LinearLayout>
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tituloMontones"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/nunito_extrabold"
+            android:textColor="@color/bien"
+            android:textSize="17sp"
+            android:visibility="gone" />
+
         <!-- Los montones de bellotas (ahora → después, o semana → mes → año); los pone HojaCompra. -->
         <LinearLayout
             android:id="@+id/montones"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/fondo_casilla"
             android:baselineAligned="false"
             android:focusable="true"
@@ -87,7 +98,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
             tools:ignore="UseCompoundDrawables"
             android:orientation="horizontal">
@@ -111,14 +122,15 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/pensar"
                 style="@style/Boton.Contorno"
                 android:layout_width="0dp"
-                android:layout_height="64dp"
+                android:layout_height="60dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:maxLines="1"
@@ -130,7 +142,7 @@
                 android:id="@+id/comprar"
                 style="@style/Boton"
                 android:layout_width="0dp"
-                android:layout_height="64dp"
+                android:layout_height="60dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:backgroundTint="@color/acento"

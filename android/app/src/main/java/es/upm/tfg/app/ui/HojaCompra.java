@@ -12,6 +12,8 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -22,10 +24,10 @@ import es.upm.tfg.app.databinding.ItemMontonBinding;
 import es.upm.tfg.app.databinding.ItemPegatinaBinding;
 
 /**
- * La pausa antes de comprar o de suscribirse en la tienda del hijo, en una hoja que sube desde abajo y
+ * La pausa antes de comprar, de suscribirse o de darse de baja en la tienda del hijo, en una hoja que sube desde abajo y
  * se entiende de un vistazo: el premio en grande con su precio, unos montones de bellotas (lo que tiene
  * ahora y lo que le quedaría, o lo que suma una suscripción a la semana, al mes y al año; los números
- * se mueven hasta su valor y el montón bota), una pegatina de color por cada cosa que conviene pensar y
+ * se mueven hasta su valor y el montón bota; al darse de baja, lo que se ahorra), una pegatina de color por cada cosa que conviene pensar y
  * la pregunta («¿lo necesitas o solo te apetece?», compra impulsiva) con el botón para seguir y el de
  * pensárselo.
  */
@@ -51,13 +53,14 @@ final class HojaCompra {
         final long desde;
         final long hasta;
         final String etiqueta;
-        final boolean destacado;
+        /** Color del número: R.color.tinta, o acento/bien para el que importa. */
+        final int color;
 
-        Columna(long desde, long hasta, String etiqueta, boolean destacado) {
+        Columna(long desde, long hasta, String etiqueta, int color) {
             this.desde = desde;
             this.hasta = hasta;
             this.etiqueta = etiqueta;
-            this.destacado = destacado;
+            this.color = color;
         }
     }
 
@@ -66,11 +69,15 @@ final class HojaCompra {
         String nombre;
         int icono;
         String precio;
+        /** Encima de los montones (p. ej. «Lo que te ahorras»), o null. */
+        String tituloMontones;
         final List<Columna> montones = new ArrayList<>();
         String descripcionMontones;
         final List<Pegatina> pegatinas = new ArrayList<>();
         String pregunta;
         String textoSi;
+        /** Texto del botón de no seguir; null = «Me lo pienso» o «Ahora no». */
+        String textoNo;
         Runnable si;
         Runnable pensar;
     }
@@ -92,13 +99,17 @@ final class HojaCompra {
             Columna m = d.montones.get(i);
             ItemMontonBinding b = ItemMontonBinding.inflate(LayoutInflater.from(a), v.montones, false);
             b.etiqueta.setText(m.etiqueta);
-            b.numero.setTextColor(ContextCompat.getColor(a, m.destacado ? R.color.acento : R.color.tinta));
+            b.numero.setTextColor(ContextCompat.getColor(a, m.color));
             b.numero.setTextSize(d.montones.size() > 2 ? 22 : 26);
             poner(b, m.desde);
             v.montones.addView(b.getRoot());
             montones.add(b);
         }
         v.montones.setContentDescription(d.descripcionMontones);
+        if (d.tituloMontones != null) {
+            v.tituloMontones.setText(d.tituloMontones);
+            v.tituloMontones.setVisibility(View.VISIBLE);
+        }
         for (Pegatina p : d.pegatinas) {
             ItemPegatinaBinding b = ItemPegatinaBinding.inflate(LayoutInflater.from(a), v.pegatinas, false);
             b.icono.setImageResource(p.icono);
@@ -116,8 +127,12 @@ final class HojaCompra {
         v.ardilla.setImageResource(Ardilla.dibujo());
         v.pregunta.setText(d.pregunta);
         v.comprar.setText(d.textoSi);
-        v.pensar.setText(d.pensar == null ? R.string.compra_ahora_no : R.string.compra_pensar);
-        if (d.pensar != null) {
+        if (d.textoNo != null) {
+            v.pensar.setText(d.textoNo);
+        } else {
+            v.pensar.setText(d.pensar == null ? R.string.compra_ahora_no : R.string.compra_pensar);
+        }
+        if (d.pensar != null && d.textoNo == null) {
             v.pensar.setContentDescription(a.getString(R.string.compra_pensar) + ". "
                     + a.getString(R.string.compra_pensar_detalle));
         }
@@ -130,6 +145,14 @@ final class HojaCompra {
         v.comprar.setOnClickListener(x -> {
             hoja.dismiss();
             d.si.run();
+        });
+        // La hoja llega hasta abajo del todo: se deja el hueco de la barra de gestos del sistema para
+        // que los botones no queden tapados (si no cabe todo, la hoja se desliza).
+        int abajo = v.cuerpo.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(v.cuerpo, (vista, bordes) -> {
+            int barra = bordes.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            vista.setPadding(vista.getPaddingLeft(), vista.getPaddingTop(), vista.getPaddingRight(), abajo + barra);
+            return bordes;
         });
         hoja.setContentView(v.getRoot());
         hoja.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
