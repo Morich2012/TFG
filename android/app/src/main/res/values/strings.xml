@@ -66,14 +66,9 @@
         <item quantity="other">Te quedarían %1$s</item>
     </plurals>
     <string name="te_faltan">Te %1$s</string>
-    <string name="parte_de_hucha">Es el %1$d %% de tu hucha «%2$s»</string>
     <string name="quedan">Quedan %1$d</string>
     <string name="agotada">Agotada</string>
     <string name="comprar">Comprar</string>
-    <string name="comprar_titulo">¿Comprar %1$s por %2$s?</string>
-    <string name="comprar_antes_despues">Ahora tienes %1$s en el monedero; después tendrías %2$s.</string>
-    <string name="comprar_retraso">Si lo compras, llenarías «%1$s» %2$s más tarde, hacia el %3$s.</string>
-    <string name="comprar_pregunta">¿Lo necesitas o solo te apetece ahora?</string>
     <string name="precio_en_tareas">Cuesta lo mismo que %1$s «%2$s»</string>
     <!-- «falta 1 moneda» / «faltan 3 monedas»: va detrás de «Te» en te_faltan y otras frases -->
     <plurals name="faltan_monedas">
@@ -586,7 +581,6 @@
     <string name="inflacion_tipo" formatted="false">Subida (% al mes)</string>
     <string name="inflacion_tipo_invalido">Escribe un porcentaje entre 0,01 y 20 con hasta dos decimales.</string>
     <string name="inflacion_ejemplo">Dentro de un año, un premio de 100 bellotas costará %1$d.</string>
-    <string name="inflacion_compra">📈 Cuando llegó a la tienda, el %1$s, costaba %2$s; ahora cuesta %3$s. Es la inflación: con las mismas bellotas, cada mes compras un poco menos.</string>
     <string name="inflacion_hijo">Los precios de la tienda suben un %1$s cada mes: dentro de un año, lo que hoy cuesta 100 costará %2$d. Si guardas el dinero en una hucha con interés, no pierde valor tan rápido. Próxima subida: %3$s.</string>
     <!-- Iteración 4: presupuesto -->
     <string name="titulo_presupuesto">Presupuesto</string>
@@ -642,9 +636,6 @@
     <string name="cierre_cumplido">¡La semana pasada cumpliste todos tus apartados! Lo que no gastaste sigue siendo tuyo.</string>
     <string name="cierre_pasado">La semana pasada te pasaste %1$s en «%2$s». Para esta, prueba a darle un poco más a ese apartado o a gastar menos en él.</string>
     <string name="cierre_parcial">La semana pasada cumpliste en «%1$s», pero te pasaste %2$s en «%3$s». Esta semana, ¿le das un poco más a ese apartado?</string>
-    <string name="presupuesto_aviso_queda_poco">Con esta compra llevarás %2$s de %3$s en «%1$s»: casi has llegado a tu límite.</string>
-    <string name="presupuesto_aviso_se_pasa">Con esta compra te pasas de tu presupuesto en «%1$s»: llevarías %2$s y tu límite es %3$s.</string>
-    <string name="presupuesto_aviso_sin_partida">«%1$s» no está en tu presupuesto de esta semana: si lo compras, te sales del presupuesto.</string>
     <!-- Iteración 4: retos -->
     <string name="titulo_retos">Retos</string>
     <string name="retos_de">Retos de %1$s</string>
@@ -982,7 +973,6 @@
     <string name="deseo_listo">Ya ha pasado la espera. ¿Lo sigues queriendo?</string>
     <string name="ya_no_lo_quiero">Ya no lo quiero</string>
     <string name="quitar_de_la_lista">Quitar de la lista</string>
-    <string name="comprar_pensarlo">¿Dudas? Cancela y pulsa «Pensármelo»: lo apuntas en tu lista y lo decides con calma dentro de unos días.</string>
     <string name="deseos_adulto_titulo">Lista de deseos</string>
     <string name="deseos_adulto_resumen">Lo que un hijo apunta en su lista espera %1$s antes de poder comprarlo.</string>
     <plurals name="dias">
@@ -1095,7 +1085,6 @@
     <string name="comprar_una">Uno por %1$s</string>
     <string name="comprar_pack">Pack de %1$s por %2$s (%3$s cada uno)</string>
     <string name="pack_de">pack de %1$s «%2$s»</string>
-    <string name="pack_pregunta">El pack solo compensa si vas a usar los %1$s. ¿Los vas a usar?</string>
     <string name="comparacion_titulo">Reto: ¿cuál sale más barato?</string>
     <string name="comparacion_ofertas">A: %1$s %2$s por %3$s · B: %4$s por %5$s</string>
     <string name="comparacion_pregunta">¿Cuál sale más barato por unidad?</string>
@@ -1435,4 +1424,26 @@
     <string name="muro_frase_5">Estoy ahorrando para algo especial</string>
     <string name="muro_frase_6">¡Vamos a llenar la megahucha!</string>
     <string name="menu_sonidos">Sonidos</string>
+    <!-- Hoja de compra de la tienda del hijo (HojaCompra): frases cortas, una idea por pegatina. -->
+    <string name="compra_ahora">Ahora</string>
+    <string name="compra_despues">Después</string>
+    <string name="compra_monedero_descripcion">Ahora tienes %1$s en el monedero; después tendrías %2$s.</string>
+    <string name="compra_pregunta">¿Lo necesitas o solo te apetece?</string>
+    <string name="compra_si">¡Comprar!</string>
+    <string name="compra_pensar">Me lo pienso</string>
+    <string name="compra_ahora_no">Ahora no</string>
+    <string name="compra_pensar_detalle">Lo apuntas en tu lista y lo decides dentro de unos días</string>
+    <string name="compra_hucha_retraso">«%1$s» llega %2$s más tarde</string>
+    <string name="compra_hucha_retraso_detalle">La llenarías hacia el %1$s</string>
+    <string name="compra_hucha_parte">Es el %1$d %% de «%2$s»</string>
+    <string name="compra_hucha_parte_detalle">Lo que gastas ya no va a tu hucha</string>
+    <string name="compra_presupuesto_pasa">Te pasas en «%1$s»</string>
+    <string name="compra_presupuesto_poco">Casi llegas al límite de «%1$s»</string>
+    <string name="compra_presupuesto_llevarias">Llevarías %1$s y tu límite es %2$s</string>
+    <string name="compra_presupuesto_fuera">«%1$s» no está en tu presupuesto</string>
+    <string name="compra_presupuesto_fuera_detalle">Si lo compras, te sales de lo que planeaste</string>
+    <string name="compra_inflacion">Antes costaba %1$s; ahora, %2$s</string>
+    <string name="compra_inflacion_detalle">Es la inflación: desde el %1$s todo cuesta un poco más</string>
+    <string name="compra_pack">Pack de %1$s</string>
+    <string name="compra_pack_detalle">Solo compensa si vas a usar los %1$s</string>
 </resources>
