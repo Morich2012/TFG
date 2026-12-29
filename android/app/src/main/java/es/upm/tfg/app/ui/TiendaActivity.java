@@ -272,6 +272,11 @@ public class TiendaActivity extends Pantalla {
         return t.detalle(detalle.toString()).crear();
     }
 
+    /**
+     * Antes de suscribirse, la misma hoja que al comprar: lo que paga a la semana, al mes y al año en
+     * montones que crecen (un gasto pequeño que se repite suma mucho) y, si ya tiene otras, lo que le
+     * costarán todas juntas. El precio de un premio semanal no cambia con la inflación.
+     */
     private void confirmarSuscripcion(Dto.Recompensa r, TiendaViewModel.Estado e) {
         long semanal = r.precio;
         for (Dto.Suscripcion s : e.suscripciones.values()) {
@@ -279,15 +284,28 @@ public class TiendaActivity extends Pantalla {
                 semanal += s.precioSemanal;
             }
         }
-        String mensaje = getString(R.string.suscribirse_explicacion, Textos.monedas(this, r.precio),
-                Textos.monedas(this, Suscripciones.alMes(r.precio)), Textos.monedas(this, Suscripciones.alAnio(r.precio)));
+        long mes = Suscripciones.alMes(r.precio);
+        long anio = Suscripciones.alAnio(r.precio);
+        HojaCompra.Datos d = new HojaCompra.Datos();
+        d.nombre = r.nombre;
+        d.icono = Iconos.dibujo(r.icono, r.tipo);
+        d.precio = getString(R.string.precio_semanal, Textos.monedas(this, r.precio));
+        d.montones.add(new HojaCompra.Columna(r.precio, r.precio, getString(R.string.suscribirse_semana), false));
+        d.montones.add(new HojaCompra.Columna(r.precio, mes, getString(R.string.suscribirse_mes), false));
+        d.montones.add(new HojaCompra.Columna(r.precio, anio, getString(R.string.suscribirse_anio), true));
+        d.descripcionMontones = getString(R.string.suscribirse_montones_descripcion, Textos.monedas(this, r.precio),
+                Textos.monedas(this, mes), Textos.monedas(this, anio));
+        d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_calendario, R.color.area_dt_claro,
+                getString(R.string.suscribirse_solo), getString(R.string.suscribirse_solo_detalle)));
         if (semanal > r.precio) {
-            mensaje += "\n\n" + getString(R.string.suscripciones_en_total, Textos.monedas(this, semanal),
-                    Textos.monedas(this, Suscripciones.alMes(semanal)));
+            d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_servicios, R.color.acento_claro,
+                    getString(R.string.suscribirse_todas, Textos.monedas(this, semanal)),
+                    getString(R.string.suscribirse_todas_detalle, Textos.monedas(this, Suscripciones.alMes(semanal)))));
         }
-        mensaje += "\n\n" + getString(R.string.suscribirse_pregunta);
-        Dialogos.confirmar(this, getString(R.string.suscribirse_titulo, r.nombre), mensaje,
-                getString(R.string.suscribirme), () -> modelo.suscribirse(r));
+        d.pregunta = getString(R.string.suscribirse_pregunta);
+        d.textoSi = getString(R.string.suscribirse_si);
+        d.si = () -> modelo.suscribirse(r);
+        HojaCompra.mostrar(this, d);
     }
 
     private void confirmarBaja(Dto.Suscripcion s) {
@@ -341,8 +359,14 @@ public class TiendaActivity extends Pantalla {
         HojaCompra.Datos d = new HojaCompra.Datos();
         d.nombre = pack ? getString(R.string.pack_de, String.valueOf(r.packUnidades), r.nombre) : r.nombre;
         d.icono = Iconos.dibujo(r.icono, r.tipo);
-        d.precio = precio;
-        d.saldo = e.saldo;
+        d.precio = Textos.monedas(this, precio);
+        long despues = e.saldo - precio;
+        d.montones.add(new HojaCompra.Columna(e.saldo, e.saldo, getString(R.string.compra_ahora), false));
+        d.montones.add(new HojaCompra.Columna(e.saldo, despues, getString(R.string.compra_despues), true));
+        d.descripcionMontones = getString(R.string.compra_monedero_descripcion, Textos.monedas(this, e.saldo),
+                Textos.monedas(this, despues));
+        d.pregunta = getString(R.string.compra_pregunta);
+        d.textoSi = getString(R.string.compra_si);
         HojaCompra.Pegatina hucha = pegatinaHucha(precio, e);
         if (hucha != null) {
             d.pegatinas.add(hucha);
@@ -361,7 +385,7 @@ public class TiendaActivity extends Pantalla {
             d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_numeros, R.color.area_pg_claro,
                     getString(R.string.compra_pack, n), getString(R.string.compra_pack_detalle, n)));
         }
-        d.comprar = () -> modelo.comprar(r, pack);
+        d.si = () -> modelo.comprar(r, pack);
         d.pensar = e.puedeDesear && !e.deseos.containsKey(r.id) ? () -> modelo.apuntarDeseo(r) : null;
         HojaCompra.mostrar(this, d);
     }

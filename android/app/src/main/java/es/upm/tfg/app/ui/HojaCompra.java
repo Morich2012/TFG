@@ -18,18 +18,20 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.databinding.HojaCompraBinding;
+import es.upm.tfg.app.databinding.ItemMontonBinding;
 import es.upm.tfg.app.databinding.ItemPegatinaBinding;
 
 /**
- * La pausa antes de comprar en la tienda del hijo, en una hoja que sube desde abajo y se entiende de
- * un vistazo: el premio en grande con su precio, el montón de bellotas de ahora y el de después (el
- * número baja hasta lo que le quedaría), una pegatina de color por cada cosa que conviene pensar
- * (cuánto se retrasa su hucha, su presupuesto, la inflación, el pack) y la pregunta de siempre,
- * «¿lo necesitas o solo te apetece?» (compra impulsiva), con «¡Comprar!» y «Me lo pienso».
+ * La pausa antes de comprar o de suscribirse en la tienda del hijo, en una hoja que sube desde abajo y
+ * se entiende de un vistazo: el premio en grande con su precio, unos montones de bellotas (lo que tiene
+ * ahora y lo que le quedaría, o lo que suma una suscripción a la semana, al mes y al año; los números
+ * se mueven hasta su valor y el montón bota), una pegatina de color por cada cosa que conviene pensar y
+ * la pregunta («¿lo necesitas o solo te apetece?», compra impulsiva) con el botón para seguir y el de
+ * pensárselo.
  */
 final class HojaCompra {
 
-    /** Un aviso: icono, color de fondo, frase corta y otra más pequeña debajo. */
+    /** Un aviso: icono, color de fondo, frase corta y otra más pequeña debajo (o null). */
     static final class Pegatina {
         final int icono;
         final int color;
@@ -44,14 +46,32 @@ final class HojaCompra {
         }
     }
 
+    /** Un montón de la hoja: su número va de {@code desde} a {@code hasta} al abrir la hoja (iguales, quieto). */
+    static final class Columna {
+        final long desde;
+        final long hasta;
+        final String etiqueta;
+        final boolean destacado;
+
+        Columna(long desde, long hasta, String etiqueta, boolean destacado) {
+            this.desde = desde;
+            this.hasta = hasta;
+            this.etiqueta = etiqueta;
+            this.destacado = destacado;
+        }
+    }
+
     /** Lo que se enseña; {@code pensar} null si no puede apuntarlo en su lista (el botón solo cierra). */
     static final class Datos {
         String nombre;
         int icono;
-        long precio;
-        long saldo;
+        String precio;
+        final List<Columna> montones = new ArrayList<>();
+        String descripcionMontones;
         final List<Pegatina> pegatinas = new ArrayList<>();
-        Runnable comprar;
+        String pregunta;
+        String textoSi;
+        Runnable si;
         Runnable pensar;
     }
 
@@ -63,12 +83,22 @@ final class HojaCompra {
         HojaCompraBinding v = HojaCompraBinding.inflate(LayoutInflater.from(a));
         v.icono.setImageResource(d.icono);
         v.nombre.setText(d.nombre);
-        v.precio.setText(Textos.monedas(a, d.precio));
-        long despues = d.saldo - d.precio;
-        v.montonAhora.setImageResource(Monton.dibujo(Monton.etapa(d.saldo)));
-        v.ahora.setText(Textos.numero(d.saldo));
-        v.monedero.setContentDescription(a.getString(R.string.compra_monedero_descripcion,
-                Textos.monedas(a, d.saldo), Textos.monedas(a, despues)));
+        v.precio.setText(d.precio);
+        List<ItemMontonBinding> montones = new ArrayList<>();
+        for (int i = 0; i < d.montones.size(); i++) {
+            if (i > 0) {
+                LayoutInflater.from(a).inflate(R.layout.item_flecha_monton, v.montones, true);
+            }
+            Columna m = d.montones.get(i);
+            ItemMontonBinding b = ItemMontonBinding.inflate(LayoutInflater.from(a), v.montones, false);
+            b.etiqueta.setText(m.etiqueta);
+            b.numero.setTextColor(ContextCompat.getColor(a, m.destacado ? R.color.acento : R.color.tinta));
+            b.numero.setTextSize(d.montones.size() > 2 ? 22 : 26);
+            poner(b, m.desde);
+            v.montones.addView(b.getRoot());
+            montones.add(b);
+        }
+        v.montones.setContentDescription(d.descripcionMontones);
         for (Pegatina p : d.pegatinas) {
             ItemPegatinaBinding b = ItemPegatinaBinding.inflate(LayoutInflater.from(a), v.pegatinas, false);
             b.icono.setImageResource(p.icono);
@@ -84,6 +114,8 @@ final class HojaCompra {
             v.pegatinas.addView(b.getRoot());
         }
         v.ardilla.setImageResource(Ardilla.dibujo());
+        v.pregunta.setText(d.pregunta);
+        v.comprar.setText(d.textoSi);
         v.pensar.setText(d.pensar == null ? R.string.compra_ahora_no : R.string.compra_pensar);
         if (d.pensar != null) {
             v.pensar.setContentDescription(a.getString(R.string.compra_pensar) + ". "
@@ -97,32 +129,42 @@ final class HojaCompra {
         });
         v.comprar.setOnClickListener(x -> {
             hoja.dismiss();
-            d.comprar.run();
+            d.si.run();
         });
         hoja.setContentView(v.getRoot());
         hoja.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         hoja.getBehavior().setSkipCollapsed(true);
-        hoja.setOnShowListener(x -> restar(v, d.saldo, despues));
+        hoja.setOnShowListener(x -> {
+            for (int i = 0; i < montones.size(); i++) {
+                mover(montones.get(i), d.montones.get(i), i);
+            }
+        });
         hoja.show();
     }
 
-    /** El número de «después» baja desde lo que tiene ahora y su montón bota al llegar. */
-    private static void restar(HojaCompraBinding v, long ahora, long despues) {
-        v.montonDespues.setImageResource(Monton.dibujo(Monton.etapa(despues)));
-        if (!Animar.activas()) {
-            v.despues.setText(Textos.numero(despues));
+    private static void poner(ItemMontonBinding b, long n) {
+        b.numero.setText(Textos.numero(n));
+        b.monton.setImageResource(Monton.dibujo(Monton.etapa(n)));
+    }
+
+    /** El número va hasta su valor (el montón cambia con él) y, al llegar, el montón bota. */
+    private static void mover(ItemMontonBinding b, Columna m, int orden) {
+        if (m.desde == m.hasta) {
             return;
         }
-        v.despues.setText(Textos.numero(ahora));
-        ValueAnimator cuenta = ValueAnimator.ofFloat(ahora, despues);
-        cuenta.setStartDelay(250);
+        if (!Animar.activas()) {
+            poner(b, m.hasta);
+            return;
+        }
+        ValueAnimator cuenta = ValueAnimator.ofFloat(m.desde, m.hasta);
+        cuenta.setStartDelay(250 + orden * 120L);
         cuenta.setDuration(700);
         cuenta.setInterpolator(new DecelerateInterpolator());
-        cuenta.addUpdateListener(x -> v.despues.setText(Textos.numero(Math.round((float) x.getAnimatedValue()))));
+        cuenta.addUpdateListener(x -> poner(b, Math.round((float) x.getAnimatedValue())));
         cuenta.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator x) {
-                Animar.botar(v.montonDespues);
+                Animar.botar(b.monton);
             }
         });
         cuenta.start();
