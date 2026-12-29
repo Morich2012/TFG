@@ -23,9 +23,10 @@ import es.upm.tfg.app.R;
 
 /**
  * Al marcar una tarea como hecha: la ardilla salta y lanza bellotas, una a una y en arco, a un tarro
- * que se va llenando; al final, confeti y «Cuando la revisen, +5 bellotas» (aún no son suyas: un
- * adulto tiene que aprobarla). Va encima de la pantalla y se quita sola o al tocarla. Con las
- * animaciones del móvil desactivadas no se muestra (el aviso de la tarea ya lo dice).
+ * que se va llenando; al final, confeti, un aplauso corto y «Cuando la revisen, +5 bellotas» (aún no
+ * son suyas: un adulto tiene que aprobarla). Va encima de la pantalla y se quita sola o al tocarla.
+ * Con las animaciones del móvil desactivadas no se muestra (el aviso de la tarea ya lo dice), pero
+ * el aplauso suena igual.
  */
 @SuppressLint("ViewConstructor") // solo se crea desde código, con lanzar()
 final class LanzaBellotas extends FrameLayout {
@@ -53,7 +54,11 @@ final class LanzaBellotas extends FrameLayout {
     }
 
     static void lanzar(Activity a, long recompensa, int dibujoArdilla) {
-        if (!ValueAnimator.areAnimatorsEnabled() || a.isFinishing()) {
+        if (a.isFinishing()) {
+            return;
+        }
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            Sonidos.tocar(a, Sonidos.APLAUSITO);
             return;
         }
         ViewGroup decor = (ViewGroup) a.getWindow().getDecorView();
@@ -162,6 +167,7 @@ final class LanzaBellotas extends FrameLayout {
         reloj.start();
         postDelayed(() -> {
             Confeti.lanzar(a);
+            Sonidos.tocar(a, Sonidos.APLAUSITO);
             mensaje.setTranslationY(px(16));
             mensaje.animate().alpha(1f).translationY(0).setDuration(350)
                     .setInterpolator(new OvershootInterpolator(2f)).start();

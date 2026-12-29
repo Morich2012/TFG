@@ -3,7 +3,8 @@
 Estilo «madera»: notas de marimba (parciales ×1, ×4 y ×10 que se apagan rápido, más el golpe de la
 baqueta), toques de madera para los botones y las bellotas, y aplausos hechos con cientos de
 palmadas cortas de ruido filtrado. No usa grabaciones de terceros, así que no hay licencias que
-cumplir. Mono, 22 050 Hz, 16 bits; todos duran menos de medio segundo salvo el logro y la fiesta de las felicitaciones (aplauso.wav).
+cumplir. Mono, 22 050 Hz, 16 bits; todos duran menos de medio segundo salvo el logro, el aplauso corto de las tareas hechas
+(aplausito.wav) y la fiesta de las felicitaciones (aplauso.wav).
 
     python herramientas/sonidos.py
 """
@@ -148,3 +149,10 @@ fiesta = (mezclar(2.8, (0, canon())) * 0.9
 # Un poco de compresión suave (tanh): el «pum» no se come el volumen de los aplausos y los silbidos.
 fiesta = np.tanh(2.2 * fiesta / np.max(np.abs(fiesta)))
 guardar('aplauso', fiesta, 0.85)
+# Tarea marcada como hecha: un aplauso corto de unos pocos (sin cañón ni silbidos, que son para
+# las felicitaciones), con un «¡ding!» de marimba al empezar y unos papelitos del confeti pequeño.
+hecha = (mezclar(1.5, (0.04, aplausos(1.4, 60))) * 1.6
+         + mezclar(1.5, (0, marimba(DO6, 0.5)), (0.07, marimba(MI6, 0.6, 0.7))) * 0.45
+         + mezclar(1.5, (0.02, papelitos(1.2, 90))) * 0.3)
+hecha = np.tanh(1.8 * hecha / np.max(np.abs(hecha)))
+guardar('aplausito', hecha, 0.75)
