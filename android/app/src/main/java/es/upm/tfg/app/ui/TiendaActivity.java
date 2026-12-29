@@ -319,24 +319,6 @@ public class TiendaActivity extends Pantalla {
         return false;
     }
 
-    /** Cómo quedaría su partida del presupuesto con la compra, o null si no hay nada que decir. */
-    private String avisoPresupuesto(Dto.Recompensa r, long precio, Dto.Presupuesto p) {
-        if (r.categoria == null) {
-            return null;
-        }
-        Presupuestos.Aviso aviso = Presupuestos.alComprar(p, r.categoria.id, precio);
-        if (aviso == Presupuestos.Aviso.SIN_PARTIDA) {
-            return getString(R.string.presupuesto_aviso_sin_partida, r.categoria.nombre);
-        }
-        if (aviso == Presupuestos.Aviso.NINGUNO) {
-            return null;
-        }
-        Dto.PartidaPresupuesto x = Presupuestos.partida(p, r.categoria.id);
-        return getString(aviso == Presupuestos.Aviso.SE_PASA ? R.string.presupuesto_aviso_se_pasa
-                        : R.string.presupuesto_aviso_queda_poco, r.categoria.nombre,
-                Textos.monedas(this, x.gastado + precio), Textos.monedas(this, x.limite));
-    }
-
     /**
      * La pausa antes de pagar: ¿lo necesito o solo me apetece? (compra impulsiva). Dice con qué se
      * queda y, si tiene presupuesto, cómo queda su partida (RF-21).
@@ -356,38 +338,61 @@ public class TiendaActivity extends Pantalla {
 
     private void confirmarCompra(Dto.Recompensa r, TiendaViewModel.Estado e, Precios.Subida subida, boolean pack) {
         long precio = pack ? r.packPrecio : r.precio;
-        String mensaje = getString(R.string.comprar_antes_despues, Textos.monedas(this, e.saldo),
-                Textos.monedas(this, e.saldo - precio));
-        if (pack) {
-            mensaje += "\n\n" + getString(R.string.pack_pregunta, String.valueOf(r.packUnidades));
+        HojaCompra.Datos d = new HojaCompra.Datos();
+        d.nombre = pack ? getString(R.string.pack_de, String.valueOf(r.packUnidades), r.nombre) : r.nombre;
+        d.icono = Iconos.dibujo(r.icono, r.tipo);
+        d.precio = precio;
+        d.saldo = e.saldo;
+        HojaCompra.Pegatina hucha = pegatinaHucha(precio, e);
+        if (hucha != null) {
+            d.pegatinas.add(hucha);
         }
-        String efecto = efectoEnHucha(precio, e);
-        if (efecto != null) {
-            mensaje += "\n\n" + efecto;
+        HojaCompra.Pegatina presupuesto = pegatinaPresupuesto(r, precio, e.presupuesto);
+        if (presupuesto != null) {
+            d.pegatinas.add(presupuesto);
         }
         if (subida != null && subida.ahora == r.precio && !pack) {
-            mensaje += "\n\n" + getString(R.string.inflacion_compra, Textos.fecha(subida.desde),
-                    Textos.monedas(this, subida.antes), Textos.monedas(this, subida.ahora));
+            d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_grafica, R.color.area_pf_claro,
+                    getString(R.string.compra_inflacion, Textos.monedas(this, subida.antes), Textos.monedas(this, subida.ahora)),
+                    getString(R.string.compra_inflacion_detalle, Textos.fecha(subida.desde))));
         }
-        mensaje += "\n\n" + getString(R.string.comprar_pregunta);
-        if (e.puedeDesear && !e.deseos.containsKey(r.id)) {
-            mensaje += " " + getString(R.string.comprar_pensarlo);
+        if (pack) {
+            String n = String.valueOf(r.packUnidades);
+            d.pegatinas.add(new HojaCompra.Pegatina(R.drawable.ic_numeros, R.color.area_pg_claro,
+                    getString(R.string.compra_pack, n), getString(R.string.compra_pack_detalle, n)));
         }
-        String aviso = avisoPresupuesto(r, precio, e.presupuesto);
-        if (aviso != null) {
-            mensaje += "\n\n" + aviso;
+        d.comprar = () -> modelo.comprar(r, pack);
+        d.pensar = e.puedeDesear && !e.deseos.containsKey(r.id) ? () -> modelo.apuntarDeseo(r) : null;
+        HojaCompra.mostrar(this, d);
+    }
+
+    /** Cómo quedaría su partida del presupuesto con la compra, o null si no hay nada que decir (RF-21). */
+    private HojaCompra.Pegatina pegatinaPresupuesto(Dto.Recompensa r, long precio, Dto.Presupuesto p) {
+        if (r.categoria == null) {
+            return null;
         }
-        Dialogos.confirmar(this, getString(R.string.comprar_titulo, pack ? getString(R.string.pack_de, String.valueOf(r.packUnidades), r.nombre)
-                        : r.nombre, Textos.monedas(this, precio)),
-                mensaje,
-                getString(R.string.comprar), () -> modelo.comprar(r, pack));
+        Presupuestos.Aviso aviso = Presupuestos.alComprar(p, r.categoria.id, precio);
+        if (aviso == Presupuestos.Aviso.SIN_PARTIDA) {
+            return new HojaCompra.Pegatina(R.drawable.ic_presupuesto, R.color.acento_claro,
+                    getString(R.string.compra_presupuesto_fuera, r.categoria.nombre),
+                    getString(R.string.compra_presupuesto_fuera_detalle));
+        }
+        if (aviso == Presupuestos.Aviso.NINGUNO) {
+            return null;
+        }
+        Dto.PartidaPresupuesto x = Presupuestos.partida(p, r.categoria.id);
+        boolean sePasa = aviso == Presupuestos.Aviso.SE_PASA;
+        return new HojaCompra.Pegatina(R.drawable.ic_presupuesto, sePasa ? R.color.aviso_claro : R.color.acento_claro,
+                getString(sePasa ? R.string.compra_presupuesto_pasa : R.string.compra_presupuesto_poco, r.categoria.nombre),
+                getString(R.string.compra_presupuesto_llevarias, Textos.numero(x.gastado + precio),
+                        Textos.numero(x.limite)));
     }
 
     /**
      * El coste de oportunidad en su hucha más cercana: cuántas semanas más tarde la llenaría a su
      * ritmo y hacia qué fecha; sin ritmo conocido, qué parte de la meta supone.
      */
-    private String efectoEnHucha(long precio, TiendaViewModel.Estado e) {
+    private HojaCompra.Pegatina pegatinaHucha(long precio, TiendaViewModel.Estado e) {
         Dto.Cuenta h = e.huchaMasCercana();
         if (h == null) {
             return null;
@@ -395,11 +400,14 @@ public class TiendaActivity extends Pantalla {
         int retraso = CosteCompra.semanasDeRetraso(precio, e.ritmo);
         int hasta = Ritmos.semanasHasta(h.meta - h.saldo, e.ritmo);
         if (retraso <= 0 || hasta < 0 || hasta + retraso > Ritmos.SEMANAS_MAXIMAS) {
-            return getString(R.string.parte_de_hucha, Finanzas.porcentaje(precio, h.meta), h.nombre);
+            return new HojaCompra.Pegatina(R.drawable.ic_nav_huchas, R.color.area_dt_claro,
+                    getString(R.string.compra_hucha_parte, Finanzas.porcentaje(precio, h.meta), h.nombre),
+                    getString(R.string.compra_hucha_parte_detalle));
         }
-        return getString(R.string.comprar_retraso, h.nombre,
-                getResources().getQuantityString(R.plurals.semanas, retraso, retraso),
-                Textos.diaLargo(LocalDate.now().plusWeeks(hasta + retraso)));
+        return new HojaCompra.Pegatina(R.drawable.ic_nav_huchas, R.color.area_dt_claro,
+                getString(R.string.compra_hucha_retraso, h.nombre,
+                        getResources().getQuantityString(R.plurals.semanas, retraso, retraso)),
+                getString(R.string.compra_hucha_retraso_detalle, Textos.diaLargo(LocalDate.now().plusWeeks(hasta + retraso))));
     }
 
     private void pedirCanje(TiendaViewModel.Estado e) {

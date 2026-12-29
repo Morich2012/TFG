@@ -143,6 +143,7 @@ app/src/main/java/es/upm/tfg/app/
     ├── Confeti                                    Lluvia de papelitos y bellotas
     ├── Celebracion                                Celebración a pantalla completa con aplausos
     ├── Felicitar                                  Diálogo «Felicítale»: frases hechas o texto propio
+    ├── HojaCompra                                 Pausa antes de comprar: bellotas antes/después y pegatinas
     ├── Iconos / SelectorIcono                     Los 16 iconos de recompensa y su selector (adulto)
     ├── LogrosActivity / EstadisticasActivity      Logros y números de un hijo
     ├── CuestionarioActivity                       Cuestionario de conocimientos y resultados
@@ -323,8 +324,12 @@ app/src/main/java/es/upm/tfg/app/
   antiguas se dibujan con el más parecido. Si no le llega, una barra enseña cuánto lleva y «Ahorrar para
   esto» crea una hucha con ese nombre, icono y precio como meta. El precio se traduce además a la tarea que
   más veces le han aprobado («Cuesta lo mismo que 3 veces «Hacer la cama»»), porque un niño entiende mejor el esfuerzo que
-  los números (`CosteCompra`). Antes de pagar, el diálogo enseña el monedero antes y después y el coste de
-  oportunidad: cuántas semanas más tarde llenaría su hucha más cercana a su ritmo y hacia qué fecha.
+  los números (`CosteCompra`). Antes de pagar, una hoja que sube desde abajo (`HojaCompra`, 29 dic) lo
+  enseña con dibujos en vez de un párrafo: el premio en grande con su precio, el montón de bellotas de ahora
+  y el de después (el número baja hasta lo que le quedaría), una pegatina de color con una frase corta por
+  cada aviso (coste de oportunidad: cuántas semanas más tarde llenaría su hucha más cercana y hacia qué
+  fecha; su presupuesto, en rojo si se pasa; la inflación; el pack) y «¿Lo necesitas o solo te apetece?»
+  con «¡Comprar!» y «Me lo pienso» (que lo apunta en su lista de deseos; si no puede, «Ahora no»).
 - **Presupuesto con sobres y la ardilla** (iteración 4): cada partida es un sobre con el icono de su
   categoría y una barra verde, naranja desde el 80 % y roja al pasarse (el texto dice lo mismo, para no
   depender del color). El hijo planifica repartiendo su paga de la semana (la parte que no va sola a la
@@ -354,7 +359,7 @@ app/src/main/java/es/upm/tfg/app/
   aparece «Lucía dona 0,50 €» con «Entregada», que pregunta si la familia pone lo mismo («Poner lo mismo» o
   «Solo lo suyo»).
 - **Lista de deseos** (25 dic): si le llega para algo, junto a «Comprar» aparece «Pensármelo», que lo apunta en
-  su lista; la pausa antes de comprar también lo sugiere. Mientras espera, la tarjeta dice hasta cuándo y
+  su lista; en la hoja de compra es el botón «Me lo pienso». Mientras espera, la tarjeta dice hasta cuándo y
   «Comprar» está apagado; pasada la espera pregunta «¿Lo sigues queriendo?» con «Ya no lo quiero», que le
   dice cuántas monedas conserva. El adulto elige la espera (1-7 días) en su Tienda.
 - **Adelanto de paga** (25 dic): en «Yo», «Pedir un adelanto» explica qué es un préstamo y la comisión, dice
