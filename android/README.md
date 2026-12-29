@@ -369,6 +369,8 @@ app/src/main/java/es/upm/tfg/app/
 - **Suscripciones** (25 dic): en la tienda, las recompensas semanales se ven como «5 monedas/semana · unas 22 al
   mes y 260 al año». «Suscribirme» abre la misma hoja que al comprar (`HojaCompra`): tres montones que crecen, «Cada semana → Al
   mes → Al año», una pegatina «Se paga solo cada lunes» y, si ya tiene otras, cuánto suman todas;
+  al suscribirse, la hoja dice «¡Ya estás suscrito!» con tres pegatinas (próximo cobro, lo pagado hoy y lo que
+  serán en un año, y que se puede dar de baja) y un solo botón;
   la tarjeta dice el próximo cobro y lo pagado, con «Darme de baja» (también en la hoja: «Lo que te ahorras» a la
   semana, al mes y al año en verde, que lo de esta semana ya está pagado y, si lleva varias, lo pagado hasta hoy) (y «Reactivar» si se pausó por falta de
   saldo). El adulto marca la casilla «Suscripción» al crear o editar la recompensa (`Suscripciones`: las mismas

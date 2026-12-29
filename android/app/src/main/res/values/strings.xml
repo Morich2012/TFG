@@ -1023,7 +1023,6 @@
     <string name="suscribirse_todas_detalle">Tus suscripciones juntas: unas %1$s al mes</string>
     <string name="suscribirse_si">¡Suscribirme!</string>
     <string name="suscribirse_pregunta">¿Lo vas a usar todas las semanas?</string>
-    <string name="suscrito">Te has suscrito a «%1$s». El próximo cobro es el %2$s. Puedes darte de baja cuando quieras desde la tienda.</string>
     <string name="baja_te_ahorras">Lo que te ahorras</string>
     <string name="baja_montones_descripcion">Te ahorras %1$s cada semana: unas %2$s al mes y %3$s al año.</string>
     <string name="baja_esta_semana">Lo de esta semana ya está pagado</string>
@@ -1032,6 +1031,13 @@
     <string name="baja_pagado_detalle">En %1$s</string>
     <string name="baja_pregunta">¿Ya no lo usas?</string>
     <string name="baja_seguir">Seguir</string>
+    <string name="suscrito_titulo">¡Ya estás suscrito!</string>
+    <string name="suscrito_proximo">Próximo cobro: %1$s</string>
+    <string name="suscrito_proximo_detalle">Se paga solo cada lunes, sin hacer nada</string>
+    <string name="suscrito_pagado">Hoy has pagado %1$s</string>
+    <string name="suscrito_pagado_detalle">En un año serán %1$s</string>
+    <string name="suscrito_baja">Te puedes dar de baja cuando quieras</string>
+    <string name="suscrito_baja_detalle">En la tienda, con «Darme de baja»</string>
     <string name="suscripcion_baja">Te has dado de baja de «%1$s»: te ahorras %2$s al año. Revisar lo que pagas cada semana es de buenos ahorradores.</string>
 
     <!-- Mis servicios -->
