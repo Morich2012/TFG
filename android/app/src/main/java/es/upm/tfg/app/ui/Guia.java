@@ -158,6 +158,9 @@ final class Guia {
             post(() -> colocar(objetivo));
         }
 
+        /** Sitio mínimo para el bocadillo; si no lo hay a ningún lado (una lista entera), va encima, abajo. */
+        private static final int SITIO_MINIMO_DP = 220;
+
         private void colocar(View objetivo) {
             int[] o = new int[2];
             int[] yo = new int[2];
@@ -174,7 +177,12 @@ final class Guia {
             LayoutParams lp = (LayoutParams) bocadillo.getRoot().getLayoutParams();
             int separacion = Math.round(12 * dp);
             lp.leftMargin = lp.rightMargin = Math.round(16 * dp);
-            if (getHeight() - hueco.bottom >= hueco.top) {
+            float abajo = getHeight() - hueco.bottom;
+            if (abajo < SITIO_MINIMO_DP * dp && hueco.top < SITIO_MINIMO_DP * dp) {
+                lp.gravity = Gravity.BOTTOM;
+                lp.bottomMargin = Math.round(24 * dp);
+                lp.topMargin = 0;
+            } else if (abajo >= hueco.top) {
                 lp.gravity = Gravity.TOP;
                 lp.topMargin = Math.round(hueco.bottom) + separacion;
                 lp.bottomMargin = 0;

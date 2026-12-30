@@ -372,6 +372,6 @@ public class AprendeActivity extends Pantalla {
     @Override
     protected Guia.Paso[] pasosGuia() {
         return new Guia.Paso[]{
-                new Guia.Paso(R.string.guia_ap_lista, R.id.lista)};
+                new Guia.Paso(adulto ? R.string.guia_ap_lista_adulto : R.string.guia_ap_lista, R.id.lista)};
     }
 }
