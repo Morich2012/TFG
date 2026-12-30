@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -11,6 +12,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
@@ -25,6 +27,7 @@ import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.ErrorApi;
 import es.upm.tfg.app.datos.Momentos;
 import es.upm.tfg.app.databinding.ActivityAdultoBinding;
+import es.upm.tfg.app.databinding.ItemAccesoFamiliaBinding;
 import es.upm.tfg.app.databinding.ItemPendienteBinding;
 
 /**
@@ -168,7 +171,14 @@ public class AdultoActivity extends Pantalla {
             }
         });
         modelo.momentos().observe(this, this::pintarMomentos);
-        vista.irAprende.setOnClickListener(v -> startActivity(new Intent(this, AprendeActivity.class)));
+        atajo(vista.irAprende, R.drawable.ic_aprende, R.color.area_rr, R.color.area_rr_claro, R.string.atajo_videos,
+                AprendeActivity.class);
+        atajo(vista.irRetos, R.drawable.ic_reto, R.color.primario, R.color.primario_claro, R.string.titulo_retos,
+                RetosActivity.class);
+        atajo(vista.irClan, R.drawable.ic_nav_familia, R.color.area_pf, R.color.area_pf_claro, R.string.familia_clan,
+                ClanActivity.class);
+        atajo(vista.irDiccionario, R.drawable.ic_diccionario, R.color.area_pg, R.color.area_pg_claro,
+                R.string.atajo_diccionario, GlosarioActivity.class);
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {
@@ -236,13 +246,23 @@ public class AdultoActivity extends Pantalla {
     }
 
     /** El recorrido de bienvenida: la primera vez solo; desde el menú ⋮, siempre. */
+    /** Un atajo cuadrado del Inicio, como los de «Para toda la familia». */
+    private void atajo(ItemAccesoFamiliaBinding b, int icono, int color, int fondo, int nombre, Class<?> pantalla) {
+        b.icono.setImageResource(icono);
+        b.icono.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, color)));
+        b.icono.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, fondo)));
+        b.nombre.setText(nombre);
+        b.getRoot().setContentDescription(getString(nombre));
+        b.getRoot().setOnClickListener(v -> startActivity(new Intent(this, pantalla)));
+    }
+
     @Override
     protected Guia.Paso[] pasosGuia() {
         return new Guia.Paso[]{
                 new Guia.Paso(R.string.guia_adulto_pendiente, R.id.pendientes, R.id.nada_pendiente),
                 new Guia.Paso(R.string.guia_adulto_hijos, R.id.hijos),
                 new Guia.Paso(R.string.guia_adulto_momentos, R.id.momentos),
-                new Guia.Paso(R.string.guia_adulto_aprende, R.id.ir_aprende),
+                new Guia.Paso(R.string.guia_adulto_aprende, R.id.atajos),
                 new Guia.Paso(R.string.guia_adulto_tareas, R.id.nav_tareas),
                 new Guia.Paso(R.string.guia_adulto_tienda, R.id.nav_tienda),
                 new Guia.Paso(R.string.guia_adulto_familia, R.id.nav_familia),
