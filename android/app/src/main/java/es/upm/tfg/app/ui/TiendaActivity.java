@@ -65,6 +65,7 @@ public class TiendaActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             // La primera vez, hasta que llegan los datos, no se enseña «0 bellotas»; luego sale todo junto.
             Animar.revelar((View) vista.monedero.getRoot().getParent(), modelo.conDatos() || e.error != null);
             Monedero.pintar(vista.monedero, e.saldo, e.monedasPorEuro,
@@ -510,5 +511,14 @@ public class TiendaActivity extends Pantalla {
                     return c >= 0 ? getString(R.string.equivale_a, Finanzas.euros(c)) : getString(R.string.no_exacto);
                 },
                 getString(R.string.canjear), modelo::canjear, null, null);
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_ti_monedero, R.id.monedero),
+                new Guia.Paso(R.string.guia_ti_recompensas, R.id.recompensas, R.id.sin_recompensas),
+                new Guia.Paso(R.string.guia_ti_inflacion, R.id.inflacion),
+                new Guia.Paso(R.string.guia_ti_compras, R.id.compras, R.id.sin_compras)};
     }
 }

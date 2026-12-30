@@ -16,7 +16,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
@@ -66,7 +68,10 @@ public class AprendeActivity extends Pantalla {
         vista.lista.setLayoutManager(new LinearLayoutManager(this));
         vista.lista.setAdapter(adaptador);
         videos = new ViewModelProvider(this).get(AprendeViewModel.class);
-        videos.estado().observe(this, e -> pintar());
+        videos.estado().observe(this, e -> {
+            guiaTrasCargar(e.cargando, e.error != null);
+            pintar();
+        });
         videos.aviso().observe(this, a -> {
             var error = a.tomar();
             if (error != null && !error.sesionCaducada()) {
@@ -126,17 +131,42 @@ public class AprendeActivity extends Pantalla {
                     .detalle(getString(R.string.aprende_videos_explicacion)).crear());
         }
         int antes = tarjetas.size();
-        // En el orden de las etapas; al hijo, lo recomendado primero (sort es estable).
+        // Una sección por nivel, en el orden en que se abren; al hijo, lo recomendado va antes.
+        Map<String, Integer> niveles = niveles(adulto ? e.mecanicas : h == null ? null : h.mecanicas);
         List<String> orden = new ArrayList<>(Lecciones.TEXTOS.keySet());
-        List<Dto.Video> lista = new ArrayList<>(e.videos);
-        lista.sort((a, b) -> Integer.compare(orden.indexOf(a.mecanica), orden.indexOf(b.mecanica)));
-        if (!adulto) {
-            lista.sort((a, b) -> Boolean.compare(!a.recomendado, !b.recomendado));
-        }
-        for (Dto.Video v : lista) {
+        List<Dto.Video> lista = new ArrayList<>();
+        for (Dto.Video v : e.videos) {
             if (filtro == null || filtro.equals(v.mecanica)) {
-                tarjetas.add(adulto ? tarjetaAdulto(v, e) : tarjetaHijo(v));
+                lista.add(v);
             }
+        }
+        lista.sort((a, b) -> {
+            int n = Integer.compare(nivel(niveles, a), nivel(niveles, b));
+            return n != 0 ? n : Integer.compare(orden.indexOf(a.mecanica), orden.indexOf(b.mecanica));
+        });
+        if (!adulto) {
+            List<Dto.Video> recomendados = new ArrayList<>();
+            for (Dto.Video v : lista) {
+                if (v.recomendado) {
+                    recomendados.add(v);
+                }
+            }
+            if (!recomendados.isEmpty()) {
+                tarjetas.add(Tarjeta.de("nivel-recomendados", getString(R.string.aprende_recomendados)).crear());
+                for (Dto.Video v : recomendados) {
+                    tarjetas.add(tarjetaHijo(v));
+                }
+                lista.removeAll(recomendados);
+            }
+        }
+        Integer seccion = null;
+        for (Dto.Video v : lista) {
+            int n = nivel(niveles, v);
+            if (seccion == null || seccion != n) {
+                seccion = n;
+                tarjetas.add(cabeceraNivel(n, lista, niveles));
+            }
+            tarjetas.add(adulto ? tarjetaAdulto(v, e) : tarjetaHijo(v));
         }
         if (tarjetas.size() == antes && !e.cargando) {
             tarjetas.add(Tarjeta.de("sin-videos", getString(R.string.aprende_sin_videos)).crear());
@@ -145,6 +175,38 @@ public class AprendeActivity extends Pantalla {
             lecciones(tarjetas, h.mecanicas);
         }
         adaptador.submitList(tarjetas);
+    }
+
+    /** Nivel mínimo de cada mecánica, según el catálogo que ha llegado del servidor. */
+    private static Map<String, Integer> niveles(List<Dto.MecanicaMiembro> mecanicas) {
+        Map<String, Integer> r = new HashMap<>();
+        if (mecanicas != null) {
+            for (Dto.MecanicaMiembro m : mecanicas) {
+                r.put(m.codigo, m.nivelMinimo);
+            }
+        }
+        return r;
+    }
+
+    /** Sin dato (vídeo de un tema que no viene en el catálogo), al final. */
+    private static int nivel(Map<String, Integer> niveles, Dto.Video v) {
+        Integer n = niveles.get(v.mecanica);
+        return n == null || n < 1 ? Integer.MAX_VALUE : n;
+    }
+
+    /** «Nivel 5» y debajo los temas de ese nivel, para que se vea qué se aprende en cada uno. */
+    private Tarjeta cabeceraNivel(int nivel, List<Dto.Video> lista, Map<String, Integer> niveles) {
+        List<String> temas = new ArrayList<>();
+        for (Dto.Video v : lista) {
+            String tema = v.mecanicaNombre != null ? v.mecanicaNombre : v.concepto;
+            if (nivel(niveles, v) == nivel && tema != null && !temas.contains(tema)) {
+                temas.add(tema);
+            }
+        }
+        String titulo = nivel == Integer.MAX_VALUE ? getString(R.string.aprende_otros_temas)
+                : getString(R.string.aprende_nivel, nivel);
+        return Tarjeta.de("nivel-" + nivel, titulo).icono(R.drawable.ic_estrella)
+                .detalle(String.join(" · ", temas)).crear();
     }
 
     private Tarjeta tarjetaHijo(Dto.Video v) {
@@ -305,5 +367,11 @@ public class AprendeActivity extends Pantalla {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_ap_lista, R.id.lista)};
     }
 }

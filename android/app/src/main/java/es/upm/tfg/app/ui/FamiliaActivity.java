@@ -83,6 +83,7 @@ public class FamiliaActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             Animar.revelar(vista.contenido, e.cargado || e.error != null);
             pintar(e);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -206,5 +207,16 @@ public class FamiliaActivity extends Pantalla {
             v.setImageTintList(null);
             v.setScaleType(ImageView.ScaleType.FIT_CENTER);
         }
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_fa_hijos, R.id.hijos),
+                new Guia.Paso(R.string.guia_fa_anadir, R.id.anadir_hijo),
+                new Guia.Paso(R.string.guia_fa_invitar, R.id.invitar_adulto),
+                new Guia.Paso(R.string.guia_fa_clan, R.id.ir_clan),
+                new Guia.Paso(R.string.guia_fa_retos, R.id.ir_retos),
+                new Guia.Paso(R.string.guia_fa_cuestionario, R.id.ir_cuestionario)};
     }
 }

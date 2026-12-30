@@ -88,13 +88,6 @@
                             android:text="@string/a_la_venta"
                             tools:targetApi="28" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/desde_plantilla"
-                            style="@style/Boton.Texto"
-                            android:layout_marginTop="12dp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/desde_plantilla" />
                     </LinearLayout>
 
                     <es.upm.tfg.app.ui.Vacio

@@ -117,6 +117,7 @@ public class FichaHijoActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             List<Tarjeta> cabecera = new ArrayList<>();
             if (e.progreso != null) {
                 cabecera.add(tarjetaProgreso(e.progreso));
@@ -484,5 +485,14 @@ public class FichaHijoActivity extends Pantalla {
                 })
                 .setNegativeButton(R.string.cancelar, null)
                 .show();
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_fi_vincular, R.id.vincular),
+                new Guia.Paso(R.string.guia_fi_felicitar, R.id.felicitar),
+                new Guia.Paso(R.string.guia_fi_progreso, R.id.progreso),
+                new Guia.Paso(R.string.guia_fi_mecanicas, R.id.mecanicas)};
     }
 }
