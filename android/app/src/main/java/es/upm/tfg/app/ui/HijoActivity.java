@@ -106,7 +106,7 @@ public class HijoActivity extends Pantalla {
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             if (!e.cargando && e.error == null && e.progreso != null
                     && !celebrando) {
-                vista.raiz.post(() -> guia(false));
+                vista.raiz.post(this::guiaSiToca);
             }
         });
         modelo.felicitaciones().observe(this, this::pintarFelicitacion);
@@ -397,7 +397,7 @@ public class HijoActivity extends Pantalla {
         if (paso == null || isFinishing()) {
             celebrando = false;
             if (!abrirLecciones()) {
-                guia(false);
+                guiaSiToca();
             }
             return;
         }
@@ -489,34 +489,26 @@ public class HijoActivity extends Pantalla {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.principal, menu);
-        menu.findItem(R.id.ver_guia).setVisible(true);
         return true;
     }
 
-    /** Guía de bienvenida: la primera vez sola; desde el menú, siempre. */
-    private void guia(boolean otraVez) {
-        HijoViewModel.Estado e = modelo.estado().getValue();
-        int ardilla = Ardilla.dibujo(e == null ? null : e.etapa());
-        String clave = "hijo-" + claveFoto;
-        Guia.Paso[] pasos = {
+    /** El recorrido de bienvenida: la primera vez solo; desde el menú ⋮, siempre. */
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
                 new Guia.Paso(R.string.guia_hijo_cabecera, R.id.cabecera),
                 new Guia.Paso(R.string.guia_hijo_tareas, R.id.tareas, R.id.vacio),
+                new Guia.Paso(R.string.guia_hijo_video, R.id.tarjeta_video),
+                new Guia.Paso(R.string.guia_hijo_hucha, R.id.tarjeta_hucha),
+                new Guia.Paso(R.string.guia_hijo_nav_tareas, R.id.nav_tareas),
                 new Guia.Paso(R.string.guia_hijo_tienda, R.id.nav_tienda),
                 new Guia.Paso(R.string.guia_hijo_huchas, R.id.nav_huchas),
-                new Guia.Paso(R.string.guia_hijo_yo, R.id.nav_yo)};
-        if (otraVez) {
-            Guia.mostrar(this, clave, ardilla, pasos);
-        } else {
-            Guia.mostrarSiToca(this, clave, ardilla, pasos);
-        }
+                new Guia.Paso(R.string.guia_hijo_yo, R.id.nav_yo),
+                new Guia.Paso(R.string.guia_hijo_menu, R.id.barra)};
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.ver_guia) {
-            guia(true);
-            return true;
-        }
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
     }
 }

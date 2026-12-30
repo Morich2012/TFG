@@ -71,6 +71,7 @@ public class RetosActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             boolean vacio = !e.cargando && e.error == null && e.retos.isEmpty();
@@ -250,5 +251,18 @@ public class RetosActivity extends Pantalla {
     private static int tipoElegido(DialogoRetoBinding d) {
         Long i = Chips.elegido(d.tipo);
         return i == null ? 0 : i.intValue();
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        if (adulto) {
+            return new Guia.Paso[]{
+                    new Guia.Paso(R.string.guia_re_adulto, R.id.explicacion),
+                    new Guia.Paso(R.string.guia_re_proponer, R.id.proponer),
+                    new Guia.Paso(R.string.guia_re_lista_adulto, R.id.retos, R.id.vacio)};
+        }
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_re_hijo, R.id.explicacion),
+                new Guia.Paso(R.string.guia_re_lista_hijo, R.id.retos, R.id.vacio)};
     }
 }

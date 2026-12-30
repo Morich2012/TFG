@@ -558,6 +558,19 @@ app/src/main/java/es/upm/tfg/app/
     `BarraHijo.avisarRetos`) y en «Ver N retos más» si entre los que no se ven hay alguno por aceptar.
   - Huchas: menos texto (el interés en una línea) y bloquear en su propio botón con candado; el diálogo explica
     «¿Por qué merece la pena?». Tocar la hucha solo cambia su nombre o su meta.
+- **Tutorial completo y lecciones más largas (tras la prueba con una familia):**
+  - Inicio del hijo y del adulto: un recorrido de 8-9 pasos que señala cada pestaña y explica lo que hay dentro.
+    Además, cada pantalla (Tareas, Tienda, Huchas, Yo, Retos, Clan, Aprende, Familia, la ficha del hijo…) tiene su
+    propia guía corta la primera vez (`Pantalla.pasosGuia` y `guiaTrasCargar`) y «Ver la guía» en el menú ⋮.
+    Se corrigieron las frases que no cuadraban (los retos ya no están en «Yo», sino en Tareas).
+  - Lección al desbloquear una mecánica: palabra nueva y su definición, cuatro pasos con ejemplos en bellotas,
+    el vídeo curado del tema dentro de la app (se puede saltar) y la pregunta. `lecciones.xml` admite cualquier
+    número de pasos (`Lecciones.pasos`, `pregunta`, `correcta`, `explicacion`).
+  - Aprende, por niveles: una sección «Nivel N» con los temas que se abren en él y sus vídeos; al hijo, los que le
+    recomiendan van antes. En Inicio del adulto, la tarjeta «Aprende con tus hijos» lleva a los vídeos.
+  - «Nueva tarea» y «Nuevo premio» abren una hoja (`HojaNueva`) con «Haz la tuya» / «Crea el tuyo» y las ya
+    hechas por grupos; desaparece el botón aparte «Desde plantilla», que no se entendía.
+  - Los vídeos se pueden ver a pantalla completa (en horizontal, sin barras; «atrás» vuelve).
 
 ## Limitaciones conocidas
 

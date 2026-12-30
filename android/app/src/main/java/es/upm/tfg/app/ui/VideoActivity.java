@@ -3,18 +3,25 @@ package es.upm.tfg.app.ui;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.res.ColorStateList;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
@@ -36,6 +43,7 @@ import es.upm.tfg.app.databinding.ActivityVideoBinding;
  * iframes de YouTube ({@code enablejsapi=1}, sin cargar su script, que vendría de youtube.com). Si el
  * reproductor no responde en unos segundos, sale «Ya lo he visto» para no dejar al niño atascado.
  * Si el vídeo es la llave de una pantalla ({@link Llaves}), al acertar aparece el botón que la abre.
+ * Con el botón del reproductor se ve a pantalla completa, en horizontal.
  */
 public class VideoActivity extends Pantalla {
 
@@ -118,12 +126,67 @@ public class VideoActivity extends Pantalla {
         }
     }
 
+    /**
+     * El botón de pantalla completa del reproductor: el vídeo pasa a ocupar toda la pantalla, en
+     * horizontal y sin barras; «atrás» o el mismo botón lo devuelven a su sitio.
+     */
+    private final class PantallaCompleta extends WebChromeClient {
+        private View grande;
+        private CustomViewCallback alSalir;
+        private final OnBackPressedCallback atras = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                onHideCustomView();
+            }
+        };
+
+        PantallaCompleta() {
+            getOnBackPressedDispatcher().addCallback(VideoActivity.this, atras);
+        }
+
+        @Override
+        public void onShowCustomView(View vistaVideo, CustomViewCallback callback) {
+            if (grande != null) {
+                callback.onCustomViewHidden();
+                return;
+            }
+            grande = vistaVideo;
+            alSalir = callback;
+            grande.setBackgroundColor(android.graphics.Color.BLACK);
+            ((ViewGroup) getWindow().getDecorView()).addView(grande, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            WindowInsetsControllerCompat barras = WindowCompat.getInsetsController(getWindow(), grande);
+            barras.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            barras.hide(WindowInsetsCompat.Type.systemBars());
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+            atras.setEnabled(true);
+        }
+
+        @Override
+        public void onHideCustomView() {
+            if (grande == null) {
+                return;
+            }
+            ((ViewGroup) getWindow().getDecorView()).removeView(grande);
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                    .show(WindowInsetsCompat.Type.systemBars());
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            grande = null;
+            atras.setEnabled(false);
+            if (alSalir != null) {
+                alSalir.onCustomViewHidden();
+                alSalir = null;
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled") // el reproductor de YouTube lo necesita; solo carga youtube-nocookie
     private void pintar(Dto.Video v) {
         WebSettings ajustes = vista.reproductor.getSettings();
         ajustes.setJavaScriptEnabled(true);
         ajustes.setDomStorageEnabled(true);
         vista.reproductor.addJavascriptInterface(new Puente(), "App");
+        vista.reproductor.setWebChromeClient(new PantallaCompleta());
         // Se escucha al reproductor con el protocolo de mensajes de la API de iframes: «listening»
         // pide los eventos; estado 0 = el vídeo ha terminado.
         String origen = ORIGEN.substring(0, ORIGEN.length() - 1);
@@ -131,7 +194,7 @@ public class VideoActivity extends Pantalla {
                 + "<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style>"
                 + "</head><body><iframe id=\"f\" src=\"https://www.youtube-nocookie.com/embed/" + v.youtubeId
                 + "?rel=0&playsinline=1&modestbranding=1&enablejsapi=1&origin=" + origen
-                + "\" allow=\"autoplay; encrypted-media\"></iframe><script>"
+                + "\" allow=\"autoplay; encrypted-media; fullscreen\" allowfullscreen></iframe><script>"
                 + "var f=document.getElementById('f'),fin=false;"
                 + "function oir(){f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');}"
                 + "f.addEventListener('load',function(){oir();setTimeout(oir,1500);});"

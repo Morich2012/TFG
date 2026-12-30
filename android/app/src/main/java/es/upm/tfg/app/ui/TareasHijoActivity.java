@@ -79,6 +79,7 @@ public class TareasHijoActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
             BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
             BarraHijo.avisarVideos(findViewById(R.id.barra_inferior), e);
@@ -264,5 +265,13 @@ public class TareasHijoActivity extends Pantalla {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_th_tareas, R.id.tareas, R.id.vacio),
+                new Guia.Paso(R.string.guia_th_retos, R.id.retos, R.id.sin_retos),
+                new Guia.Paso(R.string.guia_th_historial, R.id.ver_historial)};
     }
 }

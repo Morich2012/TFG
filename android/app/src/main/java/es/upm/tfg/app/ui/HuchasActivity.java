@@ -67,6 +67,7 @@ public class HuchasActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             // La primera vez, hasta que llegan los datos, no se enseña «0 bellotas» ni «sin interés»;
             // luego sale todo junto.
             Animar.revelar((View) vista.monedero.getRoot().getParent(), modelo.conDatos() || e.error != null);
@@ -421,5 +422,13 @@ public class HuchasActivity extends Pantalla {
                 .setPositiveButton(R.string.bloquear_hucha,
                         (x, w) -> modelo.bloquear(h, hoy.plusWeeks((int) d.semanas.getValue()).toString()))
                 .show();
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_hu_interes, R.id.interes),
+                new Guia.Paso(R.string.guia_hu_nueva, R.id.nueva),
+                new Guia.Paso(R.string.guia_hu_huchas, R.id.huchas, R.id.sin_huchas)};
     }
 }

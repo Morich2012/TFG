@@ -74,6 +74,7 @@ public class YoActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             BarraHijo.recordar(e.mecanicas, e.tieneHuchas());
             BarraHijo.avisarRetos(findViewById(R.id.barra_inferior), e.retos);
             BarraHijo.avisarVideos(findViewById(R.id.barra_inferior), e);
@@ -224,5 +225,17 @@ public class YoActivity extends Pantalla {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_yo_cabecera, R.id.cabecera),
+                new Guia.Paso(R.string.guia_yo_logros, R.id.ir_logros),
+                new Guia.Paso(R.string.guia_yo_aprende, R.id.ir_aprende),
+                new Guia.Paso(R.string.guia_yo_clan, R.id.ir_clan),
+                new Guia.Paso(R.string.guia_yo_personalizar, R.id.ir_personalizar),
+                new Guia.Paso(R.string.guia_yo_numeros, R.id.ir_numeros),
+                new Guia.Paso(R.string.guia_yo_proximos, R.id.proximos)};
     }
 }

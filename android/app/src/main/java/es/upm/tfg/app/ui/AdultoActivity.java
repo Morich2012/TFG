@@ -20,7 +20,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import es.upm.tfg.app.R;
 import es.upm.tfg.app.datos.AlmacenTokens;
-import es.upm.tfg.app.datos.AlmacenTokens.SesionGuardada;
 import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.Finanzas;
 import es.upm.tfg.app.datos.ErrorApi;
@@ -165,10 +164,11 @@ public class AdultoActivity extends Pantalla {
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             if (e.cargado && e.error == null) {
-                vista.raiz.post(() -> guia(false));
+                vista.raiz.post(this::guiaSiToca);
             }
         });
         modelo.momentos().observe(this, this::pintarMomentos);
+        vista.irAprende.setOnClickListener(v -> startActivity(new Intent(this, AprendeActivity.class)));
         modelo.aviso().observe(this, a -> {
             ErrorApi e = a.tomar();
             if (e != null && !e.sesionCaducada()) {
@@ -232,36 +232,25 @@ public class AdultoActivity extends Pantalla {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.principal, menu);
-        menu.findItem(R.id.ver_guia).setVisible(true);
         return true;
     }
 
-    /** Guía de bienvenida: la primera vez sola; desde el menú, siempre. */
-    private void guia(boolean otraVez) {
-        SesionGuardada sesion = Navegacion.app(this).almacen().sesion();
-        if (sesion == null) {
-            return;
-        }
-        String clave = "adulto-" + sesion.familiaId + "-" + sesion.miembroId;
-        Guia.Paso[] pasos = {
+    /** El recorrido de bienvenida: la primera vez solo; desde el menú ⋮, siempre. */
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
                 new Guia.Paso(R.string.guia_adulto_pendiente, R.id.pendientes, R.id.nada_pendiente),
                 new Guia.Paso(R.string.guia_adulto_hijos, R.id.hijos),
+                new Guia.Paso(R.string.guia_adulto_momentos, R.id.momentos),
+                new Guia.Paso(R.string.guia_adulto_aprende, R.id.ir_aprende),
                 new Guia.Paso(R.string.guia_adulto_tareas, R.id.nav_tareas),
                 new Guia.Paso(R.string.guia_adulto_tienda, R.id.nav_tienda),
-                new Guia.Paso(R.string.guia_adulto_familia, R.id.nav_familia)};
-        if (otraVez) {
-            Guia.mostrar(this, clave, R.drawable.ardilla_1, pasos);
-        } else {
-            Guia.mostrarSiToca(this, clave, R.drawable.ardilla_1, pasos);
-        }
+                new Guia.Paso(R.string.guia_adulto_familia, R.id.nav_familia),
+                new Guia.Paso(R.string.guia_adulto_menu, R.id.barra)};
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.ver_guia) {
-            guia(true);
-            return true;
-        }
         return Menus.manejar(this, item, modelo::cargar) || super.onOptionsItemSelected(item);
     }
 

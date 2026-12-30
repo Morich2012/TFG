@@ -27,7 +27,7 @@ public class LeccionesTest {
 
     @Test
     public void lasRespuestasIncluyenLaCorrectaYCambianDeOrden() {
-        String[] leccion = {"p1", "p2", "p3", "¿?", "bien", "mal1", "mal2", "porque"};
+        String[] leccion = {"palabra", "qué es", "p1", "p2", "p3", "p4", "¿?", "bien", "mal1", "mal2", "porque"};
         java.util.Set<Integer> posiciones = new HashSet<>();
         for (int semilla = 0; semilla < 30; semilla++) {
             List<String> r = Lecciones.respuestas(leccion, new Random(semilla));
@@ -35,5 +35,17 @@ public class LeccionesTest {
             posiciones.add(r.indexOf("bien"));
         }
         assertEquals(3, posiciones.size()); // la correcta no está siempre en el mismo sitio
+    }
+
+    @Test
+    public void lasPosicionesSalenDelFinalSeaCualSeaElNumeroDePasos() {
+        String[] corta = {"palabra", "qué es", "p1", "¿?", "bien", "mal1", "mal2", "porque"};
+        assertEquals(1, Lecciones.pasos(corta));
+        assertEquals("¿?", corta[Lecciones.pregunta(corta)]);
+        assertEquals("bien", corta[Lecciones.correcta(corta)]);
+        assertEquals("porque", corta[Lecciones.explicacion(corta)]);
+        String[] larga = {"palabra", "qué es", "p1", "p2", "p3", "p4", "p5", "¿?", "bien", "mal1", "mal2", "porque"};
+        assertEquals(5, Lecciones.pasos(larga));
+        assertEquals("bien", larga[Lecciones.correcta(larga)]);
     }
 }

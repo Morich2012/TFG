@@ -67,13 +67,12 @@ public class TareasActivity extends Pantalla {
         vista.tareas.setLayoutManager(new LinearLayoutManager(this));
         vista.tareas.setAdapter(tareas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.nueva.setOnClickListener(v -> pedirTarea(modelo.estado().getValue(), null, null));
+        vista.nueva.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         vista.vistas.addOnButtonCheckedListener((g, id, marcado) -> {
             if (marcado) {
                 pintarVista();
             }
         });
-        vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         vista.irServicios.setOnClickListener(v -> startActivity(new Intent(this, ServiciosActivity.class)));
         vista.irPrestamos.setOnClickListener(v -> startActivity(new Intent(this, PrestamosActivity.class)));
         vista.irBote.setOnClickListener(v -> startActivity(new Intent(this, BoteActivity.class)));
@@ -84,6 +83,7 @@ public class TareasActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             Animar.revelar(vista.contenido, e.cargado || e.error != null);
             tareas.submitList(tarjetas(e));
             pintarHoy(e);
@@ -91,7 +91,6 @@ public class TareasActivity extends Pantalla {
             boolean listo = e.cargado && e.error == null;
             boolean hayHijos = !e.hijos.isEmpty();
             vista.nueva.setEnabled(hayHijos);
-            vista.desdePlantilla.setEnabled(hayHijos);
             vista.sinHijos.setVisibility(listo && !hayHijos ? View.VISIBLE : View.GONE);
             vista.sinTareas.setVisibility(listo && hayHijos && e.tareas.isEmpty() ? View.VISIBLE : View.GONE);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
@@ -229,19 +228,33 @@ public class TareasActivity extends Pantalla {
         return getString(R.string.tarea_unica);
     }
 
+    /** «Nueva tarea»: la hoja con «Haz la tuya» y las tareas ya hechas, por grupos. */
     private void elegirPlantilla(TareasViewModel.Estado e) {
-        if (e.plantillas.isEmpty()) {
-            return;
+        List<HojaNueva.Opcion> opciones = new ArrayList<>();
+        for (Dto.PlantillaTarea p : e.plantillas) {
+            IconoTarea.Icono icono = IconoTarea.de(p.titulo, false);
+            opciones.add(new HojaNueva.Opcion(nombreGrupo(p.grupo), p.titulo, "+" + p.recompensaSugerida,
+                    icono.dibujo, icono.color, icono.fondo, () -> pedirTarea(e, p, null)));
         }
-        String[] nombres = new String[e.plantillas.size()];
-        for (int i = 0; i < nombres.length; i++) {
-            Dto.PlantillaTarea p = e.plantillas.get(i);
-            nombres[i] = p.titulo + " · +" + p.recompensaSugerida;
+        HojaNueva.mostrar(this, R.string.nueva_tarea, R.string.nueva_tarea_propia, HojaNueva.agrupadas(opciones),
+                () -> pedirTarea(e, null, null));
+    }
+
+    private String nombreGrupo(String grupo) {
+        if (grupo == null) {
+            return getString(R.string.grupo_otras);
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.desde_plantilla)
-                .setItems(nombres, (d, i) -> pedirTarea(e, e.plantillas.get(i), null))
-                .show();
+        return switch (grupo) {
+            case "recoger" -> getString(R.string.grupo_recoger);
+            case "cocina" -> getString(R.string.grupo_cocina);
+            case "limpieza" -> getString(R.string.grupo_limpieza);
+            case "recados" -> getString(R.string.grupo_recados);
+            case "jardin" -> getString(R.string.grupo_jardin);
+            case "estudio" -> getString(R.string.grupo_estudio);
+            case "mascotas" -> getString(R.string.grupo_mascotas);
+            case "ropa" -> getString(R.string.grupo_ropa);
+            default -> getString(R.string.grupo_otras);
+        };
     }
 
     /** Alta de una tarea: qué, cuánto paga, cuándo se repite y para qué hijos. */
@@ -343,5 +356,14 @@ public class TareasActivity extends Pantalla {
                     plantilla == null ? null : plantilla.id));
             return true;
         });
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_ta_vistas, R.id.vistas),
+                new Guia.Paso(R.string.guia_ta_nueva, R.id.nueva),
+                new Guia.Paso(R.string.guia_ta_lista, R.id.tareas, R.id.sin_tareas),
+                new Guia.Paso(R.string.guia_ta_mas, R.id.ir_servicios)};
     }
 }

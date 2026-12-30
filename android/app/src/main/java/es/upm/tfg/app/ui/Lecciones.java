@@ -14,18 +14,39 @@ import java.util.Random;
 import es.upm.tfg.app.R;
 
 /**
- * Lecciones de la ardilla: al desbloquearse una mecánica, antes de usarla, la ardilla explica en tres
- * pasos qué es y hace una pregunta para comprobar que se ha entendido. El contenido está en
+ * Lecciones de la ardilla: al desbloquearse una mecánica, antes de usarla, la ardilla presenta la
+ * palabra nueva con su definición, la explica en unos pasos, pone el vídeo del tema (si hay uno) y
+ * hace una pregunta para comprobar que se ha entendido. El contenido está en
  * {@code res/values/lecciones.xml} (no necesita el servidor). Cada lección sale una vez por miembro y
  * móvil; después se puede repasar desde Aprende.
  */
 final class Lecciones {
 
-    /** Posiciones dentro de cada {@code string-array}. */
-    static final int PASOS = 3;
-    static final int PREGUNTA = 3;
-    static final int CORRECTA = 4;
-    static final int EXPLICACION = 7;
+    /**
+     * Posiciones dentro de cada {@code string-array}: la palabra, su definición, los pasos y, al final,
+     * la pregunta, la correcta, dos incorrectas y la explicación.
+     */
+    static final int PALABRA = 0;
+    static final int DEFINICION = 1;
+    static final int PRIMER_PASO = 2;
+    /** Lo que va detrás de los pasos: pregunta, tres respuestas y explicación. */
+    private static final int COLA = 5;
+
+    static int pasos(String[] leccion) {
+        return leccion.length - PRIMER_PASO - COLA;
+    }
+
+    static int pregunta(String[] leccion) {
+        return leccion.length - COLA;
+    }
+
+    static int correcta(String[] leccion) {
+        return leccion.length - COLA + 1;
+    }
+
+    static int explicacion(String[] leccion) {
+        return leccion.length - 1;
+    }
 
     private static final String PREFERENCIAS = "lecciones";
 
@@ -62,9 +83,10 @@ final class Lecciones {
         return TEXTOS.containsKey(codigo);
     }
 
-    /** Las tres respuestas en un orden al azar; la correcta es la que está en {@link #CORRECTA}. */
+    /** Las tres respuestas en un orden al azar; la correcta es la que está en {@link #correcta}. */
     static List<String> respuestas(String[] leccion, Random azar) {
-        List<String> r = new ArrayList<>(Arrays.asList(leccion[CORRECTA], leccion[CORRECTA + 1], leccion[CORRECTA + 2]));
+        int c = correcta(leccion);
+        List<String> r = new ArrayList<>(Arrays.asList(leccion[c], leccion[c + 1], leccion[c + 2]));
         Collections.shuffle(r, azar);
         return r;
     }

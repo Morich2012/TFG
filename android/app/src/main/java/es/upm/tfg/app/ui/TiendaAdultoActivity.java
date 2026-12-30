@@ -68,8 +68,7 @@ public class TiendaAdultoActivity extends Pantalla {
         vista.recompensas.setLayoutManager(new GridLayoutManager(this, 2));
         vista.recompensas.setAdapter(recompensas);
         vista.refrescar.setOnRefreshListener(modelo::cargar);
-        vista.nueva.setOnClickListener(v -> pedirRecompensa(modelo.estado().getValue(), null, null));
-        vista.desdePlantilla.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
+        vista.nueva.setOnClickListener(v -> elegirPlantilla(modelo.estado().getValue()));
         regla(vista.reglaInteres, R.drawable.ic_nav_huchas, R.color.area_pg, R.color.area_pg_claro, R.string.interes_huchas,
                 v -> pedirInteres(modelo.estado().getValue().interes));
         regla(vista.reglaBloqueo, R.drawable.ic_candado, R.color.primario, R.color.primario_claro,
@@ -85,6 +84,7 @@ public class TiendaAdultoActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             Animar.revelar(vista.contenido, e.cargado || e.error != null);
             boolean interes = e.interes != null && Boolean.TRUE.equals(e.interes.activa);
             valorRegla(vista.reglaInteres, interes ? getString(R.string.regla_interes, Finanzas.tipo(e.interes.tipoPb),
@@ -209,19 +209,22 @@ public class TiendaAdultoActivity extends Pantalla {
                 .show();
     }
 
+    /** El precio de una plantilla en bellotas; las de euros, con el cambio de esta familia. */
+    private static long precioSugerido(TiendaAdultoViewModel.Estado e, Dto.PlantillaRecompensa p) {
+        return p.precioEuros != null ? Math.round(p.precioEuros * e.monedasPorEuro) : p.precioSugerido;
+    }
+
+    /** «Nuevo premio»: la hoja con «Crea el tuyo» y los premios ya hechos, por tipo. */
     private void elegirPlantilla(TiendaAdultoViewModel.Estado e) {
-        if (e.plantillas.isEmpty()) {
-            return;
+        List<HojaNueva.Opcion> opciones = new ArrayList<>();
+        for (Dto.PlantillaRecompensa p : e.plantillas) {
+            String grupo = getString("DINERO_REAL".equals(p.tipo) ? R.string.grupo_dinero
+                    : "ACTIVIDAD".equals(p.tipo) ? R.string.grupo_planes : R.string.grupo_regalos);
+            opciones.add(new HojaNueva.Opcion(grupo, p.nombre, Textos.monedas(this, precioSugerido(e, p)),
+                    Iconos.dibujo(p.icono, p.tipo), 0, 0, () -> pedirRecompensa(e, p, null)));
         }
-        String[] nombres = new String[e.plantillas.size()];
-        for (int i = 0; i < nombres.length; i++) {
-            Dto.PlantillaRecompensa p = e.plantillas.get(i);
-            nombres[i] = p.nombre + " · " + Textos.monedas(this, p.precioSugerido);
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.desde_plantilla)
-                .setItems(nombres, (d, i) -> pedirRecompensa(e, e.plantillas.get(i), null))
-                .show();
+        HojaNueva.mostrar(this, R.string.nuevo_premio, R.string.nuevo_premio_propio, HojaNueva.agrupadas(opciones),
+                () -> pedirRecompensa(e, null, null));
     }
 
     /** Alta de una recompensa; si viene de una plantilla, con sus datos ya puestos. */
@@ -264,8 +267,7 @@ public class TiendaAdultoActivity extends Pantalla {
         if (plantilla != null) {
             d.nombre.setText(plantilla.nombre);
             // Las de dinero real traen su importe en euros: en monedas depende del cambio de la familia.
-            long precio = plantilla.precioEuros != null
-                    ? Math.round(plantilla.precioEuros * e.monedasPorEuro) : plantilla.precioSugerido;
+            long precio = precioSugerido(e, plantilla);
             d.precio.setText(String.valueOf(precio));
             d.tipo.check("DINERO_REAL".equals(plantilla.tipo) ? R.id.tipo_dinero
                     : "ACTIVIDAD".equals(plantilla.tipo) ? R.id.tipo_actividad : R.id.tipo_regalo);
@@ -490,5 +492,17 @@ public class TiendaAdultoActivity extends Pantalla {
                     d.activa.isChecked()));
             return true;
         });
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_tt_entregar, R.id.por_entregar, R.id.titulo_por_entregar),
+                new Guia.Paso(R.string.guia_tt_pagos, R.id.pagos, R.id.titulo_debes),
+                new Guia.Paso(R.string.guia_tt_nueva, R.id.nueva),
+                new Guia.Paso(R.string.guia_tt_recompensas, R.id.recompensas, R.id.sin_recompensas),
+                new Guia.Paso(R.string.guia_tt_interes, R.id.regla_interes),
+                new Guia.Paso(R.string.guia_tt_bloqueo, R.id.regla_bloqueo),
+                new Guia.Paso(R.string.guia_tt_inflacion, R.id.regla_inflacion)};
     }
 }

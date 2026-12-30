@@ -1,101 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lecciones de la ardilla al desbloquear cada mecánica: tres pasos, una pregunta, la respuesta
-     correcta, dos incorrectas y la explicación (en este orden; Lecciones.java lo lee así). -->
+<!-- Lecciones de la ardilla al desbloquear cada mecánica, en este orden (Lecciones.java lo lee así):
+     la palabra nueva, su definición, los pasos de la explicación (los que haga falta), la pregunta,
+     la respuesta correcta, dos incorrectas y la explicación de la correcta. -->
 <resources>
     <string-array name="leccion_tareas">
-        <item>¡Hola! Te cuento un secreto: el dinero no sale de la nada. Los mayores lo ganan trabajando.</item>
-        <item>Aquí pasa igual: cada tarea tiene un premio en monedas. Cuando un adulto la aprueba, las monedas llegan a tu monedero.</item>
-        <item>Las tareas más largas o difíciles suelen pagar más. Mira cuánto da cada una antes de elegir.</item>
-        <item>Has hecho la cama. ¿Cuándo llegan las monedas?</item>
-        <item>Cuando un adulto la aprueba</item>
+        <item>trabajo</item>
+        <item>Es el esfuerzo que haces para conseguir algo a cambio. Los mayores trabajan y, a cambio, cobran un sueldo con el que pagan la casa, la comida o las vacaciones.</item>
+        <item>¡Hola! Te cuento un secreto: el dinero no sale de la nada. Alguien tiene que trabajar para ganarlo.</item>
+        <item>En esta app pasa lo mismo: cada tarea de casa tiene un premio en bellotas. Tú la haces, pulsas «¡Hecha!» y un adulto la revisa.</item>
+        <item>Si está bien hecha, te paga y las bellotas llegan a tu monedero. Si falta algo, te la devuelve y te dice qué mejorar, como haría un jefe.</item>
+        <item>Las tareas más largas o difíciles suelen pagar más. Fíjate en cuánto da cada una: así aprendes que tu tiempo y tu esfuerzo tienen valor.</item>
+        <item>Has hecho la cama y has pulsado «¡Hecha!». ¿Cuándo llegan las bellotas?</item>
+        <item>Cuando un adulto la revisa y la aprueba</item>
         <item>Nada más pulsar el botón</item>
         <item>Al final del año</item>
-        <item>Un adulto comprueba que está hecha y entonces te paga, igual que en un trabajo de verdad.</item>
+        <item>Primero se comprueba que el trabajo está bien hecho y luego se cobra, igual que en un trabajo de verdad.</item>
     </string-array>
     <string-array name="leccion_paga">
-        <item>¡Ahora tienes paga! Son unas monedas que llegan solas cada semana, siempre el mismo día.</item>
-        <item>Como llega siempre igual, puedes planear: sabes cuánto tendrás antes de que llegue.</item>
-        <item>Truco de ardilla: cuando llegue, guarda primero un poco en una hucha y gasta después lo demás.</item>
-        <item>Te dan 10 monedas cada lunes. ¿Cuántas tendrás en 3 semanas si no gastas nada?</item>
-        <item>30 monedas</item>
-        <item>10 monedas</item>
-        <item>13 monedas</item>
-        <item>10 + 10 + 10 = 30. Lo que llega cada semana se va sumando.</item>
+        <item>paga</item>
+        <item>Es una cantidad fija que recibes cada cierto tiempo, por ejemplo cada semana, siempre el mismo día y sin tener que pedirla.</item>
+        <item>¡Ahora tienes paga! Son unas bellotas que llegan solas cada semana, siempre el mismo día.</item>
+        <item>Como sabes cuánto llega y cuándo, puedes hacer planes: es como el sueldo de los mayores, que llega cada mes.</item>
+        <item>Truco de ardilla: cuando llegue, guarda primero un poco en una hucha y gasta después lo demás. A eso se le llama «págate a ti primero».</item>
+        <item>Si te la gastas toda el primer día, tendrás que esperar a la semana siguiente sin nada. Repartirla te deja tener bellotas toda la semana.</item>
+        <item>Te dan 10 bellotas cada lunes. ¿Cuántas tendrás en 3 semanas si no gastas nada?</item>
+        <item>30 bellotas</item>
+        <item>10 bellotas</item>
+        <item>13 bellotas</item>
+        <item>10 + 10 + 10 = 30. Lo que llega cada semana se va sumando si no lo gastas.</item>
     </string-array>
     <string-array name="leccion_monedero">
-        <item>Este es tu monedero: aquí están las monedas que puedes gastar ahora mismo.</item>
-        <item>Cada vez que entra o sale una moneda, se apunta en el historial. Así nunca te preguntarás adónde se fue tu dinero.</item>
-        <item>Míralo de vez en cuando: ver en qué gastas te ayuda a decidir mejor.</item>
-        <item>¿Para qué sirve el historial?</item>
-        <item>Para saber lo que he ganado y en qué he gastado</item>
-        <item>Para ganar más monedas</item>
+        <item>monedero</item>
+        <item>Es donde están las bellotas que puedes gastar ahora mismo. Cada vez que entra o sale una bellota, queda apuntado.</item>
+        <item>Este es tu monedero: aquí están las bellotas que tienes para gastar.</item>
+        <item>Cada vez que ganas o gastas, se apunta en el historial: quién, cuánto y por qué. Es como el extracto del banco de los mayores.</item>
+        <item>Así nunca te preguntarás «¿adónde se fue mi dinero?»: lo puedes mirar cuando quieras.</item>
+        <item>Míralo de vez en cuando. Ver en qué gastas te ayuda a decidir mejor la próxima vez.</item>
+        <item>¿Para qué sirve el historial del monedero?</item>
+        <item>Para saber lo que he ganado y en qué lo he gastado</item>
+        <item>Para ganar más bellotas</item>
         <item>Solo es decoración</item>
-        <item>El historial es como un diario de tus monedas: te enseña de dónde vienen y adónde van.</item>
+        <item>El historial es como un diario de tus bellotas: te enseña de dónde vienen y adónde van.</item>
     </string-array>
     <string-array name="leccion_tienda">
-        <item>¡Se abre la tienda! Aquí cambias tus monedas por premios que ha puesto tu familia.</item>
-        <item>Pero ojo: las monedas que gastas en una cosa ya no las tienes para otra. Eso se llama coste de oportunidad.</item>
-        <item>Antes de comprar, pregúntate: «¿Qué otra cosa podría hacer con estas monedas?».</item>
-        <item>Tienes 20 monedas. Un helado cuesta 20 y un cómic, también 20. Si compras el helado…</item>
+        <item>coste de oportunidad</item>
+        <item>Es lo que dejas de tener al elegir otra cosa. Si gastas tus bellotas en un helado, el coste de oportunidad es el cómic que ya no puedes comprar.</item>
+        <item>¡Se abre la tienda! Aquí cambias tus bellotas por premios que ha puesto tu familia.</item>
+        <item>Pero ojo: las bellotas que gastas en una cosa ya no las tienes para otra. Eso se llama coste de oportunidad.</item>
+        <item>Antes de comprar te enseño cuántas bellotas te quedarían y cuánto tardarías en volver a tenerlas haciendo tareas.</item>
+        <item>Pregúntate siempre: «¿Qué otra cosa podría hacer con estas bellotas? ¿La quiero más que esto?».</item>
+        <item>Tienes 20 bellotas. Un helado cuesta 20 y un cómic, también 20. Si compras el helado…</item>
         <item>Ya no me llega para el cómic</item>
         <item>Puedo comprar los dos</item>
         <item>El cómic pasa a ser gratis</item>
         <item>Elegir una cosa es renunciar a la otra. Lo que dejas es el coste de oportunidad.</item>
     </string-array>
     <string-array name="leccion_hucha_meta">
-        <item>Ya puedes crear huchas. Una hucha guarda monedas para algo que quieres y que cuesta más de lo que tienes.</item>
-        <item>Ponle un nombre y una meta, por ejemplo «Balón, 60 monedas». Así ves cuánto te falta.</item>
-        <item>Mete un poco cada semana y verás cómo se llena el tarro. ¡Cuando llegue a la meta, lo celebramos!</item>
-        <item>Quieres un balón de 60 monedas y guardas 10 cada semana. ¿Cuántas semanas tardas?</item>
+        <item>ahorrar</item>
+        <item>Es guardar una parte de lo que tienes, en vez de gastarlo ya, para poder usarlo más adelante en algo que te importa más.</item>
+        <item>Ya puedes crear huchas. Una hucha guarda bellotas para algo que quieres y que cuesta más de lo que tienes ahora.</item>
+        <item>Ponle un nombre y una meta, por ejemplo «Balón, 60 bellotas». La barra te dice cuánto llevas y cuánto te falta.</item>
+        <item>Mete un poco cada semana. Al principio parece poco, pero cada bellota cuenta y el tarro se va llenando.</item>
+        <item>Cuando llegues a la meta, ¡lo celebramos! Y sabrás que lo has conseguido tú, con paciencia.</item>
+        <item>Quieres un balón de 60 bellotas y guardas 10 cada semana. ¿Cuántas semanas tardas?</item>
         <item>6 semanas</item>
         <item>10 semanas</item>
         <item>1 semana</item>
         <item>60 entre 10 son 6. Saber cuánto guardas cada semana te dice cuándo lo tendrás.</item>
     </string-array>
     <string-array name="leccion_hucha_solidaria">
+        <item>donación</item>
+        <item>Es dar algo tuyo para ayudar a otras personas o a una buena causa, sin pedir nada a cambio.</item>
         <item>Hay huchas que no son para ti: las huchas solidarias sirven para ayudar a otros.</item>
-        <item>Eliges una causa, por ejemplo un refugio de animales, y vas guardando monedas para donarlas.</item>
-        <item>Cuando dones, tus padres pueden poner otro tanto. ¡Tu ayuda vale el doble!</item>
+        <item>Eliges una causa, por ejemplo un refugio de animales o un comedor social, y vas guardando bellotas para ella.</item>
+        <item>Cuando dones, tus padres lo convierten en dinero de verdad para esa causa, y si quieren pueden poner otro tanto. ¡Tu ayuda puede valer el doble!</item>
+        <item>El dinero no solo sirve para comprar cosas: también sirve para cuidar de los demás.</item>
         <item>¿Qué es donar?</item>
         <item>Dar algo para ayudar, sin pedir nada a cambio</item>
         <item>Prestar algo para que te lo devuelvan</item>
-        <item>Cambiar monedas por un premio</item>
+        <item>Cambiar bellotas por un premio</item>
         <item>Donar es regalar para ayudar: no esperas que te lo devuelvan.</item>
     </string-array>
     <string-array name="leccion_interes_simple">
-        <item>¡Tu dinero puede crecer solo! Si dejas monedas en una hucha, cada semana recibes un premio: el interés.</item>
-        <item>El interés es un trocito de lo que tienes guardado. Cuanto más guardes, más grande es el trocito.</item>
-        <item>Si sacas las monedas, el premio se hace más pequeño. ¡La paciencia paga!</item>
-        <item>Tienes 100 monedas y el interés es del 2&#160;% cada semana. ¿Cuánto ganas en una semana?</item>
-        <item>2 monedas</item>
-        <item>100 monedas</item>
-        <item>20 monedas</item>
-        <item>El 2&#160;% de 100 es 2: por cada 100 monedas guardadas, te dan 2 de premio.</item>
+        <item>interés</item>
+        <item>Es un premio que te dan por dejar tu dinero guardado durante un tiempo. Se calcula como un porcentaje de lo que tienes guardado.</item>
+        <item>¡Tu dinero puede crecer solo! Si dejas bellotas en una hucha, cada semana recibes un premio: el interés.</item>
+        <item>El interés es un trocito de lo que tienes guardado. Si es del 2&#160;%, por cada 100 bellotas te dan 2.</item>
+        <item>Se calcula con lo mínimo que hayas tenido en la semana: si sacas bellotas, el premio se hace más pequeño.</item>
+        <item>Los bancos hacen lo mismo con los ahorros de los mayores. ¡La paciencia paga!</item>
+        <item>Tienes 100 bellotas y el interés es del 2&#160;% cada semana. ¿Cuánto ganas en una semana?</item>
+        <item>2 bellotas</item>
+        <item>100 bellotas</item>
+        <item>20 bellotas</item>
+        <item>El 2&#160;% de 100 es 2: por cada 100 bellotas guardadas, te dan 2 de premio.</item>
     </string-array>
     <string-array name="leccion_hucha_bloqueada">
-        <item>Ahora puedes bloquear una hucha: las monedas se quedan guardadas hasta una fecha y no se pueden sacar.</item>
-        <item>¿Y para qué? Porque si esperas, ganas un premio extra por tu paciencia.</item>
-        <item>Esperar un poco para conseguir algo mejor se llama «esperar el premio». ¡Es un superpoder!</item>
+        <item>hucha bloqueada</item>
+        <item>Es una hucha que cierras hasta una fecha: hasta entonces no puedes sacar las bellotas, y a cambio ganas un premio extra.</item>
+        <item>Ahora puedes bloquear una hucha: las bellotas se quedan guardadas hasta la fecha que elijas.</item>
+        <item>¿Y para qué? Porque si esperas, ganas un premio extra por tu paciencia. Los bancos lo llaman «depósito a plazo».</item>
+        <item>Unos científicos hicieron una prueba famosa: a unos niños les daban una golosina ya o dos si esperaban un rato. Saber esperar ayuda mucho en la vida.</item>
+        <item>Piénsalo bien antes de bloquear: si de repente necesitas esas bellotas, no podrás sacarlas hasta la fecha.</item>
         <item>Si bloqueas una hucha hasta el mes que viene…</item>
-        <item>No puedo sacar las monedas hasta entonces, pero gano un premio</item>
+        <item>No puedo sacar las bellotas hasta entonces, pero gano un premio</item>
         <item>Puedo sacarlas cuando quiera</item>
-        <item>Pierdo las monedas</item>
-        <item>Las monedas siguen siendo tuyas, solo esperan. Y por esperar, ganas más.</item>
+        <item>Pierdo las bellotas</item>
+        <item>Las bellotas siguen siendo tuyas, solo esperan. Y por esperar, ganas más.</item>
     </string-array>
     <string-array name="leccion_presupuesto">
+        <item>presupuesto</item>
+        <item>Es un plan de cuánto vas a gastar, y en qué, antes de gastarlo.</item>
         <item>Ahora puedes hacer un presupuesto: decides cuánto vas a gastar cada semana antes de gastarlo.</item>
-        <item>Puedes repartirlo en sobres: tanto para chuches, tanto para juegos…</item>
-        <item>Si la app te avisa de que te pasas, para y piensa. Acabar la semana dentro del plan es todo un logro.</item>
-        <item>Tu sobre de chuches tiene 10 monedas para la semana y ya has gastado 8. ¿Cuánto te queda?</item>
-        <item>2 monedas</item>
-        <item>10 monedas</item>
-        <item>18 monedas</item>
+        <item>Puedes repartirlo en sobres: tanto para chuches, tanto para juegos… Cada sobre es un límite.</item>
+        <item>Si la app te avisa de que te vas a pasar, para y piensa: ¿de verdad lo necesito ahora?</item>
+        <item>Las familias y los países también hacen presupuestos. Acabar la semana dentro del plan es todo un logro y te da experiencia.</item>
+        <item>Tu sobre de chuches tiene 10 bellotas para la semana y ya has gastado 8. ¿Cuánto te queda?</item>
+        <item>2 bellotas</item>
+        <item>10 bellotas</item>
+        <item>18 bellotas</item>
         <item>10 − 8 = 2. El presupuesto te dice lo que aún puedes gastar sin pasarte.</item>
     </string-array>
     <string-array name="leccion_lista_deseos">
+        <item>compra impulsiva</item>
+        <item>Es comprar algo de repente, sin pensarlo, solo porque te apetece en ese instante. Muchas veces luego te arrepientes.</item>
         <item>¿Alguna vez has querido algo muchísimo… y al día siguiente ya no tanto? Eso es una compra impulsiva.</item>
         <item>Con la lista de deseos, en vez de comprarlo ya, puedes darle a «Pensármelo». Lo guardas y esperas un día.</item>
-        <item>Si mañana lo sigues queriendo, ¡adelante! Si no, te has ahorrado las monedas.</item>
+        <item>Las tiendas y los anuncios usan trucos para que compres rápido: «¡Solo hoy!», «¡Últimas unidades!». Esperar te protege.</item>
+        <item>Si mañana lo sigues queriendo, ¡adelante! Si no, te has ahorrado las bellotas.</item>
         <item>Ves un juguete y lo quieres YA. ¿Qué hace una ardilla lista?</item>
         <item>Lo pone en la lista de deseos y se lo piensa</item>
         <item>Lo compra sin pensar</item>
@@ -103,19 +134,25 @@
         <item>Esperar un poco te ayuda a saber si de verdad lo quieres.</item>
     </string-array>
     <string-array name="leccion_comparar_precios">
+        <item>precio por unidad</item>
+        <item>Es lo que cuesta cada cosa suelta dentro de un paquete. Se calcula dividiendo el precio entre el número de unidades.</item>
         <item>A veces la misma cosa se vende de dos formas: suelta o en un paquete con varias.</item>
         <item>Para saber cuál sale más barata, divide el precio entre las unidades: eso es el precio por unidad.</item>
-        <item>En la tienda hay un reto cada día: ¡adivina cuál sale mejor y gana monedas!</item>
-        <item>Un pack de 3 pegatinas cuesta 9 monedas y una suelta cuesta 4. ¿Qué sale más barato por pegatina?</item>
-        <item>El pack: 3 monedas cada una</item>
+        <item>En el súper viene en la etiqueta pequeña, por ejemplo «precio por kilo». Los mayores lo miran para no pagar de más.</item>
+        <item>Pero ojo: el paquete grande solo compensa si de verdad vas a usarlo todo. En la tienda hay un reto cada día: ¡adivina cuál sale mejor!</item>
+        <item>Un pack de 3 pegatinas cuesta 9 bellotas y una suelta cuesta 4. ¿Qué sale más barato por pegatina?</item>
+        <item>El pack: 3 bellotas cada una</item>
         <item>La suelta</item>
         <item>Cuestan lo mismo</item>
-        <item>9 entre 3 son 3 monedas por pegatina, menos que las 4 de la suelta. Eso sí: solo compensa si quieres las tres.</item>
+        <item>9 entre 3 son 3 bellotas por pegatina, menos que las 4 de la suelta. Eso sí: solo compensa si quieres las tres.</item>
     </string-array>
     <string-array name="leccion_oferta_demanda">
+        <item>oferta y demanda</item>
+        <item>La oferta es cuánto hay de algo para vender y la demanda, cuánta gente lo quiere. Entre las dos deciden si el precio sube o baja.</item>
         <item>¿Te has fijado en que lo que se está acabando a veces cuesta más? Es por la escasez.</item>
-        <item>Cuando quedan pocas unidades y mucha gente las quiere, el precio sube. Cuando sobran, baja.</item>
-        <item>En la tienda verás «¡Solo quedan 2!». Piensa si te merece la pena pagar más o esperar.</item>
+        <item>Cuando quedan pocas unidades y mucha gente las quiere, el precio sube. Cuando sobran y nadie las quiere, baja.</item>
+        <item>Por eso la ropa de invierno está de rebajas en primavera, y los billetes de avión son más caros en vacaciones.</item>
+        <item>En la tienda verás «¡Solo quedan 2!». Piensa si te merece la pena pagar más ahora o esperar.</item>
         <item>Quedan solo 2 helados y todos los quieren. ¿Qué suele pasar con el precio?</item>
         <item>Sube</item>
         <item>Baja</item>
@@ -123,83 +160,107 @@
         <item>Si hay poco de algo y muchos lo quieren, la gente paga más por conseguirlo, así que el precio sube.</item>
     </string-array>
     <string-array name="leccion_transferencias">
-        <item>Ahora puedes enviar monedas a tus hermanos, por ejemplo para pagar un regalo a medias.</item>
+        <item>transferencia</item>
+        <item>Es enviar dinero de una cuenta a otra sin tocar monedas ni billetes, como hacen los mayores desde el banco o el móvil.</item>
+        <item>Ahora puedes enviar bellotas a tus hermanos, por ejemplo para pagar un regalo a medias.</item>
         <item>Antes de enviar, comprueba a quién y cuánto: una vez enviado, no se puede deshacer.</item>
-        <item>Escribe para qué es. Así los dos sabréis por qué se movieron esas monedas.</item>
-        <item>¿Qué tienes que mirar antes de enviar monedas?</item>
+        <item>Escribe para qué es. Así los dos sabréis por qué se movieron esas bellotas, como el concepto de una transferencia del banco.</item>
+        <item>Nunca envíes dinero porque te lo pida alguien que no conoces: eso también vale para cuando seas mayor.</item>
+        <item>¿Qué tienes que mirar antes de enviar bellotas?</item>
         <item>A quién se las mando y cuántas</item>
         <item>Nada, siempre se puede deshacer</item>
         <item>El color del botón</item>
         <item>Un buen pago empieza revisando a quién y cuánto.</item>
     </string-array>
     <string-array name="leccion_interes_compuesto">
+        <item>interés compuesto</item>
+        <item>Es cuando el interés que ganas se queda guardado y, la vez siguiente, también gana interés. Es el premio del premio.</item>
         <item>¡Nivel experto! Con el interés compuesto, el premio de cada semana se queda en la hucha…</item>
-        <item>…y a la semana siguiente también gana premio. ¡Es el premio del premio! Crece como una bola de nieve rodando.</item>
-        <item>Al principio crece despacito, pero cada vez más rápido. Por eso conviene empezar pronto.</item>
-        <item>Tienes 100 monedas al 10&#160;%. La primera semana ganas 10. ¿Cuánto ganas la segunda?</item>
+        <item>…y a la semana siguiente también gana premio. Es como una bola de nieve que, al rodar, se hace cada vez más grande.</item>
+        <item>Al principio crece despacito, pero cada vez más rápido. Por eso conviene empezar a ahorrar pronto.</item>
+        <item>Funciona también al revés: con las deudas, los intereses se suman a lo que debes. Por eso hay que tener cuidado al pedir prestado.</item>
+        <item>Tienes 100 bellotas al 10&#160;%. La primera semana ganas 10. ¿Cuánto ganas la segunda?</item>
         <item>11, porque ya tengo 110</item>
         <item>10, siempre lo mismo</item>
         <item>Nada</item>
         <item>El 10&#160;% de 110 es 11: el premio también gana premio.</item>
     </string-array>
     <string-array name="leccion_inflacion">
+        <item>inflación</item>
+        <item>Es la subida de los precios con el paso del tiempo. Con inflación, el mismo dinero compra cada vez menos cosas.</item>
         <item>Te cuento algo curioso: con el tiempo, las cosas van costando un poquito más. Eso es la inflación.</item>
-        <item>Si los precios suben y tus monedas no, cada vez puedes comprar menos con ellas: pierdes poder de compra.</item>
+        <item>Si los precios suben y tus bellotas no, cada vez puedes comprar menos con ellas: pierdes poder de compra.</item>
+        <item>Pregunta a tus abuelos cuánto costaba un helado cuando eran pequeños: verás que muchísimo menos que ahora.</item>
         <item>Por eso conviene que tus ahorros ganen interés: así crecen y no se quedan atrás.</item>
-        <item>Un cómic costaba 10 monedas y ahora cuesta 11. Con tus 10 monedas…</item>
+        <item>Un cómic costaba 10 bellotas y ahora cuesta 11. Con tus 10 bellotas…</item>
         <item>Ya no me llega para el cómic</item>
-        <item>Me sobran monedas</item>
+        <item>Me sobran bellotas</item>
         <item>Puedo comprar dos</item>
-        <item>Tus 10 monedas siguen ahí, pero compran menos que antes. Eso es lo que hace la inflación.</item>
+        <item>Tus 10 bellotas siguen ahí, pero compran menos que antes. Eso es lo que hace la inflación.</item>
     </string-array>
     <string-array name="leccion_adelanto_paga">
-        <item>Si necesitas monedas antes de que llegue tu paga, puedes pedir un adelanto.</item>
-        <item>Pero no es gratis: se paga una pequeña comisión, y tu próxima paga llegará con menos monedas.</item>
-        <item>Pedir prestado es tener una deuda. Úsalo solo cuando de verdad valga la pena.</item>
-        <item>Pides un adelanto de 10 monedas con una comisión del 10&#160;%. ¿Cuántas te quitarán de la próxima paga?</item>
-        <item>11 monedas</item>
-        <item>10 monedas</item>
+        <item>adelanto</item>
+        <item>Es recibir antes de tiempo un dinero que te tocaba más tarde. Normalmente cuesta algo: una comisión.</item>
+        <item>Si necesitas bellotas antes de que llegue tu paga, puedes pedir un adelanto.</item>
+        <item>Pero no es gratis: se paga una pequeña comisión, y tu próxima paga llegará con menos bellotas.</item>
+        <item>Pedir un adelanto es tener una deuda: le debes ese dinero a tu yo del futuro.</item>
+        <item>Úsalo solo cuando de verdad valga la pena. Muchas veces, esperar a la paga es la mejor opción.</item>
+        <item>Pides un adelanto de 10 bellotas con una comisión del 10&#160;%. ¿Cuántas te quitarán de la próxima paga?</item>
+        <item>11 bellotas</item>
+        <item>10 bellotas</item>
         <item>Ninguna</item>
-        <item>Devuelves las 10 y 1 más de comisión: 11. Tener las monedas antes cuesta un poco más.</item>
+        <item>Devuelves las 10 y 1 más de comisión: 11. Tener las bellotas antes cuesta un poco más.</item>
     </string-array>
     <string-array name="leccion_prestamos">
-        <item>Entre hermanos también os podéis prestar monedas. Uno presta, y el otro las debe hasta devolverlas.</item>
-        <item>Antes os ponéis de acuerdo: cuánto, para cuándo y si hay intereses. Después, un adulto lo aprueba.</item>
+        <item>préstamo</item>
+        <item>Es dinero que alguien te deja con la promesa de devolverlo en un plazo, a veces con intereses.</item>
+        <item>Entre hermanos también os podéis prestar bellotas. Uno presta, y el otro las debe hasta devolverlas.</item>
+        <item>Antes os ponéis de acuerdo: cuánto, para cuándo y cuántos intereses. Después, un adulto lo aprueba.</item>
+        <item>Quien presta se arriesga: puede que no se lo devuelvan. Por eso los intereses son el premio por arriesgarse.</item>
         <item>Si devuelves a tiempo, te volverán a confiar. ¡Eso es tener buen crédito!</item>
-        <item>Tu hermano te presta 10 monedas con 1 de interés. ¿Cuánto le devuelves?</item>
-        <item>11 monedas</item>
-        <item>10 monedas</item>
-        <item>9 monedas</item>
+        <item>Tu hermano te presta 10 bellotas con 1 de interés. ¿Cuánto le devuelves?</item>
+        <item>11 bellotas</item>
+        <item>10 bellotas</item>
+        <item>9 bellotas</item>
         <item>Devuelves lo que te prestó más el interés que acordasteis: 10 + 1 = 11.</item>
     </string-array>
     <string-array name="leccion_estado_familiar">
+        <item>impuesto</item>
+        <item>Es una parte de lo que ganas que se paga para cosas de todos, como colegios, hospitales, carreteras o parques.</item>
         <item>En casa hay cosas que son de todos, como una cena especial o una excursión: son bienes comunes.</item>
-        <item>Para pagarlas, cada vez que ganas monedas una pequeña parte va al bote común. Es un impuesto.</item>
-        <item>Cuando el bote llega a su meta, ¡lo disfrutáis todos juntos! Los países funcionan igual.</item>
-        <item>Ganas 10 monedas y el impuesto es del 10&#160;%. ¿Cuántas van al bote común?</item>
-        <item>1 moneda</item>
-        <item>10 monedas</item>
+        <item>Para pagarlas, cada vez que ganas bellotas una pequeña parte va al bote común. Eso es un impuesto.</item>
+        <item>Los países funcionan igual: con los impuestos de todos se pagan los colegios, los médicos o las carreteras.</item>
+        <item>Cuando el bote llega a su meta, ¡lo disfrutáis todos juntos!</item>
+        <item>Ganas 10 bellotas y el impuesto es del 10&#160;%. ¿Cuántas van al bote común?</item>
+        <item>1 bellota</item>
+        <item>10 bellotas</item>
         <item>Ninguna</item>
         <item>El 10&#160;% de 10 es 1. Con un poquito de cada uno se paga algo para todos.</item>
     </string-array>
     <string-array name="leccion_servicios">
+        <item>emprender</item>
+        <item>Es poner en marcha una idea propia que sirve a otros, por ejemplo un servicio, y cobrar por ella.</item>
         <item>¿Sabes hacer algo que les sirva a otros? ¡Puedes ofrecerlo como servicio y cobrar por él!</item>
-        <item>Por ejemplo: «Lavo el coche por 15 monedas». Tú pones el precio y tu familia decide si lo contrata.</item>
-        <item>Si pides demasiado, nadie lo contrata; si pides muy poco, no te compensa. Encontrar el punto justo es emprender.</item>
-        <item>Ofreces lavar el coche por 100 monedas y nadie lo contrata. ¿Qué puedes hacer?</item>
+        <item>Por ejemplo: «Lavo el coche por 15 bellotas». Tú pones el precio y tu familia decide si lo contrata.</item>
+        <item>Si pides demasiado, nadie lo contrata; si pides muy poco, no te compensa el esfuerzo. Hay que encontrar el punto justo.</item>
+        <item>Escucha lo que te dicen tus clientes y mejora tu servicio. Así empiezan muchas empresas.</item>
+        <item>Ofreces lavar el coche por 100 bellotas y nadie lo contrata. ¿Qué puedes hacer?</item>
         <item>Bajar el precio o mejorar lo que ofrezco</item>
         <item>Enfadarme</item>
         <item>Subirlo a 200</item>
         <item>Quien emprende escucha a sus clientes y ajusta el precio o el servicio.</item>
     </string-array>
     <string-array name="leccion_suscripciones">
+        <item>suscripción</item>
+        <item>Es algo que pagas una y otra vez, cada semana o cada mes, sin tener que acordarte, como una plataforma de series.</item>
         <item>Una suscripción es algo que pagas una y otra vez, por ejemplo cada semana, sin tener que acordarte.</item>
-        <item>Parece poco cada vez, pero se va sumando: 5 monedas a la semana son unas 260 al año.</item>
-        <item>Si dejas de usarlo, ¡date de baja! Así esas monedas vuelven a ser tuyas.</item>
-        <item>Pagas 5 monedas cada semana por una suscripción. ¿Cuánto pagas en 4 semanas?</item>
-        <item>20 monedas</item>
-        <item>5 monedas</item>
-        <item>9 monedas</item>
+        <item>Parece poco cada vez, pero se va sumando: 5 bellotas a la semana son 260 al año.</item>
+        <item>A los gastos pequeños que se repiten se les llama «gastos hormiga»: uno solo no se nota, pero juntos pesan mucho.</item>
+        <item>Si dejas de usarlo, ¡date de baja! Así esas bellotas vuelven a ser tuyas.</item>
+        <item>Pagas 5 bellotas cada semana por una suscripción. ¿Cuánto pagas en 4 semanas?</item>
+        <item>20 bellotas</item>
+        <item>5 bellotas</item>
+        <item>9 bellotas</item>
         <item>5 + 5 + 5 + 5 = 20. Los gastos que se repiten se suman sin que te des cuenta.</item>
     </string-array>
 </resources>

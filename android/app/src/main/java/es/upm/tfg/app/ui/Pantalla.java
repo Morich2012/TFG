@@ -14,6 +14,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 
 import es.upm.tfg.app.R;
+import es.upm.tfg.app.datos.AlmacenTokens;
 
 /**
  * Base de todas las pantallas: pone sonido a lo que se pulsa sin tocar cada botón. Al levantar el
@@ -21,12 +22,18 @@ import es.upm.tfg.app.R;
  * una nota corta. Los botones de texto, las filas y la barra de abajo no suenan, para no cansar. Lo
  * demás (bellotas, logros, aplausos) lo pide cada pantalla en su momento con {@link Sonidos}. También
  * marca en el menú ⋮ si los sonidos están puestos.
+ *
+ * <p>Las pantallas con guía de la ardilla devuelven sus pasos en {@link #pasosGuia()} y llaman a
+ * {@link #guiaSiToca()} cuando ya se ve el contenido: sale una vez por miembro y móvil, y el menú ⋮
+ * gana la opción «Ver la guía» para repetirla.
  */
 public abstract class Pantalla extends AppCompatActivity {
 
     /** Lo que había bajo el dedo al tocar la pantalla; suena si el dedo se levanta encima. */
     private View tocado;
     private final Rect caja = new Rect();
+    /** Si ya ha empezado alguna carga (el primer estado, vacío, no cuenta para la guía). */
+    private boolean haCargado;
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -78,12 +85,75 @@ public abstract class Pantalla extends AppCompatActivity {
         return v.getGlobalVisibleRect(caja) && caja.contains(x, y);
     }
 
+    /** Los pasos de la guía de esta pantalla, o null si no tiene. */
+    protected Guia.Paso[] pasosGuia() {
+        return null;
+    }
+
+    /** La guía de la pantalla, si este miembro aún no la ha visto en este móvil. */
+    protected final void guiaSiToca() {
+        guia(false);
+    }
+
+    /**
+     * Para llamar con cada estado nuevo: al terminar la primera carga sin error, la guía si toca (un
+     * poco después, cuando las listas ya se han colocado y se pueden señalar).
+     */
+    protected final void guiaTrasCargar(boolean cargando, boolean conError) {
+        if (cargando) {
+            haCargado = true;
+        } else if (haCargado && !conError && pasosGuia() != null) {
+            getWindow().getDecorView().postDelayed(() -> {
+                if (!isFinishing()) {
+                    guiaSiToca();
+                }
+            }, 350);
+        }
+    }
+
+    private void guia(boolean otraVez) {
+        Guia.Paso[] pasos = pasosGuia();
+        AlmacenTokens.SesionGuardada s = Navegacion.app(this).almacen().sesion();
+        if (pasos == null || s == null) {
+            return;
+        }
+        String clave = getClass().getSimpleName() + "-" + s.familiaId + "-" + s.miembroId;
+        int ardilla = s.esAdulto() ? R.drawable.ardilla_1 : Ardilla.dibujo();
+        if (otraVez) {
+            Guia.mostrar(this, clave, ardilla, pasos);
+        } else {
+            Guia.mostrarSiToca(this, clave, ardilla, pasos);
+        }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        return pasosGuia() != null || super.onCreateOptionsMenu(menu);
+    }
+
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem sonidos = menu.findItem(R.id.sonidos);
         if (sonidos != null) {
             sonidos.setChecked(Sonidos.activados(this));
         }
+        if (pasosGuia() != null) {
+            MenuItem guia = menu.findItem(R.id.ver_guia);
+            if (guia == null) {
+                menu.add(Menu.NONE, R.id.ver_guia, Menu.NONE, R.string.ver_guia);
+            } else {
+                guia.setVisible(true);
+            }
+        }
         return super.onPrepareOptionsMenu(menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.ver_guia) {
+            guia(true);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

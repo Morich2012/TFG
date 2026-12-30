@@ -94,6 +94,7 @@ public class ClanActivity extends Pantalla {
                 return;
             }
             Refresco.poner(vista.refrescar, e.cargando);
+            guiaTrasCargar(e.cargando, e.error != null);
             vista.error.setVisibility(e.error == null ? View.GONE : View.VISIBLE);
             vista.error.setText(e.error == null ? null : e.error.getMessage());
             pintarMegahucha(e.megahucha);
@@ -295,5 +296,14 @@ public class ClanActivity extends Pantalla {
                     modelo.configurar(nombre, meta);
                     return true;
                 });
+    }
+
+    @Override
+    protected Guia.Paso[] pasosGuia() {
+        return new Guia.Paso[]{
+                new Guia.Paso(R.string.guia_cl_megahucha, R.id.tarro, R.id.sin_megahucha),
+                new Guia.Paso(R.string.guia_cl_muro, R.id.mensajes, R.id.sin_mensajes),
+                new Guia.Paso(R.string.guia_cl_frases, R.id.frases),
+                new Guia.Paso(R.string.guia_cl_texto, R.id.texto)};
     }
 }
