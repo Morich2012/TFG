@@ -941,6 +941,7 @@
     <string name="guia_yo_numeros">En «Cómo van mis bellotas» ves en qué gastas, cuánto ahorras y cómo crece tu dinero.</string>
     <string name="guia_yo_proximos">Aquí te digo qué se abrirá en los próximos niveles.</string>
     <string name="guia_ap_lista">Aquí están los vídeos y las lecciones, separados por nivel. Puedes repasar cualquier lección de la ardilla cuando quieras.</string>
+    <string name="guia_ap_lista_adulto">Aquí están todos los vídeos, separados por nivel: tus hijos ven los de su nivel y los que les recomiendes. En «Opciones» puedes recomendar uno, ponerlo como tarea o esconderlo.</string>
     <string name="guia_re_hijo">Tus padres te proponen retos para la semana. Lee bien el premio y el plazo: aceptar es un trato.</string>
     <string name="guia_re_lista_hijo">Aquí están tus retos. Toca uno para aceptarlo o rechazarlo y para ver cómo vas.</string>
     <string name="guia_re_adulto">Los retos son metas de una semana con premio en bellotas. El domingo por la noche la app comprueba si se han cumplido y paga sola.</string>
