@@ -10,6 +10,9 @@
     <!-- Fondo de las etiquetas sobre la portada de un vídeo (Oculto, Falta la pregunta). -->
     <color name="superficie_insignia">#FFFFFF</color>
     <color name="acento_claro">#FFE8CC</color>
+    <!-- Bocadillo de la guía de la ardilla: blanco con un toque de naranja (más suave que acento_claro). -->
+    <color name="guia_fondo">#FFF4E8</color>
+    <color name="guia_borde">#FFD6A8</color>
     <color name="tinta">#12284B</color>
     <color name="tinta_suave">#4A5B78</color>
     <color name="borde">#D5E2F3</color>
