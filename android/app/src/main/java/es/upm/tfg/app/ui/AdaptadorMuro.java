@@ -49,7 +49,8 @@ import es.upm.tfg.app.datos.Dto;
  * día. Los mensajes propios van a la derecha en azul; los de los demás, a la izquierda con su cara
  * y su nombre en su color; los avisos automáticos (logros, aportaciones, megahucha llena), en el
  * centro. Debajo de cada uno, las reacciones que tiene (la propia resaltada; tocarla la quita). Al
- * tocar un mensaje salen las cuatro reacciones y, si se puede, la papelera.
+ * tocar un mensaje salen las cuatro reacciones y, si se puede, la papelera; al mantenerlo pulsado se
+ * borra (tras confirmar) si se puede.
  */
 final class AdaptadorMuro extends ListAdapter<AdaptadorMuro.Elemento, RecyclerView.ViewHolder> {
 
@@ -170,11 +171,13 @@ final class AdaptadorMuro extends ListAdapter<AdaptadorMuro.Elemento, RecyclerVi
             pintarAviso(a.texto, m);
             a.cuando.setText(hora(m.creadoEn));
             a.texto.setOnClickListener(v -> opciones(v, m));
+            a.texto.setOnLongClickListener(v -> mantener(v, m));
             pintarReacciones(a.reacciones, m);
         } else if (b instanceof ItemMuroMioBinding mio) {
             mio.texto.setText(m.texto);
             mio.cuando.setText(hora(m.creadoEn));
             mio.texto.setOnClickListener(v -> opciones(v, m));
+            mio.texto.setOnLongClickListener(v -> mantener(v, m));
             pintarReacciones(mio.reacciones, m);
         } else if (b instanceof ItemMuroOtroBinding o) {
             o.avatar.setImageResource(Avatares.dibujo(m.autorAvatar));
@@ -184,6 +187,7 @@ final class AdaptadorMuro extends ListAdapter<AdaptadorMuro.Elemento, RecyclerVi
             o.cuando.setText(hora(m.creadoEn));
             o.burbuja.setContentDescription(c.getString(R.string.muro_mensaje_de, m.autorNombre, m.texto));
             o.burbuja.setOnClickListener(v -> opciones(v, m));
+            o.burbuja.setOnLongClickListener(v -> mantener(v, m));
             pintarReacciones(o.reacciones, m);
         }
     }
@@ -330,6 +334,20 @@ final class AdaptadorMuro extends ListAdapter<AdaptadorMuro.Elemento, RecyclerVi
         Sonidos.tocar(v.getContext(), Sonidos.POP);
         ArdillaViva.saltar(v);
         alReaccionar.accept(m, emoji);
+    }
+
+    /**
+     * Mantener pulsado, como en cualquier chat: si el mensaje se puede borrar (uno propio, o cualquiera
+     * para un adulto) pide confirmación para borrarlo; si no, abre las reacciones como un toque.
+     */
+    private boolean mantener(View v, Dto.MensajeMuro m) {
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        if (m.puedoBorrar) {
+            alBorrar.accept(m);
+        } else {
+            opciones(v, m);
+        }
+        return true;
     }
 
     /** La ventanita con las cuatro reacciones (y la papelera si se puede borrar), encima del mensaje. */
