@@ -524,7 +524,9 @@ app/src/main/java/es/upm/tfg/app/
   día; lo propio a la derecha en burbuja azul, lo de los demás a la izquierda con su cara y su nombre en su color, y los
   avisos automáticos (logros, aportaciones, megahucha llena) en el centro. Al tocar un mensaje salen las cuatro
   reacciones fijas (👏 ❤️ 😄 💪; la propia va resaltada y tocarla otra vez la quita) y la papelera, que sale en lo
-  propio y, para un adulto, en todo; debajo de cada mensaje se ven las reacciones que tiene. Abajo, fijos, las frases
+  propio y, para un adulto, en todo; mantener pulsado un mensaje que se puede borrar pide confirmación para
+  borrarlo, como en cualquier chat (si no se puede, abre las reacciones); debajo de cada mensaje se ven las
+  reacciones que tiene. Abajo, fijos, las frases
   hechas de un toque para los pequeños y el campo para un texto propio de hasta 140 caracteres (`ClanViewModel`).
 - **Vídeos, llave de su mecánica (bloque 6):** las pantallas de «Yo» con mecánica (presupuesto, transferencias,
   adelanto, servicios, préstamos y bote) ya desbloqueadas por nivel no se abren hasta ver uno de sus vídeos y acertar
