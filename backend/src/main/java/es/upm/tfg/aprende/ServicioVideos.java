@@ -276,6 +276,12 @@ public class ServicioVideos {
         if (soloVideo != null) {
             sql.append(" AND v.id = :video");
             p.put("video", soloVideo);
+        } else {
+            // Los retirados del catálogo (V26) ya no salen, salvo los de una tarea de verlos que siga
+            // abierta en la familia, para que se pueda cumplir. Lo que ya se vio de ellos se conserva.
+            sql.append("""
+                     AND (v.retirado_en IS NULL OR v.id IN (SELECT t.video_id FROM tarea t
+                          WHERE t.familia_id = :familia AND t.video_id IS NOT NULL AND t.archivada_en IS NULL))""");
         }
         sql.append(" ORDER BY m.etapa, m.nivel_minimo, m.codigo, v.familia_id NULLS FIRST, v.id");
         return jdbc.sql(sql.toString()).params(p).query(ServicioVideos::dto).list();

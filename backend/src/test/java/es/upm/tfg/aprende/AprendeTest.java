@@ -46,12 +46,30 @@ class AprendeTest extends PruebaIntegracion {
     }
 
     @Test
+    void losRetiradosDelCatalogoSoloSalenSiHayUnaTareaDeVerlos() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        long golosina = video("Zqv6yfADo_c"); // retirado en V26
+        List<String> youtube = JsonPath.read(mvc.perform(con(adulto, get(fam(adulto) + "/videos")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$[*].youtubeId");
+        assertThat(youtube).contains("7o-Fjt1kJ_U", "vs2imuuY414").doesNotContain("Zqv6yfADo_c", "zN-jBd_lL7M");
+
+        mvc.perform(con(adulto, json(post(fam(adulto) + "/tareas"),
+                "{\"titulo\":\"Ver el vídeo\",\"recompensa\":5,\"periodicidad\":\"UNICA\",\"hijos\":[%d],\"videoId\":%d}"
+                        .formatted(hijo, golosina))))
+                .andExpect(status().isCreated());
+        youtube = JsonPath.read(mvc.perform(con(adulto, get(fam(adulto) + "/videos"))).andReturn().getResponse()
+                .getContentAsString(), "$[*].youtubeId");
+        assertThat(youtube).contains("Zqv6yfADo_c");
+    }
+
+    @Test
     void elHijoVeLosDeSusMecanicasYLosRecomendadosPeroNoLosOcultos() throws Exception {
         Sesion adulto = registrarFamilia();
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
         Sesion lucia = vincularHijo(adulto, hijo);
         long trabajo = video("8WS0JyhJ5Gc");    // TAREAS: desbloqueada desde el principio
-        long inflacion = video("zN-jBd_lL7M");  // INFLACION: bloqueada
+        long inflacion = video("7o-Fjt1kJ_U");  // INFLACION: bloqueada
 
         String suyos = mvc.perform(con(lucia, get(fam(lucia) + "/videos"))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

@@ -65,11 +65,11 @@ class TiendaTest extends PruebaIntegracion {
         Sesion lucia = vincularHijo(adulto, hijo);
         mvc.perform(con(adulto, get("/api/v1/plantillas-recompensa")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(6)))
+                .andExpect(jsonPath("$", hasSize(16))) // 6 de V4 + 10 de V26
                 // Cada plantilla dice su categoría; solo la de dinero real trae su importe en euros.
                 .andExpect(jsonPath("$[?(@.nombre == 'Sobre de cromos')].categoriaId")
                         .value(contains((int) categoria("Juguetes y juegos"))))
-                .andExpect(jsonPath("$[?(@.tipo == 'DINERO_REAL')].precioEuros").value(contains(5.0)))
+                .andExpect(jsonPath("$[?(@.tipo == 'DINERO_REAL')].precioEuros").value(contains(5.0, 10.0)))
                 .andExpect(jsonPath("$[?(@.tipo != 'DINERO_REAL' && @.precioEuros)]").isEmpty());
         mvc.perform(con(lucia, get("/api/v1/plantillas-recompensa"))).andExpect(status().isForbidden());
 

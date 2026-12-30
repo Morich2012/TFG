@@ -556,6 +556,19 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   movimiento `USO_COMUN` al banco): se cierra y se puede empezar otra. Educa en el ahorro con un objetivo compartido:
   cada uno pone lo que puede y entre todos se llega antes.
 
+## Repaso de los vídeos y más plantillas (V26)
+
+- **Catálogo de Aprende revisado** tras probar la app con una familia: fuentes serias, en castellano de España y
+  que expliquen bien el concepto. Se retiran 24 vídeos (canales latinoamericanos o poco fiables, entre ellos el del
+  experimento de la golosina) y entran 23 de Finanzas para todos (Banco de España y CNMV), Happy Learning, Smile and
+  Learn, Economipedia, Ecoduca, Finanzas para Mortales (Banco Santander), la OCU y RTVE, comprobados con el oEmbed de
+  YouTube (públicos e incrustables). Ahora todas las mecánicas tienen al menos un vídeo.
+- **Retirar no es borrar** (`video.retirado_en`): lo que ya se vio y acertó, la experiencia ganada y el logro
+  «Mente curiosa» se conservan. `listarVideos` deja de enseñar los retirados, salvo los de una tarea de verlos que
+  siga abierta en la familia, para que se pueda cumplir.
+- **Más tareas y premios ya hechos:** 13 tareas nuevas (estudio, ropa, mascotas…) y 10 premios (planes en familia,
+  un libro, «10 € en mano»…), que la app enseña por grupos al pulsar «Nueva tarea» o «Nuevo premio».
+
 ## Personalización (RF-42)
 
 - **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno

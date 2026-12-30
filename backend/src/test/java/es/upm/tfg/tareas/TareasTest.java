@@ -77,7 +77,7 @@ class TareasTest extends PruebaIntegracion {
         Sesion adulto = registrarFamilia();
         mvc.perform(con(adulto, get("/api/v1/plantillas-tarea")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(10)))
+                .andExpect(jsonPath("$", hasSize(23))) // 10 de V3 + 13 de V26
                 .andExpect(jsonPath("$[0].recompensaSugerida").isNumber());
         long hijo = altaHijo(adulto, "Lucía", 2016, null);
         mvc.perform(con(vincularHijo(adulto, hijo), get("/api/v1/plantillas-tarea")))
