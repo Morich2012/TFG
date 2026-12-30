@@ -7,6 +7,8 @@
     <color name="primario_claro">#D3E5FF</color>
     <color name="fondo">#E6F1FF</color>
     <color name="acento">#F7922B</color>
+    <!-- Fondo de las etiquetas sobre la portada de un vídeo (Oculto, Falta la pregunta). -->
+    <color name="superficie_insignia">#FFFFFF</color>
     <color name="acento_claro">#FFE8CC</color>
     <color name="tinta">#12284B</color>
     <color name="tinta_suave">#4A5B78</color>

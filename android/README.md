@@ -571,6 +571,15 @@ app/src/main/java/es/upm/tfg/app/
   - «Nueva tarea» y «Nuevo premio» abren una hoja (`HojaNueva`) con «Haz la tuya» / «Crea el tuyo» y las ya
     hechas por grupos; desaparece el botón aparte «Desde plantilla», que no se entendía.
   - Los vídeos se pueden ver a pantalla completa (en horizontal, sin barras; «atrás» vuelve).
+- **Aprende en filas y atajos en el Inicio del adulto.** Tras probarlo, la tarjeta naranja del Inicio se
+  confundía con los mensajes de la ardilla y las cabeceras «Nivel N» parecían un vídeo más:
+  - El Inicio del adulto tiene una fila de **atajos** (Vídeos, Retos, El clan, Diccionario), con el mismo
+    estilo que los accesos de Familia.
+  - Aprende pinta **una fila deslizable por nivel** (`AdaptadorFilasVideos`, dentro de un `ConcatAdapter`
+    con la cabecera y las lecciones), con la **portada real** de cada vídeo (`Miniaturas`: la imagen fija
+    de `i.ytimg.com` con OkHttp y caché en memoria; solo la imagen, sin cookies ni reproductor) y una
+    etiqueta encima (Para ti, Acertado, Falta la pregunta, Oculto). El adulto tiene «Opciones» en cada
+    vídeo o mantiene pulsado.
 
 ## Limitaciones conocidas
 

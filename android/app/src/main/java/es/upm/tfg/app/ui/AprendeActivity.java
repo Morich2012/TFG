@@ -2,14 +2,18 @@ package es.upm.tfg.app.ui;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -27,8 +31,9 @@ import es.upm.tfg.app.databinding.ActivityAprendeBinding;
 import es.upm.tfg.app.databinding.DialogoVideoBinding;
 
 /**
- * Aprende. El hijo ve primero los vídeos que le recomiendan y los de lo que ya tiene desbloqueado
- * (cada pregunta acertada da puntos) y, debajo, las lecciones de la ardilla para repasarlas. El
+ * Aprende. Los vídeos van en filas que se deslizan de lado, una por nivel, con la portada de YouTube.
+ * El hijo ve primero los que le recomiendan y los de lo que ya tiene desbloqueado (cada pregunta
+ * acertada da puntos) y, debajo, las lecciones de la ardilla para repasarlas. El
  * adulto ve todos los vídeos y los gestiona: añadir los suyos, ocultar, recomendar a un hijo o
  * ponerlos como tarea. Con {@link #MECANICA} solo enseña los de una mecánica (desde una lección).
  */
@@ -37,7 +42,9 @@ public class AprendeActivity extends Pantalla {
     static final String MECANICA = "mecanica";
 
     private ActivityAprendeBinding vista;
-    private AdaptadorTarjetas adaptador;
+    private AdaptadorTarjetas adaptadorCabecera;
+    private AdaptadorFilasVideos adaptadorFilas;
+    private AdaptadorTarjetas adaptadorLecciones;
     private AprendeViewModel videos;
     private HijoViewModel hijo;
     private boolean adulto;
@@ -64,10 +71,26 @@ public class AprendeActivity extends Pantalla {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         setTitle(R.string.titulo_aprende);
 
-        adaptador = new AdaptadorTarjetas(true);
-        vista.lista.setLayoutManager(new LinearLayoutManager(this));
-        vista.lista.setAdapter(adaptador);
         videos = new ViewModelProvider(this).get(AprendeViewModel.class);
+        adaptadorCabecera = new AdaptadorTarjetas(true);
+        adaptadorFilas = new AdaptadorFilasVideos(adulto, v -> VideoActivity.abrir(this, v.id),
+                adulto ? v -> opciones(v, videos.estado().getValue()) : null);
+        adaptadorLecciones = new AdaptadorTarjetas(true);
+        vista.lista.setLayoutManager(new LinearLayoutManager(this));
+        vista.lista.setAdapter(new ConcatAdapter(adaptadorCabecera, adaptadorFilas, adaptadorLecciones));
+        // Las filas de vídeos llegan a los bordes (se ve que hay más a la derecha); el resto, con margen.
+        int margen = Math.round(16 * getResources().getDisplayMetrics().density);
+        vista.lista.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect r, @NonNull View v, @NonNull RecyclerView lista,
+                                       @NonNull RecyclerView.State estado) {
+                RecyclerView.ViewHolder fila = lista.getChildViewHolder(v);
+                if (!(fila instanceof AdaptadorFilasVideos.Vista)) {
+                    r.left = margen;
+                    r.right = margen;
+                }
+            }
+        });
         videos.estado().observe(this, e -> {
             guiaTrasCargar(e.cargando, e.error != null);
             pintar();
@@ -120,18 +143,17 @@ public class AprendeActivity extends Pantalla {
         var error = e.error != null ? e.error : h == null ? null : h.error;
         vista.error.setVisibility(error == null ? View.GONE : View.VISIBLE);
         vista.error.setText(error == null ? null : error.getMessage());
-        List<Tarjeta> tarjetas = new ArrayList<>();
+        List<Tarjeta> cabecera = new ArrayList<>();
         if (adulto) {
-            tarjetas.add(Tarjeta.de("cabecera", getString(R.string.aprende_adulto_titulo))
+            cabecera.add(Tarjeta.de("cabecera", getString(R.string.aprende_adulto_titulo))
                     .detalle(getString(R.string.aprende_adulto_explicacion))
                     .principal(getString(R.string.video_anadir), () -> anadir(e), !e.mecanicas.isEmpty())
                     .crear());
         } else {
-            tarjetas.add(Tarjeta.de("cabecera", getString(R.string.aprende_videos))
+            cabecera.add(Tarjeta.de("cabecera", getString(R.string.aprende_videos))
                     .detalle(getString(R.string.aprende_videos_explicacion)).crear());
         }
-        int antes = tarjetas.size();
-        // Una sección por nivel, en el orden en que se abren; al hijo, lo recomendado va antes.
+        // Una fila por nivel, en el orden en que se abren; al hijo, lo recomendado va antes.
         Map<String, Integer> niveles = niveles(adulto ? e.mecanicas : h == null ? null : h.mecanicas);
         List<String> orden = new ArrayList<>(Lecciones.TEXTOS.keySet());
         List<Dto.Video> lista = new ArrayList<>();
@@ -144,6 +166,7 @@ public class AprendeActivity extends Pantalla {
             int n = Integer.compare(nivel(niveles, a), nivel(niveles, b));
             return n != 0 ? n : Integer.compare(orden.indexOf(a.mecanica), orden.indexOf(b.mecanica));
         });
+        List<AdaptadorFilasVideos.Fila> filas = new ArrayList<>();
         if (!adulto) {
             List<Dto.Video> recomendados = new ArrayList<>();
             for (Dto.Video v : lista) {
@@ -152,29 +175,30 @@ public class AprendeActivity extends Pantalla {
                 }
             }
             if (!recomendados.isEmpty()) {
-                tarjetas.add(Tarjeta.de("nivel-recomendados", getString(R.string.aprende_recomendados)).crear());
-                for (Dto.Video v : recomendados) {
-                    tarjetas.add(tarjetaHijo(v));
-                }
+                filas.add(new AdaptadorFilasVideos.Fila("recomendados", getString(R.string.aprende_recomendados),
+                        null, recomendados));
                 lista.removeAll(recomendados);
             }
         }
-        Integer seccion = null;
-        for (Dto.Video v : lista) {
-            int n = nivel(niveles, v);
-            if (seccion == null || seccion != n) {
-                seccion = n;
-                tarjetas.add(cabeceraNivel(n, lista, niveles));
+        List<Dto.Video> fila = new ArrayList<>();
+        for (int i = 0; i < lista.size(); i++) {
+            fila.add(lista.get(i));
+            int n = nivel(niveles, lista.get(i));
+            if (i + 1 == lista.size() || nivel(niveles, lista.get(i + 1)) != n) {
+                filas.add(filaNivel(n, fila));
+                fila = new ArrayList<>();
             }
-            tarjetas.add(adulto ? tarjetaAdulto(v, e) : tarjetaHijo(v));
         }
-        if (tarjetas.size() == antes && !e.cargando) {
-            tarjetas.add(Tarjeta.de("sin-videos", getString(R.string.aprende_sin_videos)).crear());
+        if (filas.isEmpty() && !e.cargando) {
+            cabecera.add(Tarjeta.de("sin-videos", getString(R.string.aprende_sin_videos)).crear());
         }
+        List<Tarjeta> debajo = new ArrayList<>();
         if (h != null) {
-            lecciones(tarjetas, h.mecanicas);
+            lecciones(debajo, h.mecanicas);
         }
-        adaptador.submitList(tarjetas);
+        adaptadorCabecera.submitList(cabecera);
+        adaptadorFilas.submitList(filas);
+        adaptadorLecciones.submitList(debajo);
     }
 
     /** Nivel mínimo de cada mecánica, según el catálogo que ha llegado del servidor. */
@@ -194,51 +218,18 @@ public class AprendeActivity extends Pantalla {
         return n == null || n < 1 ? Integer.MAX_VALUE : n;
     }
 
-    /** «Nivel 5» y debajo los temas de ese nivel, para que se vea qué se aprende en cada uno. */
-    private Tarjeta cabeceraNivel(int nivel, List<Dto.Video> lista, Map<String, Integer> niveles) {
+    /** «Nivel 5», los temas de ese nivel (para que se vea qué se aprende en cada uno) y sus vídeos. */
+    private AdaptadorFilasVideos.Fila filaNivel(int nivel, List<Dto.Video> delNivel) {
         List<String> temas = new ArrayList<>();
-        for (Dto.Video v : lista) {
+        for (Dto.Video v : delNivel) {
             String tema = v.mecanicaNombre != null ? v.mecanicaNombre : v.concepto;
-            if (nivel(niveles, v) == nivel && tema != null && !temas.contains(tema)) {
+            if (tema != null && !temas.contains(tema)) {
                 temas.add(tema);
             }
         }
         String titulo = nivel == Integer.MAX_VALUE ? getString(R.string.aprende_otros_temas)
                 : getString(R.string.aprende_nivel, nivel);
-        return Tarjeta.de("nivel-" + nivel, titulo).icono(R.drawable.ic_estrella)
-                .detalle(String.join(" · ", temas)).crear();
-    }
-
-    private Tarjeta tarjetaHijo(Dto.Video v) {
-        List<String> lineas = new ArrayList<>();
-        if (v.recomendado) {
-            lineas.add(getString(R.string.video_te_lo_recomiendan));
-        }
-        lineas.add(getString(R.string.aprende_concepto, v.concepto));
-        if (v.acertado) {
-            lineas.add(getString(R.string.video_acertado));
-        } else if (v.visto && v.pregunta != null) {
-            lineas.add(getString(R.string.video_falta_pregunta));
-        }
-        Runnable ver = () -> VideoActivity.abrir(this, v.id);
-        return Tarjeta.de("v" + v.id, v.titulo).icono(R.drawable.ic_video).detalle(String.join("\n", lineas))
-                .principal(getString(R.string.video_ver), ver, true).alPulsar(ver).crear();
-    }
-
-    private Tarjeta tarjetaAdulto(Dto.Video v, AprendeViewModel.Estado e) {
-        List<String> lineas = new ArrayList<>();
-        lineas.add(v.canal == null ? getString(R.string.video_concepto_familia, v.concepto)
-                : getString(R.string.video_concepto_canal, v.concepto, v.canal));
-        if (v.oculto) {
-            lineas.add(getString(R.string.video_oculto));
-        }
-        if (v.pregunta == null) {
-            lineas.add(getString(R.string.video_sin_pregunta));
-        }
-        Runnable ver = () -> VideoActivity.abrir(this, v.id);
-        return Tarjeta.de("v" + v.id, v.titulo).icono(R.drawable.ic_video).detalle(String.join("\n", lineas))
-                .secundaria(getString(R.string.video_opciones), () -> opciones(v, e))
-                .principal(getString(R.string.video_ver), ver, true).alPulsar(ver).crear();
+        return new AdaptadorFilasVideos.Fila("nivel-" + nivel, titulo, String.join(" · ", temas), delNivel);
     }
 
     /** Las lecciones de la ardilla de lo ya desbloqueado, en el orden de las etapas. */
