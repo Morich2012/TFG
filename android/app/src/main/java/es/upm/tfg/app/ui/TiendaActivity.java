@@ -388,7 +388,7 @@ public class TiendaActivity extends Pantalla {
             int estado = "ENTREGADA".equals(c.estado) ? R.string.compra_entregada
                     : "CANCELADA".equals(c.estado) ? R.string.compra_cancelada : R.string.compra_pedida;
             lista.add(Tarjeta.de("c" + c.id, c.nombreRecompensa)
-                    .cifra("−" + c.precioPagado)
+                    .cifraBellotas("−" + c.precioPagado)
                     .detalle(getString(estado))
                     .crear());
         }

@@ -184,6 +184,7 @@ public class ClanActivity extends Pantalla {
             if (modelo.adulto) {
                 vista.megaPrincipal.setVisibility(View.VISIBLE);
                 vista.megaPrincipal.setText(R.string.megahucha_crear_corto);
+                LogoBellota.enBoton(vista.megaPrincipal, false);
                 vista.megaPrincipal.setOnClickListener(v -> pedirMegahucha(null));
             }
             return;
@@ -191,6 +192,13 @@ public class ClanActivity extends Pantalla {
         vista.tarro.poner(m.porcentaje(), false);
         vista.megaNombre.setText(m.nombre);
         vista.megaCifra.setText(getString(R.string.megahucha_tira, Textos.numero(m.saldo), Textos.numero(m.meta)));
+        LogoBellota.alLado(vista.megaCifra, true);
+        int porEuro = Cambio.de(this);
+        vista.megaEuros.setVisibility(porEuro > 0 ? View.VISIBLE : View.GONE);
+        if (porEuro > 0) {
+            vista.megaEuros.setText(getString(R.string.vale_euros, CampoEuros.euros(m.saldo, porEuro),
+                    CampoEuros.euros(m.meta, porEuro)));
+        }
         vista.aportes.poner(m);
         vista.tira.setContentDescription(getString(R.string.megahucha_descripcion, m.nombre,
                 Textos.monedas(this, m.saldo), Textos.monedas(this, m.meta)));
@@ -204,6 +212,7 @@ public class ClanActivity extends Pantalla {
             // Vacía no hay nada que usar: el botón es para cambiarla.
             vista.megaPrincipal.setVisibility(View.VISIBLE);
             vista.megaPrincipal.setText(m.saldo > 0 ? R.string.megahucha_usar : R.string.megahucha_cambiar);
+            LogoBellota.enBoton(vista.megaPrincipal, false);
             vista.megaPrincipal.setOnClickListener(v -> {
                 if (m.saldo > 0) {
                     usar(m);
@@ -214,6 +223,7 @@ public class ClanActivity extends Pantalla {
         } else if (!m.llena()) {
             vista.megaPrincipal.setVisibility(View.VISIBLE);
             vista.megaPrincipal.setText(R.string.megahucha_aportar);
+            LogoBellota.enBoton(vista.megaPrincipal, true);
             vista.megaPrincipal.setOnClickListener(v -> aportar(m));
         }
     }
@@ -276,6 +286,7 @@ public class ClanActivity extends Pantalla {
     /** Crear (m == null) o cambiar la megahucha. */
     private void pedirMegahucha(Dto.Megahucha m) {
         DialogoMegahuchaBinding d = DialogoMegahuchaBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoMeta);
         if (m != null) {
             d.nombre.setText(m.nombre);
             d.meta.setText(String.valueOf(m.meta));

@@ -147,6 +147,7 @@ public class BoteActivity extends Pantalla {
 
     private void pedirConfig(Dto.Bote b) {
         DialogoBoteBinding d = DialogoBoteBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoMeta);
         if (b != null && b.configurado) {
             d.nombre.setText(b.nombre);
             d.porcentaje.setText(String.valueOf(b.porcentaje));

@@ -982,6 +982,11 @@
     <string name="guia_fi_felicitar">Con «Felicítale» le mandas un mensaje que verá en su inicio, dicho por su ardilla.</string>
     <string name="guia_fi_progreso">Aquí ves su nivel, su experiencia y lo que ha conseguido.</string>
     <string name="guia_fi_mecanicas">Esto es lo que puede usar. Cada parte se abre sola con la edad y el nivel; toca una para adelantarla o desactivarla.</string>
+    <!-- Campos de bellotas con su valor en euros (CampoEuros) -->
+    <string name="bellotas">Bellotas</string>
+    <string name="euros">Euros</string>
+    <string name="igual_euros">= %1$s €</string>
+    <string name="vale_euros">Vale %1$s € de %2$s €</string>
     <string name="inicio_atajos">Atajos</string>
     <string name="atajo_videos">Vídeos</string>
     <string name="atajo_diccionario">Diccionario</string>

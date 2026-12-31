@@ -43,6 +43,7 @@ public class TransferirActivity extends Pantalla {
             return;
         }
         vista = ActivityTransferirBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(vista.campoCantidad);
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);

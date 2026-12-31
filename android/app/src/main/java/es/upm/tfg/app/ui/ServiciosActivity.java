@@ -153,6 +153,7 @@ public class ServiciosActivity extends Pantalla {
     /** Ofrecer un servicio: nombre, qué incluye y precio, comparado con lo que suele pagar una tarea suya. */
     private void pedirServicio(ServiciosViewModel.Estado e) {
         DialogoServicioBinding d = DialogoServicioBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoPrecio);
         if (e.tarea != null) {
             d.campoPrecio.setHelperText(getString(R.string.servicio_precio_referencia, e.tarea.titulo,
                     Textos.monedas(this, e.tarea.paga)));

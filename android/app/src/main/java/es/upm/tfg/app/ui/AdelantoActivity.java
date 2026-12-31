@@ -32,6 +32,7 @@ public class AdelantoActivity extends Pantalla {
             return;
         }
         vista = ActivityAdelantoBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(vista.campo);
         setContentView(vista.getRoot());
         Bordes.respetarBarras(vista.raiz);
         setSupportActionBar(vista.barra);

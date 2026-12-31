@@ -131,6 +131,22 @@ public final class Finanzas {
         return String.format(Locale.forLanguageTag("es-ES"), "%d,%02d €", centimos / 100, centimos % 100);
     }
 
+    /** «2,50» (sin el símbolo): lo que valen unas bellotas en euros, redondeado al céntimo. */
+    public static String eurosAproximados(long monedas, int monedasPorEuro) {
+        long centimos = Math.round(monedas * 100.0 / monedasPorEuro);
+        return String.format(Locale.forLanguageTag("es-ES"), "%d,%02d", centimos / 100, centimos % 100);
+    }
+
+    /** Bellotas que valen unos euros escritos por el adulto («2,5» o «2.50»), o -1 si no es un número. */
+    public static long monedasDeEuros(String euros, int monedasPorEuro) {
+        try {
+            double e = Double.parseDouble(euros.trim().replace(',', '.'));
+            return e < 0 || Double.isNaN(e) || Double.isInfinite(e) ? -1 : Math.round(e * monedasPorEuro);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
     /** Euros (en céntimos) que valen unas monedas, o -1 si no salen céntimos exactos. */
     public static long centimos(long monedas, int monedasPorEuro) {
         if (monedasPorEuro <= 0 || monedas * 100 % monedasPorEuro != 0) {

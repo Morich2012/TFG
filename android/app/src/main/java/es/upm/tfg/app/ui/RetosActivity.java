@@ -164,6 +164,7 @@ public class RetosActivity extends Pantalla {
             return;
         }
         DialogoRetoBinding d = DialogoRetoBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoRecompensa);
         for (Dto.Miembro m : e.hijos) {
             Chips.opcion(d.hijo, m.nombre, m.id, Avatares.dibujo(m.avatar));
         }
