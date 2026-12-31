@@ -494,6 +494,11 @@ public class HijoActivity extends Pantalla {
 
     /** El recorrido de bienvenida: la primera vez solo; desde el menú ⋮, siempre. */
     @Override
+    protected int presentacionGuia(boolean adulto) {
+        return R.string.presentacion_hijo;
+    }
+
+    @Override
     protected Guia.Paso[] pasosGuia() {
         return new Guia.Paso[]{
                 new Guia.Paso(R.string.guia_hijo_cabecera, R.id.cabecera),

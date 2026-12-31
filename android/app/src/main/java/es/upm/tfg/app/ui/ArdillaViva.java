@@ -49,7 +49,7 @@ final class ArdillaViva {
         }
         if (alTocar) {
             v.setOnClickListener(x -> {
-                Sonidos.tocar(x.getContext(), Sonidos.POP);
+                Sonidos.tocar(x.getContext(), Sonidos.MORDISCO);
                 saltar(x);
             });
         }

@@ -119,11 +119,17 @@ public abstract class Pantalla extends AppCompatActivity {
         }
         String clave = getClass().getSimpleName() + "-" + s.familiaId + "-" + s.miembroId;
         int ardilla = s.esAdulto() ? R.drawable.ardilla_1 : Ardilla.dibujo();
+        int presentacion = presentacionGuia(s.esAdulto());
         if (otraVez) {
-            Guia.mostrar(this, clave, ardilla, pasos);
+            Guia.mostrar(this, clave, ardilla, presentacion, pasos);
         } else {
-            Guia.mostrarSiToca(this, clave, ardilla, pasos);
+            Guia.mostrarSiToca(this, clave, ardilla, presentacion, pasos);
         }
+    }
+
+    /** Solo la guía del Inicio empieza con la presentación de Ardi; las demás pantallas, no. */
+    protected int presentacionGuia(boolean adulto) {
+        return 0;
     }
 
     @Override

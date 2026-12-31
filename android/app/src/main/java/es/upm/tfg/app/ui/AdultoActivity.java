@@ -257,6 +257,11 @@ public class AdultoActivity extends Pantalla {
     }
 
     @Override
+    protected int presentacionGuia(boolean adulto) {
+        return R.string.presentacion_adulto;
+    }
+
+    @Override
     protected Guia.Paso[] pasosGuia() {
         return new Guia.Paso[]{
                 new Guia.Paso(R.string.guia_adulto_pendiente, R.id.pendientes, R.id.nada_pendiente),
