@@ -136,10 +136,12 @@ final class HojaNueva {
         d.nombre.setText(nombre);
         if (euros != null) {
             d.campoPrecio.setHint(R.string.plantilla_euros);
+            d.tituloPrecio.setText(R.string.precio_cuanto_dinero);
             d.precio.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
             d.precio.setText(String.format(Locale.ROOT, euros % 1 == 0 ? "%.0f" : "%.2f", euros));
         } else {
             d.campoPrecio.setHint(R.string.plantilla_bellotas);
+            CampoEuros.titulo(d.tituloPrecio, R.string.precio_cuanto, R.string.precio_cuanto_euros);
             d.precio.setText(String.valueOf(bellotas));
             CampoEuros.poner(d.campoPrecio);
         }

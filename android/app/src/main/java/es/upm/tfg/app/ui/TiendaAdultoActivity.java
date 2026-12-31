@@ -246,6 +246,7 @@ public class TiendaAdultoActivity extends Pantalla {
             Dto.Recompensa existente) {
         DialogoRecompensaBinding d = DialogoRecompensaBinding.inflate(getLayoutInflater());
         CampoEuros.poner(d.campoPrecio);
+        CampoEuros.titulo(d.tituloPrecio, R.string.precio_cuanto, R.string.precio_cuanto_euros);
         CampoEuros.poner(d.campoPackPrecio);
         for (Dto.Categoria c : e.categorias) {
             Chips.opcion(d.categoria, c.nombre, c.id, Iconos.categoria(c.icono));

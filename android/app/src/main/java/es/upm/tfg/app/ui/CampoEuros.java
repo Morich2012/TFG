@@ -55,6 +55,15 @@ final class CampoEuros {
         }
     }
 
+    /**
+     * El título encima del campo: si la familia tiene cambio a euros, dice que se puede escribir en
+     * bellotas o en euros (la pista de dentro del campo, corta, no se corta).
+     */
+    static void titulo(android.widget.TextView titulo, @androidx.annotation.StringRes int solo,
+                       @androidx.annotation.StringRes int conEuros) {
+        titulo.setText(Cambio.de(titulo.getContext()) > 0 ? conEuros : solo);
+    }
+
     /** «2,50» (sin el símbolo) a partir de bellotas, redondeando al céntimo. */
     static String euros(long bellotas, int porEuro) {
         return Finanzas.eurosAproximados(bellotas, porEuro);
