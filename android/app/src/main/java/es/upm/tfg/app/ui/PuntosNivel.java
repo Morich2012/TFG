@@ -55,7 +55,7 @@ final class PuntosNivel {
     }
 
     /**
-     * Aviso que sube y se desvanece en lo alto de la pantalla: «+15 ⭐» y, debajo, por qué. No tapa
+     * Aviso que sube y se desvanece en la parte de abajo de la pantalla: «+15 ⭐» y, debajo, por qué. No tapa
      * nada que se pueda tocar y se lee entero en TalkBack.
      */
     static void ganados(Activity a, int puntos, String motivo) {
@@ -83,8 +83,9 @@ final class PuntosNivel {
         alLado(aviso, true);
         aviso.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        lp.topMargin = Math.round(96 * dp);
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        // Abajo, encima de la barra de pestañas: arriba taparía la barra de nivel, que crece a la vez.
+        lp.bottomMargin = Math.round(128 * dp);
         lp.leftMargin = px;
         lp.rightMargin = px;
         raiz.addView(aviso, lp);
