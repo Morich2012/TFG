@@ -435,8 +435,8 @@
     <string name="momento_visto">Visto</string>
     <string name="momento_visto_descripcion">Marcar como visto lo de %1$s</string>
     <plurals name="puntos_ganados">
-        <item quantity="one">+%1$d punto de experiencia</item>
-        <item quantity="other">+%1$d puntos de experiencia</item>
+        <item quantity="one">+%1$d punto de nivel</item>
+        <item quantity="other">+%1$d puntos de nivel</item>
     </plurals>
     <string name="ver_logros">Logros</string>
     <string name="sus_numeros">Sus números</string>
@@ -604,7 +604,7 @@
     <!-- Iteración 4: presupuesto -->
     <string name="titulo_presupuesto">Presupuesto</string>
     <string name="presupuesto_de">Presupuesto de %1$s</string>
-    <string name="presupuesto_explicacion">Decide antes cuánto quieres gastar cada semana en cada cosa. Si terminas la semana sin pasarte, ganas experiencia; y lo que no gastas lo puedes ahorrar.</string>
+    <string name="presupuesto_explicacion">Decide antes cuánto quieres gastar cada semana en cada cosa. Si terminas la semana sin pasarte, ganas puntos de nivel; y lo que no gastas lo puedes ahorrar.</string>
     <string name="presupuesto_ficha">Cuánto piensa gastar cada semana en cada categoría y cuánto lleva.</string>
     <string name="esta_semana">Esta semana</string>
     <string name="semana_que_viene">La semana que viene</string>
@@ -614,7 +614,7 @@
     <string name="presupuesto_total">%1$s en total</string>
     <string name="presupuesto_abierto">Se cierra el domingo por la noche.</string>
     <string name="presupuesto_futuro">Hasta el lunes puedes cambiarlo como quieras.</string>
-    <string name="presupuesto_no_cuenta">Lo hiciste cuando ya habías gastado algo, así que esta semana no da experiencia. ¡La próxima, planifica antes!</string>
+    <string name="presupuesto_no_cuenta">Lo hiciste cuando ya habías gastado algo, así que esta semana no da puntos de nivel. ¡La próxima, planifica antes!</string>
     <string name="presupuesto_gastado">%1$s de %2$s</string>
     <string name="presupuesto_queda">Te queda: %1$s.</string>
     <string name="presupuesto_cuidado">¡Cuidado, queda poco!</string>
@@ -659,7 +659,7 @@
     <string name="titulo_retos">Retos</string>
     <string name="retos_de">Retos de %1$s</string>
     <string name="retos_ficha">Los retos semanales que le has propuesto y cómo le van.</string>
-    <string name="retos_explicacion_hijo">Tus padres te proponen un reto para la semana. Si lo aceptas y lo consigues, ganas las bellotas del premio y experiencia. Aceptar un reto es un trato: piénsalo antes.</string>
+    <string name="retos_explicacion_hijo">Tus padres te proponen un reto para la semana. Si lo aceptas y lo consigues, ganas las bellotas del premio y puntos de nivel. Aceptar un reto es un trato: piénsalo antes.</string>
     <string name="retos_explicacion_adulto">Propón a cada hijo un reto para la semana con un premio en bellotas. El domingo por la noche la app comprueba si lo ha conseguido y le paga. Un reto aceptado ya no se puede retirar.</string>
     <string name="retos_vacio_hijo">Aún no tienes retos.</string>
     <string name="retos_vacio_adulto">Aún no hay retos. Empieza por uno fácil: un primer éxito anima a seguir.</string>
@@ -674,7 +674,7 @@
     <string name="reto_estado_propuesto">Te lo proponen: ¿lo aceptas?</string>
     <string name="reto_estado_propuesto_adulto">Esperando a que lo acepte.</string>
     <string name="reto_estado_aceptado">Aceptado. Se comprueba el domingo por la noche.</string>
-    <string name="reto_estado_superado">¡Conseguido! Bellotas cobradas y experiencia: +%1$d.</string>
+    <string name="reto_estado_superado">¡Conseguido! Bellotas cobradas y puntos de nivel: +%1$d.</string>
     <string name="reto_estado_fallado">No se consiguió. La próxima semana, otra oportunidad.</string>
     <string name="reto_estado_caducado">Nadie lo aceptó a tiempo.</string>
     <string name="reto_estado_retirado">Retirado.</string>
@@ -1005,7 +1005,7 @@
     <string name="guia_fa_cuestionario">El cuestionario es un pequeño test sobre el dinero: sirve para ver lo que cada uno ha aprendido con la app.</string>
     <string name="guia_fi_vincular">Con «Vincular móvil» sacas un código de 10 minutos para entrar desde el móvil de tu hijo.</string>
     <string name="guia_fi_felicitar">Con «Felicítale» le mandas un mensaje que verá en su inicio, dicho por su ardilla.</string>
-    <string name="guia_fi_progreso">Aquí ves su nivel, su experiencia y lo que ha conseguido.</string>
+    <string name="guia_fi_progreso">Aquí ves su nivel, sus puntos de nivel y lo que ha conseguido.</string>
     <string name="guia_fi_mecanicas">Esto es lo que puede usar. Cada parte se abre sola con la edad y el nivel; toca una para adelantarla o desactivarla.</string>
     <!-- Campos de bellotas con su valor en euros (CampoEuros) -->
     <string name="bellotas">Bellotas</string>
@@ -1037,8 +1037,8 @@
     <string name="tasa_ahorro_explicacion_adulto">De cada 10 bellotas que ha ganado, no ha gastado %1$d.</string>
     <string name="interes_generado_explicacion_adulto">Lo que le han dado sus huchas por tener el dinero guardado.</string>
     <string name="ingreso_ajuste_adulto">De los adultos de la familia</string>
-    <string name="presupuesto_explicacion_adulto">Cada semana decide antes cuánto quiere gastar en cada cosa. Si la termina sin pasarse, gana experiencia; y lo que no gasta lo puede ahorrar.</string>
-    <string name="presupuesto_no_cuenta_adulto">Lo hizo cuando ya había gastado algo, así que esta semana no le da experiencia.</string>
+    <string name="presupuesto_explicacion_adulto">Cada semana decide antes cuánto quiere gastar en cada cosa. Si la termina sin pasarse, gana puntos de nivel; y lo que no gasta lo puede ahorrar.</string>
+    <string name="presupuesto_no_cuenta_adulto">Lo hizo cuando ya había gastado algo, así que esta semana no le da puntos de nivel.</string>
     <string name="presupuesto_sin_partida_adulto">No estaba en su presupuesto.</string>
     <string name="presupuesto_te_pasas_adulto">Se ha pasado por %1$s.</string>
     <string name="presupuesto_queda_adulto">Le queda: %1$s.</string>
@@ -1433,14 +1433,15 @@
     <string name="leccion_pregunta">Pregunta rápida: %1$s</string>
     <string name="leccion_mal">Casi… Piénsalo otra vez y prueba otra respuesta.</string>
     <string name="leccion_bien">¡Eso es! %1$s</string>
+    <string name="leccion_saltar">Saltar lección</string>
     <string name="leccion_probar">¡A probarlo!</string>
     <string name="leccion_otra">Siguiente</string>
     <string name="leccion_video">Más vídeos del tema</string>
     <string name="leccion_palabra">Palabra nueva</string>
     <string name="leccion_definicion">%1$s: %2$s</string>
     <string name="leccion_video_etiqueta">Vídeo</string>
-    <string name="leccion_video_texto">Ahora mira este vídeo para entenderlo todavía mejor: «%1$s», de %2$s. Al final hay una pregunta y, si la aciertas, ganas experiencia.</string>
-    <string name="leccion_video_texto_sin_canal">Ahora mira este vídeo para entenderlo todavía mejor: «%1$s». Al final hay una pregunta y, si la aciertas, ganas experiencia.</string>
+    <string name="leccion_video_texto">Ahora mira este vídeo para entenderlo todavía mejor: «%1$s», de %2$s. Al final hay una pregunta y, si la aciertas, ganas puntos de nivel.</string>
+    <string name="leccion_video_texto_sin_canal">Ahora mira este vídeo para entenderlo todavía mejor: «%1$s». Al final hay una pregunta y, si la aciertas, ganas puntos de nivel.</string>
     <string name="leccion_ver_video">Ver el vídeo</string>
     <string name="leccion_saltar_video">Saltar el vídeo</string>
     <string name="menu_aprende">Aprende: vídeos</string>

@@ -168,7 +168,7 @@ public class LeccionActivity extends Pantalla {
             });
             return;
         }
-        vista.secundario.setText(R.string.guia_saltar);
+        vista.secundario.setText(R.string.leccion_saltar);
         vista.secundario.setOnClickListener(v -> empezar(leccion + 1, 0));
         vista.siguiente.setText(R.string.guia_siguiente);
         vista.siguiente.setOnClickListener(v -> ir(paso + 1));
@@ -239,6 +239,7 @@ public class LeccionActivity extends Pantalla {
         vista.secundario.setOnClickListener(v -> AprendeActivity.abrir(this, codigo));
         boolean ultima = leccion == codigos.length - 1;
         vista.siguiente.setVisibility(View.VISIBLE);
+        vista.siguiente.setIcon(null); // el del vídeo, si lo había, no pinta nada aquí
         vista.siguiente.setText(ultima ? R.string.leccion_probar : R.string.leccion_otra);
         vista.siguiente.setOnClickListener(v -> empezar(leccion + 1, 0));
     }
