@@ -30,6 +30,8 @@ final class Tarjeta {
     final Integer tarro;
     final boolean tarroBloqueado;
     final String tarroDescripcion;
+    /** Dibujo y color que ha elegido el hijo para el tarro (icono de la hucha), o null. */
+    final String tarroEstilo;
     final Runnable alTocarTarro;
     /** Lo que dice la ardilla en un bocadillo, o null. */
     final String ardilla;
@@ -63,6 +65,7 @@ final class Tarjeta {
         tarro = b.tarro;
         tarroBloqueado = b.tarroBloqueado;
         tarroDescripcion = b.tarroDescripcion;
+        tarroEstilo = b.tarroEstilo;
         alTocarTarro = b.alTocarTarro;
         ardilla = b.ardilla;
         icono = b.icono;
@@ -85,7 +88,8 @@ final class Tarjeta {
                 && Objects.equals(progreso, o.progreso) && Objects.equals(textoSecundario, o.textoSecundario)
                 && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
-                && Objects.equals(tarroDescripcion, o.tarroDescripcion) && Objects.equals(ardilla, o.ardilla)
+                && Objects.equals(tarroDescripcion, o.tarroDescripcion)
+                && Objects.equals(tarroEstilo, o.tarroEstilo) && Objects.equals(ardilla, o.ardilla)
                 && Objects.equals(icono, o.icono) && Objects.equals(fondoIcono, o.fondoIcono)
                 && Objects.equals(colorProgreso, o.colorProgreso) && Objects.equals(tinteIcono, o.tinteIcono)
                 && Objects.equals(textoExtra, o.textoExtra) && Objects.equals(iconoExtra, o.iconoExtra);
@@ -111,6 +115,7 @@ final class Tarjeta {
         private Integer tarro;
         private boolean tarroBloqueado;
         private String tarroDescripcion;
+        private String tarroEstilo;
         private Integer icono;
         private Integer fondoIcono;
         private Integer colorProgreso;
@@ -165,6 +170,12 @@ final class Tarjeta {
 
         Builder alPulsar(Runnable accion) {
             alPulsar = accion;
+            return this;
+        }
+
+        /** El dibujo y el color del tarro que ha elegido el hijo (el icono de la hucha). */
+        Builder estiloTarro(String icono) {
+            tarroEstilo = icono;
             return this;
         }
 

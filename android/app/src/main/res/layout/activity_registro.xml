@@ -69,7 +69,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:hint="@string/contrasena"
-            app:helperText="@string/contrasena_ayuda">
+            app:helperText="@string/contrasena_ayuda"
+            app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/contrasena"

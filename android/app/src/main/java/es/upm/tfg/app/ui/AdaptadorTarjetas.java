@@ -93,6 +93,7 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.getRoot().setOnClickListener(t.alPulsar == null ? null : x -> ejecutar(v, c -> c.alPulsar));
         b.tarro.setVisibility(t.tarro == null ? View.GONE : View.VISIBLE);
         if (t.tarro != null) {
+            b.tarro.estilo(t.tarroEstilo);
             b.tarro.poner(t.tarro, t.tarroBloqueado);
             b.tarro.setContentDescription(t.tarroDescripcion);
             // Al tocarlo, las bellotas botan; si además abre algo (el simulador), espera a verlo.

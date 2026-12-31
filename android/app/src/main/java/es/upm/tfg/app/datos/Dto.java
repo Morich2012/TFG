@@ -1088,10 +1088,13 @@ public final class Dto {
     public static class CambiosHucha {
         public final String nombre;
         public final Long meta;
+        /** Dibujo y color que ha elegido el hijo («🚲:verde», ver EstiloHucha). */
+        public final String icono;
 
-        public CambiosHucha(String nombre, Long meta) {
+        public CambiosHucha(String nombre, Long meta, String icono) {
             this.nombre = nombre;
             this.meta = meta;
+            this.icono = icono;
         }
     }
 

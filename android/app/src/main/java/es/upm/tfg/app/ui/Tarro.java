@@ -30,7 +30,10 @@ public class Tarro extends View {
     private final RectF caja = new RectF(50, 74, 70, 89);
     private final Paint relleno = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint trazo = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final int azul;
+    private int azul;
+    /** Emoji que ha elegido el hijo para su hucha, o null. */
+    private String dibujo;
+    private final Paint letra = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int azulOscuro;
     /** Porcentaje dibujado ahora (puede ir animándose hacia el real). */
     private float dibujado = -1;
@@ -62,6 +65,16 @@ public class Tarro extends View {
         arco.lineTo(66, 74);
         trazo.setStyle(Paint.Style.STROKE);
         trazo.setStrokeCap(Paint.Cap.ROUND);
+        letra.setTextAlign(Paint.Align.CENTER);
+        letra.setTextSize(26);
+    }
+
+    /** El dibujo y el color de tapa que ha elegido el hijo (campo {@code icono} de la hucha). */
+    public void estilo(@androidx.annotation.Nullable String icono) {
+        EstiloHucha e = EstiloHucha.de(icono);
+        azul = e.colorTapa();
+        dibujo = e.dibujo == null || e.dibujo.isEmpty() ? null : e.dibujo;
+        invalidate();
     }
 
     /** Lo lleno que está (0-100) y si la hucha está bloqueada (se dibuja un candado). */
@@ -176,6 +189,15 @@ public class Tarro extends View {
         canvas.drawRoundRect(tapa, 6, 6, relleno);
         if (bloqueado) {
             dibujarCandado(canvas);
+        } else if (dibujo != null) {
+            // Como una etiqueta pegada al cristal, con el dibujo que ha elegido.
+            relleno.setColor(0xFFFFFFFF);
+            canvas.drawCircle(60, 74, 19, relleno);
+            trazo.setColor(azul);
+            trazo.setStrokeWidth(3);
+            canvas.drawCircle(60, 74, 19, trazo);
+            Paint.FontMetrics m = letra.getFontMetrics();
+            canvas.drawText(dibujo, 60, 74 - (m.ascent + m.descent) / 2, letra);
         }
         canvas.restore();
     }

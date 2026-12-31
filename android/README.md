@@ -608,6 +608,16 @@ app/src/main/java/es/upm/tfg/app/
     `cifraBellotas` y `botonesBellota`.
   - Cada hucha y la megahucha dicen lo que valen en euros («Vale 4,00 € de 10,00 €»).
 
+- **Huchas personalizables y fáciles de eliminar; ojito en la contraseña (31 dic).**
+  - Al crear o cambiar una hucha, «Personalízala»: un tarro de muestra, una fila de colores para la tapa y
+    otra de dibujos (emoji). Se guarda en el campo `icono` que ya tenía la hucha en la API («📚:verde»,
+    `EstiloHucha`), así que no hace falta tocar el servidor; `Tarro.estilo` pinta la tapa del color
+    elegido y el dibujo como una etiqueta en el cristal, en Huchas y en el Inicio del hijo.
+  - «Eliminar hucha» (antes escondido como «Cerrar hucha» dentro de «Sacar») sale en rojo en el diálogo
+    de la hucha, con el aviso de que las bellotas vuelven al monedero (y de que se pierde el premio si
+    está bloqueada).
+  - Ojito para ver la contraseña al entrar y al registrarse (`endIconMode="password_toggle"`).
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

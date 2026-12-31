@@ -42,6 +42,49 @@
             android:maxLength="9" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Personalizarla: el tarro de muestra y, debajo, una fila de colores y otra de dibujos. -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/hucha_personalizar"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
+        android:textColor="@color/tinta" />
+
+    <es.upm.tfg.app.ui.Tarro
+        android:id="@+id/muestra"
+        android:layout_width="72dp"
+        android:layout_height="84dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:importantForAccessibility="no" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/colores"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/dibujos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <!-- Hucha solidaria: solo al crearla y con la mecánica desbloqueada. -->
     <com.google.android.material.checkbox.MaterialCheckBox
         android:id="@+id/solidaria"
@@ -66,4 +109,16 @@
             android:inputType="textCapSentences"
             android:maxLength="80" />
     </com.google.android.material.textfield.TextInputLayout>
+    <!-- Solo al cambiar una hucha que ya existe: eliminarla (sus bellotas vuelven al monedero). -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/eliminar"
+        style="@style/Boton.Texto"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/cerrar_hucha"
+        android:textColor="@color/aviso"
+        android:visibility="gone"
+        app:icon="@drawable/ic_borrar"
+        app:iconTint="@color/aviso" />
 </LinearLayout>
