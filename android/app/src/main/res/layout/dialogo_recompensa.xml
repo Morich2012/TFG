@@ -217,7 +217,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="@string/pack_precio">
+            android:hint="@string/pack_precio"
+            app:helperText="@string/pack_precio_ayuda"
+            app:helperTextEnabled="true">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/pack_precio"

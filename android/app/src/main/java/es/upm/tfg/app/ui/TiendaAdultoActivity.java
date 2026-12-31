@@ -283,21 +283,6 @@ public class TiendaAdultoActivity extends Pantalla {
             d.tipo.setOnCheckedChangeListener((g, id) -> iconos.elegir(Iconos.porTipo(
                     id == R.id.tipo_dinero ? "DINERO_REAL" : id == R.id.tipo_actividad ? "ACTIVIDAD" : "REGALO")));
         }
-        d.precio.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int i, int c, int x) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int i, int c, int x) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                long c = Finanzas.centimos(Dialogos.numero(s), e.monedasPorEuro);
-                d.campoPrecio.setHelperText(c > 0 ? getString(R.string.equivale_a, Finanzas.euros(c)) : null);
-            }
-        });
         if (plantilla != null) {
             d.nombre.setText(plantilla.nombre);
             // Las de dinero real traen su importe en euros: en monedas depende del cambio de la familia.
