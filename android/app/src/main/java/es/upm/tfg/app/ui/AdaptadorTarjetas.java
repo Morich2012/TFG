@@ -69,6 +69,7 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         ItemTarjetaBinding b = v.vista;
         b.titulo.setText(t.titulo);
         mostrar(b.cifra, t.cifra);
+        LogoBellota.alLado(b.cifra, t.cifraBellotas);
         mostrar(b.detalle, t.detalle);
         if (marcarPalabras && t.detalle != null) {
             Ayuda.marcar(b.detalle, t.detalle);
@@ -84,6 +85,8 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.secundario.setOnClickListener(t.secundaria == null ? null : x -> ejecutar(v, c -> c.secundaria));
         b.principal.setVisibility(t.textoPrincipal == null ? View.GONE : View.VISIBLE);
         b.principal.setText(t.textoPrincipal);
+        LogoBellota.enBoton(b.principal, t.botonesBellota);
+        LogoBellota.enBoton(b.secundario, t.botonesBellota);
         b.principal.setEnabled(t.principalActivo);
         b.principal.setOnClickListener(t.principal == null ? null : x -> ejecutar(v, c -> c.principal));
         b.getRoot().setClickable(t.alPulsar != null);

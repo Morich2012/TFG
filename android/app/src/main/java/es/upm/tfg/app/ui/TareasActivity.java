@@ -201,7 +201,7 @@ public class TareasActivity extends Pantalla {
                 }
             }
             lista.add(Tarjeta.de("t" + t.id, t.titulo)
-                    .cifra("+" + t.recompensa)
+                    .cifraBellotas("+" + t.recompensa)
                     .detalle(cuando(t) + " · " + String.join(", ", nombres))
                     .principal(getString(R.string.cambiar), () -> pedirTarea(e, null, t), true)
                     .secundaria(getString(R.string.archivar), () -> Dialogos.confirmar(this,
@@ -265,6 +265,7 @@ public class TareasActivity extends Pantalla {
      */
     private void pedirTarea(TareasViewModel.Estado e, Dto.PlantillaTarea plantilla, Dto.Tarea existente) {
         DialogoTareaBinding d = DialogoTareaBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoRecompensa);
         if (plantilla != null) {
             d.titulo.setText(plantilla.titulo);
             d.recompensa.setText(String.valueOf(plantilla.recompensaSugerida));

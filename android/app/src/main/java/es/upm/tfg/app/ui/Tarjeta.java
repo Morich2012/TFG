@@ -12,6 +12,10 @@ final class Tarjeta {
     final String clave;
     final String titulo;
     final String cifra;
+    /** La cifra son bellotas: lleva el logo al lado. */
+    final boolean cifraBellotas;
+    /** Los botones mueven bellotas (meter, sacar…): llevan el logo. */
+    final boolean botonesBellota;
     final String detalle;
     /** 0-100, o null para no mostrar barra. */
     final Integer progreso;
@@ -46,6 +50,8 @@ final class Tarjeta {
         clave = b.clave;
         titulo = b.titulo;
         cifra = b.cifra;
+        cifraBellotas = b.cifraBellotas;
+        botonesBellota = b.botonesBellota;
         detalle = b.detalle;
         progreso = b.progreso;
         textoSecundario = b.textoSecundario;
@@ -74,7 +80,8 @@ final class Tarjeta {
 
     /** Igualdad del contenido visible (las acciones no cuentan), para que DiffUtil anime solo lo que cambia. */
     boolean mismoContenido(Tarjeta o) {
-        return Objects.equals(titulo, o.titulo) && Objects.equals(cifra, o.cifra) && Objects.equals(detalle, o.detalle)
+        return Objects.equals(titulo, o.titulo) && Objects.equals(cifra, o.cifra)
+                && cifraBellotas == o.cifraBellotas && botonesBellota == o.botonesBellota && Objects.equals(detalle, o.detalle)
                 && Objects.equals(progreso, o.progreso) && Objects.equals(textoSecundario, o.textoSecundario)
                 && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
@@ -91,6 +98,8 @@ final class Tarjeta {
         private Integer iconoExtra;
         private Runnable extra;
         private String cifra;
+        private boolean cifraBellotas;
+        private boolean botonesBellota;
         private String detalle;
         private Integer progreso;
         private String textoSecundario;
@@ -112,6 +121,18 @@ final class Tarjeta {
         private Builder(String clave, String titulo) {
             this.clave = clave;
             this.titulo = titulo;
+        }
+
+        /** Una cifra que son bellotas («+5», «40 / 100»): sale con el logo de la bellota. */
+        Builder cifraBellotas(String c) {
+            cifraBellotas = true;
+            return cifra(c);
+        }
+
+        /** Los botones de la tarjeta mueven bellotas: llevan el logo. */
+        Builder botonesBellota() {
+            botonesBellota = true;
+            return this;
         }
 
         Builder cifra(String c) {

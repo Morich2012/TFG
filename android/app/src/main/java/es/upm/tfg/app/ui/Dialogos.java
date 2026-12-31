@@ -41,6 +41,7 @@ final class Dialogos {
     static void pedirCantidad(Activity a, String titulo, String explicacion, Function<Long, String> ayuda,
             String textoSi, Consumer<Long> si, String textoNeutro, Runnable neutro) {
         DialogoCantidadBinding vista = DialogoCantidadBinding.inflate(a.getLayoutInflater());
+        CampoEuros.poner(vista.campo);
         vista.explicacion.setVisibility(explicacion == null ? View.GONE : View.VISIBLE);
         Ayuda.marcar(vista.explicacion, explicacion);
         if (ayuda != null) {

@@ -56,6 +56,7 @@ public class HijoActivity extends Pantalla {
     @Override
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
+        Cambio.refrescar(this);
         SesionGuardada sesion = Navegacion.app(this).almacen().sesion();
         if (sesion == null) {
             Navegacion.volverAlInicio(this, false);
@@ -248,6 +249,7 @@ public class HijoActivity extends Pantalla {
             f.nombre.setText(h.nombre);
             boolean conMeta = h.meta != null && h.meta > 0;
             f.cuanto.setText(conMeta ? getString(R.string.de_meta, h.saldo, h.meta) : String.valueOf(h.saldo));
+            LogoBellota.alLado(f.cuanto, true);
             vista.huchasFila.addView(f.getRoot());
             descripcion.append(". ").append(getString(R.string.tarro_descripcion, h.nombre, lleno));
         }
@@ -276,6 +278,8 @@ public class HijoActivity extends Pantalla {
             f.cuanto.setText(h.meta == null || h.meta <= 0 ? f.cuanto.getText()
                     : falta > 0 ? getString(R.string.de_meta_falta, h.saldo, Textos.monedas(this, h.meta), Textos.faltan(this, falta))
                     : getString(R.string.meta_conseguida));
+            // Aquí ya es una frase que dice «bellotas»: sin el logo.
+            LogoBellota.alLado(f.cuanto, h.meta == null || h.meta <= 0);
         }
         vista.tarjetaHucha.setContentDescription(descripcion);
         return Consejos.huchaMasCercana(e.huchas);

@@ -595,6 +595,19 @@ app/src/main/java/es/upm/tfg/app/
   - Al tocar a la ardilla suena un **mordisquito** a una bellota (`mordisco.wav`, sintetizado en
     `herramientas/sonidos.py` como los demás) en vez de la nota aguda.
 
+- **Bellotas con su logo y su valor en euros (31 dic).**
+  - `Cambio` guarda en el móvil cuántas bellotas vale un euro en la familia (se refresca al abrir el
+    Inicio), así cualquier campo puede enseñar los euros al momento.
+  - `CampoEuros` en todos los campos donde se escriben bellotas (precio, recompensa, meta, paga, ajuste,
+    megahucha, transferir, adelanto, préstamo, servicio y el diálogo de cantidad): llevan la bellota y,
+    para el **adulto**, un campo en euros al lado enlazado (escribe en el que quiera y el otro se rellena
+    solo); para el **hijo**, «= 2,50 €» dentro del campo mientras escribe. Las conversiones están en
+    `Finanzas.eurosAproximados` y `Finanzas.monedasDeEuros`, con pruebas.
+  - `LogoBellota`: la bellota junto a los números que son bellotas («+3», «40 / 100», «−5») y en los
+    botones que las mueven (Meter, Sacar, Donar, Aportar, Enviar). Las tarjetas lo piden con
+    `cifraBellotas` y `botonesBellota`.
+  - Cada hucha y la megahucha dicen lo que valen en euros («Vale 4,00 € de 10,00 €»).
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

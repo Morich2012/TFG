@@ -166,6 +166,8 @@ public class PrestamosActivity extends Pantalla {
     /** Cantidad, intereses y plazo; el resumen dice en vivo cuánto tendrá que devolver y qué interés supone. */
     private void pedirCondiciones(Dto.Miembro hermano) {
         DialogoPrestamoBinding d = DialogoPrestamoBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoCantidad);
+        CampoEuros.poner(d.campoIntereses);
         d.dias.setText(String.valueOf(7));
         d.intereses.setText(String.valueOf(0));
         TextWatcher resumen = new TextWatcher() {

@@ -83,4 +83,22 @@ public class FinanzasTest {
         assertEquals(10_000, Finanzas.minimoParaInteres(1));
         assertEquals(0, Finanzas.minimoParaInteres(0));
     }
+
+    @Test
+    public void lasBellotasSePasanAEurosRedondeandoAlCentimo() {
+        assertEquals("2,50", Finanzas.eurosAproximados(25, 10));
+        assertEquals("100,00", Finanzas.eurosAproximados(1000, 10));
+        assertEquals("0,33", Finanzas.eurosAproximados(1, 3));
+        assertEquals("0,00", Finanzas.eurosAproximados(0, 10));
+    }
+
+    @Test
+    public void losEurosEscritosSePasanABellotas() {
+        assertEquals(25, Finanzas.monedasDeEuros("2,5", 10));
+        assertEquals(25, Finanzas.monedasDeEuros("2.50", 10));
+        assertEquals(1000, Finanzas.monedasDeEuros(" 100 ", 10));
+        assertEquals(-1, Finanzas.monedasDeEuros("", 10));
+        assertEquals(-1, Finanzas.monedasDeEuros("abc", 10));
+        assertEquals(-1, Finanzas.monedasDeEuros("-3", 10));
+    }
 }

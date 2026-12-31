@@ -189,6 +189,7 @@ public class FichaHijoActivity extends Pantalla {
     /** Dar o quitar monedas a mano (un regalo, arreglar un error), siempre con un motivo. */
     private void pedirAjuste() {
         DialogoAjusteBinding d = DialogoAjusteBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoCantidad);
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.ajuste_titulo, nombre))
                 .setView(d.getRoot())
@@ -283,6 +284,7 @@ public class FichaHijoActivity extends Pantalla {
      */
     private void pedirPaga(FichaHijoViewModel.Estado e) {
         DialogoPagaBinding d = DialogoPagaBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoCantidad);
         Dto.ReglaPaga actual = e.paga;
         String[] semana = getResources().getStringArray(R.array.dias_semana);
         String[] mes = new String[28];

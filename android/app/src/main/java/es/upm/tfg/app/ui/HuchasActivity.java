@@ -174,6 +174,10 @@ public class HuchasActivity extends Pantalla {
             }
             detalle.append(h.saldo >= meta ? getString(R.string.meta_conseguida)
                     : getString(R.string.te_faltan, Textos.faltan(this, meta - h.saldo)));
+            if (e.monedasPorEuro > 0) {
+                detalle.append('\n').append(getString(R.string.vale_euros, CampoEuros.euros(h.saldo, e.monedasPorEuro),
+                        CampoEuros.euros(meta, e.monedasPorEuro)));
+            }
             if (h.interesGenerado > 0) {
                 detalle.append('\n').append(getString(R.string.interes_ganado, Textos.monedas(this, h.interesGenerado)));
             }
@@ -207,7 +211,8 @@ public class HuchasActivity extends Pantalla {
             double ritmo = e.ritmos.containsKey(h.id) ? e.ritmos.get(h.id) : 0;
             String descripcion = getString(R.string.tarro_descripcion, h.nombre, lleno);
             Tarjeta.Builder tarjeta = Tarjeta.de("h" + h.id, h.nombre)
-                    .cifra(getString(R.string.de_meta, h.saldo, meta))
+                    .cifraBellotas(getString(R.string.de_meta, h.saldo, meta))
+                    .botonesBellota()
                     .tarro(lleno, h.bloqueadaHasta != null,
                             h.saldo < meta ? getString(R.string.tarro_toca, descripcion) : descripcion,
                             h.saldo < meta ? () -> simular(h, meta, ritmo) : null)
@@ -284,6 +289,7 @@ public class HuchasActivity extends Pantalla {
     /** Nueva hucha, o cambiar el nombre o la meta de {@code existente}. */
     private void pedirHucha(Dto.Cuenta existente) {
         DialogoHuchaBinding d = DialogoHuchaBinding.inflate(getLayoutInflater());
+        CampoEuros.poner(d.campoMeta);
         if (existente != null) {
             d.nombre.setText(existente.nombre);
             d.meta.setText(existente.meta == null ? "" : String.valueOf(existente.meta));

@@ -45,6 +45,7 @@ public class AdultoActivity extends Pantalla {
     @Override
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
+        Cambio.refrescar(this);
         if (Navegacion.app(this).almacen().sesion() == null) {
             Navegacion.volverAlInicio(this, false);
             return;
