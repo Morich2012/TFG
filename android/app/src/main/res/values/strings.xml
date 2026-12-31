@@ -209,7 +209,7 @@
     <string name="grupo_dinero">Dinero de verdad</string>
     <string name="sin_recompensas_adulto">Aún no hay premios. Pulsa «Nuevo premio» para elegir uno ya hecho o crear el tuyo.</string>
     <string name="recompensa_nombre">Nombre</string>
-    <string name="recompensa_precio">Precio (bellotas)</string>
+    <string name="recompensa_precio">Precio</string>
     <string name="recompensa_tipo">Tipo</string>
     <string name="tipo_regalo">Objeto</string>
     <string name="tipo_regalo_explicado">Objeto: algo que se compra (cromos, un libro, ropa…)</string>
@@ -1252,13 +1252,14 @@
     <string name="ingreso_adelanto">Adelantos de paga</string>
 
     <!-- Oferta y demanda -->
-    <string name="recompensa_existencias">Unidades disponibles (vacío: sin límite)</string>
-    <string name="recompensa_existencias_ayuda">Si quedan 2 o menos, los hijos con «Oferta y demanda» pagan un 20&#160;% más: lo escaso es más caro.</string>
+    <string name="recompensa_existencias">Unidades</string>
+    <string name="recompensa_existencias_ayuda">Vacío: sin límite. Si quedan 2 o menos, los hijos con «Oferta y demanda» pagan un 20&#160;% más: lo escaso es más caro.</string>
     <string name="escasez_hijo">¡Solo quedan %1$d! Por la escasez cuesta un 20&#160;%% más; normalmente, %2$s.</string>
 
     <!-- Comparar precios -->
-    <string name="pack_unidades">¿Cuántas unidades trae el pack?</string>
-    <string name="pack_precio">Precio del pack entero</string>
+    <string name="pack_unidades">Unidades del pack</string>
+    <string name="pack_precio">Precio</string>
+    <string name="pack_precio_ayuda">Lo que cuesta el pack entero</string>
     <string name="pack_titulo">Pack: varias unidades más baratas</string>
     <string name="pack_ayuda">Opcional. Ejemplo: un sobre de cromos cuesta 10 bellotas; un pack de 5 sobres por 40 sale a 8 cada uno. Los hijos con «Comparar precios» verán cuánto sale cada unidad y si de verdad compensa.</string>
     <string name="pack_unidades_error">De 2 a 100</string>
@@ -1571,7 +1572,7 @@
     <string name="titulo_clan">El clan de la familia</string>
     <string name="ir_clan">El clan: muro y megahucha</string>
     <string name="megahucha_titulo">Megahucha de la familia</string>
-    <string name="megahucha_ayuda">Una meta para toda la familia: algo de la casa o un plan juntos (una excursión, una peli en el cine…). Cada hijo aporta desde su monedero y entre todos se llega antes.</string>
+    <string name="megahucha_ayuda">Una meta para toda la familia: algo de la casa o un plan juntos (una excursión, una peli en el cine…). Cada hijo aporta desde su monedero, vosotros podéis poner bellotas respaldadas y entre todos se llega antes.</string>
     <string name="megahucha_nombre">¿Para qué es?</string>
     <string name="megahucha_meta">¿Cuántas bellotas hacen falta?</string>
     <string name="megahucha_llena">¡Llena! Entre todos lo habéis conseguido.</string>
@@ -1582,7 +1583,6 @@
     <string name="megahucha_respaldar">Poner</string>
     <string name="megahucha_respaldar_titulo">Poner bellotas en «%1$s»</string>
     <string name="megahucha_respaldar_explicacion">Son bellotas nuevas del banco de la familia, respaldadas por vuestro dinero: lo pagaréis cuando uséis la megahucha. Así ayudáis a llegar a la meta sin inventar bellotas.</string>
-    <string name="megahucha_respaldar_ayuda">Valen %1$s €</string>
     <string name="megahucha_respaldar_boton">Poner</string>
     <string name="megahucha_sin_hijo">Aún no hay megahucha. Pide a tus padres que creen una para algo que queráis todos.</string>
     <string name="megahucha_sin_adulto">Aún no hay megahucha. Crea una meta común y tus hijos aportarán juntos.</string>

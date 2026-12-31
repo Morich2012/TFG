@@ -172,6 +172,8 @@ public class ClanActivity extends Pantalla {
         }
         boolean existe = m.existe;
         vista.megaPrincipal.setVisibility(View.GONE);
+        // Sin megahucha no hay nada que valga euros (antes quedaba el texto de la anterior).
+        vista.megaEuros.setVisibility(View.GONE);
         vista.megaCifra.setVisibility(existe ? View.VISIBLE : View.GONE);
         vista.aportes.setVisibility(existe ? View.VISIBLE : View.GONE);
         vista.sinMegahucha.setVisibility(existe ? View.GONE : View.VISIBLE);
@@ -293,13 +295,12 @@ public class ClanActivity extends Pantalla {
 
     /**
      * El adulto pone bellotas nuevas desde el banco de la familia (V28): están respaldadas por su
-     * dinero, que pagará cuando se use la megahucha. Con cambio a euros, dice cuánto valen.
+     * dinero, que pagará cuando se use la megahucha.
      */
     private void respaldar(Dto.Megahucha m) {
-        int porEuro = Cambio.de(this);
+        // Los euros ya salen en el doble campo de CampoEuros: no hace falta repetirlos debajo.
         Dialogos.pedirCantidad(this, getString(R.string.megahucha_respaldar_titulo, m.nombre),
-                getString(R.string.megahucha_respaldar_explicacion),
-                porEuro <= 0 ? null : n -> getString(R.string.megahucha_respaldar_ayuda, CampoEuros.euros(n, porEuro)),
+                getString(R.string.megahucha_respaldar_explicacion), null,
                 getString(R.string.megahucha_respaldar_boton), n -> modelo.aportar(n, x -> vista.tarro.agitar()),
                 null, null);
     }
