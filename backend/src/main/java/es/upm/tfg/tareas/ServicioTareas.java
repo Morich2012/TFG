@@ -35,9 +35,11 @@ public class ServicioTareas {
 
     @Transactional(readOnly = true)
     public List<PlantillaTareaDto> plantillas() {
-        return jdbc.sql("SELECT id, titulo, grupo, icono, recompensa_sugerida FROM plantilla_tarea ORDER BY grupo, id")
+        return jdbc.sql("""
+                SELECT id, titulo, grupo, icono, recompensa_sugerida FROM plantilla_tarea
+                 WHERE familia_id IS NULL ORDER BY grupo, id""")
                 .query((rs, i) -> new PlantillaTareaDto(rs.getLong("id"), rs.getString("titulo"),
-                        rs.getString("grupo"), rs.getString("icono"), rs.getLong("recompensa_sugerida")))
+                        rs.getString("grupo"), rs.getString("icono"), rs.getLong("recompensa_sugerida"), false))
                 .list();
     }
 
@@ -68,7 +70,7 @@ public class ServicioTareas {
         t.setRecompensa(p.recompensa());
         t.setDiasSemana(DiaSemana.mascara(p.diasSemana()));
         t.setFechaLimite(p.fechaLimite());
-        t.setIcono(p.icono() != null ? p.icono() : iconoDePlantilla(p.plantillaId()));
+        t.setIcono(p.icono() != null ? p.icono() : iconoDePlantilla(u.familiaId(), p.plantillaId()));
         t.setHijos(p.hijos());
         if (p.videoId() != null) {
             comprobarVideo(u, p.videoId());
@@ -175,11 +177,13 @@ public class ServicioTareas {
         }
     }
 
-    private String iconoDePlantilla(Long plantillaId) {
+    /** La plantilla puede ser del catálogo o de la propia familia, nunca de otra. */
+    private String iconoDePlantilla(long familiaId, Long plantillaId) {
         if (plantillaId == null) {
             return ICONO_POR_DEFECTO;
         }
-        return jdbc.sql("SELECT icono FROM plantilla_tarea WHERE id = ?").param(plantillaId)
+        return jdbc.sql("SELECT icono FROM plantilla_tarea WHERE id = ? AND (familia_id IS NULL OR familia_id = ?)")
+                .params(plantillaId, familiaId)
                 .query(String.class).optional()
                 .orElseThrow(() -> ErrorApi.datosInvalidos("La plantilla no existe"));
     }

@@ -229,13 +229,14 @@ public class TiendaAdultoActivity extends Pantalla {
             String grupo = getString("DINERO_REAL".equals(p.tipo) ? R.string.grupo_dinero
                     : "ACTIVIDAD".equals(p.tipo) ? R.string.grupo_planes : R.string.grupo_regalos);
             opciones.add(new HojaNueva.Opcion(grupo, p.nombre, Textos.monedas(this, precioSugerido(e, p)),
-                    Iconos.dibujo(p.icono, p.tipo), 0, 0, () -> pedirRecompensa(e, p, null)));
+                    Iconos.dibujo(p.icono, p.tipo), 0, 0, () -> pedirRecompensa(e, p, null),
+                    () -> HojaNueva.editarPlantilla(this, p.nombre, precioSugerido(e, p), p.precioEuros, p.propia,
+                            c -> modelo.editarPlantilla(p.id, c), () -> modelo.quitarPlantilla(p.id))));
         }
         HojaNueva.mostrar(this, R.string.nuevo_premio, R.string.nuevo_premio_propio, HojaNueva.agrupadas(opciones),
                 () -> pedirRecompensa(e, null, null));
     }
 
-    /** Alta de una recompensa; si viene de una plantilla, con sus datos ya puestos. */
     /**
      * Alta de una recompensa (en blanco o desde una plantilla) o edición de una que ya está a la venta
      * ({@code existente}). Al editar solo se envían los campos que cambian; un cambio de precio queda
@@ -254,6 +255,29 @@ public class TiendaAdultoActivity extends Pantalla {
         }
         String inicial = existente != null ? existente.icono : plantilla != null ? plantilla.icono : "regalo";
         SelectorIcono iconos = new SelectorIcono(d.iconos, inicial);
+        // Lo que casi nunca hace falta, plegado; abierto si el premio ya lo usa.
+        boolean conAvanzadas = existente != null && (existente.existencias != null || existente.tienePack()
+                || existente.suscripcion);
+        Runnable plegar = () -> {
+            boolean abiertas = d.avanzadas.getVisibility() == View.VISIBLE;
+            d.verAvanzadas.setIconResource(abiertas ? R.drawable.ic_flecha_arriba : R.drawable.ic_flecha_abajo);
+        };
+        d.avanzadas.setVisibility(conAvanzadas ? View.VISIBLE : View.GONE);
+        plegar.run();
+        d.verAvanzadas.setOnClickListener(v -> {
+            d.avanzadas.setVisibility(d.avanzadas.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            plegar.run();
+        });
+        if (plantilla != null) {
+            // Desde una plantilla, solo el nombre y el precio: el tipo, la categoría y el dibujo ya vienen.
+            d.basicos.setVisibility(View.GONE);
+            d.cabecera.setVisibility(View.VISIBLE);
+            d.cabeceraIcono.setImageResource(Iconos.dibujo(plantilla.icono, plantilla.tipo));
+            d.cabeceraTexto.setText(getString(R.string.plantilla_cabecera, getString(
+                    "DINERO_REAL".equals(plantilla.tipo) ? R.string.tipo_dinero
+                            : "ACTIVIDAD".equals(plantilla.tipo) ? R.string.tipo_actividad : R.string.tipo_regalo)));
+        }
+        d.guardarPlantilla.setVisibility(existente == null && plantilla == null ? View.VISIBLE : View.GONE);
         if (existente == null && plantilla == null) {
             // Mientras no elija otro, el icono sigue al tipo (dinero real → moneda, actividad → excursión).
             d.tipo.setOnCheckedChangeListener((g, id) -> iconos.elegir(Iconos.porTipo(
@@ -329,6 +353,8 @@ public class TiendaAdultoActivity extends Pantalla {
                     : d.suscripcion.isChecked() ? getString(R.string.pack_sin_suscripcion) : null;
             d.campoPackUnidades.setError(errorPack);
             if (errorPack != null) {
+                d.avanzadas.setVisibility(View.VISIBLE);
+                plegar.run();
                 return false;
             }
             if (existente != null) {
@@ -352,6 +378,19 @@ public class TiendaAdultoActivity extends Pantalla {
             modelo.crearRecompensa(new Dto.NuevaRecompensa(nombre, tipo, categoria, precio,
                     plantilla == null ? null : plantilla.id, iconos.codigo(), d.suscripcion.isChecked(),
                     existencias, hayPack ? (int) packUnidades : null, hayPack ? packPrecio : null));
+            if (d.guardarPlantilla.getVisibility() == View.VISIBLE && d.guardarPlantilla.isChecked()) {
+                Dto.NuevaPlantillaRecompensa p = new Dto.NuevaPlantillaRecompensa();
+                p.nombre = nombre;
+                p.tipo = tipo;
+                p.categoriaId = categoria;
+                p.icono = iconos.codigo();
+                if ("DINERO_REAL".equals(tipo)) {
+                    p.precioEuros = Finanzas.centimos(precio, e.monedasPorEuro) / 100.0;
+                } else {
+                    p.precioSugerido = precio;
+                }
+                modelo.crearPlantilla(p);
+            }
             return true;
         });
     }

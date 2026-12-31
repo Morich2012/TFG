@@ -582,6 +582,21 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
   consiguen poco a poco (10 semanas ahorrando, 4 en presupuesto, 10 de interés), `progreso` y `meta`. En los hitos
   de la familia no salen, para no comparar puntos entre hermanos.
 
+## Mis plantillas, bellotas respaldadas y caja de impuestos (V28)
+
+- **Mis plantillas.** `/familias/{id}/plantillas-tarea` y `/plantillas-recompensa` (etiqueta Plantillas, solo
+  adultos) dan las plantillas del catálogo con lo que la familia les ha cambiado y, detrás, las suyas (`propia`).
+  `POST` añade una propia; `PATCH .../{plantillaId}` cambia el nombre o el precio (en una del catálogo, el cambio
+  va en `plantilla_ajuste` y solo lo ve esa familia) y `DELETE` la borra si es propia o la esconde si es del
+  catálogo. Los premios de dinero real van en euros y sus bellotas salen del tipo de cambio. Las tareas y premios
+  ya creados no cambian: copian los datos, no apuntan a la plantilla. Las rutas `/plantillas-tarea` y
+  `/plantillas-recompensa` de antes siguen dando el catálogo sin cambios.
+- **Bellotas respaldadas.** Un adulto también puede aportar a la megahucha: pone bellotas nuevas desde el banco
+  de la familia (movimiento `APORTACION_RESPALDADA`, banco → megahucha), respaldadas por su dinero, que pagará
+  cuando se use. En `aportaciones` sale con `respaldada: true`; el logro «En equipo» sigue siendo para los hijos.
+- **Caja de impuestos.** El bote común (V19) se llama así en la app y en los mensajes; en el código y la BD
+  sigue siendo `bote`, para no tocar las migraciones aplicadas.
+
 ## Personalización (RF-42)
 
 - **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno

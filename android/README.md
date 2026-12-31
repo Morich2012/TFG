@@ -648,6 +648,29 @@ app/src/main/java/es/upm/tfg/app/
   - En el panel del adulto, el anillo dice «Tareas hechas hoy» en vez de «Hoy».
   - En toda la app, una tarjeta que se puede tocar entera lleva una flecha a la derecha.
 
+- **Caja de impuestos y bellotas respaldadas (31 dic, V28).**
+  - El «bote común» se llama ahora **«Caja de impuestos»** en todos los textos y guías (en el código sigue
+    siendo `Bote*`). La megahucha queda para los gastos comunes y los planes de la familia.
+  - **Bellotas respaldadas:** mientras la megahucha no está llena, el adulto tiene el botón «Poner». Las bellotas
+    salen del banco de la familia, respaldadas por el dinero de los padres, y en la lista de quién ha aportado
+    salen como «Mamá: 50 respaldadas». Usarla y cambiarla pasan a la ventana que se abre al tocar la tira.
+  - Debajo del tarro: «Vale 2,50 € de 5 €: cada bellota está respaldada por dinero de verdad de vuestros
+    padres». «Respaldo» entra en el diccionario.
+
+- **Mis plantillas y premios más claros (31 dic, V28).**
+  - Las hojas de «Nueva tarea» y «Nuevo premio» tienen un botón **«Editar»**. Con él, al tocar una plantilla se
+    cambia su nombre y su precio (en euros si es dinero real) o se quita. Si es de las que vienen con la app, el
+    cambio solo lo ve esa familia.
+  - Para añadir una plantilla propia, se crea la tarea o el premio a mano y se marca «Guardar también en mis
+    plantillas». Las tareas propias salen en el grupo «Mis plantillas».
+  - **Al usar una plantilla de premio** solo se piden el nombre y el precio, con una cabecera con su dibujo y su
+    tipo; el tipo, la categoría y el dibujo ya vienen.
+  - **Diálogo de premio rediseñado:**
+    - los tipos van uno debajo de otro y con su explicación; «Regalo» pasa a llamarse **«Objeto»**;
+    - las unidades, el pack y la suscripción van plegados en **«Opciones avanzadas»**;
+    - el pack lleva un ejemplo y sus campos van uno debajo de otro, para que no se corten.
+  - En la tienda del hijo, «Quedan 1» pasa a «Queda 1 en la tienda».
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

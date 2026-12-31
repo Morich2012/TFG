@@ -62,6 +62,8 @@ tags:
     description: Tareas, asignaciones y aprobación
   - name: Tienda
     description: Recompensas, compras y dinero real
+  - name: Plantillas
+    description: «Mis plantillas» de cada familia, para crear tareas y premios (V28)
   - name: Presupuesto
     description: Presupuesto semanal por categorías
   - name: Retos
@@ -1645,6 +1647,178 @@ paths:
                 items: { $ref: '#/components/schemas/PlantillaRecompensa' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/plantillas-tarea:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Plantillas]
+      operationId: listarPlantillasTarea
+      summary: Las plantillas de tareas de la familia (V28)
+      description: >-
+        Las del catálogo, con el nombre y el precio que les haya cambiado la familia y sin las que haya
+        quitado, y después las que ha añadido ella (`propia`).
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '200':
+          description: Plantillas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PlantillaTarea' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    post:
+      tags: [Plantillas]
+      operationId: crearPlantillaTarea
+      summary: Añade una plantilla propia de tareas (V28)
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlantillaTareaPeticion' }
+      responses:
+        '201':
+          description: Plantilla creada
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlantillaTarea' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /familias/{familiaId}/plantillas-tarea/{plantillaId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: plantillaId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    patch:
+      tags: [Plantillas]
+      operationId: editarPlantillaTarea
+      summary: Cambia el nombre o el precio de una plantilla de tareas (V28)
+      description: >-
+        Si es propia se cambia; si es del catálogo, el cambio solo lo ve esta familia. Lo que no
+        viene se queda como estaba. Las tareas y premios ya creados no cambian.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambiosPlantilla' }
+      responses:
+        '200':
+          description: Plantilla cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlantillaTarea' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      tags: [Plantillas]
+      operationId: quitarPlantillaTarea
+      summary: Quita una plantilla de tareas (V28)
+      description: La propia se borra; la del catálogo deja de salirle a esta familia.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '204': { description: Plantilla quitada }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /familias/{familiaId}/plantillas-recompensa:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+    get:
+      tags: [Plantillas]
+      operationId: listarPlantillasRecompensa
+      summary: Las plantillas de premios de la familia (V28)
+      description: >-
+        Las del catálogo, con el nombre y el precio que les haya cambiado la familia y sin las que haya
+        quitado, y después las que ha añadido ella (`propia`).
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '200':
+          description: Plantillas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PlantillaRecompensa' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    post:
+      tags: [Plantillas]
+      operationId: crearPlantillaRecompensa
+      summary: Añade una plantilla propia de premios (V28)
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlantillaRecompensaPeticion' }
+      responses:
+        '201':
+          description: Plantilla creada
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlantillaRecompensa' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+
+  /familias/{familiaId}/plantillas-recompensa/{plantillaId}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - name: plantillaId
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/Id' }
+    patch:
+      tags: [Plantillas]
+      operationId: editarPlantillaRecompensa
+      summary: Cambia el nombre o el precio de una plantilla de premios (V28)
+      description: >-
+        Si es propia se cambia; si es del catálogo, el cambio solo lo ve esta familia. Lo que no
+        viene se queda como estaba. Las tareas y premios ya creados no cambian.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambiosPlantilla' }
+      responses:
+        '200':
+          description: Plantilla cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlantillaRecompensa' }
+        '400': { $ref: '#/components/responses/Invalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      tags: [Plantillas]
+      operationId: quitarPlantillaRecompensa
+      summary: Quita una plantilla de premios (V28)
+      description: La propia se borra; la del catálogo deja de salirle a esta familia.
+      x-roles: [ADULTO_ADMIN, ADULTO]
+      responses:
+        '204': { description: Plantilla quitada }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
   /familias/{familiaId}/recompensas:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -2619,12 +2793,14 @@ paths:
     post:
       tags: [Clan]
       operationId: aportarMegahucha
-      summary: Un hijo aporta bellotas de su monedero a la megahucha
+      summary: Un hijo aporta bellotas de su monedero a la megahucha, o un adulto bellotas respaldadas
       description: |
-        Movimiento APORTACION_COMUN del monedero a la megahucha y aviso en el muro. Si con esto se
-        llena, el muro lo celebra y todos los que aportaron ganan el logro «En equipo». Llena, ya no
-        admite más (ESTADO_INVALIDO) hasta que un adulto la usa.
-      x-roles: [HIJO]
+        Un hijo: movimiento APORTACION_COMUN de su monedero a la megahucha. Un adulto (V28):
+        APORTACION_RESPALDADA del banco de la familia, bellotas nuevas respaldadas por su dinero. En
+        los dos casos sale un aviso en el muro. Si con esto se llena, el muro lo celebra y los hijos
+        que aportaron ganan el logro «En equipo». Llena, ya no admite más (ESTADO_INVALIDO) hasta que
+        un adulto la usa.
+      x-roles: [ADULTO_ADMIN, ADULTO, HIJO]
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -3538,6 +3714,22 @@ components:
         grupo: { type: string }
         recompensaSugerida: { $ref: '#/components/schemas/Monedas' }
         icono: { type: string }
+        propia: { type: boolean, description: 'La ha añadido la familia (V28); si no, es del catálogo.' }
+    PlantillaTareaPeticion:
+      type: object
+      required: [titulo, recompensaSugerida]
+      properties:
+        titulo: { type: string, maxLength: 80 }
+        grupo: { type: string, maxLength: 30, description: 'Por defecto, «mias».' }
+        recompensaSugerida: { $ref: '#/components/schemas/Monedas' }
+        icono: { type: string, maxLength: 40 }
+    CambiosPlantilla:
+      type: object
+      description: Solo cambia lo que viene. `precioEuros` solo en los premios de dinero real (y entonces sin `precio`).
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 80 }
+        precio: { $ref: '#/components/schemas/Monedas' }
+        precioEuros: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
     TareaPeticion:
       type: object
       required: [titulo, recompensa, periodicidad, hijos]
@@ -3633,6 +3825,18 @@ components:
           type: number
           description: Solo en las de dinero real. Su precio en monedas depende del tipo de cambio de la familia.
         icono: { type: string }
+        propia: { type: boolean, description: 'La ha añadido la familia (V28); si no, es del catálogo.' }
+    PlantillaRecompensaPeticion:
+      type: object
+      required: [nombre, tipo, categoriaId]
+      description: Las de dinero real llevan `precioEuros`; las demás, `precioSugerido`.
+      properties:
+        nombre: { type: string, maxLength: 80 }
+        tipo: { $ref: '#/components/schemas/TipoRecompensa' }
+        categoriaId: { $ref: '#/components/schemas/Id' }
+        precioSugerido: { $ref: '#/components/schemas/Monedas' }
+        precioEuros: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
+        icono: { type: string, maxLength: 40 }
     RecompensaPeticion:
       type: object
       required: [nombre, tipo, categoriaId]
@@ -3998,11 +4202,14 @@ components:
           type: array
           items:
             type: object
-            required: [miembroId, nombre, total]
+            required: [miembroId, nombre, total, respaldada]
             properties:
               miembroId: { $ref: '#/components/schemas/Id' }
               nombre: { type: string }
               total: { type: integer, format: int64 }
+              respaldada:
+                type: boolean
+                description: Es un adulto, que ha puesto bellotas del banco respaldadas por su dinero (V28).
     MegahuchaConfig:
       type: object
       required: [nombre, meta]

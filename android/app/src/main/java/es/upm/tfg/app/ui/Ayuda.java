@@ -184,6 +184,7 @@ public final class Ayuda {
             case ADELANTO: return new int[]{R.string.glosario_adelanto, R.string.glosario_adelanto_texto, R.string.glosario_adelanto_ejemplo};
             case IMPUESTO: return new int[]{R.string.glosario_impuesto, R.string.glosario_impuesto_texto, R.string.glosario_impuesto_ejemplo};
             case BIEN_COMUN: return new int[]{R.string.glosario_bien_comun, R.string.glosario_bien_comun_texto, R.string.glosario_bien_comun_ejemplo};
+            case RESPALDO: return new int[]{R.string.glosario_respaldo, R.string.glosario_respaldo_texto, R.string.glosario_respaldo_ejemplo};
             case DONACION: return new int[]{R.string.glosario_donacion, R.string.glosario_donacion_texto, R.string.glosario_donacion_ejemplo};
             case SERVICIO: return new int[]{R.string.glosario_servicio, R.string.glosario_servicio_texto, R.string.glosario_servicio_ejemplo};
             case COMPRA_IMPULSIVA: return new int[]{R.string.glosario_compra_impulsiva, R.string.glosario_compra_impulsiva_texto, R.string.glosario_compra_impulsiva_ejemplo};

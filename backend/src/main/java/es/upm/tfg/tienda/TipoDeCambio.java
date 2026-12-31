@@ -27,7 +27,7 @@ public class TipoDeCambio {
     }
 
     /** Monedas que valen esos euros, o 400 si no sale un número entero de monedas. */
-    static long aMonedas(BigDecimal euros, int monedasPorEuro) {
+    public static long aMonedas(BigDecimal euros, int monedasPorEuro) {
         BigDecimal monedas = euros.multiply(BigDecimal.valueOf(monedasPorEuro)).stripTrailingZeros();
         if (monedas.scale() > 0) {
             throw ErrorApi.datosInvalidos("Con " + monedasPorEuro + " bellotas por euro, " + euros.toPlainString()

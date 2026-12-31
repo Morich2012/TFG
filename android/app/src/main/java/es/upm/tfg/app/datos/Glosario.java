@@ -38,6 +38,7 @@ public final class Glosario {
         ADELANTO("adelantos?|adelantar"),
         IMPUESTO("impuestos?"),
         BIEN_COMUN("bote com[uú]n|bien(?:es)? com[uú]n(?:es)?"),
+        RESPALDO("respaldad[oa]s?|respaldo"),
         DONACION("donaci[oó]n(?:es)?|donar|donado"),
         SERVICIO("servicios?|contratos?|contratar"),
         COMPRA_IMPULSIVA("lista de deseos|impulsiv[oa]s?|caprichos?"),

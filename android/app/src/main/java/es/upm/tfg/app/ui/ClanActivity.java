@@ -196,8 +196,9 @@ public class ClanActivity extends Pantalla {
         int porEuro = Cambio.de(this);
         vista.megaEuros.setVisibility(porEuro > 0 ? View.VISIBLE : View.GONE);
         if (porEuro > 0) {
-            vista.megaEuros.setText(getString(R.string.vale_euros, CampoEuros.euros(m.saldo, porEuro),
+            vista.megaEuros.setText(getString(R.string.mega_respaldo, CampoEuros.euros(m.saldo, porEuro),
                     CampoEuros.euros(m.meta, porEuro)));
+            Ayuda.marcar(vista.megaEuros, vista.megaEuros.getText());
         }
         vista.aportes.poner(m);
         vista.tira.setContentDescription(getString(R.string.megahucha_descripcion, m.nombre,
@@ -208,7 +209,13 @@ public class ClanActivity extends Pantalla {
             Dialogos.informar(this, getString(R.string.megahucha_titulo), getString(R.string.megahucha_llena_aviso));
         }
         estabaLlena = m.llena();
-        if (modelo.adulto) {
+        if (modelo.adulto && !m.llena()) {
+            // Mientras falta, el adulto puede poner bellotas respaldadas; usarla y cambiarla, al tocar la tira.
+            vista.megaPrincipal.setVisibility(View.VISIBLE);
+            vista.megaPrincipal.setText(R.string.megahucha_respaldar);
+            LogoBellota.enBoton(vista.megaPrincipal, true);
+            vista.megaPrincipal.setOnClickListener(v -> respaldar(m));
+        } else if (modelo.adulto) {
             // Vacía no hay nada que usar: el botón es para cambiarla.
             vista.megaPrincipal.setVisibility(View.VISIBLE);
             vista.megaPrincipal.setText(m.saldo > 0 ? R.string.megahucha_usar : R.string.megahucha_cambiar);
@@ -267,7 +274,8 @@ public class ClanActivity extends Pantalla {
         }
         List<String> lineas = new ArrayList<>();
         for (Dto.AportacionMiembro a : m.aportaciones) {
-            lineas.add(getString(R.string.megahucha_quien, a.nombre, Textos.monedas(this, a.total)));
+            lineas.add(getString(a.respaldada ? R.string.megahucha_quien_respaldo : R.string.megahucha_quien,
+                    a.nombre, Textos.monedas(this, a.total)));
         }
         return String.join("\n", lineas);
     }
@@ -281,6 +289,19 @@ public class ClanActivity extends Pantalla {
                     monedero = Math.max(0, monedero - n);
                     vista.tarro.agitar();
                 }), null, null);
+    }
+
+    /**
+     * El adulto pone bellotas nuevas desde el banco de la familia (V28): están respaldadas por su
+     * dinero, que pagará cuando se use la megahucha. Con cambio a euros, dice cuánto valen.
+     */
+    private void respaldar(Dto.Megahucha m) {
+        int porEuro = Cambio.de(this);
+        Dialogos.pedirCantidad(this, getString(R.string.megahucha_respaldar_titulo, m.nombre),
+                getString(R.string.megahucha_respaldar_explicacion),
+                porEuro <= 0 ? null : n -> getString(R.string.megahucha_respaldar_ayuda, CampoEuros.euros(n, porEuro)),
+                getString(R.string.megahucha_respaldar_boton), n -> modelo.aportar(n, x -> vista.tarro.agitar()),
+                null, null);
     }
 
     /** Crear (m == null) o cambiar la megahucha. */

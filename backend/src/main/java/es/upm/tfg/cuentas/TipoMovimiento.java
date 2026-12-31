@@ -34,5 +34,7 @@ public enum TipoMovimiento {
     /** De la megahucha al banco: la familia usa lo que ha juntado (V25). */
     USO_COMUN,
     /** Del banco al monedero: los padres premian un logro con bellotas (V27). */
-    RECOMPENSA_LOGRO
+    RECOMPENSA_LOGRO,
+    /** Del banco a la megahucha: un adulto pone bellotas respaldadas por su dinero (V28). */
+    APORTACION_RESPALDADA
 }

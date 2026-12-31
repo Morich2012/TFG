@@ -66,7 +66,10 @@
         <item quantity="other">Te quedarían %1$s</item>
     </plurals>
     <string name="te_faltan">Te %1$s</string>
-    <string name="quedan">Quedan %1$d</string>
+    <plurals name="quedan_tienda">
+        <item quantity="one">Queda %1$d en la tienda</item>
+        <item quantity="other">Quedan %1$d en la tienda</item>
+    </plurals>
     <string name="agotada">Agotada</string>
     <string name="comprar">Comprar</string>
     <string name="precio_en_tareas">Cuesta lo mismo que %1$s «%2$s»</string>
@@ -173,6 +176,24 @@
     <string name="nueva_tarea_propia">Haz la tuya</string>
     <string name="nuevo_premio_propio">Crea el tuyo</string>
     <string name="nueva_o_elige">O elige una ya hecha y cámbiala a tu gusto:</string>
+    <!-- Mis plantillas (V28) -->
+    <string name="plantillas_editar">Editar</string>
+    <string name="plantillas_listo">Listo</string>
+    <string name="plantillas_editando">Toca una para cambiar su nombre o su precio, o para quitarla:</string>
+    <string name="plantillas_como_anadir">Para añadir una tuya, haz una a mano con el botón de arriba y marca «Guardar también en mis plantillas».</string>
+    <string name="plantillas_cambiar">Cambiar «%1$s»</string>
+    <string name="plantilla_titulo">Cambiar la plantilla</string>
+    <string name="plantilla_nombre">Nombre</string>
+    <string name="plantilla_bellotas">Bellotas</string>
+    <string name="plantilla_euros">Euros</string>
+    <string name="plantilla_propia">La añadiste tú. Lo que ya creaste con ella no cambia.</string>
+    <string name="plantilla_catalogo">Viene con la app: el cambio solo lo veis en vuestra familia. Lo que ya creaste con ella no cambia.</string>
+    <string name="plantilla_quitar">Quitar</string>
+    <string name="plantilla_quitar_pregunta">¿Quitar «%1$s»?</string>
+    <string name="plantilla_quitar_propia">Se borra de tus plantillas. Lo que ya creaste con ella sigue igual.</string>
+    <string name="plantilla_quitar_catalogo">Deja de salir en tus plantillas. Lo que ya creaste con ella sigue igual.</string>
+    <string name="plantilla_guardar">Guardar también en mis plantillas</string>
+    <string name="plantilla_cabecera">%1$s. Pon el nombre y el precio que quieras; lo demás ya viene hecho.</string>
     <string name="grupo_recoger">Recoger y ordenar</string>
     <string name="grupo_cocina">Cocina</string>
     <string name="grupo_limpieza">Limpieza</string>
@@ -182,14 +203,19 @@
     <string name="grupo_mascotas">Mascotas</string>
     <string name="grupo_ropa">Ropa</string>
     <string name="grupo_otras">Otras</string>
-    <string name="grupo_regalos">Regalos y caprichos</string>
+    <string name="grupo_regalos">Objetos y caprichos</string>
+    <string name="grupo_mias">Mis plantillas</string>
     <string name="grupo_planes">Planes y ratos especiales</string>
     <string name="grupo_dinero">Dinero de verdad</string>
     <string name="sin_recompensas_adulto">Aún no hay premios. Pulsa «Nuevo premio» para elegir uno ya hecho o crear el tuyo.</string>
     <string name="recompensa_nombre">Nombre</string>
     <string name="recompensa_precio">Precio (bellotas)</string>
     <string name="recompensa_tipo">Tipo</string>
-    <string name="tipo_regalo">Regalo</string>
+    <string name="tipo_regalo">Objeto</string>
+    <string name="tipo_regalo_explicado">Objeto: algo que se compra (cromos, un libro, ropa…)</string>
+    <string name="tipo_actividad_explicado">Actividad: un plan o un permiso (cine, elegir la cena…)</string>
+    <string name="tipo_dinero_explicado">Dinero real: euros que le dais en mano</string>
+    <string name="opciones_avanzadas">Opciones avanzadas</string>
     <string name="tipo_actividad">Actividad</string>
     <string name="tipo_dinero">Dinero real</string>
     <string name="recompensa_categoria">Categoría de gasto</string>
@@ -234,7 +260,7 @@
     <string name="tareas_por_revisar">Por revisar</string>
     <string name="tareas_servicios">Servicios</string>
     <string name="tareas_prestamos">Préstamos</string>
-    <string name="tareas_bote">Bote común</string>
+    <string name="tareas_bote">Caja de impuestos</string>
     <string name="tareas_hoy_cuenta" tools:ignore="PluralsCandidate">%1$d de %2$d hoy</string>
     <string name="tareas_hoy_nada">Hoy no tiene tareas</string>
     <string name="tareas_hoy_descripcion" tools:ignore="PluralsCandidate">%1$s: %2$d de %3$d tareas hechas hoy</string>
@@ -477,7 +503,7 @@
     <string name="gasto_origen_transferencia">Enviadas a hermanos</string>
     <string name="gasto_origen_donacion">Donaciones</string>
     <string name="gasto_origen_impuesto">Impuestos de la familia</string>
-    <string name="gasto_origen_gasto_comun">Bote común de la familia</string>
+    <string name="gasto_origen_gasto_comun">Caja de impuestos de la familia</string>
     <string name="gasto_origen_prestamo">Préstamos a hermanos</string>
     <string name="gasto_origen_devolucion_prestamo">Préstamos devueltos</string>
     <string name="gasto_origen_ajuste">Las que han quitado tus padres</string>
@@ -997,14 +1023,14 @@
     <string name="guia_re_adulto">Los retos son metas de una semana con premio en bellotas. El domingo por la noche la app comprueba si se han cumplido y paga sola.</string>
     <string name="guia_re_proponer">Con este botón propones un reto a uno de tus hijos: eliges la meta y el premio.</string>
     <string name="guia_re_lista_adulto">Aquí ves los retos de esta semana y cómo va cada uno.</string>
-    <string name="guia_cl_megahucha">La megahucha es de toda la familia: entre todos ahorráis para algo común, como una excursión. Toca el tarro para ver quién ha aportado.</string>
+    <string name="guia_cl_megahucha">La megahucha es de toda la familia: entre todos ahorráis para algo común, como algo para la casa o una excursión. Los padres también pueden poner bellotas respaldadas por su dinero. Toca el tarro para ver quién ha aportado.</string>
     <string name="guia_cl_muro">Este es el muro de la familia: solo lo ve tu familia. Toca un mensaje para reaccionar y mantén pulsado uno tuyo para borrarlo.</string>
     <string name="guia_cl_frases">Toca una frase y se envía enseguida.</string>
     <string name="guia_cl_texto">O escribe tu propio mensaje, de hasta 140 letras.</string>
     <string name="guia_ta_vistas">Con «Hoy» ves lo que toca hoy a cada hijo; con «Todas», todas las tareas para cambiarlas o archivarlas.</string>
     <string name="guia_ta_nueva">Con «Nueva tarea» eliges una de las ya hechas, con su precio sugerido, o haces la tuya.</string>
     <string name="guia_ta_lista">Toca una tarea para cambiarla o archivarla.</string>
-    <string name="guia_ta_mas">Aquí abajo están los servicios que ofrecen tus hijos, los préstamos entre hermanos y el bote común.</string>
+    <string name="guia_ta_mas">Aquí abajo están los servicios que ofrecen tus hijos, los préstamos entre hermanos y la caja de impuestos.</string>
     <string name="guia_tt_entregar">Aquí sale lo que han comprado tus hijos: dáselo y márcalo como entregado.</string>
     <string name="guia_tt_pagos">Esto es lo que les debes en euros, por ejemplo cuando cambian bellotas por dinero de verdad.</string>
     <string name="guia_tt_nueva">Con «Nuevo premio» eliges uno ya hecho o creas el tuyo, con su precio en bellotas.</string>
@@ -1231,9 +1257,10 @@
     <string name="escasez_hijo">¡Solo quedan %1$d! Por la escasez cuesta un 20&#160;%% más; normalmente, %2$s.</string>
 
     <!-- Comparar precios -->
-    <string name="pack_unidades">Pack: unidades</string>
-    <string name="pack_precio">Precio del pack</string>
-    <string name="pack_ayuda">Opcional. Por ejemplo, 5 por 12. Los hijos con «Comparar precios» verán cuánto sale cada unidad.</string>
+    <string name="pack_unidades">¿Cuántas unidades trae el pack?</string>
+    <string name="pack_precio">Precio del pack entero</string>
+    <string name="pack_titulo">Pack: varias unidades más baratas</string>
+    <string name="pack_ayuda">Opcional. Ejemplo: un sobre de cromos cuesta 10 bellotas; un pack de 5 sobres por 40 sale a 8 cada uno. Los hijos con «Comparar precios» verán cuánto sale cada unidad y si de verdad compensa.</string>
     <string name="pack_unidades_error">De 2 a 100</string>
     <string name="pack_sin_suscripcion">Una suscripción no se vende en packs</string>
     <string name="pack_ahorra">Pack de %1$s por %2$s: %3$s cada uno. Ahorras %4$s frente a comprarlos sueltos.</string>
@@ -1253,24 +1280,24 @@
     <string name="comparacion_hecha_bien">¡Acertaste! Era la %1$s. Mañana, otra.</string>
     <string name="comparacion_hecha_mal">Era la %1$s. Mañana, otra.</string>
 
-    <!-- El Estado familiar: bote común -->
-    <string name="titulo_bote">Bote común</string>
-    <string name="titulo_bote_adulto">Bote común (impuesto sobre tareas)</string>
-    <string name="bote_crear">Crear el bote común</string>
+    <!-- El Estado familiar: caja de impuestos (en el código, «bote»; V19) -->
+    <string name="titulo_bote">Caja de impuestos</string>
+    <string name="titulo_bote_adulto">Caja de impuestos (sobre las tareas)</string>
+    <string name="bote_crear">Crear la caja de impuestos</string>
     <string name="bote_cambiar">Cambiar porcentaje o meta</string>
-    <string name="bote_gastar">Gastar el bote</string>
+    <string name="bote_gastar">Gastar la caja</string>
     <string name="bote_aportaciones">Quién ha aportado</string>
     <string name="bote_gastos">En qué se ha gastado</string>
     <string name="bote_sin_aportaciones">Aún nadie ha aportado: llegará con las próximas tareas pagadas.</string>
     <string name="bote_sin_gastos">Todavía no se ha gastado nada.</string>
-    <string name="bote_sin_crear_adulto">Crea un bote para algo que disfrutéis todos (una cena, una excursión) y elige qué parte de cada tarea pagada va a él. Así tus hijos ven para qué sirven los impuestos.</string>
-    <string name="bote_sin_crear_hijo">Tu familia aún no tiene bote común. Cuando lo cree, una parte de lo que te paguen por las tareas irá a algo que disfrutaréis todos.</string>
+    <string name="bote_sin_crear_adulto">Crea una caja de impuestos para algo que disfrutéis todos (una cena, una excursión) y elige qué parte de cada tarea pagada va a él. Así tus hijos ven para qué sirven los impuestos.</string>
+    <string name="bote_sin_crear_hijo">Tu familia aún no tiene caja de impuestos. Cuando lo cree, una parte de lo que te paguen por las tareas irá a algo que disfrutaréis todos.</string>
     <string name="bote_explicacion_adulto">De cada tarea que pagas a los hijos con esta mecánica se retiene el %1$s %%: de una tarea de 10, %2$s.</string>
-    <string name="bote_explicacion_hijo">De cada tarea que te pagan, el %1$s %% va al bote: de una tarea de 10, %2$s. Es como un impuesto: no es para nadie en concreto, sino para algo de todos.</string>
+    <string name="bote_explicacion_hijo">De cada tarea que te pagan, el %1$s %% va a la caja de impuestos: de una tarea de 10, %2$s. Es como un impuesto: no es para nadie en concreto, sino para algo de todos.</string>
     <string name="bote_parado">Ahora no se retiene nada de las tareas.</string>
     <string name="bote_meta_falta">Faltan %1$s para la meta (%2$s).</string>
     <string name="bote_meta_cumplida">¡Meta conseguida (%1$s)! Ya se puede gastar.</string>
-    <string name="bote_quien_decide">Lo que hay en el bote lo deciden los adultos, como el dinero de los impuestos lo decide el gobierno.</string>
+    <string name="bote_quien_decide">Lo que hay en la caja lo deciden los adultos, como el dinero de los impuestos lo decide el gobierno.</string>
     <string name="bote_ayuda">Un porcentaje de entre 0 y 50. Se redondea hacia abajo: con un 10&#160;%, una tarea de 5 no paga nada.</string>
     <string name="bote_nombre">Para qué es (p. ej. Cena de pizza)</string>
     <string name="bote_porcentaje">Porcentaje de cada tarea</string>
@@ -1278,8 +1305,8 @@
     <string name="bote_porcentaje_error">De 0 a 50</string>
     <string name="bote_guardado">Guardado: desde ahora se retiene el %1$d %% de cada tarea.</string>
     <string name="bote_sin_impuesto">Guardado: ya no se retiene nada de las tareas.</string>
-    <string name="bote_gastar_explicacion">En el bote hay %1$s. Lo gastado pasa a la familia y lo compráis fuera de la app; tus hijos verán en qué se ha usado.</string>
-    <string name="bote_no_llega">En el bote solo hay %1$s</string>
+    <string name="bote_gastar_explicacion">En la caja hay %1$s. Lo gastado pasa a la familia y lo compráis fuera de la app; tus hijos verán en qué se ha usado.</string>
+    <string name="bote_no_llega">En la caja solo hay %1$s</string>
     <string name="bote_gastado">Gastado: %2$s en «%1$s». Los hijos que aportaron ganan el logro «Lo que es de todos».</string>
 
     <!-- Préstamos entre hermanos -->
@@ -1400,11 +1427,15 @@
     <string name="glosario_adelanto_texto">Recibir la paga antes del día que toca. Después, de tu paga siguiente se quita lo adelantado y la comisión.</string>
     <string name="glosario_adelanto_ejemplo">Hoy recibes 10 y el lunes tu paga llega con 11 bellotas menos.</string>
     <string name="glosario_impuesto">Impuesto</string>
-    <string name="glosario_impuesto_texto">Una parte de lo que ganas que va a un bote de todos, para pagar cosas que disfruta toda la familia.</string>
-    <string name="glosario_impuesto_ejemplo" formatted="false">Con un impuesto del 10&#160;%, de cada 20 bellotas que ganas, 2 van al bote.</string>
-    <string name="glosario_bien_comun">Bote común</string>
+    <string name="glosario_impuesto_texto">Una parte de lo que ganas que va a una caja de todos, para pagar cosas que disfruta toda la familia.</string>
+    <string name="glosario_impuesto_ejemplo" formatted="false">Con un impuesto del 10&#160;%, de cada 20 bellotas que ganas, 2 van a la caja de impuestos.</string>
+    <string name="glosario_bien_comun">Bien común</string>
     <string name="glosario_bien_comun_texto">Bellotas que son de toda la familia y se juntan entre todos para algo que disfrutan todos.</string>
-    <string name="glosario_bien_comun_ejemplo">El bote «Cena de pizza»: cuando llegue a la meta, la pizza es para todos.</string>
+    <string name="glosario_bien_comun_ejemplo">La megahucha «Cena de pizza»: cuando se llena, la pizza es para todos.</string>
+    <string name="glosario_respaldo">Bellotas respaldadas</string>
+    <string name="glosario_respaldo_texto">Cada bellota vale dinero de verdad porque tus padres lo guardan por ti. Por eso no se pueden inventar bellotas: alguien tiene que ponerlas.</string>
+    <string name="glosario_respaldo_ejemplo" formatted="false">Si 10 bellotas son 1&#160;€, las 200 bellotas de la megahucha son 20&#160;€ que tus padres pondrán cuando la uséis.</string>
+    <string name="mega_respaldo">Vale %1$s € de %2$s €: cada bellota está respaldada por dinero de verdad de vuestros padres.</string>
     <string name="glosario_donacion">Donación</string>
     <string name="glosario_donacion_texto">Dar bellotas para ayudar a otras personas o a una buena causa, sin recibir nada a cambio.</string>
     <string name="glosario_donacion_ejemplo">Donas 5 bellotas a un refugio de animales.</string>
@@ -1540,13 +1571,19 @@
     <string name="titulo_clan">El clan de la familia</string>
     <string name="ir_clan">El clan: muro y megahucha</string>
     <string name="megahucha_titulo">Megahucha de la familia</string>
-    <string name="megahucha_ayuda">Una meta para toda la familia (una excursión, una peli en el cine…). Cada hijo aporta desde su monedero y entre todos se llega antes.</string>
+    <string name="megahucha_ayuda">Una meta para toda la familia: algo de la casa o un plan juntos (una excursión, una peli en el cine…). Cada hijo aporta desde su monedero y entre todos se llega antes.</string>
     <string name="megahucha_nombre">¿Para qué es?</string>
     <string name="megahucha_meta">¿Cuántas bellotas hacen falta?</string>
     <string name="megahucha_llena">¡Llena! Entre todos lo habéis conseguido.</string>
     <string name="megahucha_falta">Faltan %1$s</string>
     <string name="megahucha_nadie">Aún no ha aportado nadie.</string>
     <string name="megahucha_quien">%1$s: %2$s</string>
+    <string name="megahucha_quien_respaldo">%1$s: %2$s respaldadas</string>
+    <string name="megahucha_respaldar">Poner</string>
+    <string name="megahucha_respaldar_titulo">Poner bellotas en «%1$s»</string>
+    <string name="megahucha_respaldar_explicacion">Son bellotas nuevas del banco de la familia, respaldadas por vuestro dinero: lo pagaréis cuando uséis la megahucha. Así ayudáis a llegar a la meta sin inventar bellotas.</string>
+    <string name="megahucha_respaldar_ayuda">Valen %1$s €</string>
+    <string name="megahucha_respaldar_boton">Poner</string>
     <string name="megahucha_sin_hijo">Aún no hay megahucha. Pide a tus padres que creen una para algo que queráis todos.</string>
     <string name="megahucha_sin_adulto">Aún no hay megahucha. Crea una meta común y tus hijos aportarán juntos.</string>
     <string name="megahucha_crear">Crear megahucha</string>

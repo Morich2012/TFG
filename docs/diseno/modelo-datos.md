@@ -216,6 +216,7 @@ función `movimiento_aplicar_saldos()`, que fija el sentido de cada tipo). El es
 | V19 | El Estado familiar | `bote_comun` | Tipo de cuenta `BOTE` (de la familia, sin titular); movimientos `IMPUESTO` (monedero → bote) y `GASTO_COMUN` (bote → banco) |
 | V20 | Préstamos entre hermanos | `prestamo` | Movimientos `PRESTAMO` y `DEVOLUCION_PRESTAMO` (monedero → monedero) |
 | V27 | Premio por logro | `familia.bellotas_por_logro` (0-1000, 0 = solo experiencia) | Movimiento `RECOMPENSA_LOGRO` (banco → monedero). Las lecciones de Ardi dan experiencia con el motivo `LECCION_<mecánica>` en `evento_experiencia`, sin tabla nueva |
+| V28 | Mis plantillas y bellotas respaldadas | `plantilla_tarea.familia_id`, `plantilla_recompensa.familia_id`, `plantilla_ajuste` (nombre, precio u oculta por familia) | Movimiento `APORTACION_RESPALDADA` (banco → megahucha). El bote común se llama «Caja de impuestos» |
 
 Reglas de cálculo nuevas:
 

@@ -80,7 +80,6 @@ public class ControladorClan {
     }
 
     @PostMapping("/megahucha/aportaciones")
-    @PreAuthorize("hasRole('HIJO')")
     public MegahuchaDto aportarMegahucha(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
             @RequestHeader(name = "Idempotency-Key", required = false) @Size(max = 64) String clave,
             @Valid @RequestBody AportacionPeticion peticion) {

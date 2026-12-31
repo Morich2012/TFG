@@ -97,7 +97,7 @@ public class TareasViewModel extends ModeloBase {
                 }
             }
         }));
-        cliente.enviar(cliente.api().plantillasTareas(), new Recoger<>(espera, plantillas::addAll));
+        cliente.enviar(cliente.api().listarPlantillasTarea(familiaId), new Recoger<>(espera, plantillas::addAll));
     }
 
     void crear(Dto.NuevaTarea tarea) {
@@ -122,6 +122,23 @@ public class TareasViewModel extends ModeloBase {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().revisarTarea(familiaId, a.id, java.util.UUID.randomUUID().toString(),
                 new Dto.Revision("RECHAZADA", motivo)), null);
+    }
+
+    // ---- Mis plantillas (V28)
+
+    void crearPlantilla(Dto.NuevaPlantillaTarea p) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().crearPlantillaTarea(familiaId, p), null);
+    }
+
+    void editarPlantilla(long id, Dto.CambiosPlantilla c) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarPlantillaTarea(familiaId, id, c), null);
+    }
+
+    void quitarPlantilla(long id) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().quitarPlantillaTarea(familiaId, id), null);
     }
 
     void archivar(Dto.Tarea tarea) {
