@@ -581,6 +581,20 @@ app/src/main/java/es/upm/tfg/app/
     etiqueta encima (Para ti, Acertado, Falta la pregunta, Oculto). El adulto tiene «Opciones» en cada
     vídeo o mantiene pulsado.
 
+- **Arreglos tras probarla con una familia (31 dic): Ardi y la guía.**
+  - La guía del Inicio empieza con la **presentación de Ardi** (`vista_presentacion.xml`): la ardilla en
+    grande dice quién es y para qué sirve la app, con un texto para el adulto y otro para el hijo
+    (`Pantalla.presentacionGuia`).
+  - «Saltar» pasa a ser **«Cerrar guía»**, porque parecía que saltaba solo un paso. Si se cierra en los
+    primeros 5 segundos (casi siempre sin querer), Ardi pregunta «¿Volvemos?»; al cerrarla sin acabar,
+    recuerda que se puede ver otra vez desde ⋮ → Ver la guía. El contador pasa a «1/9» (TalkBack lee
+    «Paso 1 de 9»).
+  - Textos de la guía del hijo sin palabras técnicas sin explicar: «experiencia» pasa a «puntos para subir
+    de nivel», el interés se explica con palabras sencillas y se quita «coste de oportunidad». También
+    «Dar de alta a un hijo» en vez de «Añadir hijo», «Míralo» en vez de «Velo» y «Lecciones de Ardi».
+  - Al tocar a la ardilla suena un **mordisquito** a una bellota (`mordisco.wav`, sintetizado en
+    `herramientas/sonidos.py` como los demás) en vez de la nota aguda.
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

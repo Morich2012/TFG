@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Presentación de Ardi, antes del primer paso de la guía del Inicio: quién es y para qué sirve. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_marginHorizontal="24dp"
+    app:cardBackgroundColor="@color/guia_fondo"
+    app:cardCornerRadius="28dp"
+    app:strokeColor="@color/guia_borde"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:id="@+id/ardilla"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/titulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/presentacion_titulo"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textColor="@color/tinta"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/texto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="@color/tinta" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/empezar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/presentacion_empezar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ahora_no"
+            style="@style/Boton.Texto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/presentacion_ahora_no" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -27,10 +27,11 @@ public final class Sonidos {
     static final int LOGRO = 3;
     static final int APLAUSO = 4;
     static final int APLAUSITO = 5;
+    static final int MORDISCO = 6;
 
     private static final int[] ARCHIVOS = {R.raw.toque, R.raw.pop, R.raw.bellota, R.raw.logro, R.raw.aplauso,
-            R.raw.aplausito};
-    private static final float[] VOLUMEN = {0.5f, 0.6f, 0.7f, 0.8f, 1f, 0.85f};
+            R.raw.aplausito, R.raw.mordisco};
+    private static final float[] VOLUMEN = {0.5f, 0.6f, 0.7f, 0.8f, 1f, 0.85f, 0.6f};
     /** Como mucho estas bellotas suenan seguidas, para no hacer ruido con una compra grande. */
     private static final int MAXIMO_BELLOTAS = 6;
     private static final String PREFERENCIAS = "ajustes";

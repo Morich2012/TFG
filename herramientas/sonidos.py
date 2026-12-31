@@ -156,3 +156,21 @@ hecha = (mezclar(1.5, (0.04, aplausos(1.4, 60))) * 1.6
          + mezclar(1.5, (0.02, papelitos(1.2, 90))) * 0.3)
 hecha = np.tanh(1.8 * hecha / np.max(np.abs(hecha)))
 guardar('aplausito', hecha, 0.75)
+
+
+def mordisco(seg=0.07, vol=1.0):
+    """Un mordisquito a una bellota: un racimo de crujidos secos (cáscara) con un golpe grave de los dientes."""
+    pista = np.zeros(int(FS * seg))
+    for inicio in np.sort(rng.uniform(0, seg * 0.6, 14)):
+        largo = int(FS * rng.uniform(0.003, 0.009))
+        x = np.arange(largo) / FS
+        grano = banda(rng.standard_normal(largo), 1800, 6500, 2) * np.exp(-x * 600) * rng.uniform(0.3, 1)
+        i = int(FS * inicio)
+        pista[i:i + largo] += grano[:len(pista) - i]
+    x = t(seg)
+    dientes = np.sin(2 * np.pi * 380 * x) * np.exp(-x * 90) * 0.5
+    return vol * np.minimum(1, x / 0.001) * (pista * np.exp(-x * 30) + dientes)
+
+
+# Tocar a la ardilla: dos mordisquitos rápidos a una bellota («crunch-crunch»), suaves y cortos.
+guardar('mordisco', mezclar(0.26, (0, mordisco(0.08)), (0.13, mordisco(0.09, 0.8))), 0.5)
