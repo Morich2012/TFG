@@ -618,6 +618,15 @@ app/src/main/java/es/upm/tfg/app/
     está bloqueada).
   - Ojito para ver la contraseña al entrar y al registrarse (`endIconMode="password_toggle"`).
 
+- **Aprende al compás del nivel del hijo (31 dic).**
+  - Dos pestañas para el hijo: «Vídeos» y «Lecciones de Ardi» (antes las lecciones quedaban al final y
+    parecían información, no una sección).
+  - Las filas «Nivel N» solo llevan lo que corresponde a su nivel. Lo que sus padres le han abierto antes
+    de tiempo va en una fila aparte («Te lo han abierto antes tus padres»): antes a una niña de nivel 2 le
+    salía «Nivel 5».
+  - Debajo, los próximos niveles (hasta 3) en gris y con candado, con lo que se abre en cada uno («Se abre
+    en el nivel 3: Hucha solidaria»). No hay niveles 4 ni 9 porque ninguna mecánica se abre en ellos.
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

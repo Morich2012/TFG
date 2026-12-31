@@ -49,6 +49,11 @@ public class AprendeActivity extends Pantalla {
     private HijoViewModel hijo;
     private boolean adulto;
     private String filtro;
+    /** Hijo: 0 = vídeos, 1 = lecciones de Ardi. */
+    private int pestana;
+    private static final String PESTANA = "pestana";
+    /** Cuántos niveles por delante se enseñan con candado (para que vea lo que viene, sin agobiar). */
+    private static final int NIVELES_POR_DELANTE = 3;
 
     static void abrir(Context c, String mecanica) {
         c.startActivity(new Intent(c, AprendeActivity.class).putExtra(MECANICA, mecanica));
@@ -117,10 +122,38 @@ public class AprendeActivity extends Pantalla {
                 pintar();
             });
         }
+        if (!adulto) {
+            pestana = estado == null ? 0 : estado.getInt(PESTANA, 0);
+            vista.pestanas.setVisibility(View.VISIBLE);
+            vista.pestanas.addTab(vista.pestanas.newTab().setText(R.string.aprende_pestana_videos), pestana == 0);
+            vista.pestanas.addTab(vista.pestanas.newTab().setText(R.string.aprende_lecciones), pestana == 1);
+            vista.pestanas.addOnTabSelectedListener(new com.google.android.material.tabs.TabLayout.OnTabSelectedListener() {
+                @Override
+                public void onTabSelected(com.google.android.material.tabs.TabLayout.Tab t) {
+                    pestana = t.getPosition();
+                    pintar();
+                    vista.lista.scrollToPosition(0);
+                }
+
+                @Override
+                public void onTabUnselected(com.google.android.material.tabs.TabLayout.Tab t) {
+                }
+
+                @Override
+                public void onTabReselected(com.google.android.material.tabs.TabLayout.Tab t) {
+                }
+            });
+        }
         vista.refrescar.setOnRefreshListener(this::cargar);
         if (estado == null) {
             cargar();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle estado) {
+        super.onSaveInstanceState(estado);
+        estado.putInt(PESTANA, pestana);
     }
 
     private void cargar() {
@@ -167,6 +200,8 @@ public class AprendeActivity extends Pantalla {
             return n != 0 ? n : Integer.compare(orden.indexOf(a.mecanica), orden.indexOf(b.mecanica));
         });
         List<AdaptadorFilasVideos.Fila> filas = new ArrayList<>();
+        int nivelHijo = h == null ? Integer.MAX_VALUE : h.nivel();
+        List<Dto.Video> adelantados = new ArrayList<>();
         if (!adulto) {
             List<Dto.Video> recomendados = new ArrayList<>();
             for (Dto.Video v : lista) {
@@ -179,6 +214,15 @@ public class AprendeActivity extends Pantalla {
                         null, recomendados));
                 lista.removeAll(recomendados);
             }
+            // Lo que sus padres le han abierto antes de tiempo va aparte: si no, a un niño de nivel 2
+            // le salía «Nivel 5» y no entendía por qué.
+            for (Dto.Video v : lista) {
+                int n = nivel(niveles, v);
+                if (n != Integer.MAX_VALUE && n > nivelHijo) {
+                    adelantados.add(v);
+                }
+            }
+            lista.removeAll(adelantados);
         }
         List<Dto.Video> fila = new ArrayList<>();
         for (int i = 0; i < lista.size(); i++) {
@@ -189,16 +233,24 @@ public class AprendeActivity extends Pantalla {
                 fila = new ArrayList<>();
             }
         }
+        if (!adelantados.isEmpty()) {
+            filas.add(new AdaptadorFilasVideos.Fila("adelantados", getString(R.string.aprende_adelantados),
+                    null, adelantados));
+        }
         if (filas.isEmpty() && !e.cargando) {
             cabecera.add(Tarjeta.de("sin-videos", getString(R.string.aprende_sin_videos)).crear());
+        }
+        if (h != null && filtro == null) {
+            filas.addAll(proximosNiveles(h.mecanicas, nivelHijo));
         }
         List<Tarjeta> debajo = new ArrayList<>();
         if (h != null) {
             lecciones(debajo, h.mecanicas);
         }
-        adaptadorCabecera.submitList(cabecera);
-        adaptadorFilas.submitList(filas);
-        adaptadorLecciones.submitList(debajo);
+        boolean verLecciones = !adulto && pestana == 1;
+        adaptadorCabecera.submitList(verLecciones ? new ArrayList<>() : cabecera);
+        adaptadorFilas.submitList(verLecciones ? new ArrayList<>() : filas);
+        adaptadorLecciones.submitList(adulto || verLecciones ? debajo : new ArrayList<>());
     }
 
     /** Nivel mínimo de cada mecánica, según el catálogo que ha llegado del servidor. */
@@ -230,6 +282,31 @@ public class AprendeActivity extends Pantalla {
         String titulo = nivel == Integer.MAX_VALUE ? getString(R.string.aprende_otros_temas)
                 : getString(R.string.aprende_nivel, nivel);
         return new AdaptadorFilasVideos.Fila("nivel-" + nivel, titulo, String.join(" · ", temas), delNivel);
+    }
+
+    /**
+     * Los próximos niveles que aún no ha alcanzado, en gris y con candado: qué se abre en cada uno (sin
+     * vídeos, que llegan al subir). Así ve que hay más por delante y por qué aún no lo tiene.
+     */
+    private List<AdaptadorFilasVideos.Fila> proximosNiveles(List<Dto.MecanicaMiembro> mecanicas, int nivelHijo) {
+        java.util.TreeMap<Integer, List<String>> porNivel = new java.util.TreeMap<>();
+        if (mecanicas != null) {
+            for (Dto.MecanicaMiembro m : mecanicas) {
+                if (!m.desbloqueada() && m.disponible() && m.nivelMinimo > nivelHijo) {
+                    porNivel.computeIfAbsent(m.nivelMinimo, k -> new ArrayList<>()).add(m.nombre);
+                }
+            }
+        }
+        List<AdaptadorFilasVideos.Fila> r = new ArrayList<>();
+        for (Map.Entry<Integer, List<String>> n : porNivel.entrySet()) {
+            if (r.size() == NIVELES_POR_DELANTE) {
+                break;
+            }
+            r.add(new AdaptadorFilasVideos.Fila("bloqueado-" + n.getKey(), getString(R.string.aprende_nivel, n.getKey()),
+                    getString(R.string.aprende_se_abre, n.getKey(), String.join(", ", n.getValue())),
+                    new ArrayList<>(), true));
+        }
+        return r;
     }
 
     /** Las lecciones de la ardilla de lo ya desbloqueado, en el orden de las etapas. */
