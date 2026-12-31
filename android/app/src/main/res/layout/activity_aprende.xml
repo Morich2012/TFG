@@ -18,6 +18,13 @@
         android:textColor="@color/aviso"
         android:visibility="gone" />
 
+    <!-- Solo el hijo: los vídeos y, aparte, las lecciones de Ardi (antes quedaban escondidas al final). -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/pestanas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/refrescar"
         android:layout_width="match_parent"

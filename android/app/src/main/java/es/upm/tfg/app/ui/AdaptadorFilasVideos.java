@@ -33,12 +33,19 @@ class AdaptadorFilasVideos extends ListAdapter<AdaptadorFilasVideos.Fila, Adapta
         final String titulo;
         final String temas;
         final List<Dto.Video> videos;
+        /** Un nivel que el hijo aún no ha alcanzado: en gris, con candado y sin vídeos. */
+        final boolean bloqueada;
 
         Fila(String clave, String titulo, String temas, List<Dto.Video> videos) {
+            this(clave, titulo, temas, videos, false);
+        }
+
+        Fila(String clave, String titulo, String temas, List<Dto.Video> videos, boolean bloqueada) {
             this.clave = clave;
             this.titulo = titulo;
             this.temas = temas;
             this.videos = videos;
+            this.bloqueada = bloqueada;
         }
     }
 
@@ -83,6 +90,10 @@ class AdaptadorFilasVideos extends ListAdapter<AdaptadorFilasVideos.Fila, Adapta
         v.vista.temas.setVisibility(f.temas == null || f.temas.isEmpty() ? View.GONE : View.VISIBLE);
         v.vista.temas.setText(f.temas);
         v.videos.submitList(f.videos);
+        v.vista.videos.setVisibility(f.bloqueada ? View.GONE : View.VISIBLE);
+        v.vista.getRoot().setAlpha(f.bloqueada ? 0.6f : 1f);
+        v.vista.titulo.setCompoundDrawablesRelativeWithIntrinsicBounds(f.bloqueada ? R.drawable.ic_candado : 0, 0, 0, 0);
+        v.vista.titulo.setCompoundDrawablePadding(Math.round(6 * v.vista.titulo.getResources().getDisplayMetrics().density));
     }
 
     static final class Vista extends RecyclerView.ViewHolder {
