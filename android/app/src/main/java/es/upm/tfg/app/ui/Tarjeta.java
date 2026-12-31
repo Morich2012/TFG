@@ -14,6 +14,8 @@ final class Tarjeta {
     final String cifra;
     /** La cifra son bellotas: lleva el logo al lado. */
     final boolean cifraBellotas;
+    /** La cifra son puntos de nivel: lleva la estrella delante. */
+    final boolean cifraXp;
     /** Los botones mueven bellotas (meter, sacar…): llevan el logo. */
     final boolean botonesBellota;
     final String detalle;
@@ -53,6 +55,7 @@ final class Tarjeta {
         titulo = b.titulo;
         cifra = b.cifra;
         cifraBellotas = b.cifraBellotas;
+        cifraXp = b.cifraXp;
         botonesBellota = b.botonesBellota;
         detalle = b.detalle;
         progreso = b.progreso;
@@ -84,7 +87,7 @@ final class Tarjeta {
     /** Igualdad del contenido visible (las acciones no cuentan), para que DiffUtil anime solo lo que cambia. */
     boolean mismoContenido(Tarjeta o) {
         return Objects.equals(titulo, o.titulo) && Objects.equals(cifra, o.cifra)
-                && cifraBellotas == o.cifraBellotas && botonesBellota == o.botonesBellota && Objects.equals(detalle, o.detalle)
+                && cifraBellotas == o.cifraBellotas && cifraXp == o.cifraXp && botonesBellota == o.botonesBellota && Objects.equals(detalle, o.detalle)
                 && Objects.equals(progreso, o.progreso) && Objects.equals(textoSecundario, o.textoSecundario)
                 && Objects.equals(textoPrincipal, o.textoPrincipal) && principalActivo == o.principalActivo
                 && Objects.equals(tarro, o.tarro) && tarroBloqueado == o.tarroBloqueado
@@ -103,6 +106,7 @@ final class Tarjeta {
         private Runnable extra;
         private String cifra;
         private boolean cifraBellotas;
+        private boolean cifraXp;
         private boolean botonesBellota;
         private String detalle;
         private Integer progreso;
@@ -131,6 +135,11 @@ final class Tarjeta {
         /** Una cifra que son bellotas («+5», «40 / 100»): sale con el logo de la bellota. */
         Builder cifraBellotas(String c) {
             cifraBellotas = true;
+            return cifra(c);
+        }
+
+        Builder cifraXp(String c) {
+            cifraXp = true;
             return cifra(c);
         }
 

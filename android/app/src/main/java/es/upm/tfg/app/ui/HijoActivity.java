@@ -179,11 +179,64 @@ public class HijoActivity extends Pantalla {
         if (p != null) {
             int falta = Math.max(0, p.experienciaSiguienteNivel - p.experiencia);
             vista.nivel.setText(getString(R.string.nivel_n, p.nivel));
-            vista.barraNivel.setProgress(p.porcentajeNivel());
             vista.faltaNivel.setText(getResources().getQuantityString(R.plurals.faltan_puntos, falta, falta));
+            PuntosNivel.alLado(vista.faltaNivel, true);
+            avisarPuntos(p);
             vista.zonaNivel.setContentDescription(getResources().getQuantityString(R.plurals.nivel_y_falta, falta,
                     p.nivel, falta, p.nivel + 1));
         }
+    }
+
+    /**
+     * Si ha ganado puntos de nivel desde la última vez (una tarea aprobada, un vídeo acertado...),
+     * la barra crece poco a poco y sale el aviso «+10 ⭐» con el motivo.
+     */
+    private void avisarPuntos(Dto.Progreso p) {
+        var sesion = Navegacion.app(this).almacen().sesion();
+        if (sesion == null) {
+            vista.barraNivel.setProgress(p.porcentajeNivel());
+            return;
+        }
+        String clave = sesion.familiaId + "-" + p.miembroId;
+        int antes = PuntosNivel.anterior(this, clave);
+        PuntosNivel.recordar(this, clave, p.experiencia);
+        int ganados = antes < 0 ? 0 : p.experiencia - antes;
+        if (ganados <= 0) {
+            vista.barraNivel.setProgress(p.porcentajeNivel());
+            return;
+        }
+        vista.barraNivel.setProgressCompat(p.porcentajeNivel(), true);
+        var cliente = Navegacion.app(this).cliente();
+        cliente.enviar(cliente.api().historialExperiencia(sesion.familiaId, p.miembroId, 0, 5),
+                new es.upm.tfg.app.datos.ClienteApi.Resultado<Dto.PaginaEventos>() {
+                    @Override
+                    public void ok(Dto.PaginaEventos pagina) {
+                        PuntosNivel.ganados(HijoActivity.this, ganados, motivo(pagina, ganados));
+                    }
+
+                    @Override
+                    public void error(es.upm.tfg.app.datos.ErrorApi error) {
+                        PuntosNivel.ganados(HijoActivity.this, ganados, null);
+                    }
+                });
+    }
+
+    /** El motivo si es uno solo («Tarea: hacer la cama»); si son varios, cuántas cosas. */
+    private String motivo(Dto.PaginaEventos pagina, int ganados) {
+        if (pagina == null || pagina.contenido == null || pagina.contenido.isEmpty()) {
+            return null;
+        }
+        int suma = 0;
+        int cosas = 0;
+        for (Dto.EventoExperiencia ev : pagina.contenido) {
+            if (suma >= ganados) {
+                break;
+            }
+            suma += ev.puntos;
+            cosas++;
+        }
+        return cosas <= 1 ? pagina.contenido.get(0).descripcion
+                : getResources().getQuantityString(R.plurals.puntos_por_cosas, cosas, cosas);
     }
 
     private void pintarTareas(HijoViewModel.Estado e) {

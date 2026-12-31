@@ -149,6 +149,12 @@
                                 android:layout_height="match_parent" />
 
                             <include
+                                android:id="@+id/regla_logros"
+                                layout="@layout/item_regla"
+                                android:layout_width="160dp"
+                                android:layout_height="match_parent" />
+
+                            <include
                                 android:id="@+id/regla_inflacion"
                                 layout="@layout/item_regla"
                                 android:layout_width="160dp"

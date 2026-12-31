@@ -569,6 +569,19 @@ Al arrancar, el backend liquida la semana pasada y la hucha recibe su interés. 
 - **Más tareas y premios ya hechos:** 13 tareas nuevas (estudio, ropa, mascotas…) y 10 premios (planes en familia,
   un libro, «10 € en mano»…), que la app enseña por grupos al pulsar «Nueva tarea» o «Nuevo premio».
 
+## Experiencia y logros a la vista (V27)
+
+- **Las tareas dan 10 puntos de nivel** en vez de 5 (siguen contando solo 3 al día). La curva de niveles no cambia.
+- **Las lecciones de Ardi dan 15 puntos** la primera vez: `PUT .../miembros/{id}/lecciones/{mecanica}`
+  (`completarLeccion`, solo el propio hijo y solo de mecánicas abiertas). Va en `evento_experiencia` con el motivo
+  `LECCION_<mecánica>`, cuya clave única impide darlos dos veces.
+- **Premio por logro:** `familia.bellotas_por_logro` (0 = solo experiencia). Si los padres lo activan, cada logro
+  paga esas bellotas desde el banco de la familia, como una tarea (movimiento `RECOMPENSA_LOGRO`, banco → monedero):
+  el logro no crea bellotas de la nada.
+- **Cada logro dice lo que da y por dónde va:** `LogroConseguido` trae `puntos`, `bellotas` y, en los que se
+  consiguen poco a poco (10 semanas ahorrando, 4 en presupuesto, 10 de interés), `progreso` y `meta`. En los hitos
+  de la familia no salen, para no comparar puntos entre hermanos.
+
 ## Personalización (RF-42)
 
 - **Recompensas que no son dinero.** V22 crea `adorno` con 27 colores, marcos, títulos y emblemas. Cada uno

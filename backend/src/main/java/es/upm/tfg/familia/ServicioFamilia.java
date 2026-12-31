@@ -73,6 +73,10 @@ public class ServicioFamilia {
             // Solo para los deseos nuevos: los que ya esperan mantienen su fecha.
             familia.setDiasEsperaDeseos(cambios.diasEsperaDeseos());
         }
+        if (cambios.bellotasPorLogro() != null) {
+            // Solo para los logros que se consigan a partir de ahora.
+            familia.setBellotasPorLogro(cambios.bellotasPorLogro());
+        }
         return FamiliaDto.de(familia);
     }
 

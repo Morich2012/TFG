@@ -69,7 +69,8 @@ public class LogrosActivity extends Pantalla {
             List<Tarjeta> cabecera = new ArrayList<>();
             List<Dto.LogroConseguido> lista = new ArrayList<>();
             if (e.progreso != null) {
-                cabecera.add(tarjetaNivel(e.progreso));
+                cabecera.add(tarjetaNivel(e.progreso, e.mecanicas));
+                cabecera.add(tarjetaComoSeGanan());
                 lista.addAll(e.progreso.logros);
                 cabecera.add(tarjetaCuenta(lista));
             }
@@ -106,13 +107,53 @@ public class LogrosActivity extends Pantalla {
         return a;
     }
 
-    private Tarjeta tarjetaNivel(Dto.Progreso p) {
+    /** Su nivel, la barra hasta el siguiente y lo que se abre al llegar. */
+    private Tarjeta tarjetaNivel(Dto.Progreso p, List<Dto.MecanicaMiembro> mecanicas) {
         int falta = Math.max(0, p.experienciaSiguienteNivel - p.experiencia);
+        StringBuilder detalle = new StringBuilder(
+                getResources().getQuantityString(R.plurals.falta_para_nivel, falta, falta, p.nivel + 1));
+        String proximo = proximo(p.nivel, mecanicas);
+        if (proximo != null) {
+            detalle.append("\n").append(proximo);
+        }
+        if (p.nombreEtapa != null) {
+            detalle.append("\n").append(getString(R.string.etapa_actual, p.etapa, p.nombreEtapa));
+        }
         return Tarjeta.de("nivel", getString(R.string.nivel_n, p.nivel))
-                .cifra(getResources().getQuantityString(R.plurals.puntos_xp, p.experiencia, p.experiencia))
-                .detalle(getResources().getQuantityString(R.plurals.falta_para_nivel, falta, falta, p.nivel + 1)
-                        + (p.nombreEtapa == null ? "" : "\n" + getString(R.string.etapa_actual, p.etapa, p.nombreEtapa)))
+                .cifraXp(getResources().getQuantityString(R.plurals.puntos_xp, p.experiencia, p.experiencia))
+                .detalle(detalle.toString())
                 .progreso(p.porcentajeNivel())
+                .crear();
+    }
+
+    /** «En el nivel 3 se abre: Hucha solidaria», el siguiente nivel en que se abre algo. */
+    private String proximo(int nivel, List<Dto.MecanicaMiembro> mecanicas) {
+        int siguiente = Integer.MAX_VALUE;
+        for (Dto.MecanicaMiembro m : mecanicas) {
+            if (!m.desbloqueada() && m.disponible() && m.nivelMinimo > nivel) {
+                siguiente = Math.min(siguiente, m.nivelMinimo);
+            }
+        }
+        if (siguiente == Integer.MAX_VALUE) {
+            return null;
+        }
+        List<String> nombres = new ArrayList<>();
+        for (Dto.MecanicaMiembro m : mecanicas) {
+            if (!m.desbloqueada() && m.disponible() && m.nivelMinimo == siguiente) {
+                nombres.add(m.nombre);
+            }
+        }
+        return getString(R.string.nivel_se_abre, siguiente, String.join(", ", nombres));
+    }
+
+    /**
+     * Cómo se ganan los puntos de nivel, con lo que da cada cosa: lo que más da es ahorrar y esperar,
+     * no hacer muchas tareas (las tareas dan poco y solo 3 al día).
+     */
+    private Tarjeta tarjetaComoSeGanan() {
+        return Tarjeta.de("como", getString(R.string.como_se_ganan_titulo))
+                .detalle(getString(R.string.como_se_ganan))
+                .icono(R.drawable.ic_xp)
                 .crear();
     }
 
@@ -180,7 +221,7 @@ public class LogrosActivity extends Pantalla {
             int veces = e.getValue()[0];
             int puntos = e.getValue()[1];
             Tarjeta.Builder b = Tarjeta.de("puntos-" + e.getKey(), nombrePuntos(e.getKey()))
-                    .cifra(getResources().getQuantityString(R.plurals.mas_puntos_texto, puntos, puntos))
+                    .cifraXp(getResources().getQuantityString(R.plurals.mas_puntos_texto, puntos, puntos))
                     .detalle(getResources().getQuantityString("LOGRO".equals(e.getKey()) ? R.plurals.medallas
                             : R.plurals.veces, veces, veces));
             if ("LOGRO".equals(e.getKey())) {

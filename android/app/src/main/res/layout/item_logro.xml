@@ -71,6 +71,57 @@
             android:textColor="@color/tinta_suave"
             android:textSize="14sp" />
 
+        <!-- Por dónde va, en los que se consiguen poco a poco: «3 de 10». -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/avance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:importantForAccessibility="no"
+            android:max="100"
+            android:visibility="gone"
+            app:indicatorColor="@color/primario"
+            app:trackColor="@color/bloqueado_claro"
+            app:trackCornerRadius="4dp"
+            app:trackStopIndicatorSize="0dp"
+            app:trackThickness="6dp" />
+
+        <TextView
+            android:id="@+id/avance_texto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/tinta_suave"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Lo que da: «+50» con la estrella de los puntos de nivel y, si los padres lo han puesto, bellotas. -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/premio_puntos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nunito_extrabold"
+                android:textColor="@color/primario"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/premio_bellotas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="@font/nunito_extrabold"
+                android:textColor="@color/area_rr"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/estado"
             android:layout_width="wrap_content"

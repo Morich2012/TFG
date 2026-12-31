@@ -38,6 +38,8 @@ public class TiendaAdultoViewModel extends ModeloBase {
         final int bloqueoPbSemanal;
         /** Días que espera un deseo de la lista de los hijos (LISTA_DESEOS). */
         final int diasEsperaDeseos;
+        /** Bellotas que pagan los padres por cada logro de un hijo (0 = ninguna). */
+        final int bellotasPorLogro;
         /** Si ya llegaron datos de verdad (de esta carga o de la última vez). */
         final boolean cargado;
         final ErrorApi error;
@@ -47,14 +49,16 @@ public class TiendaAdultoViewModel extends ModeloBase {
                 List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, Dto.ReglaInflacion inflacion,
                 int monedasPorEuro, int bloqueoPbSemanal, int diasEsperaDeseos, ErrorApi error) {
             this(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes, inflacion,
-                    monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, false, error);
+                    monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, 0, false, error);
         }
 
         Estado(boolean cargando, Map<Long, String> nombres, List<Dto.Compra> porEntregar, List<Dto.PagoPendiente> pagos,
                 List<Dto.Recompensa> recompensas, List<Dto.Categoria> categorias,
                 List<Dto.PlantillaRecompensa> plantillas, Dto.ReglaInteres interes, Dto.ReglaInflacion inflacion,
-                int monedasPorEuro, int bloqueoPbSemanal, int diasEsperaDeseos, boolean cargado, ErrorApi error) {
+                int monedasPorEuro, int bloqueoPbSemanal, int diasEsperaDeseos, int bellotasPorLogro, boolean cargado,
+                ErrorApi error) {
             this.cargado = cargado;
+            this.bellotasPorLogro = bellotasPorLogro;
             this.diasEsperaDeseos = diasEsperaDeseos;
             this.cargando = cargando;
             this.nombres = Collections.unmodifiableMap(new HashMap<>(nombres));
@@ -72,7 +76,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
 
         Estado conCarga(boolean cargando, ErrorApi error) {
             return new Estado(cargando, nombres, porEntregar, pagos, recompensas, categorias, plantillas, interes,
-                    inflacion, monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, cargado, error);
+                    inflacion, monedasPorEuro, bloqueoPbSemanal, diasEsperaDeseos, bellotasPorLogro, cargado, error);
         }
 
         String nombre(long id) {
@@ -106,13 +110,13 @@ public class TiendaAdultoViewModel extends ModeloBase {
         List<Dto.PlantillaRecompensa> plantillas = new ArrayList<>();
         Dto.ReglaInteres[] interes = {null};
         Dto.ReglaInflacion[] inflacion = {null};
-        int[] cambio = {10, 0, 2};
+        int[] cambio = {10, 0, 2, 0};
         Espera espera = new Espera(9, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
                 Estado listo = new Estado(false, nombres, compras, pagos, recompensas, categorias, plantillas,
-                        interes[0], inflacion[0], cambio[0], cambio[1], cambio[2], true, null);
+                        interes[0], inflacion[0], cambio[0], cambio[1], cambio[2], cambio[3], true, null);
                 recordar(listo);
                 estado.setValue(listo);
             }
@@ -131,6 +135,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
             cambio[0] = f.monedasPorEuro;
             cambio[1] = f.bloqueoPbSemanal;
             cambio[2] = f.diasEsperaDeseos;
+            cambio[3] = f.bellotasPorLogro;
         }));
         cliente.enviar(cliente.api().obtenerInflacion(familiaId), new RecogerOpcional<>(espera, r -> inflacion[0] = r));
         cliente.enviar(cliente.api().obtenerInteres(familiaId), new ClienteApi.Resultado<Dto.ReglaInteres>() {
@@ -199,6 +204,11 @@ public class TiendaAdultoViewModel extends ModeloBase {
     void configurarEsperaDeseos(int dias) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().editarFamilia(familiaId, new Dto.CambiosFamilia(null, dias)), null);
+    }
+
+    void configurarBellotasPorLogro(int bellotas) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarFamilia(familiaId, new Dto.CambiosFamilia(null, null, bellotas)), null);
     }
 
     void configurarInteres(Dto.ReglaInteres regla) {

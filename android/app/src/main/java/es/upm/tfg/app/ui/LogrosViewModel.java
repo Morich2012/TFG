@@ -33,11 +33,15 @@ public class LogrosViewModel extends ModeloBase {
         final Map<Long, String> nombres;
         /** Avatar de cada miembro, para «En la familia». */
         final Map<Long, String> avatares;
+        /** Sus mecánicas, para decir qué se abre en el nivel siguiente. */
+        final List<Dto.MecanicaMiembro> mecanicas;
         final ErrorApi error;
 
         Estado(boolean cargando, Dto.Progreso progreso, List<Dto.EventoExperiencia> eventos,
-                List<Dto.HitoFamiliar> hitos, Map<Long, String> nombres, Map<Long, String> avatares, ErrorApi error) {
+                List<Dto.HitoFamiliar> hitos, Map<Long, String> nombres, Map<Long, String> avatares,
+                List<Dto.MecanicaMiembro> mecanicas, ErrorApi error) {
             this.cargando = cargando;
+            this.mecanicas = Collections.unmodifiableList(new ArrayList<>(mecanicas));
             this.progreso = progreso;
             this.eventos = Collections.unmodifiableList(new ArrayList<>(eventos));
             this.hitos = Collections.unmodifiableList(new ArrayList<>(hitos));
@@ -47,12 +51,13 @@ public class LogrosViewModel extends ModeloBase {
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, progreso, eventos, hitos, nombres, avatares, error);
+            return new Estado(cargando, progreso, eventos, hitos, nombres, avatares, mecanicas, error);
         }
     }
 
     private final MutableLiveData<Estado> estado = new MutableLiveData<>(new Estado(false, null,
-            Collections.emptyList(), Collections.emptyList(), Collections.emptyMap(), Collections.emptyMap(), null));
+            Collections.emptyList(), Collections.emptyList(), Collections.emptyMap(), Collections.emptyMap(),
+            Collections.emptyList(), null));
     private long hijoId;
 
     public LogrosViewModel(@NonNull Application app) {
@@ -77,17 +82,19 @@ public class LogrosViewModel extends ModeloBase {
         List<Dto.HitoFamiliar> hitos = new ArrayList<>();
         Map<Long, String> nombres = new HashMap<>();
         Map<Long, String> avatares = new HashMap<>();
-        Espera espera = new Espera(4, error -> {
+        List<Dto.MecanicaMiembro> mecanicas = new ArrayList<>();
+        Espera espera = new Espera(5, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, progreso[0], eventos, hitos, nombres, avatares, null));
+                estado.setValue(new Estado(false, progreso[0], eventos, hitos, nombres, avatares, mecanicas, null));
             }
         });
         cliente.enviar(cliente.api().obtenerProgreso(familiaId, hijoId), new Recoger<>(espera, p -> progreso[0] = p));
         cliente.enviar(cliente.api().historialExperiencia(familiaId, hijoId, 0, EVENTOS),
                 new Recoger<>(espera, p -> eventos.addAll(p.contenido)));
         cliente.enviar(cliente.api().hitosFamilia(familiaId), new Recoger<>(espera, hitos::addAll));
+        cliente.enviar(cliente.api().listarMecanicas(familiaId, hijoId), new Recoger<>(espera, mecanicas::addAll));
         cliente.enviar(cliente.api().listarMiembros(familiaId), new Recoger<>(espera, miembros -> {
             for (Dto.Miembro m : miembros) {
                 nombres.put(m.id, m.nombre);

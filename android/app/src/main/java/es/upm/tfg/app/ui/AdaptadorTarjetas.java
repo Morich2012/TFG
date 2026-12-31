@@ -70,6 +70,9 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.titulo.setText(t.titulo);
         mostrar(b.cifra, t.cifra);
         LogoBellota.alLado(b.cifra, t.cifraBellotas);
+        if (t.cifraXp) {
+            PuntosNivel.alLado(b.cifra, true);
+        }
         mostrar(b.detalle, t.detalle);
         if (marcarPalabras && t.detalle != null) {
             Ayuda.marcar(b.detalle, t.detalle);

@@ -304,7 +304,7 @@
     </string-array>
 
     <!-- Iteración 4: logros, novedades y estadísticas -->
-    <string name="titulo_logros">Mis logros</string>
+    <string name="titulo_logros">Mi nivel y logros</string>
     <string name="logros_de">Logros de %1$s</string>
     <string name="titulo_numeros">Cómo van mis bellotas</string>
     <string name="numeros_de">Números de %1$s</string>
@@ -780,6 +780,27 @@
     <string name="nav_tienda">Tienda</string>
     <string name="nav_huchas">Huchas</string>
     <string name="nav_yo">Yo</string>
+    <string name="nivel_se_abre">En el nivel %1$d se abre: %2$s</string>
+    <string name="como_se_ganan_titulo">Cómo se ganan puntos de nivel</string>
+    <string name="como_se_ganan">• Llenar una hucha con meta: +100\n• Esperar a la fecha de una hucha cerrada: +50\n• Superar un reto: +50\n• Ahorrar algo esta semana: +40\n• Cumplir el presupuesto de la semana: +30\n• Cobrar interés de tus ahorros: +20\n• Completar una lección de Ardi: +15\n• Cada tarea aprobada: +10 (hasta 3 al día)\n• Acertar la pregunta de un vídeo: +10\n• Y cada logro da sus puntos (mira abajo lo que da cada uno)\n\nLo que más da es ahorrar y saber esperar.</string>
+    <string name="logro_avance">Llevas %1$d de %2$d</string>
+    <plurals name="logro_da">
+        <item quantity="one">. Da %1$d punto de nivel</item>
+        <item quantity="other">. Da %1$d puntos de nivel</item>
+    </plurals>
+    <plurals name="logro_da_bellotas">
+        <item quantity="one"> y %1$d bellota</item>
+        <item quantity="other"> y %1$d bellotas</item>
+    </plurals>
+    <string name="leccion_puntos_motivo">Por completar la lección de Ardi</string>
+    <plurals name="mas_puntos_nivel">
+        <item quantity="one">+%1$d punto de nivel</item>
+        <item quantity="other">+%1$d puntos de nivel</item>
+    </plurals>
+    <plurals name="puntos_por_cosas">
+        <item quantity="one">Por %1$d cosa que has hecho</item>
+        <item quantity="other">Por %1$d cosas que has hecho</item>
+    </plurals>
     <plurals name="faltan_puntos">
         <item quantity="one">Te falta %1$d punto</item>
         <item quantity="other">Te faltan %1$d puntos</item>
@@ -948,7 +969,7 @@
     <string name="guia_hu_nueva">Con «Nueva hucha» creas una para algo que quieras, con su nombre y su meta.</string>
     <string name="guia_hu_huchas">Toca una hucha para meter bellotas, cambiar su nombre o su meta. La barra te dice cuánto te falta.</string>
     <string name="guia_yo_cabecera">Esta es tu ficha: tu ardilla, tu nivel y los puntos que te faltan para el siguiente.</string>
-    <string name="guia_yo_logros">En Logros ves las medallas que has ganado y las que te faltan.</string>
+    <string name="guia_yo_logros">En «Mi nivel y logros» ves cómo se ganan puntos de nivel, qué se abre en el siguiente nivel y las medallas que tienes y las que te faltan.</string>
     <string name="guia_yo_aprende">En Aprende están los vídeos y las lecciones de Ardi, por nivel. Si aciertas la pregunta, ganas puntos para subir de nivel.</string>
     <string name="guia_yo_clan">El Clan es el rincón de tu familia: un muro para mandaros mensajes y una megahucha para ahorrar todos juntos.</string>
     <string name="guia_yo_personalizar">En Personalizar cambias los colores, el marco y el título de tu ardilla con lo que ganas en los logros.</string>
@@ -1066,6 +1087,17 @@
     <string name="deseo_listo">Ya ha pasado la espera. ¿Lo sigues queriendo?</string>
     <string name="ya_no_lo_quiero">Ya no lo quiero</string>
     <string name="quitar_de_la_lista">Quitar de la lista</string>
+    <string name="logros_adulto_titulo">Premio por logro</string>
+    <string name="logros_adulto_sin_premio">Los logros solo dan puntos de nivel. Si queréis, podéis premiar cada uno con unas bellotas, pagadas de vuestro bolsillo como una tarea.</string>
+    <string name="logros_adulto_nada">Nada, solo puntos de nivel</string>
+    <plurals name="logros_adulto_resumen">
+        <item quantity="one">Cada logro que consiga un hijo le da %1$d bellota, que pagáis vosotros como una tarea.</item>
+        <item quantity="other">Cada logro que consiga un hijo le da %1$d bellotas, que pagáis vosotros como una tarea.</item>
+    </plurals>
+    <plurals name="bellotas_n">
+        <item quantity="one">%1$d bellota</item>
+        <item quantity="other">%1$d bellotas</item>
+    </plurals>
     <string name="deseos_adulto_titulo">Lista de deseos</string>
     <string name="deseos_adulto_resumen">Lo que un hijo apunta en su lista espera %1$s antes de poder comprarlo.</string>
     <plurals name="dias">

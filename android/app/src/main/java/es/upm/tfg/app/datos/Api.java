@@ -423,6 +423,10 @@ public interface Api {
     Call<Dto.PaginaEventos> historialExperiencia(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
             @Query("pagina") int pagina, @Query("tamano") int tamano);
 
+    @PUT("familias/{familiaId}/miembros/{miembroId}/lecciones/{mecanica}")
+    Call<Dto.Leccion> completarLeccion(@Path("familiaId") long familiaId, @Path("miembroId") long miembroId,
+            @Path("mecanica") String mecanica);
+
     @GET("familias/{familiaId}/hitos")
     Call<List<Dto.HitoFamiliar>> hitosFamilia(@Path("familiaId") long familiaId);
 

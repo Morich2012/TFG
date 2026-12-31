@@ -550,6 +550,37 @@ paths:
               schema: { $ref: '#/components/schemas/Progreso' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
 
+  /familias/{familiaId}/miembros/{miembroId}/lecciones/{mecanica}:
+    parameters:
+      - $ref: '#/components/parameters/FamiliaId'
+      - $ref: '#/components/parameters/MiembroId'
+      - name: mecanica
+        in: path
+        required: true
+        schema: { type: string, examples: [TIENDA] }
+    put:
+      tags: [Progreso]
+      operationId: completarLeccion
+      summary: El hijo ha leído entera la lección de Ardi de una mecánica abierta (RF-22)
+      description: >
+        La primera vez da 15 puntos de experiencia (motivo LECCION_<mecánica>); repasarla después
+        no da más y responde con puntos 0. Solo el propio hijo, y solo de mecánicas desbloqueadas.
+      x-roles: [HIJO]
+      responses:
+        '200':
+          description: Experiencia ganada ahora y progreso actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mecanica: { type: string }
+                  puntos: { type: integer, examples: [15] }
+                  progreso: { $ref: '#/components/schemas/Progreso' }
+        '409': { $ref: '#/components/responses/EstadoInvalido' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
   /familias/{familiaId}/miembros/{miembroId}/adornos:
     parameters:
       - $ref: '#/components/parameters/FamiliaId'
@@ -3034,7 +3065,7 @@ components:
       enum: [RECOMPENSA_TAREA, PAGA, COMPRA, DEVOLUCION_COMPRA, AHORRO, RETIRADA_HUCHA, INTERES,
              BONIFICACION_BLOQUEO, CANJE_EUROS, TRANSFERENCIA, AJUSTE_MANUAL, CORRECCION,
              RECOMPENSA_RETO, DONACION, ADELANTO_PAGA, SERVICIO, IMPUESTO, GASTO_COMUN,
-             PRESTAMO, DEVOLUCION_PRESTAMO, APORTACION_COMUN, USO_COMUN]
+             PRESTAMO, DEVOLUCION_PRESTAMO, APORTACION_COMUN, USO_COMUN, RECOMPENSA_LOGRO]
     EstadoAsignacion:
       type: string
       enum: [PENDIENTE, HECHA, APROBADA, RECHAZADA, CADUCADA]
@@ -3191,6 +3222,13 @@ components:
           minimum: 1
           maximum: 7
           description: Días que espera un deseo de la lista antes de poder comprarlo (por defecto 2).
+        bellotasPorLogro:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: >
+            Bellotas que pagan los padres desde el banco por cada logro del hijo, además de la
+            experiencia (movimiento RECOMPENSA_LOGRO). 0 = solo experiencia (por defecto).
     FamiliaCambios:
       type: object
       minProperties: 1
@@ -3200,6 +3238,7 @@ components:
         monedasPorEuro: { type: integer, minimum: 1 }
         bloqueoPbSemanal: { type: integer, minimum: 0, maximum: 1000 }
         diasEsperaDeseos: { type: integer, minimum: 1, maximum: 7 }
+        bellotasPorLogro: { type: integer, minimum: 0, maximum: 1000 }
     Miembro:
       type: object
       required: [id, rol, nombre, avatar]
@@ -3293,6 +3332,13 @@ components:
         areaPisa: { $ref: '#/components/schemas/AreaPisa' }
         icono: { type: string }
         conseguidoEn: { type: [string, 'null'], format: date-time }
+        puntos: { type: integer, description: Experiencia que da., examples: [50] }
+        bellotas: { type: integer, description: Bellotas que pagan los padres (0 = ninguna)., examples: [0] }
+        progreso:
+          type: [integer, 'null']
+          description: Por dónde va, en los que se consiguen poco a poco y aún no tiene.
+          examples: [3]
+        meta: { type: [integer, 'null'], description: Lo que hay que juntar (10 semanas...)., examples: [10] }
     HitoFamiliar:
       type: object
       properties:

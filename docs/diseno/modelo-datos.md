@@ -215,6 +215,7 @@ función `movimiento_aplicar_saldos()`, que fija el sentido de cada tipo). El es
 | V18 | Comparar precios | `recompensa.pack_unidades`, `recompensa.pack_precio`, `compra.unidades`, `comparacion` | Ninguno |
 | V19 | El Estado familiar | `bote_comun` | Tipo de cuenta `BOTE` (de la familia, sin titular); movimientos `IMPUESTO` (monedero → bote) y `GASTO_COMUN` (bote → banco) |
 | V20 | Préstamos entre hermanos | `prestamo` | Movimientos `PRESTAMO` y `DEVOLUCION_PRESTAMO` (monedero → monedero) |
+| V27 | Premio por logro | `familia.bellotas_por_logro` (0-1000, 0 = solo experiencia) | Movimiento `RECOMPENSA_LOGRO` (banco → monedero). Las lecciones de Ardi dan experiencia con el motivo `LECCION_<mecánica>` en `evento_experiencia`, sin tabla nueva |
 
 Reglas de cálculo nuevas:
 

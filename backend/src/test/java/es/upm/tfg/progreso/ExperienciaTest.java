@@ -90,9 +90,9 @@ class ExperienciaTest extends PruebaIntegracion {
 
         aprobarTareas(adulto, lucia, 4);
 
-        // 3 tareas × 5 (la cuarta del día no da experiencia) + 10 del logro «Primer sueldo».
+        // 3 tareas × 10 (la cuarta del día no da experiencia) + 10 del logro «Primer sueldo».
         String json = progreso(lucia, hijo);
-        assertThat((int) JsonPath.read(json, "$.experiencia")).isEqualTo(25);
+        assertThat((int) JsonPath.read(json, "$.experiencia")).isEqualTo(40);
         assertThat(tiene(json, "PRIMERA_TAREA")).isTrue();
         assertThat(tiene(json, "PRIMERA_COMPRA")).isFalse();
         mvc.perform(con(lucia, get(fam(lucia) + "/miembros/{id}/eventos-experiencia", hijo).param("tamano", "2")))
@@ -204,7 +204,75 @@ class ExperienciaTest extends PruebaIntegracion {
         mvc.perform(con(adulto, json(put(fam(adulto) + "/miembros/{id}/etapa", hijo), "{\"etapaFijada\":2}")))
                 .andExpect(status().isOk());
 
-        assertThat(experiencia(adulto, hijo)).isEqualTo(15);
+        assertThat(experiencia(adulto, hijo)).isEqualTo(20);
+    }
+
+    @Test
+    void cadaLogroDiceLoQueDaYPorDondeVa() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        Sesion lucia = vincularHijo(adulto, hijo);
+        LocalDate lunes = LocalDate.now(MADRID).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        for (int i = 1; i <= 3; i++) { // tres semanas seguidas hasta la pasada; esta aún no
+            jdbc.sql("""
+                    INSERT INTO evento_experiencia (familia_id, miembro_id, puntos, motivo, origen_tipo, origen_id)
+                    VALUES (?, ?, 40, 'AHORRO_SEMANAL', 'SEMANA', ?)""")
+                    .params(adulto.familiaId(), hijo, lunes.minusWeeks(i).toEpochDay()).update();
+        }
+
+        String json = progreso(lucia, hijo);
+        String constante = "$.logros[?(@.codigo == 'AHORRADOR_CONSTANTE')]";
+        assertThat(JsonPath.<List<Integer>>read(json, constante + ".progreso")).containsExactly(3);
+        assertThat(JsonPath.<List<Integer>>read(json, constante + ".meta")).containsExactly(10);
+        assertThat(JsonPath.<List<Integer>>read(json, constante + ".bellotas")).containsExactly(0);
+        assertThat(JsonPath.<List<Integer>>read(json, "$.logros[?(@.codigo == 'PRIMERA_TAREA')].puntos"))
+                .containsExactly(10);
+        // Los de una sola vez no tienen progreso.
+        assertThat(JsonPath.<List<Object>>read(json, "$.logros[?(@.codigo == 'PRIMERA_TAREA')].progreso")).isEmpty();
+    }
+
+    @Test
+    void losPadresPuedenPremiarCadaLogroConBellotasDesdeSuBanco() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        Sesion lucia = vincularHijo(adulto, hijo);
+        mvc.perform(con(adulto, json(patch(fam(adulto)), "{\"bellotasPorLogro\":5}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bellotasPorLogro").value(5));
+
+        aprobarTareas(adulto, lucia, 1);
+
+        // 10 de la tarea + 5 del logro «Primer sueldo», pagadas del banco como RECOMPENSA_LOGRO.
+        assertThat(jdbc.sql("""
+                SELECT m.cantidad FROM movimiento m JOIN cuenta c ON c.id = m.cuenta_destino_id
+                 WHERE m.tipo = 'RECOMPENSA_LOGRO' AND c.titular_id = ?""").param(hijo).query(Long.class).list())
+                .containsExactly(5L);
+        assertThat(JsonPath.<List<Integer>>read(progreso(lucia, hijo),
+                "$.logros[?(@.codigo == 'PRIMERA_TAREA')].bellotas")).containsExactly(5);
+        mvc.perform(con(lucia, json(patch(fam(lucia)), "{\"bellotasPorLogro\":50}")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void leerUnaLeccionDeArdiDaExperienciaUnaSolaVez() throws Exception {
+        Sesion adulto = registrarFamilia();
+        long hijo = altaHijo(adulto, "Lucía", 2016, null);
+        Sesion lucia = vincularHijo(adulto, hijo);
+        String leccion = fam(lucia) + "/miembros/{id}/lecciones/{mecanica}";
+
+        mvc.perform(con(lucia, put(leccion, hijo, "TAREAS")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puntos").value(15))
+                .andExpect(jsonPath("$.progreso.experiencia").value(15));
+        mvc.perform(con(lucia, put(leccion, hijo, "TAREAS")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.puntos").value(0));
+        // Aún cerrada para ella, o de otro miembro: nada.
+        mvc.perform(con(lucia, put(leccion, hijo, "INTERES_COMPUESTO"))).andExpect(status().isConflict());
+        mvc.perform(con(adulto, put(leccion, hijo, "TAREAS"))).andExpect(status().isForbidden());
+        mvc.perform(con(lucia, get(fam(lucia) + "/miembros/{id}/eventos-experiencia", hijo)))
+                .andExpect(jsonPath("$.contenido[0].descripcion").value("Lección de Ardi completada"));
+        assertThat(experiencia(lucia, hijo)).isEqualTo(15);
     }
 
     @Test
