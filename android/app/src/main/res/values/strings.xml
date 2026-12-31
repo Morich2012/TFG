@@ -120,8 +120,12 @@
     <string name="sacar">Sacar</string>
     <string name="sacar_de">Sacar de «%1$s»</string>
     <string name="sacar_explicacion">En la hucha hay %1$s. Lo que saques vuelve a tu monedero.</string>
-    <string name="cerrar_hucha">Cerrar hucha</string>
-    <string name="cerrar_hucha_titulo">¿Cerrar «%1$s»?</string>
+    <string name="cerrar_hucha">Eliminar hucha</string>
+    <string name="cerrar_hucha_titulo">¿Eliminar «%1$s»?</string>
+    <string name="hucha_personalizar">Personalízala</string>
+    <string name="hucha_color">Color %1$s</string>
+    <string name="hucha_sin_dibujo">Sin dibujo</string>
+    <string name="hucha_dibujo">Dibujo %1$s</string>
     <string name="cerrar_hucha_mensaje">Los %1$s que tiene vuelven a tu monedero.</string>
     <plurals name="semanas">
         <item quantity="one">%1$d semana</item>

@@ -206,9 +206,9 @@ public class HuchasViewModel extends ModeloBase {
     }
 
     /** {@code causa} null: hucha normal; si no, solidaria. */
-    void crear(String nombre, long meta, String causa) {
+    void crear(String nombre, long meta, String causa, String icono) {
         estado.setValue(estado.getValue().conCarga(true, null));
-        accion(cliente.api().crearHucha(familiaId, new Dto.NuevaHucha(nombre, meta, null, causa)), null);
+        accion(cliente.api().crearHucha(familiaId, new Dto.NuevaHucha(nombre, meta, icono, causa)), null);
     }
 
     /** Dona de una hucha solidaria; al acabar le explica qué pasa ahora con el dinero. */
@@ -252,12 +252,12 @@ public class HuchasViewModel extends ModeloBase {
     }
 
     /** Cambia el nombre o la meta (null = no cambia). Sin cambios no se llama al servidor. */
-    void editar(Dto.Cuenta hucha, String nombre, Long meta) {
-        if (nombre == null && meta == null) {
+    void editar(Dto.Cuenta hucha, String nombre, Long meta, String icono) {
+        if (nombre == null && meta == null && icono == null) {
             return;
         }
         estado.setValue(estado.getValue().conCarga(true, null));
-        accion(cliente.api().editarHucha(familiaId, hucha.id, new Dto.CambiosHucha(nombre, meta)), null);
+        accion(cliente.api().editarHucha(familiaId, hucha.id, new Dto.CambiosHucha(nombre, meta, icono)), null);
     }
 
     void cerrar(Dto.Cuenta hucha) {

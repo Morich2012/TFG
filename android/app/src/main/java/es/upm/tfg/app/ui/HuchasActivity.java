@@ -212,6 +212,7 @@ public class HuchasActivity extends Pantalla {
             String descripcion = getString(R.string.tarro_descripcion, h.nombre, lleno);
             Tarjeta.Builder tarjeta = Tarjeta.de("h" + h.id, h.nombre)
                     .cifraBellotas(getString(R.string.de_meta, h.saldo, meta))
+                    .estiloTarro(h.icono)
                     .botonesBellota()
                     .tarro(lleno, h.bloqueadaHasta != null,
                             h.saldo < meta ? getString(R.string.tarro_toca, descripcion) : descripcion,
@@ -290,6 +291,7 @@ public class HuchasActivity extends Pantalla {
     private void pedirHucha(Dto.Cuenta existente) {
         DialogoHuchaBinding d = DialogoHuchaBinding.inflate(getLayoutInflater());
         CampoEuros.poner(d.campoMeta);
+        String[] estilo = personalizar(d, existente);
         if (existente != null) {
             d.nombre.setText(existente.nombre);
             d.meta.setText(existente.meta == null ? "" : String.valueOf(existente.meta));
@@ -298,12 +300,23 @@ public class HuchasActivity extends Pantalla {
             d.solidaria.setOnCheckedChangeListener((b, marcada) ->
                     d.campoCausa.setVisibility(marcada ? View.VISIBLE : View.GONE));
         }
+        // Con la personalización ya no cabe en pantallas pequeñas: se desplaza.
+        androidx.core.widget.NestedScrollView desplazable = new androidx.core.widget.NestedScrollView(this);
+        desplazable.addView(d.getRoot());
         MaterialAlertDialogBuilder dialogo = new MaterialAlertDialogBuilder(this)
                 .setTitle(existente == null ? R.string.nueva_hucha : R.string.editar_hucha)
-                .setView(d.getRoot())
+                .setView(desplazable)
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(existente == null ? R.string.crear : R.string.guardar, null);
-        Dialogos.aceptarSiValido(dialogo.show(), () -> {
+        androidx.appcompat.app.AlertDialog abierto = dialogo.show();
+        if (existente != null) {
+            d.eliminar.setVisibility(View.VISIBLE);
+            d.eliminar.setOnClickListener(v -> {
+                abierto.dismiss();
+                confirmarEliminar(existente);
+            });
+        }
+        Dialogos.aceptarSiValido(abierto, () -> {
             String nombre = AccesoAdultoActivity.texto(d.nombre.getText());
             long meta = Dialogos.numero(d.meta.getText());
             d.campoNombre.setError(nombre.isEmpty() ? getString(R.string.falta_nombre) : null);
@@ -313,12 +326,15 @@ public class HuchasActivity extends Pantalla {
             if (nombre.isEmpty() || meta <= 0 || causa != null && causa.isEmpty()) {
                 return false;
             }
+            String icono = new EstiloHucha(estilo[0], estilo[1]).icono();
             if (existente != null) {
+                boolean mismoEstilo = icono.equals(EstiloHucha.de(existente.icono).icono());
                 modelo.editar(existente, nombre.equals(existente.nombre) ? null : nombre,
-                        existente.meta != null && meta == existente.meta ? null : meta);
+                        existente.meta != null && meta == existente.meta ? null : meta,
+                        mismoEstilo ? null : icono);
                 return true;
             }
-            modelo.crear(nombre, meta, causa);
+            modelo.crear(nombre, meta, causa, new EstiloHucha(estilo[0], estilo[1]).personalizada() ? icono : null);
             return true;
         });
     }
@@ -338,11 +354,7 @@ public class HuchasActivity extends Pantalla {
         Runnable pedir = () -> Dialogos.pedirCantidad(this, getString(R.string.sacar_de, h.nombre),
                 getString(R.string.sacar_explicacion, Textos.monedas(this, h.saldo)), null,
                 getString(R.string.sacar), n -> modelo.retirar(h, n, bloqueada),
-                getString(R.string.cerrar_hucha), () -> Dialogos.confirmar(this,
-                        getString(R.string.cerrar_hucha_titulo, h.nombre),
-                        getString(R.string.cerrar_hucha_mensaje, Textos.monedas(this, h.saldo))
-                                + (bloqueada ? "\n\n" + getString(R.string.perder_premio, premio) : ""),
-                        getString(R.string.cerrar_hucha), () -> modelo.cerrar(h)));
+                getString(R.string.cerrar_hucha), () -> confirmarEliminar(h));
         if (bloqueada) {
             Dialogos.confirmar(this, getString(R.string.sacar_bloqueada_titulo),
                     getString(R.string.sacar_bloqueada, Textos.dia(h.bloqueadaHasta), premio),
@@ -350,6 +362,84 @@ public class HuchasActivity extends Pantalla {
         } else {
             pedir.run();
         }
+    }
+
+    /** Eliminar la hucha, avisando de que sus bellotas vuelven al monedero (y del premio, si está bloqueada). */
+    private void confirmarEliminar(Dto.Cuenta h) {
+        boolean bloqueada = h.bloqueadaHasta != null;
+        String premio = Textos.monedas(this, h.bonificacionPrometida == null ? 0 : h.bonificacionPrometida);
+        Dialogos.confirmar(this, getString(R.string.cerrar_hucha_titulo, h.nombre),
+                getString(R.string.cerrar_hucha_mensaje, Textos.monedas(this, h.saldo))
+                        + (bloqueada ? "\n\n" + getString(R.string.perder_premio, premio) : ""),
+                getString(R.string.cerrar_hucha), () -> modelo.cerrar(h));
+    }
+
+    /**
+     * Rellena la fila de colores y la de dibujos del diálogo; el tarro de muestra cambia al tocarlos.
+     * Devuelve lo elegido: [dibujo (o null), color].
+     */
+    private String[] personalizar(DialogoHuchaBinding d, @androidx.annotation.Nullable Dto.Cuenta existente) {
+        EstiloHucha previo = EstiloHucha.de(existente == null ? null : existente.icono);
+        String[] elegido = {previo.dibujo, previo.color};
+        long meta = existente == null || existente.meta == null ? 0 : existente.meta;
+        d.muestra.poner(existente == null ? 35 : Math.max(10, Finanzas.porcentaje(existente.saldo, meta)), false);
+        float dp = getResources().getDisplayMetrics().density;
+        List<View> colores = new ArrayList<>();
+        List<View> dibujos = new ArrayList<>();
+        Runnable pintar = () -> {
+            d.muestra.estilo(new EstiloHucha(elegido[0], elegido[1]).icono());
+            for (int i = 0; i < colores.size(); i++) {
+                android.graphics.drawable.GradientDrawable g = (android.graphics.drawable.GradientDrawable) colores.get(i).getBackground();
+                boolean si = EstiloHucha.COLORES[i].equals(elegido[1]);
+                g.setStroke(Math.round((si ? 4 : 0) * dp), androidx.core.content.ContextCompat.getColor(this, R.color.tinta));
+                colores.get(i).setSelected(si);
+            }
+            for (int i = 0; i < dibujos.size(); i++) {
+                String valor = i == 0 ? null : EstiloHucha.DIBUJOS[i - 1];
+                boolean si = java.util.Objects.equals(valor, elegido[0]);
+                dibujos.get(i).setBackgroundResource(si ? R.drawable.fondo_dibujo_elegido : 0);
+                dibujos.get(i).setSelected(si);
+            }
+        };
+        for (String clave : EstiloHucha.COLORES) {
+            View c = new View(this);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            g.setColor(EstiloHucha.colorTapa(clave));
+            c.setBackground(g);
+            c.setContentDescription(getString(R.string.hucha_color, clave));
+            c.setOnClickListener(v -> {
+                elegido[1] = clave;
+                Sonidos.tocar(this, Sonidos.POP);
+                pintar.run();
+            });
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    Math.round(40 * dp), Math.round(40 * dp));
+            lp.setMarginEnd(Math.round(12 * dp));
+            d.colores.addView(c, lp);
+            colores.add(c);
+        }
+        for (int i = 0; i <= EstiloHucha.DIBUJOS.length; i++) {
+            String valor = i == 0 ? null : EstiloHucha.DIBUJOS[i - 1];
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setText(valor == null ? "∅" : valor);
+            t.setTextSize(24);
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.tinta_suave));
+            t.setContentDescription(valor == null ? getString(R.string.hucha_sin_dibujo) : getString(R.string.hucha_dibujo, valor));
+            t.setOnClickListener(v -> {
+                elegido[0] = valor;
+                Sonidos.tocar(this, Sonidos.POP);
+                pintar.run();
+            });
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    Math.round(48 * dp), Math.round(48 * dp));
+            lp.setMarginEnd(Math.round(4 * dp));
+            d.dibujos.addView(t, lp);
+            dibujos.add(t);
+        }
+        pintar.run();
+        return elegido;
     }
 
     /** Al tocar una hucha: bloquearla (si se puede), sacar (si es solidaria) o editarla. */

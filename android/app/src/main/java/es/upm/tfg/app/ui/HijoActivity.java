@@ -244,6 +244,7 @@ public class HijoActivity extends Pantalla {
         for (Dto.Cuenta h : huchas) {
             ItemHuchaInicioBinding f = ItemHuchaInicioBinding.inflate(getLayoutInflater(), vista.huchasFila, false);
             int lleno = Consejos.porcentaje(h);
+            f.tarro.estilo(h.icono);
             f.tarro.poner(lleno, h.bloqueadaHasta != null);
             f.tarro.setOnClickListener(v -> f.tarro.agitar());
             f.nombre.setText(h.nombre);
