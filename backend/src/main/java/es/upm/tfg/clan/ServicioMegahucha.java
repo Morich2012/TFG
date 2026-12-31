@@ -88,7 +88,10 @@ public class ServicioMegahucha {
         return dto(u.familiaId());
     }
 
-    /** Un hijo aporta desde su monedero. Sin saldo, SALDO_INSUFICIENTE (lo comprueba el libro). */
+    /**
+     * Un hijo aporta desde su monedero (sin saldo, SALDO_INSUFICIENTE, lo comprueba el libro); un
+     * adulto, desde el banco de la familia: son bellotas nuevas respaldadas por su dinero (V28).
+     */
     public MegahuchaDto aportar(UsuarioActual u, long cantidad, String clave) {
         if (libro.porClave(u.familiaId(), clave).isPresent()) {
             return dto(u.familiaId());
@@ -98,10 +101,12 @@ public class ServicioMegahucha {
         if (c.llenaEn() != null) {
             throw ErrorApi.estadoInvalido("La megahucha ya está llena: falta que un adulto la use");
         }
-        long monedero = libro.monedero(u.familiaId(), u.miembroId())
-                .orElseThrow(() -> ErrorApi.prohibido("Solo los hijos aportan desde su monedero"));
-        libro.registrar(NuevoMovimiento.de(u.familiaId(), monedero, c.cuentaId(), cantidad,
-                TipoMovimiento.APORTACION_COMUN, "Megahucha: " + c.nombre(), u.miembroId())
+        long origen = u.esAdulto() ? libro.banco(u.familiaId())
+                : libro.monedero(u.familiaId(), u.miembroId())
+                        .orElseThrow(() -> ErrorApi.prohibido("Solo los hijos aportan desde su monedero"));
+        TipoMovimiento tipo = u.esAdulto() ? TipoMovimiento.APORTACION_RESPALDADA : TipoMovimiento.APORTACION_COMUN;
+        libro.registrar(NuevoMovimiento.de(u.familiaId(), origen, c.cuentaId(), cantidad,
+                tipo, "Megahucha: " + c.nombre(), u.miembroId())
                 .originadoPor(ORIGEN, u.familiaId()).conClave(clave));
         muro.avisar(u.familiaId(), u.miembroId(), "APORTACION", cantidad);
         if (saldo(c.cuentaId()) >= c.meta()) {
@@ -109,7 +114,9 @@ public class ServicioMegahucha {
                     .params(OffsetDateTime.now(reloj), u.familiaId()).update();
             muro.avisar(u.familiaId(), u.miembroId(), "MEGAHUCHA_LLENA", null);
             for (MegahuchaDto.Aportacion a : aportaciones(u.familiaId(), c.cuentaId())) {
-                experiencia.conceder(u.familiaId(), a.miembroId(), LOGRO);
+                if (!a.respaldada()) {
+                    experiencia.conceder(u.familiaId(), a.miembroId(), LOGRO);
+                }
             }
         }
         return dto(u.familiaId());
@@ -152,11 +159,14 @@ public class ServicioMegahucha {
 
     private List<MegahuchaDto.Aportacion> aportaciones(long familiaId, long cuenta) {
         return jdbc.sql("""
-                SELECT m.id, m.nombre, sum(mv.cantidad) AS total
-                  FROM movimiento mv JOIN cuenta c ON c.id = mv.cuenta_origen_id JOIN miembro m ON m.id = c.titular_id
-                 WHERE mv.cuenta_destino_id = ? AND mv.tipo = 'APORTACION_COMUN' AND mv.familia_id = ?
+                SELECT m.id, m.nombre, sum(mv.cantidad) AS total, bool_or(mv.tipo = 'APORTACION_RESPALDADA')
+                  FROM movimiento mv JOIN cuenta c ON c.id = mv.cuenta_origen_id
+                  JOIN miembro m ON m.id = CASE WHEN mv.tipo = 'APORTACION_COMUN' THEN c.titular_id ELSE mv.autor_id END
+                 WHERE mv.cuenta_destino_id = ? AND mv.tipo IN ('APORTACION_COMUN', 'APORTACION_RESPALDADA')
+                   AND mv.familia_id = ?
                  GROUP BY m.id, m.nombre ORDER BY total DESC, m.id""")
                 .params(cuenta, familiaId)
-                .query((rs, i) -> new MegahuchaDto.Aportacion(rs.getLong(1), rs.getString(2), rs.getLong(3))).list();
+                .query((rs, i) -> new MegahuchaDto.Aportacion(rs.getLong(1), rs.getString(2), rs.getLong(3),
+                        rs.getBoolean(4))).list();
     }
 }

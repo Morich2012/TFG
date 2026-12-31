@@ -443,6 +443,8 @@ public final class Dto {
         public long precioSugerido;
         public Double precioEuros;
         public String icono;
+        /** La ha añadido la familia (V28); si no, es del catálogo. */
+        public boolean propia;
     }
 
     /** Esquema Compra. estado: PEDIDA, ENTREGADA o CANCELADA. */
@@ -693,6 +695,8 @@ public final class Dto {
         public long miembroId;
         public String nombre;
         public long total;
+        /** Es un adulto, que ha puesto bellotas del banco respaldadas por su dinero (V28). */
+        public boolean respaldada;
     }
 
     public static class ConfigMegahucha {
@@ -967,6 +971,38 @@ public final class Dto {
         public String grupo;
         public long recompensaSugerida;
         public String icono;
+        /** La ha añadido la familia (V28); si no, es del catálogo. */
+        public boolean propia;
+    }
+
+    /** Esquema PlantillaTareaPeticion (V28). */
+    public static class NuevaPlantillaTarea {
+        public final String titulo;
+        public final long recompensaSugerida;
+        public final String icono;
+
+        public NuevaPlantillaTarea(String titulo, long recompensaSugerida, String icono) {
+            this.titulo = titulo;
+            this.recompensaSugerida = recompensaSugerida;
+            this.icono = icono;
+        }
+    }
+
+    /** Esquema PlantillaRecompensaPeticion (V28): las de dinero real, con precioEuros; las demás, con precioSugerido. */
+    public static class NuevaPlantillaRecompensa {
+        public String nombre;
+        public String tipo;
+        public long categoriaId;
+        public Long precioSugerido;
+        public Double precioEuros;
+        public String icono;
+    }
+
+    /** Esquema CambiosPlantilla (V28): solo se envían los campos que no son null. */
+    public static class CambiosPlantilla {
+        public String nombre;
+        public Long precio;
+        public Double precioEuros;
     }
 
     /** Esquema Tarea. periodicidad: UNICA, DIARIA o SEMANAL (con diasSemana). */

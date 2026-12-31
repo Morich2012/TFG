@@ -10,7 +10,10 @@ import java.util.List;
 public record MegahuchaDto(boolean existe, String nombre, long meta, long saldo, OffsetDateTime llenaEn,
         List<Aportacion> aportaciones) {
 
-    /** Lo que ha puesto cada miembro en esta megahucha. */
-    public record Aportacion(long miembroId, String nombre, long total) {
+    /**
+     * Lo que ha puesto cada miembro en esta megahucha. {@code respaldada}: es un adulto, que pone
+     * bellotas nuevas del banco respaldadas por su dinero (V28).
+     */
+    public record Aportacion(long miembroId, String nombre, long total, boolean respaldada) {
     }
 }

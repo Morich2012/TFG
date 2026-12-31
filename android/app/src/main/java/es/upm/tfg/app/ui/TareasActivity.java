@@ -234,7 +234,9 @@ public class TareasActivity extends Pantalla {
         for (Dto.PlantillaTarea p : e.plantillas) {
             IconoTarea.Icono icono = IconoTarea.de(p.titulo, false);
             opciones.add(new HojaNueva.Opcion(nombreGrupo(p.grupo), p.titulo, "+" + p.recompensaSugerida,
-                    icono.dibujo, icono.color, icono.fondo, () -> pedirTarea(e, p, null)));
+                    icono.dibujo, icono.color, icono.fondo, () -> pedirTarea(e, p, null),
+                    () -> HojaNueva.editarPlantilla(this, p.titulo, p.recompensaSugerida, null, p.propia,
+                            c -> modelo.editarPlantilla(p.id, c), () -> modelo.quitarPlantilla(p.id))));
         }
         HojaNueva.mostrar(this, R.string.nueva_tarea, R.string.nueva_tarea_propia, HojaNueva.agrupadas(opciones),
                 () -> pedirTarea(e, null, null));
@@ -253,6 +255,7 @@ public class TareasActivity extends Pantalla {
             case "estudio" -> getString(R.string.grupo_estudio);
             case "mascotas" -> getString(R.string.grupo_mascotas);
             case "ropa" -> getString(R.string.grupo_ropa);
+            case "mias" -> getString(R.string.grupo_mias);
             default -> getString(R.string.grupo_otras);
         };
     }
@@ -270,6 +273,8 @@ public class TareasActivity extends Pantalla {
             d.titulo.setText(plantilla.titulo);
             d.recompensa.setText(String.valueOf(plantilla.recompensaSugerida));
         }
+        // Solo al hacer una nueva a mano: así se añaden plantillas propias (V28).
+        d.guardarPlantilla.setVisibility(existente == null && plantilla == null ? View.VISIBLE : View.GONE);
         List<Chip> dias = new ArrayList<>();
         for (int nombre : NOMBRES_DIAS) {
             Chip c = new Chip(this);
@@ -355,6 +360,9 @@ public class TareasActivity extends Pantalla {
             modelo.crear(new Dto.NuevaTarea(titulo, recompensa, periodicidad,
                     "SEMANAL".equals(periodicidad) ? diasElegidos : null, elegidos,
                     plantilla == null ? null : plantilla.id));
+            if (d.guardarPlantilla.getVisibility() == View.VISIBLE && d.guardarPlantilla.isChecked()) {
+                modelo.crearPlantilla(new Dto.NuevaPlantillaTarea(titulo, recompensa, null));
+            }
             return true;
         });
     }

@@ -164,7 +164,7 @@ public class TiendaActivity extends Pantalla {
                 detalle.append('\n').append(getString(R.string.escasez_hijo, r.existencias,
                         Textos.monedas(this, r.precioBase)));
             } else if (r.existencias != null) {
-                detalle.append('\n').append(agotada ? getString(R.string.agotada) : getString(R.string.quedan, r.existencias));
+                detalle.append('\n').append(agotada ? getString(R.string.agotada) : getResources().getQuantityString(R.plurals.quedan_tienda, r.existencias, r.existencias));
             }
             // El pack solo se enseña si quedan unidades para él (con 2 helados no hay pack de 3).
             if (r.tienePack() && (r.existencias == null || r.existencias >= r.packUnidades)) {

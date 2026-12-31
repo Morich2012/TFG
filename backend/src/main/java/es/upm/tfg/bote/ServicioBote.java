@@ -68,7 +68,7 @@ public class ServicioBote {
         String nombre = p.nombre().strip();
         if (actual.isEmpty()) {
             long cuenta = jdbc.sql("INSERT INTO cuenta (familia_id, tipo, nombre) VALUES (?, 'BOTE', ?) RETURNING id")
-                    .params(u.familiaId(), "Bote común").query(Long.class).single();
+                    .params(u.familiaId(), "Caja de impuestos").query(Long.class).single();
             jdbc.sql("INSERT INTO bote_comun (familia_id, cuenta_id, nombre, porcentaje, meta) VALUES (?, ?, ?, ?, ?)")
                     .params(u.familiaId(), cuenta, nombre, p.porcentaje(), p.meta()).update();
         } else {
@@ -90,7 +90,7 @@ public class ServicioBote {
             return dto(u.familiaId());
         }
         Config c = config(u.familiaId(), true)
-                .orElseThrow(() -> ErrorApi.estadoInvalido("La familia aún no tiene bote común"));
+                .orElseThrow(() -> ErrorApi.estadoInvalido("La familia aún no tiene caja de impuestos"));
         libro.registrar(NuevoMovimiento.de(u.familiaId(), c.cuentaId(), libro.banco(u.familiaId()), p.importe(),
                 TipoMovimiento.GASTO_COMUN, p.concepto().strip(), u.miembroId())
                 .originadoPor(ORIGEN_GASTO, u.familiaId()).conClave(clave));

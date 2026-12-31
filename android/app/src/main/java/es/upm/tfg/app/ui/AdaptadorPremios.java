@@ -61,7 +61,7 @@ final class AdaptadorPremios extends ListAdapter<Dto.Recompensa, AdaptadorPremio
         fila.vista.precio.setText(r.suscripcion ? c.getString(R.string.precio_semanal, Textos.numero(r.precio))
                 : Textos.numero(r.precio));
         String quedan = r.existencias == null ? c.getString(R.string.premio_sin_limite)
-                : c.getString(R.string.quedan, r.existencias);
+                : c.getResources().getQuantityString(R.plurals.quedan_tienda, r.existencias, r.existencias);
         fila.vista.detalle.setText(quedan);
         fila.vista.tarjeta.setContentDescription(c.getString(R.string.premio_descripcion, r.nombre,
                 r.suscripcion ? c.getString(R.string.precio_semanal, Textos.monedas(c, r.precio)) : Textos.monedas(c, r.precio),

@@ -39,10 +39,10 @@ public class ServicioRecompensas {
     public List<PlantillaRecompensaDto> plantillas() {
         return jdbc.sql("""
                 SELECT id, nombre, tipo, categoria_id, precio_sugerido, precio_euros, icono
-                FROM plantilla_recompensa ORDER BY precio_sugerido, id""")
+                FROM plantilla_recompensa WHERE familia_id IS NULL ORDER BY precio_sugerido, id""")
                 .query((rs, i) -> new PlantillaRecompensaDto(rs.getLong("id"), rs.getString("nombre"),
                         TipoRecompensa.valueOf(rs.getString("tipo")), rs.getLong("categoria_id"),
-                        rs.getLong("precio_sugerido"), rs.getBigDecimal("precio_euros"), rs.getString("icono")))
+                        rs.getLong("precio_sugerido"), rs.getBigDecimal("precio_euros"), rs.getString("icono"), false))
                 .list();
     }
 
@@ -76,7 +76,7 @@ public class ServicioRecompensas {
         long precio = p.precio() != null ? p.precio() : TipoDeCambio.aMonedas(p.precioEuros(), mpe);
         comprobarCategoria(u, p.categoriaId());
         comprobarDineroReal(p.tipo(), precio, mpe);
-        String icono = p.icono() != null ? p.icono() : iconoDePlantilla(p.plantillaId());
+        String icono = p.icono() != null ? p.icono() : iconoDePlantilla(u.familiaId(), p.plantillaId());
         comprobarPack(Boolean.TRUE.equals(p.suscripcion()), p.packUnidades(), p.packPrecio(), p.tipo(), mpe);
         long id = jdbc.sql("""
                 INSERT INTO recompensa (familia_id, nombre, descripcion, tipo, categoria_id, precio, existencias,
@@ -204,11 +204,13 @@ public class ServicioRecompensas {
         }
     }
 
-    private String iconoDePlantilla(Long plantillaId) {
+    /** La plantilla puede ser del catálogo o de la propia familia, nunca de otra. */
+    private String iconoDePlantilla(long familiaId, Long plantillaId) {
         if (plantillaId == null) {
             return ICONO_POR_DEFECTO;
         }
-        return jdbc.sql("SELECT icono FROM plantilla_recompensa WHERE id = ?").param(plantillaId)
+        return jdbc.sql("SELECT icono FROM plantilla_recompensa WHERE id = ? AND (familia_id IS NULL OR familia_id = ?)")
+                .params(plantillaId, familiaId)
                 .query(String.class).optional()
                 .orElseThrow(() -> ErrorApi.datosInvalidos("La plantilla no existe"));
     }

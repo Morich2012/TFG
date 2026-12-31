@@ -31,6 +31,35 @@ public interface Api {
     @GET("plantillas-tarea")
     Call<List<Dto.PlantillaTarea>> plantillasTareas();
 
+    // ---- Mis plantillas (V28): las del catálogo con los cambios de la familia, y las suyas
+
+    @GET("familias/{familiaId}/plantillas-tarea")
+    Call<List<Dto.PlantillaTarea>> listarPlantillasTarea(@Path("familiaId") long familiaId);
+
+    @POST("familias/{familiaId}/plantillas-tarea")
+    Call<Dto.PlantillaTarea> crearPlantillaTarea(@Path("familiaId") long familiaId, @Body Dto.NuevaPlantillaTarea p);
+
+    @PATCH("familias/{familiaId}/plantillas-tarea/{plantillaId}")
+    Call<Dto.PlantillaTarea> editarPlantillaTarea(@Path("familiaId") long familiaId, @Path("plantillaId") long id,
+            @Body Dto.CambiosPlantilla cambios);
+
+    @DELETE("familias/{familiaId}/plantillas-tarea/{plantillaId}")
+    Call<Void> quitarPlantillaTarea(@Path("familiaId") long familiaId, @Path("plantillaId") long id);
+
+    @GET("familias/{familiaId}/plantillas-recompensa")
+    Call<List<Dto.PlantillaRecompensa>> listarPlantillasRecompensa(@Path("familiaId") long familiaId);
+
+    @POST("familias/{familiaId}/plantillas-recompensa")
+    Call<Dto.PlantillaRecompensa> crearPlantillaRecompensa(@Path("familiaId") long familiaId,
+            @Body Dto.NuevaPlantillaRecompensa p);
+
+    @PATCH("familias/{familiaId}/plantillas-recompensa/{plantillaId}")
+    Call<Dto.PlantillaRecompensa> editarPlantillaRecompensa(@Path("familiaId") long familiaId,
+            @Path("plantillaId") long id, @Body Dto.CambiosPlantilla cambios);
+
+    @DELETE("familias/{familiaId}/plantillas-recompensa/{plantillaId}")
+    Call<Void> quitarPlantillaRecompensa(@Path("familiaId") long familiaId, @Path("plantillaId") long id);
+
     @GET("familias/{familiaId}/tareas")
     Call<List<Dto.Tarea>> listarTareas(@Path("familiaId") long familiaId);
 

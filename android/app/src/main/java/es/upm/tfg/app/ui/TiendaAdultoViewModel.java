@@ -130,7 +130,7 @@ public class TiendaAdultoViewModel extends ModeloBase {
         cliente.enviar(cliente.api().listarPagosPendientes(familiaId), new Recoger<>(espera, pagos::addAll));
         cliente.enviar(cliente.api().listarRecompensas(familiaId), new Recoger<>(espera, recompensas::addAll));
         cliente.enviar(cliente.api().listarCategorias(familiaId), new Recoger<>(espera, categorias::addAll));
-        cliente.enviar(cliente.api().plantillasRecompensas(), new Recoger<>(espera, plantillas::addAll));
+        cliente.enviar(cliente.api().listarPlantillasRecompensa(familiaId), new Recoger<>(espera, plantillas::addAll));
         cliente.enviar(cliente.api().obtenerFamilia(familiaId), new Recoger<>(espera, f -> {
             cambio[0] = f.monedasPorEuro;
             cambio[1] = f.bloqueoPbSemanal;
@@ -169,6 +169,23 @@ public class TiendaAdultoViewModel extends ModeloBase {
     void marcarPagado(Dto.PagoPendiente p) {
         estado.setValue(estado.getValue().conCarga(true, null));
         accion(cliente.api().marcarPagado(familiaId, p.id), null);
+    }
+
+    // ---- Mis plantillas (V28)
+
+    void crearPlantilla(Dto.NuevaPlantillaRecompensa p) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().crearPlantillaRecompensa(familiaId, p), null);
+    }
+
+    void editarPlantilla(long id, Dto.CambiosPlantilla c) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().editarPlantillaRecompensa(familiaId, id, c), null);
+    }
+
+    void quitarPlantilla(long id) {
+        estado.setValue(estado.getValue().conCarga(true, null));
+        accion(cliente.api().quitarPlantillaRecompensa(familiaId, id), null);
     }
 
     void crearRecompensa(Dto.NuevaRecompensa r) {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Una tarea o un premio ya hecho en HojaNueva: dibujo, nombre y lo que paga o cuesta. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:foreground="?attr/selectableItemBackground"
@@ -33,4 +34,15 @@
         android:textColor="@color/acento"
         android:textSize="15sp"
         android:textStyle="bold" />
+
+    <!-- Solo en «Editar mis plantillas». -->
+    <ImageView
+        android:id="@+id/lapiz"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="10dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_editar"
+        android:visibility="gone"
+        app:tint="@color/primario" />
 </LinearLayout>

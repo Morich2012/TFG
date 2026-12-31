@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Con desplazamiento: la rejilla de iconos lo hace más alto que una pantalla pequeña. -->
+<!--
+  Alta o cambio de un premio. Arriba lo esencial (nombre y precio); el tipo, uno debajo de otro y con
+  su explicación; y lo que casi nunca se usa (unidades, pack, suscripción), plegado en «Opciones
+  avanzadas». Si viene de una plantilla, solo la cabecera con su dibujo, el nombre y el precio.
+  Con desplazamiento: la rejilla de iconos lo hace más alto que una pantalla pequeña.
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,6 +16,34 @@
     android:orientation="vertical"
     android:paddingHorizontal="24dp"
     android:paddingTop="8dp">
+
+    <!-- Solo al usar una plantilla: su dibujo y de qué tipo es. -->
+    <LinearLayout
+        android:id="@+id/cabecera"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/fondo_guia"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/cabecera_icono"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/cabecera_texto"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:textColor="@color/tinta"
+            android:textSize="15sp" />
+    </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/campo_nombre"
@@ -41,68 +74,134 @@
             android:maxLength="9" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/recompensa_tipo" />
-
-    <RadioGroup
-        android:id="@+id/tipo"
+    <!-- Tipo, categoría e icono: no salen al usar una plantilla (ya los trae). -->
+    <LinearLayout
+        android:id="@+id/basicos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
-        <RadioButton
-            android:id="@+id/tipo_regalo"
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/tipo_regalo" />
+            android:layout_marginTop="16dp"
+            android:text="@string/recompensa_tipo"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
 
-        <RadioButton
-            android:id="@+id/tipo_actividad"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/tipo_actividad" />
-
-        <RadioButton
-            android:id="@+id/tipo_dinero"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/tipo_dinero" />
-    </RadioGroup>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/campo_existencias"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/recompensa_existencias"
-        app:helperText="@string/recompensa_existencias_ayuda"
-        app:helperTextEnabled="true">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/existencias"
+        <RadioGroup
+            android:id="@+id/tipo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="number"
-            android:maxLength="4" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+            <RadioButton
+                android:id="@+id/tipo_regalo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/tipo_regalo_explicado" />
+
+            <RadioButton
+                android:id="@+id/tipo_actividad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/tipo_actividad_explicado" />
+
+            <RadioButton
+                android:id="@+id/tipo_dinero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/tipo_dinero_explicado" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/recompensa_categoria"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/categoria"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:chipSpacingVertical="0dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/recompensa_icono"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <GridLayout
+            android:id="@+id/iconos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:columnCount="4" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ver_avanzadas"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:text="@string/opciones_avanzadas"
+        app:icon="@drawable/ic_flecha_abajo" />
+
+    <LinearLayout
+        android:id="@+id/avanzadas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/campo_existencias"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/recompensa_existencias"
+            app:helperText="@string/recompensa_existencias_ayuda"
+            app:helperTextEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/existencias"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="4" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/pack_titulo"
+            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/fondo_guia"
+            android:padding="12dp"
+            android:text="@string/pack_ayuda"
+            android:textColor="@color/tinta" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/campo_pack_unidades"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
+            android:layout_marginTop="8dp"
             android:hint="@string/pack_unidades">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -115,9 +214,9 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/campo_pack_precio"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginTop="8dp"
             android:hint="@string/pack_precio">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -127,49 +226,21 @@
                 android:inputType="number"
                 android:maxLength="6" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/suscripcion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/recompensa_suscripcion" />
     </LinearLayout>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:text="@string/pack_ayuda"
-        android:textAppearance="?attr/textAppearanceBodySmall" />
-
     <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/suscripcion"
+        android:id="@+id/guardar_plantilla"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="@string/recompensa_suscripcion" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/recompensa_categoria" />
-
-    <com.google.android.material.chip.ChipGroup
-        app:chipSpacingVertical="0dp"
-        android:id="@+id/categoria"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        app:selectionRequired="true"
-        app:singleSelection="true" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/recompensa_icono" />
-
-    <GridLayout
-        android:id="@+id/iconos"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="4dp"
-        android:columnCount="4" />
+        android:text="@string/plantilla_guardar"
+        android:visibility="gone" />
 </LinearLayout>
 </ScrollView>
