@@ -269,6 +269,7 @@ public class TareasActivity extends Pantalla {
     private void pedirTarea(TareasViewModel.Estado e, Dto.PlantillaTarea plantilla, Dto.Tarea existente) {
         DialogoTareaBinding d = DialogoTareaBinding.inflate(getLayoutInflater());
         CampoEuros.poner(d.campoRecompensa);
+        CampoEuros.titulo(d.tituloRecompensa, R.string.tarea_cuanto, R.string.tarea_cuanto_euros);
         if (plantilla != null) {
             d.titulo.setText(plantilla.titulo);
             d.recompensa.setText(String.valueOf(plantilla.recompensaSugerida));

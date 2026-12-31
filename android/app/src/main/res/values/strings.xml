@@ -209,7 +209,7 @@
     <string name="grupo_dinero">Dinero de verdad</string>
     <string name="sin_recompensas_adulto">Aún no hay premios. Pulsa «Nuevo premio» para elegir uno ya hecho o crear el tuyo.</string>
     <string name="recompensa_nombre">Nombre</string>
-    <string name="recompensa_precio">Precio</string>
+    <string name="recompensa_precio">Bellotas</string>
     <string name="recompensa_tipo">Tipo</string>
     <string name="tipo_regalo">Objeto</string>
     <string name="tipo_regalo_explicado">Objeto: algo que se compra (cromos, un libro, ropa…)</string>
@@ -268,7 +268,12 @@
     <string name="sin_tareas_adulto">Aún no hay tareas. Pulsa «Nueva tarea» para elegir una ya hecha o hacer la tuya.</string>
     <string name="tareas_sin_hijos">Primero añade a un hijo en Inicio o en Familia.</string>
     <string name="tarea_titulo">¿Qué hay que hacer?</string>
-    <string name="tarea_recompensa">Recompensa (bellotas)</string>
+    <string name="tarea_recompensa">Bellotas</string>
+    <string name="tarea_cuanto">¿Cuánto paga?</string>
+    <string name="tarea_cuanto_euros">¿Cuánto paga? Escríbelo en bellotas o en euros, como prefieras: el otro se calcula solo.</string>
+    <string name="precio_cuanto">¿Cuánto cuesta?</string>
+    <string name="precio_cuanto_dinero">¿Cuántos euros le dais?</string>
+    <string name="precio_cuanto_euros">¿Cuánto cuesta? Escríbelo en bellotas o en euros, como prefieras: el otro se calcula solo.</string>
     <string name="tarea_cuando">¿Cuándo?</string>
     <string name="tarea_unica">Una vez</string>
     <string name="tarea_diaria">Cada día</string>
