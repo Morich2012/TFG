@@ -627,6 +627,17 @@ app/src/main/java/es/upm/tfg/app/
   - Debajo, los próximos niveles (hasta 3) en gris y con candado, con lo que se abre en cada uno («Se abre
     en el nivel 3: Hucha solidaria»). No hay niveles 4 ni 9 porque ninguna mecánica se abre en ellos.
 
+- **Puntos de nivel a la vista (31 dic).**
+  - Icono propio para los puntos de nivel: una estrella en un círculo azul (`ic_xp`), para no confundirlos con
+    las bellotas. Sale en el Inicio, en la ficha del hijo, en «Mi nivel y logros» y en el acceso desde Yo.
+  - **Aviso flotante «+10 puntos de nivel»** con el motivo («Tarea: hacer la cama») cuando ha ganado puntos desde la
+    última vez, y la barra de nivel crece poco a poco. También al completar una lección de Ardi (+15).
+  - **«Mi nivel y logros»**: qué se abre en el siguiente nivel y una tarjeta con cómo se gana cada punto.
+  - **Cada logro dice lo que da** (+50 con la estrella y, si los padres lo han puesto, +5 bellotas) y por dónde
+    va («Llevas 3 de 10»). Los que faltan siguen en gris con candado.
+  - **Premio por logro** en las reglas del dinero del adulto: nada, 2, 5, 10 o 20 bellotas por logro, pagadas por
+    los padres como una tarea.
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

@@ -190,7 +190,8 @@
                                 android:id="@+id/ir_logros"
                                 style="@style/FilaAcceso"
                                 android:text="@string/titulo_logros"
-                                app:icon="@drawable/ic_logros" />
+                                app:icon="@drawable/ic_xp"
+                                app:iconTint="@null" />
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/ir_clan"

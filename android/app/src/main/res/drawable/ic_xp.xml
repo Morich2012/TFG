@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Puntos de nivel (experiencia): una estrella dentro de un círculo azul, para no confundirla con
+     las bellotas (el dinero) ni con la estrella amarilla suelta de los logros. Dibujo propio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#1A66CC"
+        android:pathData="M12,1a11,11 0,1 1,0 22a11,11 0,1 1,0 -22z" />
+    <path
+        android:fillColor="#FFC83D"
+        android:pathData="M12,4.6l2.2,4.5l4.9,0.7l-3.6,3.5l0.9,4.9L12,15.9l-4.4,2.3l0.9,-4.9L4.9,9.8l4.9,-0.7z" />
+</vector>

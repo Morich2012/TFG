@@ -87,6 +87,14 @@ public class ControladorProgreso {
         return personalizacion.cambiar(UsuarioActual.de(jwt, familiaId), miembroId, peticion);
     }
 
+    /** El hijo ha leído entera una lección de Ardi: la primera vez da experiencia (V27). */
+    @PutMapping("/lecciones/{mecanica}")
+    @PreAuthorize("hasRole('HIJO')")
+    public ProgresoDto.LeccionDto completarLeccion(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,
+            @PathVariable long miembroId, @PathVariable String mecanica) {
+        return progreso.completarLeccion(UsuarioActual.de(jwt, familiaId), miembroId, mecanica);
+    }
+
     @PutMapping("/etapa")
     @PreAuthorize("hasAnyRole('ADULTO_ADMIN', 'ADULTO')")
     public ProgresoDto fijarEtapa(@AuthenticationPrincipal Jwt jwt, @PathVariable long familiaId,

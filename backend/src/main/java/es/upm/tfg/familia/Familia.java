@@ -30,6 +30,9 @@ public class Familia {
     /** Días que espera un deseo de la lista antes de poder comprarlo (V13, de 1 a 7). */
     private Integer diasEsperaDeseos = 2;
 
+    /** Bellotas que pagan los padres por cada logro del hijo, además de la experiencia (V27; 0 = ninguna). */
+    private Integer bellotasPorLogro = 0;
+
     /** Zona en la que se calcula "hoy" para las tareas y "esta semana" para el resumen. */
     private String zonaHoraria = "Europe/Madrid";
 
@@ -85,6 +88,14 @@ public class Familia {
 
     public void setDiasEsperaDeseos(Integer diasEsperaDeseos) {
         this.diasEsperaDeseos = diasEsperaDeseos;
+    }
+
+    public int getBellotasPorLogro() {
+        return bellotasPorLogro;
+    }
+
+    public void setBellotasPorLogro(Integer bellotasPorLogro) {
+        this.bellotasPorLogro = bellotasPorLogro;
     }
 
     public String getZonaHoraria() {

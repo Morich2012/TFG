@@ -1,18 +1,23 @@
 package es.upm.tfg.progreso;
 
 import es.upm.tfg.comun.ErrorApi;
+import es.upm.tfg.familia.CalendarioFamilia;
 import es.upm.tfg.familia.Miembro;
 import es.upm.tfg.familia.ServicioEtapas;
 import es.upm.tfg.familia.ServicioFamilia;
 import es.upm.tfg.progreso.ProgresoDto.LogroConseguido;
 import es.upm.tfg.seguridad.UsuarioActual;
+import jakarta.persistence.EntityManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +30,20 @@ public class ServicioProgreso {
     private final ServicioFamilia familia;
     private final ServicioEtapas etapas;
     private final ServicioMecanicas mecanicas;
+    private final ServicioExperiencia experiencia;
+    private final CalendarioFamilia calendario;
+    private final EntityManager em;
+
+    /** Una lección de Ardi completada por primera vez (V27). */
+    static final int PUNTOS_LECCION = 15;
 
     public ServicioProgreso(JdbcClient jdbc, ServicioFamilia familia, ServicioEtapas etapas,
-            ServicioMecanicas mecanicas) {
+            ServicioMecanicas mecanicas, ServicioExperiencia experiencia, CalendarioFamilia calendario,
+            EntityManager em) {
         this.jdbc = jdbc;
+        this.em = em;
+        this.experiencia = experiencia;
+        this.calendario = calendario;
         this.familia = familia;
         this.etapas = etapas;
         this.mecanicas = mecanicas;
@@ -37,6 +52,29 @@ public class ServicioProgreso {
     @Transactional(readOnly = true)
     public ProgresoDto obtener(UsuarioActual u, long miembroId) {
         return progreso(mecanicas.visible(u, miembroId));
+    }
+
+    /**
+     * El hijo ha leído entera la lección de Ardi de una mecánica que ya tiene abierta: la primera vez
+     * da {@link #PUNTOS_LECCION} de experiencia. Repasarla después no da más.
+     */
+    @Transactional
+    public ProgresoDto.LeccionDto completarLeccion(UsuarioActual u, long miembroId, String mecanica) {
+        if (u.esAdulto() || u.miembroId() != miembroId) {
+            throw ErrorApi.prohibido("Solo el hijo puede completar sus lecciones");
+        }
+        boolean abierta = mecanicas.listar(u, miembroId).stream()
+                .anyMatch(m -> m.codigo().equals(mecanica)
+                        && m.estado() == MecanicaMiembroDto.EstadoMecanica.DESBLOQUEADA);
+        if (!abierta) {
+            throw ErrorApi.estadoInvalido("Esa lección aún no está abierta");
+        }
+        boolean nueva = experiencia.ganar(u.familiaId(), miembroId, ServicioExperiencia.LECCION + mecanica,
+                PUNTOS_LECCION, null, null);
+        // La experiencia y el nivel los ha cambiado la base de datos: se vuelven a leer.
+        Miembro m = mecanicas.visible(u, miembroId);
+        em.refresh(m);
+        return new ProgresoDto.LeccionDto(mecanica, nueva ? PUNTOS_LECCION : 0, progreso(m));
     }
 
     /** De dónde sale cada punto, lo más reciente primero. */
@@ -87,7 +125,7 @@ public class ServicioProgreso {
                   FROM logro ORDER BY para_adultos, puntos, codigo""")
                 .query((rs, i) -> {
                     LogroConseguido logro = new LogroConseguido(rs.getString(1), rs.getString(2), rs.getString(3),
-                            rs.getString(4), rs.getString(5), rs.getString(6), null);
+                            rs.getString(4), rs.getString(5), rs.getString(6), null, null, null, null, null);
                     boolean paraAdultos = rs.getBoolean(7);
                     List<Long> tienen = conseguidos.getOrDefault(logro.codigo(), List.of());
                     List<Long> faltan = miembros.stream()
@@ -115,6 +153,7 @@ public class ServicioProgreso {
             case MotorExperiencia.ESPERA_CUMPLIDA -> "Has esperado hasta la fecha de tu hucha";
             case "VIDEO_ACERTADO" -> "Pregunta de un vídeo acertada";
             case "COMPARACION_ACERTADA" -> "Comparación de precios acertada";
+            case String s when s.startsWith(ServicioExperiencia.LECCION) -> "Lección de Ardi completada";
             // Nunca el código interno: si aparece un motivo nuevo sin frase, una genérica.
             default -> "Puntos ganados";
         };
@@ -140,17 +179,75 @@ public class ServicioProgreso {
                 etapa == null ? null : etapas.etapa(etapa).nombre(), logros(m));
     }
 
-    /** El catálogo de logros de su tipo (de hijo o de adulto), con la fecha de los conseguidos. */
+    /**
+     * El catálogo de logros de su tipo (de hijo o de adulto), con la fecha de los conseguidos, lo que
+     * da cada uno y por dónde va en los que se consiguen poco a poco.
+     */
     private List<LogroConseguido> logros(Miembro m) {
+        int bellotas = m.getRol().esAdulto() ? 0 : jdbc.sql("SELECT bellotas_por_logro FROM familia WHERE id = ?")
+                .param(m.getFamiliaId()).query(Integer.class).single();
         return jdbc.sql("""
-                SELECT l.codigo, l.nombre, l.descripcion, l.concepto, l.area_pisa, l.icono, lm.conseguido_en
+                SELECT l.codigo, l.nombre, l.descripcion, l.concepto, l.area_pisa, l.icono, lm.conseguido_en,
+                       l.puntos
                   FROM logro l
                   LEFT JOIN logro_miembro lm ON lm.logro_codigo = l.codigo AND lm.miembro_id = ?
                  WHERE l.para_adultos = ?
                  ORDER BY lm.conseguido_en NULLS LAST, l.puntos, l.codigo""")
                 .params(m.getId(), m.getRol().esAdulto())
-                .query((rs, i) -> new LogroConseguido(rs.getString(1), rs.getString(2), rs.getString(3),
-                        rs.getString(4), rs.getString(5), rs.getString(6), rs.getObject(7, OffsetDateTime.class)))
+                .query((rs, i) -> {
+                    OffsetDateTime conseguido = rs.getObject(7, OffsetDateTime.class);
+                    Integer meta = meta(rs.getString(1));
+                    Integer progreso = meta == null || conseguido != null ? null
+                            : Math.min(meta, avance(m, rs.getString(1)));
+                    return new LogroConseguido(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
+                            rs.getString(5), rs.getString(6), conseguido, rs.getInt(8), bellotas, progreso, meta);
+                })
                 .list();
+    }
+
+    /** Lo que hay que juntar en los logros que se consiguen poco a poco ({@code null} en los de una vez). */
+    private static Integer meta(String logro) {
+        return switch (logro) {
+            case "AHORRADOR_CONSTANTE" -> MotorExperiencia.SEMANAS_AHORRADOR_CONSTANTE;
+            case "CUATRO_SEMANAS_PRESUPUESTO" -> MotorExperiencia.SEMANAS_PLANIFICADOR;
+            case "INTERES_10" -> (int) MotorExperiencia.INTERES_DIEZ;
+            default -> null;
+        };
+    }
+
+    /** Por dónde va: semanas seguidas ahorrando o en presupuesto, o bellotas ganadas con interés. */
+    private int avance(Miembro m, String logro) {
+        LocalDate lunes = calendario.inicioSemana(m.getFamiliaId());
+        return switch (logro) {
+            case "AHORRADOR_CONSTANTE" -> {
+                Set<Long> semanas = new HashSet<>(jdbc.sql("""
+                        SELECT origen_id FROM evento_experiencia WHERE miembro_id = ? AND motivo = ?""")
+                        .params(m.getId(), MotorExperiencia.AHORRO_SEMANAL).query(Long.class).list());
+                // Si esta semana aún no ha ahorrado, la racha sigue viva desde la anterior.
+                LocalDate s = semanas.contains(lunes.toEpochDay()) ? lunes : lunes.minusWeeks(1);
+                int seguidas = 0;
+                for (; semanas.contains(s.toEpochDay()); s = s.minusWeeks(1)) {
+                    seguidas++;
+                }
+                yield seguidas;
+            }
+            case "CUATRO_SEMANAS_PRESUPUESTO" -> {
+                Set<LocalDate> semanas = new HashSet<>(jdbc.sql("""
+                        SELECT p.semana FROM evento_experiencia ev JOIN presupuesto p ON p.id = ev.origen_id
+                         WHERE ev.miembro_id = ? AND ev.motivo = ? AND ev.origen_tipo = 'PRESUPUESTO'""")
+                        .params(m.getId(), MotorExperiencia.PRESUPUESTO_CUMPLIDO).query(LocalDate.class).list());
+                // La semana en curso aún no se ha cerrado: se cuenta desde la anterior.
+                int seguidas = 0;
+                for (LocalDate s = lunes.minusWeeks(1); semanas.contains(s); s = s.minusWeeks(1)) {
+                    seguidas++;
+                }
+                yield seguidas;
+            }
+            case "INTERES_10" -> jdbc.sql("""
+                    SELECT coalesce(sum(mv.cantidad), 0) FROM movimiento mv JOIN cuenta c ON c.id = mv.cuenta_destino_id
+                     WHERE mv.tipo = 'INTERES' AND c.titular_id = ?""")
+                    .param(m.getId()).query(Long.class).single().intValue();
+            default -> 0;
+        };
     }
 }

@@ -1,5 +1,8 @@
 package es.upm.tfg.progreso;
 
+import es.upm.tfg.cuentas.NuevoMovimiento;
+import es.upm.tfg.cuentas.ServicioLibro;
+import es.upm.tfg.cuentas.TipoMovimiento;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -18,10 +21,15 @@ public class ServicioExperiencia {
     /** Prefijo del motivo de la experiencia que da un logro: {@code LOGRO_PRIMERA_META}. */
     static final String LOGRO = "LOGRO_";
 
-    private final JdbcClient jdbc;
+    /** Prefijo del motivo de la experiencia de una lección de Ardi: {@code LECCION_TIENDA}. */
+    static final String LECCION = "LECCION_";
 
-    public ServicioExperiencia(JdbcClient jdbc) {
+    private final JdbcClient jdbc;
+    private final ServicioLibro libro;
+
+    public ServicioExperiencia(JdbcClient jdbc, ServicioLibro libro) {
         this.jdbc = jdbc;
+        this.libro = libro;
     }
 
     /**
@@ -67,6 +75,29 @@ public class ServicioExperiencia {
         }
         int puntos = jdbc.sql("SELECT puntos FROM logro WHERE codigo = ?").param(logro).query(Integer.class).single();
         ganar(familiaId, miembroId, LOGRO + logro, puntos, null, null);
+        pagarLogro(familiaId, miembroId, logro);
         return true;
+    }
+
+    /**
+     * Si la familia lo ha activado, los padres premian el logro con bellotas desde su banco, como una
+     * tarea: el premio sigue respaldado por dinero de verdad. Solo los hijos tienen monedero.
+     */
+    private void pagarLogro(long familiaId, long miembroId, String logro) {
+        int bellotas = jdbc.sql("SELECT bellotas_por_logro FROM familia WHERE id = ?").param(familiaId)
+                .query(Integer.class).single();
+        if (bellotas <= 0) {
+            return;
+        }
+        libro.monedero(familiaId, miembroId).ifPresent(monedero -> {
+            String nombre = jdbc.sql("SELECT nombre FROM logro WHERE codigo = ?").param(logro)
+                    .query(String.class).single();
+            libro.registrar(NuevoMovimiento.de(familiaId, libro.banco(familiaId), monedero, bellotas,
+                    TipoMovimiento.RECOMPENSA_LOGRO, recortar("Logro: " + nombre), null));
+        });
+    }
+
+    private static String recortar(String texto) {
+        return texto.length() <= 120 ? texto : texto.substring(0, 119) + "…";
     }
 }

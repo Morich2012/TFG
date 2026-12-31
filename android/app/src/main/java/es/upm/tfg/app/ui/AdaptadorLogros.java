@@ -35,7 +35,9 @@ final class AdaptadorLogros extends ListAdapter<Dto.LogroConseguido, AdaptadorLo
             @Override
             public boolean areContentsTheSame(@NonNull Dto.LogroConseguido a, @NonNull Dto.LogroConseguido b) {
                 return Objects.equals(a.nombre, b.nombre) && Objects.equals(a.descripcion, b.descripcion)
-                        && Objects.equals(a.conseguidoEn, b.conseguidoEn) && Objects.equals(a.areaPisa, b.areaPisa);
+                        && Objects.equals(a.conseguidoEn, b.conseguidoEn) && Objects.equals(a.areaPisa, b.areaPisa)
+                        && Objects.equals(a.puntos, b.puntos) && Objects.equals(a.bellotas, b.bellotas)
+                        && Objects.equals(a.progreso, b.progreso);
             }
         });
     }
@@ -82,8 +84,28 @@ final class AdaptadorLogros extends ListAdapter<Dto.LogroConseguido, AdaptadorLo
             b.estado.setText(R.string.logro_pendiente);
             b.estado.setTextColor(ContextCompat.getColor(c, R.color.tinta_suave));
         }
+        // Lo que da, para que se sepa por qué merece la pena.
+        int puntos = l.puntos == null ? 0 : l.puntos;
+        int bellotas = l.bellotas == null ? 0 : l.bellotas;
+        b.premioPuntos.setVisibility(puntos > 0 ? View.VISIBLE : View.GONE);
+        b.premioPuntos.setText(c.getString(R.string.recompensa, puntos));
+        PuntosNivel.alLado(b.premioPuntos, true);
+        b.premioBellotas.setVisibility(bellotas > 0 ? View.VISIBLE : View.GONE);
+        b.premioBellotas.setText(c.getString(R.string.recompensa, bellotas));
+        LogoBellota.alLado(b.premioBellotas, bellotas > 0);
+        boolean conAvance = !conseguido && l.progreso != null && l.meta != null && l.meta > 0;
+        b.avance.setVisibility(conAvance ? View.VISIBLE : View.GONE);
+        b.avanceTexto.setVisibility(conAvance ? View.VISIBLE : View.GONE);
+        if (conAvance) {
+            b.avance.setProgress(100 * l.progreso / l.meta);
+            b.avanceTexto.setText(c.getString(R.string.logro_avance, l.progreso, l.meta));
+        }
+        String da = puntos <= 0 ? "" : c.getResources().getQuantityString(R.plurals.logro_da, puntos, puntos)
+                + (bellotas > 0 ? c.getResources().getQuantityString(R.plurals.logro_da_bellotas, bellotas, bellotas) : "")
+                + ".";
         b.getRoot().setContentDescription(c.getString(conseguido ? R.string.logro_descripcion_conseguido
-                : R.string.logro_descripcion_pendiente, l.nombre, l.descripcion));
+                : R.string.logro_descripcion_pendiente, l.nombre, l.descripcion) + da
+                + (conAvance ? " " + c.getString(R.string.logro_avance, l.progreso, l.meta) : ""));
     }
 
     /** Color fuerte y claro de cada área. */

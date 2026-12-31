@@ -38,7 +38,7 @@ import org.springframework.stereotype.Component;
 public class MotorExperiencia {
 
     /** Cada tarea aprobada; solo cuentan las {@link #TAREAS_CON_EXPERIENCIA_AL_DIA} primeras del día. */
-    static final int PUNTOS_TAREA = 5;
+    static final int PUNTOS_TAREA = 10;
     static final int TAREAS_CON_EXPERIENCIA_AL_DIA = 3;
     /** Ahorrar algo en una semana, una vez por semana aunque se aporte muchas veces. */
     static final int PUNTOS_AHORRO_SEMANAL = 40;

@@ -59,20 +59,28 @@ public final class Dto {
         public int bloqueoPbSemanal;
         /** Días que espera un deseo de la lista antes de poder comprarlo (1-7). */
         public int diasEsperaDeseos = 2;
+        /** Bellotas que pagan los padres por cada logro del hijo (0 = ninguna, V27). */
+        public int bellotasPorLogro;
     }
 
     /** Cuerpo de editarFamilia: solo se envían los campos que cambian (Gson omite los null). */
     public static class CambiosFamilia {
         public final Integer bloqueoPbSemanal;
         public final Integer diasEsperaDeseos;
+        public final Integer bellotasPorLogro;
 
         public CambiosFamilia(Integer bloqueoPbSemanal) {
             this(bloqueoPbSemanal, null);
         }
 
         public CambiosFamilia(Integer bloqueoPbSemanal, Integer diasEsperaDeseos) {
+            this(bloqueoPbSemanal, diasEsperaDeseos, null);
+        }
+
+        public CambiosFamilia(Integer bloqueoPbSemanal, Integer diasEsperaDeseos, Integer bellotasPorLogro) {
             this.bloqueoPbSemanal = bloqueoPbSemanal;
             this.diasEsperaDeseos = diasEsperaDeseos;
+            this.bellotasPorLogro = bellotasPorLogro;
         }
     }
 
@@ -1133,6 +1141,20 @@ public final class Dto {
         public String areaPisa;
         public String icono;
         public String conseguidoEn;
+        /** Experiencia que da (null en los hitos de la familia). */
+        public Integer puntos;
+        /** Bellotas que pagan los padres al conseguirlo (0 = ninguna). */
+        public Integer bellotas;
+        /** Por dónde va (3 de 10 semanas), en los que se consiguen poco a poco; null en los demás. */
+        public Integer progreso;
+        public Integer meta;
+    }
+
+    /** Respuesta de completarLeccion: la experiencia ganada ahora (0 si ya la tenía). */
+    public static class Leccion {
+        public String mecanica;
+        public int puntos;
+        public Progreso progreso;
     }
 
     /** Esquema Progreso: nivel, experiencia, etapa y logros de un miembro. */

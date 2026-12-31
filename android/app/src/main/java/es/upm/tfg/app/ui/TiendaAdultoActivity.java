@@ -75,6 +75,8 @@ public class TiendaAdultoActivity extends Pantalla {
                 R.string.bloqueo_adulto_titulo, v -> pedirBloqueo(modelo.estado().getValue().bloqueoPbSemanal));
         regla(vista.reglaDeseos, R.drawable.ic_reloj, R.color.area_rr, R.color.acento_claro, R.string.deseos_adulto_titulo,
                 v -> pedirEsperaDeseos(modelo.estado().getValue().diasEsperaDeseos));
+        regla(vista.reglaLogros, R.drawable.ic_logros, R.color.area_dt, R.color.area_dt_claro, R.string.logros_adulto_titulo,
+                v -> pedirBellotasPorLogro(modelo.estado().getValue().bellotasPorLogro));
         regla(vista.reglaInflacion, R.drawable.ic_grafica, R.color.area_pf, R.color.area_pf_claro, R.string.inflacion_tienda,
                 v -> pedirInflacion(modelo.estado().getValue().inflacion));
 
@@ -96,6 +98,12 @@ public class TiendaAdultoActivity extends Pantalla {
                             Finanzas.premioBloqueo(100, e.bloqueoPbSemanal, 4)) : getString(R.string.bloqueo_adulto_sin_premio));
             String dias = getResources().getQuantityString(R.plurals.dias, e.diasEsperaDeseos, e.diasEsperaDeseos);
             valorRegla(vista.reglaDeseos, dias, getString(R.string.deseos_adulto_resumen, dias));
+            valorRegla(vista.reglaLogros, e.bellotasPorLogro > 0 ? getString(R.string.recompensa, e.bellotasPorLogro) : getString(R.string.regla_desactivada),
+                    e.bellotasPorLogro > 0 ? getResources().getQuantityString(R.plurals.logros_adulto_resumen,
+                            e.bellotasPorLogro, e.bellotasPorLogro) : getString(R.string.logros_adulto_sin_premio));
+            if (e.bellotasPorLogro > 0) {
+                LogoBellota.alLado(vista.reglaLogros.valor, true);
+            }
             boolean inflacion = e.inflacion != null && Boolean.TRUE.equals(e.inflacion.activa);
             valorRegla(vista.reglaInflacion, inflacion ? getString(R.string.regla_interes, Finanzas.tipo(e.inflacion.tipoMensualPb),
                     getString(R.string.regla_mes)) : getString(R.string.regla_desactivada), textoInflacion(e.inflacion));
@@ -431,6 +439,33 @@ public class TiendaAdultoActivity extends Pantalla {
                     d.dismiss();
                     if (i + 1 != actual) {
                         modelo.configurarEsperaDeseos(i + 1);
+                    }
+                })
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
+    }
+
+    /**
+     * Premio en bellotas por cada logro de un hijo, pagado del banco de la familia como una tarea: así
+     * el logro no crea bellotas de la nada. Cantidades pequeñas: el logro ya da experiencia.
+     */
+    private void pedirBellotasPorLogro(int actual) {
+        int[] valores = {0, 2, 5, 10, 20};
+        String[] opciones = new String[valores.length];
+        int elegido = 0;
+        for (int i = 0; i < valores.length; i++) {
+            opciones[i] = valores[i] == 0 ? getString(R.string.logros_adulto_nada)
+                    : getResources().getQuantityString(R.plurals.bellotas_n, valores[i], valores[i]);
+            if (valores[i] == actual) {
+                elegido = i;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.logros_adulto_titulo)
+                .setSingleChoiceItems(opciones, elegido, (d, i) -> {
+                    d.dismiss();
+                    if (valores[i] != actual) {
+                        modelo.configurarBellotasPorLogro(valores[i]);
                     }
                 })
                 .setNegativeButton(R.string.cancelar, null)

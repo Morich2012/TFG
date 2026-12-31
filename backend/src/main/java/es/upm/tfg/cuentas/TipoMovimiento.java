@@ -32,5 +32,7 @@ public enum TipoMovimiento {
     /** Del monedero de un hijo a la megahucha del Clan (V25). */
     APORTACION_COMUN,
     /** De la megahucha al banco: la familia usa lo que ha juntado (V25). */
-    USO_COMUN
+    USO_COMUN,
+    /** Del banco al monedero: los padres premian un logro con bellotas (V27). */
+    RECOMPENSA_LOGRO
 }

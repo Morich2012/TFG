@@ -232,6 +232,7 @@ public class LeccionActivity extends Pantalla {
         Sonidos.tocar(this, Sonidos.LOGRO);
         Confeti.lanzar(this);
         String codigo = codigos[leccion];
+        completar(codigo);
         // Más vídeos del tema en Aprende (el de la lección ya se ha ofrecido antes de la pregunta).
         vista.secundario.setVisibility(View.VISIBLE);
         vista.secundario.setText(R.string.leccion_video);
@@ -240,6 +241,36 @@ public class LeccionActivity extends Pantalla {
         vista.siguiente.setVisibility(View.VISIBLE);
         vista.siguiente.setText(ultima ? R.string.leccion_probar : R.string.leccion_otra);
         vista.siguiente.setOnClickListener(v -> empezar(leccion + 1, 0));
+    }
+
+    /**
+     * Acertar la pregunta es haber leído la lección entera: la primera vez da 15 puntos de nivel (el
+     * servidor no los da dos veces). Solo el hijo; sin red, se queda sin puntos y no pasa nada.
+     */
+    private void completar(String codigo) {
+        SesionGuardada sesion = Navegacion.app(this).almacen().sesion();
+        if (sesion == null || sesion.esAdulto()) {
+            return;
+        }
+        var cliente = Navegacion.app(this).cliente();
+        cliente.enviar(cliente.api().completarLeccion(sesion.familiaId, sesion.miembroId, codigo),
+                new es.upm.tfg.app.datos.ClienteApi.Resultado<Dto.Leccion>() {
+                    @Override
+                    public void ok(Dto.Leccion r) {
+                        if (r.puntos > 0 && r.progreso != null) {
+                            // Ya se avisa aquí: el Inicio no lo vuelve a contar.
+                            PuntosNivel.recordar(LeccionActivity.this, sesion.familiaId + "-" + sesion.miembroId,
+                                    r.progreso.experiencia);
+                            PuntosNivel.ganados(LeccionActivity.this, r.puntos,
+                                    getString(R.string.leccion_puntos_motivo));
+                        }
+                    }
+
+                    @Override
+                    public void error(es.upm.tfg.app.datos.ErrorApi error) {
+                        // Sin red o la mecánica ya no está abierta: la lección vale igual.
+                    }
+                });
     }
 
     @Override

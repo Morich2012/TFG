@@ -226,7 +226,7 @@ public class FichaHijoActivity extends Pantalla {
         String etapa = getString(p.etapaFijada == null ? R.string.etapa_automatica : R.string.etapa_fijada,
                 p.etapa, p.nombreEtapa);
         return Tarjeta.de("progreso", getString(R.string.nivel_n, p.nivel))
-                .cifra(getResources().getQuantityString(R.plurals.puntos_xp, p.experiencia, p.experiencia))
+                .cifraXp(getResources().getQuantityString(R.plurals.puntos_xp, p.experiencia, p.experiencia))
                 .detalle(etapa)
                 .progreso(p.porcentajeNivel())
                 .principal(getString(R.string.cambiar_etapa), () -> pedirEtapa(p), true)
