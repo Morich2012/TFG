@@ -1435,7 +1435,7 @@
     <string name="glosario_respaldo">Bellotas respaldadas</string>
     <string name="glosario_respaldo_texto">Cada bellota vale dinero de verdad porque tus padres lo guardan por ti. Por eso no se pueden inventar bellotas: alguien tiene que ponerlas.</string>
     <string name="glosario_respaldo_ejemplo" formatted="false">Si 10 bellotas son 1&#160;€, las 200 bellotas de la megahucha son 20&#160;€ que tus padres pondrán cuando la uséis.</string>
-    <string name="mega_respaldo">Vale %1$s € de %2$s €: cada bellota está respaldada por dinero de verdad de vuestros padres.</string>
+    <string name="mega_respaldo">Respaldo: %1$s € de %2$s €</string>
     <string name="glosario_donacion">Donación</string>
     <string name="glosario_donacion_texto">Dar bellotas para ayudar a otras personas o a una buena causa, sin recibir nada a cambio.</string>
     <string name="glosario_donacion_ejemplo">Donas 5 bellotas a un refugio de animales.</string>

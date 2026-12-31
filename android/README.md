@@ -654,8 +654,8 @@ app/src/main/java/es/upm/tfg/app/
   - **Bellotas respaldadas:** mientras la megahucha no está llena, el adulto tiene el botón «Poner». Las bellotas
     salen del banco de la familia, respaldadas por el dinero de los padres, y en la lista de quién ha aportado
     salen como «Mamá: 50 respaldadas». Usarla y cambiarla pasan a la ventana que se abre al tocar la tira.
-  - Debajo del tarro: «Vale 2,50 € de 5 €: cada bellota está respaldada por dinero de verdad de vuestros
-    padres». «Respaldo» entra en el diccionario.
+  - Debajo del tarro: «Respaldo: 2,50 € de 5 €». Al tocar «Respaldo» se abre su entrada del diccionario, que
+    explica que cada bellota vale dinero de verdad que ponen los padres.
 
 - **Mis plantillas y premios más claros (31 dic, V28).**
   - Las hojas de «Nueva tarea» y «Nuevo premio» tienen un botón **«Editar»**. Con él, al tocar una plantilla se
