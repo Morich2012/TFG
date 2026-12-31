@@ -93,6 +93,7 @@ class AdaptadorTarjetas extends ListAdapter<Tarjeta, AdaptadorTarjetas.Vista> {
         b.principal.setEnabled(t.principalActivo);
         b.principal.setOnClickListener(t.principal == null ? null : x -> ejecutar(v, c -> c.principal));
         b.getRoot().setClickable(t.alPulsar != null);
+        b.flecha.setVisibility(t.alPulsar != null && t.tarro == null ? View.VISIBLE : View.GONE);
         b.getRoot().setOnClickListener(t.alPulsar == null ? null : x -> ejecutar(v, c -> c.alPulsar));
         b.tarro.setVisibility(t.tarro == null ? View.GONE : View.VISIBLE);
         if (t.tarro != null) {

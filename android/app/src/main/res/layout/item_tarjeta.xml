@@ -78,6 +78,17 @@
                     app:trackCornerRadius="4dp"
                     app:trackThickness="8dp" />
             </LinearLayout>
+
+            <!-- Si la tarjeta entera se puede tocar, una flecha lo dice (si no, no se nota). -->
+            <ImageView
+                android:id="@+id/flecha"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_flecha"
+                android:visibility="gone"
+                app:tint="@color/tinta_suave" />
         </LinearLayout>
 
         <es.upm.tfg.app.ui.Vacio

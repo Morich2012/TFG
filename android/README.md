@@ -638,6 +638,16 @@ app/src/main/java/es/upm/tfg/app/
   - **Premio por logro** en las reglas del dinero del adulto: nada, 2, 5, 10 o 20 bellotas por logro, pagadas por
     los padres como una tarea.
 
+- **Ficha del hijo más completa (31 dic).**
+  - Primero lo del día a día:
+    - las tareas de hoy («10 de 14 hechas», con la barra y cada tarea hecha, por revisar o sin hacer);
+    - el monedero, en bellotas y en euros, con lo último que ha entrado y salido;
+    - cada hucha con su tarro y su meta.
+  - Después, el nivel con sus medallas, la paga y los ajustes.
+  - Las mecánicas abiertas llevan un visto; las cerradas, un candado gris.
+  - En el panel del adulto, el anillo dice «Tareas hechas hoy» en vez de «Hoy».
+  - En toda la app, una tarjeta que se puede tocar entera lleva una flecha a la derecha.
+
 ## Limitaciones conocidas
 
 - Las tareas no se editan desde la app (sí en la API: `PATCH`); se archivan y se crean de nuevo.

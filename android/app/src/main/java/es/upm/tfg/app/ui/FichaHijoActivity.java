@@ -52,6 +52,8 @@ public class FichaHijoActivity extends Pantalla {
     private static final String[] AJUSTES = {"AUTOMATICA", "ACTIVADA", "DESACTIVADA"};
     /** El servidor pide al menos 3 letras de motivo en un ajuste manual. */
     private static final int MINIMO_CONCEPTO = 3;
+    /** Tareas de hoy que se nombran en la ficha; del resto, solo cuántas son. */
+    private static final int MAX_TAREAS = 6;
 
     private ActivityFichaHijoBinding vista;
     private FichaHijoViewModel modelo;
@@ -120,6 +122,12 @@ public class FichaHijoActivity extends Pantalla {
             guiaTrasCargar(e.cargando, e.error != null);
             List<Tarjeta> cabecera = new ArrayList<>();
             if (e.progreso != null) {
+                // Primero lo del día a día (tareas, monedero, huchas) y luego el nivel y los ajustes.
+                cabecera.add(tarjetaTareasHoy(e.tareasHoy));
+                if (e.monedero != null) {
+                    cabecera.add(tarjetaMonedero(e.monedero, e.movimientos));
+                }
+                cabecera.addAll(tarjetasHuchas(e.huchas));
                 cabecera.add(tarjetaProgreso(e.progreso));
                 cabecera.add(tarjetaPaga(e));
                 cabecera.add(tarjetaNumeros());
@@ -222,12 +230,94 @@ public class FichaHijoActivity extends Pantalla {
         return true;
     }
 
+    /** «10 de 14 hechas», la barra y cada tarea con cómo va: hecha, por revisar o sin hacer. */
+    private Tarjeta tarjetaTareasHoy(List<Dto.Asignacion> tareas) {
+        Tarjeta.Builder t = Tarjeta.de("hoy", getString(R.string.ficha_tareas_hoy))
+                .iconoTenido(R.drawable.ic_nav_tareas, R.color.primario);
+        if (tareas.isEmpty()) {
+            return t.detalle(getString(R.string.tareas_hoy_nada)).crear();
+        }
+        int hechas = 0;
+        StringBuilder lista = new StringBuilder();
+        int mostradas = 0;
+        for (Dto.Asignacion a : tareas) {
+            boolean aprobada = "APROBADA".equals(a.estado);
+            boolean entregada = "HECHA".equals(a.estado);
+            if (aprobada || entregada) {
+                hechas++;
+            }
+            if (mostradas < MAX_TAREAS) {
+                lista.append(lista.length() == 0 ? "" : "\n").append(getString(aprobada ? R.string.ficha_tarea_aprobada
+                        : entregada ? R.string.ficha_tarea_por_revisar : R.string.ficha_tarea_sin_hacer, a.titulo));
+                mostradas++;
+            }
+        }
+        if (tareas.size() > MAX_TAREAS) {
+            int resto = tareas.size() - MAX_TAREAS;
+            lista.append("\n").append(getResources().getQuantityString(R.plurals.ficha_y_mas, resto, resto));
+        }
+        return t.cifra(getString(R.string.ficha_hoy_cifra, hechas, tareas.size()))
+                .detalle(lista.toString())
+                .progreso(100 * hechas / tareas.size())
+                .crear();
+    }
+
+    /** Sus bellotas, lo que son en euros y lo último que ha entrado y salido del monedero. */
+    private Tarjeta tarjetaMonedero(Dto.Cuenta monedero, List<Dto.Movimiento> movimientos) {
+        StringBuilder detalle = new StringBuilder(getString(R.string.ficha_son_euros,
+                CampoEuros.euros(monedero.saldo, Cambio.de(this))));
+        if (!movimientos.isEmpty()) {
+            detalle.append("\n\n").append(getString(R.string.ficha_ultimos));
+            for (Dto.Movimiento m : movimientos) {
+                boolean entra = "ENTRADA".equals(m.sentido);
+                detalle.append("\n").append(getString(entra ? R.string.ficha_entra : R.string.ficha_sale, m.cantidad,
+                        m.concepto == null ? "" : m.concepto));
+            }
+        }
+        return Tarjeta.de("monedero", getString(R.string.panel_monedero))
+                .cifraBellotas(String.valueOf(monedero.saldo))
+                .icono(R.drawable.ic_bellota)
+                .detalle(detalle.toString())
+                .crear();
+    }
+
+    /** Cada hucha con su tarro y lo que lleva de la meta. */
+    private List<Tarjeta> tarjetasHuchas(List<Dto.Cuenta> huchas) {
+        List<Tarjeta> r = new ArrayList<>();
+        for (Dto.Cuenta h : huchas) {
+            long meta = h.meta == null ? 0 : h.meta;
+            Tarjeta.Builder t = Tarjeta.de("hucha-" + h.id, getString(R.string.ficha_hucha, h.nombre))
+                    .estiloTarro(h.icono);
+            if (meta > 0) {
+                int lleno = Finanzas.porcentaje(h.saldo, meta);
+                t.cifraBellotas(getString(R.string.de_meta, h.saldo, meta))
+                        .tarro(lleno, h.bloqueadaHasta != null, getString(R.string.tarro_descripcion, h.nombre, lleno), null)
+                        .detalle(getString(R.string.vale_euros, CampoEuros.euros(h.saldo, Cambio.de(this)),
+                                CampoEuros.euros(meta, Cambio.de(this))));
+            } else {
+                t.cifraBellotas(String.valueOf(h.saldo))
+                        .tarro(0, h.bloqueadaHasta != null, getString(R.string.tarro_descripcion, h.nombre, 0), null);
+            }
+            r.add(t.crear());
+        }
+        return r;
+    }
+
     private Tarjeta tarjetaProgreso(Dto.Progreso p) {
         String etapa = getString(p.etapaFijada == null ? R.string.etapa_automatica : R.string.etapa_fijada,
                 p.etapa, p.nombreEtapa);
+        int medallas = 0;
+        int total = p.logros == null ? 0 : p.logros.size();
+        if (p.logros != null) {
+            for (Dto.LogroConseguido l : p.logros) {
+                if (l.conseguidoEn != null) {
+                    medallas++;
+                }
+            }
+        }
         return Tarjeta.de("progreso", getString(R.string.nivel_n, p.nivel))
                 .cifraXp(getResources().getQuantityString(R.plurals.puntos_xp, p.experiencia, p.experiencia))
-                .detalle(etapa)
+                .detalle(etapa + "\n" + getString(R.string.logros_cuenta_ficha, medallas, total))
                 .progreso(p.porcentajeNivel())
                 .principal(getString(R.string.cambiar_etapa), () -> pedirEtapa(p), true)
                 .secundaria(getString(R.string.ver_logros), () -> startActivity(new Intent(this, LogrosActivity.class)
@@ -426,7 +516,11 @@ public class FichaHijoActivity extends Pantalla {
             if (!m.disponible()) {
                 continue;
             }
+            // Lo que ya tiene, con un visto; lo que aún no, en gris con candado.
+            boolean abierta = m.desbloqueada() && !"DESACTIVADA".equals(m.ajuste);
             tarjetas.add(Tarjeta.de(m.codigo, m.nombre)
+                    .iconoTenido(abierta ? R.drawable.ic_hecho : R.drawable.ic_candado,
+                            abierta ? R.color.bien : R.color.bloqueado)
                     .cifra(textoAjuste(m.ajuste))
                     .detalle(concepto(m) + textoEstado(m))
                     .alPulsar(() -> pedirAjuste(m))

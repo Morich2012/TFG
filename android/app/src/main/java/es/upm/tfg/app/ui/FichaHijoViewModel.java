@@ -16,8 +16,9 @@ import es.upm.tfg.app.datos.Dto;
 import es.upm.tfg.app.datos.ErrorApi;
 
 /**
- * Ficha de un hijo para los padres: su nivel y su etapa, y cada mecánica con su estado (RF-25,
- * RF-34). Desde aquí los padres fijan la etapa o adelantan y desactivan mecánicas.
+ * Ficha de un hijo para los padres: sus tareas de hoy, su monedero con lo último que ha entrado y
+ * salido, sus huchas, su nivel y su etapa, y cada mecánica con su estado (RF-25, RF-34). Desde aquí
+ * los padres fijan la etapa o adelantan y desactivan mecánicas.
  */
 public class FichaHijoViewModel extends ModeloBase {
 
@@ -29,10 +30,26 @@ public class FichaHijoViewModel extends ModeloBase {
         final Dto.ReglaPaga paga;
         /** Sus huchas abiertas, para elegir adónde va la parte de ahorro de la paga. */
         final List<Dto.Cuenta> huchas;
+        /** Sus tareas de hoy. */
+        final List<Dto.Asignacion> tareasHoy;
+        /** null mientras no ha llegado. */
+        final Dto.Cuenta monedero;
+        /** Lo último que ha entrado y salido de su monedero, lo más reciente primero. */
+        final List<Dto.Movimiento> movimientos;
         final ErrorApi error;
 
         Estado(boolean cargando, Dto.Progreso progreso, List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga,
                 List<Dto.Cuenta> huchas, ErrorApi error) {
+            this(cargando, progreso, mecanicas, paga, huchas, Collections.emptyList(), null, Collections.emptyList(),
+                    error);
+        }
+
+        Estado(boolean cargando, Dto.Progreso progreso, List<Dto.MecanicaMiembro> mecanicas, Dto.ReglaPaga paga,
+                List<Dto.Cuenta> huchas, List<Dto.Asignacion> tareasHoy, Dto.Cuenta monedero,
+                List<Dto.Movimiento> movimientos, ErrorApi error) {
+            this.tareasHoy = Collections.unmodifiableList(new ArrayList<>(tareasHoy));
+            this.monedero = monedero;
+            this.movimientos = Collections.unmodifiableList(new ArrayList<>(movimientos));
             this.cargando = cargando;
             this.progreso = progreso;
             this.mecanicas = Collections.unmodifiableList(new ArrayList<>(mecanicas));
@@ -42,7 +59,7 @@ public class FichaHijoViewModel extends ModeloBase {
         }
 
         Estado conCarga(boolean cargando, ErrorApi error) {
-            return new Estado(cargando, progreso, mecanicas, paga, huchas, error);
+            return new Estado(cargando, progreso, mecanicas, paga, huchas, tareasHoy, monedero, movimientos, error);
         }
 
         String nombreHucha(Long id) {
@@ -60,6 +77,8 @@ public class FichaHijoViewModel extends ModeloBase {
     private final MutableLiveData<String> avatar = new MutableLiveData<>();
     private final MutableLiveData<UnaVez<Dto.CodigoAcceso>> codigo = new MutableLiveData<>();
     private long hijoId;
+    /** Movimientos del monedero que enseña la ficha. */
+    static final int MOVIMIENTOS = 4;
 
     public FichaHijoViewModel(@NonNull Application app) {
         super(app);
@@ -111,19 +130,43 @@ public class FichaHijoViewModel extends ModeloBase {
         List<Dto.MecanicaMiembro> mecanicas = new ArrayList<>();
         Dto.ReglaPaga[] paga = {null};
         List<Dto.Cuenta> huchas = new ArrayList<>();
-        Espera espera = new Espera(4, error -> {
+        List<Dto.Asignacion> tareasHoy = new ArrayList<>();
+        Dto.Cuenta[] monedero = {null};
+        List<Dto.Movimiento> movimientos = new ArrayList<>();
+        // 6 = paga, cuentas, progreso, mecánicas, tareas de hoy y movimientos (estos, tras saber su monedero).
+        Espera espera = new Espera(6, error -> {
             if (error != null) {
                 estado.setValue(estado.getValue().conCarga(false, error));
             } else {
-                estado.setValue(new Estado(false, progreso[0], mecanicas, paga[0], huchas, null));
+                estado.setValue(new Estado(false, progreso[0], mecanicas, paga[0], huchas, tareasHoy, monedero[0],
+                        movimientos, null));
             }
         });
+        cliente.enviar(cliente.api().listarAsignaciones(familiaId, null), new Recoger<>(espera, lista -> {
+            for (Dto.Asignacion a : lista) {
+                if (a.hijoId == hijoId) {
+                    tareasHoy.add(a);
+                }
+            }
+        }));
         cliente.enviar(cliente.api().obtenerPaga(familiaId, hijoId), new RecogerOpcional<>(espera, p -> paga[0] = p));
         cliente.enviar(cliente.api().listarCuentas(familiaId), new Recoger<>(espera, cuentas -> {
             for (Dto.Cuenta c : cuentas) {
                 if ("HUCHA".equals(c.tipo) && c.titularId != null && c.titularId == hijoId) {
                     huchas.add(c);
+                } else if ("MONEDERO".equals(c.tipo) && c.titularId != null && c.titularId == hijoId) {
+                    monedero[0] = c;
                 }
+            }
+            if (monedero[0] == null) {
+                espera.ok(); // sin monedero no hay movimientos que pedir
+            } else {
+                cliente.enviar(cliente.api().listarMovimientos(familiaId, monedero[0].id, null, MOVIMIENTOS),
+                        new Recoger<>(espera, p -> {
+                            if (p.contenido != null) {
+                                movimientos.addAll(p.contenido);
+                            }
+                        }));
             }
         }));
         cliente.enviar(cliente.api().obtenerProgreso(familiaId, hijoId), new Recoger<>(espera, p -> progreso[0] = p));
