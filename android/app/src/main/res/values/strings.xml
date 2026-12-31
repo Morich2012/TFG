@@ -875,7 +875,22 @@
     </plurals>
     <string name="te_esperan">Te esperan</string>
     <string name="panel_monedero">Monedero</string>
-    <string name="panel_hoy">Hoy</string>
+    <string name="panel_hoy">Tareas hechas hoy</string>
+    <string name="ficha_tareas_hoy">Tareas de hoy</string>
+    <string name="ficha_hoy_cifra" tools:ignore="PluralsCandidate">%1$d de %2$d hechas</string>
+    <string name="ficha_tarea_aprobada">✓ %1$s</string>
+    <string name="ficha_tarea_por_revisar">⏳ %1$s · por revisar</string>
+    <string name="ficha_tarea_sin_hacer">○ %1$s · sin hacer</string>
+    <plurals name="ficha_y_mas">
+        <item quantity="one">… y %1$d más</item>
+        <item quantity="other">… y %1$d más</item>
+    </plurals>
+    <string name="ficha_son_euros">Son unos %1$s € de verdad, de vuestro bolsillo.</string>
+    <string name="ficha_ultimos">Lo último:</string>
+    <string name="ficha_entra">+%1$d · %2$s</string>
+    <string name="ficha_sale">−%1$d · %2$s</string>
+    <string name="ficha_hucha">Hucha «%1$s»</string>
+    <string name="logros_cuenta_ficha" tools:ignore="PluralsCandidate">Medallas: %1$d de %2$d</string>
     <string name="sin_dato">—</string>
     <string name="panel_sin_hucha">Sin hucha</string>
     <string name="panel_nivel">Nivel %1$d · %2$s</string>
